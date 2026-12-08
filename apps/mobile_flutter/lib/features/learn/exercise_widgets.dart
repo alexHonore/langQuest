@@ -7,6 +7,8 @@ import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/accents.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../mascot/melo_model.dart';
@@ -39,7 +41,7 @@ class ExercisePrompt extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: colors.amber.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(10)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -57,12 +59,12 @@ class ExercisePrompt extends ConsumerWidget {
           ),
         Row(
           children: [
-            MeloWidget(state: mood, courseTrackId: appState.activeTrackId, size: 52),
-            const SizedBox(width: 10),
+            MeloWidget(state: mood, courseTrackId: appState.activeTrackId, size: 54),
+            const SizedBox(width: 12),
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(text, style: displayStyle(size: 20, color: colors.textPrimary, height: 1.2, bold: false)),
+                child: Text(text, style: displayStyle(size: 22, color: colors.textPrimary, height: 1.2)),
               ),
             ),
           ],
@@ -99,43 +101,40 @@ class OptionTile extends ConsumerWidget {
     final colors = ref.watch(appStateProvider.select((s) => s.colors));
     final l10n = context.l10n;
     final (fill, border) = switch (state) {
-      OptionState.right => (colors.successSoft, colors.success),
-      OptionState.wrong => (colors.errorSoft, colors.error),
+      OptionState.right => (colors.successSoft, colors.successFill),
+      OptionState.wrong => (colors.errorSoft, colors.errorFill),
       OptionState.idle || OptionState.dimmed => (colors.surface, colors.border),
     };
     final decided = state == OptionState.right || state == OptionState.wrong;
+    // A tile with depth: a 2 px border and a darker edge under it, like a key to press.
     final box = AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 58),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border, width: decided ? 2 : 1),
+        border: Border.all(color: border, width: 2),
+        boxShadow: [BoxShadow(color: decided ? border : colors.border, offset: const Offset(0, 3))],
       ),
       child: Row(
         children: [
-          if (marker) ...[
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: decided ? border : Colors.transparent,
-                border: Border.all(color: decided ? border : colors.borderStrong, width: 1.5),
-              ),
-              child: decided ? Icon(state == OptionState.right ? LucideIcons.check : LucideIcons.x, size: 15, color: colors.background) : null,
-            ),
-            const SizedBox(width: 12),
-          ],
           Expanded(child: child),
+          if (marker && decided) ...[
+            const SizedBox(width: 10),
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: state == OptionState.right ? colors.success : colors.error),
+              child: Icon(state == OptionState.right ? LucideIcons.check : LucideIcons.x, size: 16, color: colors.surface),
+            ),
+          ],
         ],
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Semantics(
         button: true,
         enabled: onTap != null,
@@ -205,14 +204,17 @@ class BigListen extends ConsumerWidget {
             customBorder: const CircleBorder(),
             onTap: say,
             child: Container(
-              width: 76,
-              height: 76,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: accent.primary,
-                boxShadow: [BoxShadow(color: accent.primary.withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1)],
+                boxShadow: [
+                  BoxShadow(color: CourseAccent.edgeOf(accent.primary), offset: const Offset(0, 5)),
+                  BoxShadow(color: accent.primary.withValues(alpha: 0.30), blurRadius: 20, offset: const Offset(0, 8)),
+                ],
               ),
-              child: Icon(LucideIcons.volume2, size: 32, color: accent.onPrimary),
+              child: Icon(LucideIcons.volume2, size: 34, color: accent.onPrimary),
             ),
           ),
         ),
@@ -228,7 +230,7 @@ class BigListen extends ConsumerWidget {
             child: Container(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: accent.primarySoft, borderRadius: BorderRadius.circular(24)),
+              decoration: BoxDecoration(color: accent.primarySoft, borderRadius: BorderRadius.circular(16)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -268,7 +270,7 @@ class WordTile extends ConsumerWidget {
     final (fill, border) = switch (verdict) {
       true => (colors.successSoft, colors.success),
       false => (colors.errorSoft, colors.error),
-      null => placed ? (accent.primarySoft, accent.primary) : (colors.elevated, colors.borderStrong.withValues(alpha: 0.45)),
+      null => placed ? (accent.primarySoft, accent.primary.withValues(alpha: 0.55)) : (colors.surface, colors.border),
     };
     return Semantics(
       button: true,
@@ -284,9 +286,11 @@ class WordTile extends ConsumerWidget {
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: border, width: verdict == null ? 1 : 1.5),
-            // A tile in the bank sits a little above the page, like a token to pick up.
-            boxShadow: placed || verdict != null ? null : [BoxShadow(color: colors.background.withValues(alpha: 0.6), offset: const Offset(0, 2))],
+            border: Border.all(color: border, width: 2),
+            // A tile sits a little above the page, like a token to pick up.
+            boxShadow: [
+              BoxShadow(color: verdict == null ? (placed ? accent.primary.withValues(alpha: 0.35) : colors.border) : border, offset: const Offset(0, 3)),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -344,10 +348,9 @@ class FeedbackPanel extends ConsumerWidget {
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.62),
       decoration: BoxDecoration(
         color: correct ? colors.successSoft : colors.errorSoft,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: ink.withValues(alpha: 0.7), width: 1.5)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -362,10 +365,15 @@ class FeedbackPanel extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(correct ? LucideIcons.circleCheck : LucideIcons.circleX, size: 22, color: ink),
-                        const SizedBox(width: 8),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: ink),
+                          child: Icon(correct ? LucideIcons.check : LucideIcons.x, size: 19, color: colors.surface),
+                        ),
+                        const SizedBox(width: 10),
                         Expanded(
-                          child: Text(title, style: displayStyle(size: 19, color: ink)),
+                          child: Text(title, style: displayStyle(size: 21, color: ink)),
                         ),
                       ],
                     ),
@@ -399,27 +407,8 @@ class FeedbackPanel extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: ink,
-                foregroundColor: colors.background,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-              onPressed: onContinue,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(child: Text(continueLabel, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  const SizedBox(width: 8),
-                  const Icon(LucideIcons.chevronRight, size: 18),
-                ],
-              ),
-            ),
-          ),
+          const SizedBox(height: 14),
+          TactileButton(label: continueLabel, icon: LucideIcons.chevronRight, color: ink, onPressed: onContinue),
         ],
       ),
     );

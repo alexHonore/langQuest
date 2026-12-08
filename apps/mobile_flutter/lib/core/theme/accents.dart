@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../content/content_models.dart';
 import 'colors.dart';
 
-/// Dynamic Course Accent tokens (U2 "Night Market").
-/// Derives the 3 lantern hues, action buttons, and glowing rings from the course cover recipe
+/// The active course's accent: the brand's action colours plus three artwork hues derived from the course cover recipe
 /// (`@langquest/ui` COVER_RECIPES, carried by the content bundle).
 class CourseAccent {
   final String? trackId;
@@ -44,9 +43,9 @@ class CourseAccent {
     return (hi + 0.05) / (lo + 0.05);
   }
 
-  static const _ink = Color(0xFF130F21);
+  static const _ink = Color(0xFF19172A);
 
-  /// White or Night Market ink, whichever reads better on [background] (labels on course-coloured buttons).
+  /// White or LangQuest ink, whichever reads better on [background] (labels on course-coloured buttons).
   static Color readableOn(Color background) => contrast(Colors.white, background) >= contrast(_ink, background) ? Colors.white : _ink;
 
   /// [fill], darkened or lightened just enough (toward the side its label already reads best on) for that label to
@@ -61,13 +60,15 @@ class CourseAccent {
     return color;
   }
 
-  /// The accent of [track], or the neutral Night Market accent when no course is active.
-  static CourseAccent forTrack(CourseTrackInfo? track, {bool isDark = true}) {
+  /// The accent of [track]. Actions, selection and progress are always the brand purple, whatever the course, so
+  /// every screen reads as one product; the course's own hues ([lantern], from its cover recipe) only tint artwork:
+  /// its cover, scene lanterns, a decorative gradient. With no course yet (the first run), the lanterns are the brand's.
+  static CourseAccent forTrack(CourseTrackInfo? track, {bool isDark = false}) {
+    final base = isDark ? LangQuestColors.dark : LangQuestColors.light;
     if (track == null) {
-      final base = isDark ? LangQuestColors.dark : LangQuestColors.light;
       return CourseAccent(
         trackId: null,
-        hues: const [330.0, 183.0, 42.0],
+        hues: const [248.0, 191.0, 33.0],
         lantern: base.lantern,
         primary: base.accent,
         primaryStrong: base.accentStrong,
@@ -82,29 +83,27 @@ class CourseAccent {
     final h1 = track.cover.hue;
     final h2 = track.cover.hue2;
     final h3 = (track.cover.hue + 150.0 + track.cover.variant * 12.0) % 360.0;
-
-    final sat = isDark ? 0.95 : 0.82;
-    final lit = isDark ? 0.60 : 0.46;
-
-    final lantern = [hslToColor(h1, sat, lit), hslToColor(h2, sat, lit), hslToColor(h3, sat, lit)];
-
-    final primary = readableFill(hslToColor(h1, isDark ? 0.92 : 0.85, isDark ? 0.58 : 0.40));
-    final primaryStrong = hslToColor(h1, isDark ? 0.95 : 0.90, isDark ? 0.65 : 0.34);
-    final primarySoft = hslToColor(h1, isDark ? 0.40 : 0.25, isDark ? 0.16 : 0.92, isDark ? 0.35 : 0.8);
-    final primaryText = hslToColor(h1, isDark ? 0.88 : 0.90, isDark ? 0.72 : 0.32);
-    final onPrimary = readableOn(primary);
+    // Softer than the old Night Market glow: artwork accents, not neon.
+    final sat = isDark ? 0.70 : 0.66;
+    final lit = isDark ? 0.64 : 0.58;
 
     return CourseAccent(
       trackId: track.id,
       hues: [h1, h2, h3],
-      lantern: lantern,
-      primary: primary,
-      primaryStrong: primaryStrong,
-      primarySoft: primarySoft,
-      onPrimary: onPrimary,
-      primaryText: primaryText,
-      ring: primary,
+      lantern: [hslToColor(h1, sat, lit), hslToColor(h2, sat, lit), hslToColor(h3, sat, lit)],
+      primary: base.accent,
+      primaryStrong: base.accentStrong,
+      primarySoft: base.accentSoft,
+      onPrimary: base.onAccent,
+      primaryText: base.accentText,
+      ring: base.accent,
       tinted: true,
     );
+  }
+
+  /// The darker edge under a tactile button of [fill] (its "depth").
+  static Color edgeOf(Color fill) {
+    final hsl = HSLColor.fromColor(fill);
+    return hsl.withLightness((hsl.lightness - 0.12).clamp(0.0, 1.0)).withSaturation((hsl.saturation * 0.95).clamp(0.0, 1.0)).toColor();
   }
 }

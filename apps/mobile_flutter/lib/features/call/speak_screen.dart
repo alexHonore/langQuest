@@ -33,7 +33,7 @@ class SpeakScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Semantics(
             header: true,
@@ -172,7 +172,7 @@ class _SignUpToCall extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Semantics(
             header: true,

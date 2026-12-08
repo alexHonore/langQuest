@@ -71,7 +71,7 @@ class ProgressScreen extends ConsumerWidget {
           SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
                 Text(
                   course.track.name(appState.uiLanguage).toUpperCase(),

@@ -110,6 +110,36 @@ abstract class AppLocalizations {
   /// **'Missions'**
   String get tabMissions;
 
+  /// No description provided for @tabLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn'**
+  String get tabLearn;
+
+  /// No description provided for @tabListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get tabListen;
+
+  /// No description provided for @homePathwayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pathway'**
+  String get homePathwayTitle;
+
+  /// No description provided for @homeStepsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} steps'**
+  String homeStepsProgress(int done, int total);
+
+  /// No description provided for @pathwayChapterMissions.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} missions completed'**
+  String pathwayChapterMissions(int done, int total);
+
   /// No description provided for @tabProgress.
   ///
   /// In en, this message translates to:

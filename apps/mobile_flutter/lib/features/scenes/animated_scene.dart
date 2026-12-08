@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../core/layout/motion.dart';
 import 'scene_models.dart';
 import 'scene_painter.dart';
 
 class AnimatedSceneWidget extends StatefulWidget {
   final SceneId sceneId;
-  final SceneVariant initialVariant;
+
+  /// Day or evening to start with; null follows the theme (daylight in the light theme, evening in the dark one).
+  final SceneVariant? initialVariant;
   final double height;
   final double? width;
   final Widget? child;
@@ -25,7 +28,7 @@ class AnimatedSceneWidget extends StatefulWidget {
     super.key,
     required this.sceneId,
     this.title,
-    this.initialVariant = SceneVariant.evening,
+    this.initialVariant,
     this.height = 200,
     this.width,
     this.child,
@@ -39,10 +42,9 @@ class AnimatedSceneWidget extends StatefulWidget {
   State<AnimatedSceneWidget> createState() => _AnimatedSceneWidgetState();
 }
 
-class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
-    with SingleTickerProviderStateMixin {
+class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget> with SingleTickerProviderStateMixin {
   late final AnimationController _ambientController;
-  late SceneVariant _variant;
+  SceneVariant? _variant;
   Offset _touchParallax = Offset.zero;
 
   @override
@@ -61,6 +63,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _variant ??= Theme.of(context).brightness == Brightness.dark ? SceneVariant.evening : SceneVariant.day;
     if (context.reduceMotion || !widget.animate) {
       _ambientController.stop();
     } else if (!_ambientController.isAnimating) {
@@ -76,10 +79,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
 
   void _handlePanUpdate(DragUpdateDetails details) {
     setState(() {
-      _touchParallax = Offset(
-        (_touchParallax.dx + details.delta.dx * 0.003).clamp(-1.0, 1.0),
-        (_touchParallax.dy + details.delta.dy * 0.003).clamp(-1.0, 1.0),
-      );
+      _touchParallax = Offset((_touchParallax.dx + details.delta.dx * 0.003).clamp(-1.0, 1.0), (_touchParallax.dy + details.delta.dy * 0.003).clamp(-1.0, 1.0));
     });
   }
 
@@ -92,6 +92,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
   @override
   Widget build(BuildContext context) {
     final sceneDef = SceneDefinition.get(widget.sceneId);
+    final variant = _variant ?? SceneVariant.evening;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
@@ -111,7 +112,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
                   return CustomPaint(
                     painter: ScenePainter(
                       sceneId: widget.sceneId,
-                      variant: _variant,
+                      variant: variant,
                       animationProgress: _ambientController.value,
                       parallaxOffset: _touchParallax,
                     ),
@@ -126,31 +127,19 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
                   left: 14,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xB30B0913),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0x33FFFFFF)),
-                    ),
+                    decoration: BoxDecoration(color: const Color(0xB319172A), borderRadius: BorderRadius.circular(12)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          _variant == SceneVariant.evening
-                              ? Icons.nights_stay_rounded
-                              : Icons.wb_sunny_rounded,
+                          variant == SceneVariant.evening ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
                           size: 13,
-                          color: _variant == SceneVariant.evening
-                              ? const Color(0xFFFFB547)
-                              : const Color(0xFFFFD15C),
+                          color: variant == SceneVariant.evening ? const Color(0xFFFFB547) : const Color(0xFFFFD15C),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           widget.title ?? sceneDef.title,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white),
                         ),
                       ],
                     ),
@@ -165,9 +154,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
                   child: GestureDetector(
                     onTap: () {
                       setState(() {
-                        _variant = _variant == SceneVariant.evening
-                            ? SceneVariant.day
-                            : SceneVariant.evening;
+                        _variant = variant == SceneVariant.evening ? SceneVariant.day : SceneVariant.evening;
                       });
                     },
                     child: Container(
@@ -177,13 +164,7 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget>
                         shape: BoxShape.circle,
                         border: Border.all(color: const Color(0x33FFFFFF)),
                       ),
-                      child: Icon(
-                        _variant == SceneVariant.evening
-                            ? Icons.wb_sunny_outlined
-                            : Icons.nights_stay_outlined,
-                        size: 14,
-                        color: Colors.white,
-                      ),
+                      child: Icon(variant == SceneVariant.evening ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined, size: 14, color: Colors.white),
                     ),
                   ),
                 ),

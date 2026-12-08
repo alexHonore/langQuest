@@ -19,6 +19,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tabMissions => 'Missions';
 
   @override
+  String get tabLearn => 'Apprendre';
+
+  @override
+  String get tabListen => 'Écouter';
+
+  @override
+  String get homePathwayTitle => 'Votre parcours';
+
+  @override
+  String homeStepsProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(done, locale: localeName, other: '$done étapes sur $total', one: '1 étape sur $total', zero: '0 étape sur $total');
+    return '$_temp0';
+  }
+
+  @override
+  String pathwayChapterMissions(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done missions terminées sur $total',
+      one: '1 mission terminée sur $total',
+      zero: '0 mission terminée sur $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get tabProgress => 'Progrès';
 
   @override

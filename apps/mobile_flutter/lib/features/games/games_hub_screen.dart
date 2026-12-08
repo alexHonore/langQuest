@@ -73,7 +73,7 @@ class GamesHubScreen extends ConsumerWidget {
           child: games.isEmpty
               ? const _NothingToPlay()
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                   children: [
                     Semantics(
                       header: true,
@@ -216,7 +216,7 @@ class _NothingToPlay extends ConsumerWidget {
     final mission = course?.missions.where((m) => !appState.stopsDone(m.key).contains(PathStop.learn)).firstOrNull ?? course?.missions.firstOrNull;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 110),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

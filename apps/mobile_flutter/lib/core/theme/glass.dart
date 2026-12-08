@@ -1,13 +1,18 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../layout/motion.dart';
+import 'accents.dart';
+import 'app_theme.dart';
 import 'colors.dart';
 
 enum GlassLevel { level1, level2, level3 }
 
-/// Night Market glass card. Reads the theme's brightness so the same card is a translucent dark pane in the dark
-/// palette and a frosted white pane (with a hairline border and soft shadow) in the light one.
+LangQuestColors _colorsOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? LangQuestColors.dark : LangQuestColors.light;
+
+/// A card of the design system: a solid surface with a hairline border and a soft shadow (no blur: frosted glass was
+/// costly on the web and muddied text). [level] lifts it a little more; [customGlow] tints its border and shadow to
+/// draw the eye (a review that is due). The name is kept from the Night Market era so existing screens keep working.
 class GlassContainer extends StatelessWidget {
   final Widget child;
   final GlassLevel level;
@@ -22,7 +27,7 @@ class GlassContainer extends StatelessWidget {
     super.key,
     required this.child,
     this.level = GlassLevel.level1,
-    this.radius = 16,
+    this.radius = Radii.card,
     this.padding,
     this.margin,
     this.border,
@@ -31,75 +36,308 @@ class GlassContainer extends StatelessWidget {
   });
 
   @override
+  Widget build(BuildContext context) => SurfaceCard(
+    radius: radius,
+    padding: padding ?? const EdgeInsets.all(16),
+    margin: margin,
+    border: border,
+    tint: customGlow,
+    lift: switch (level) {
+      GlassLevel.level1 => 1,
+      GlassLevel.level2 => 2,
+      GlassLevel.level3 => 3,
+    },
+    onTap: onTap,
+    child: child,
+  );
+}
+
+/// The design system's card: white (light) or ink (dark), rounded, a hairline border and a soft shadow. Tappable
+/// when [onTap] is set (it then dips slightly under the finger).
+class SurfaceCard extends StatefulWidget {
+  const SurfaceCard({
+    super.key,
+    required this.child,
+    this.radius = Radii.card,
+    this.padding = const EdgeInsets.all(16),
+    this.margin,
+    this.color,
+    this.border,
+    this.tint,
+    this.lift = 1,
+    this.onTap,
+    this.clip = false,
+  });
+
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final Color? color;
+  final Border? border;
+
+  /// Tints the border and shadow (an item that wants attention).
+  final Color? tint;
+
+  /// 0 flat, 1 resting, 2 raised, 3 floating.
+  final int lift;
+  final VoidCallback? onTap;
+
+  /// Clip the child to the rounded corners (a picture at the top of the card).
+  final bool clip;
+
+  @override
+  State<SurfaceCard> createState() => _SurfaceCardState();
+}
+
+class _SurfaceCardState extends State<SurfaceCard> {
+  bool _down = false;
+
+  @override
   Widget build(BuildContext context) {
+    final colors = _colorsOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final glass = (isDark ? LangQuestColors.dark : LangQuestColors.light).glass;
-
-    final double blurSigma = switch (level) {
-      GlassLevel.level1 => 12.0,
-      GlassLevel.level2 => 20.0,
-      GlassLevel.level3 => 30.0,
-    };
-
-    final Color fillColor = isDark
-        ? switch (level) {
-            GlassLevel.level1 => const Color(0x12FFFFFF),
-            GlassLevel.level2 => const Color(0x1AFFFFFF),
-            GlassLevel.level3 => const Color(0x28FFFFFF),
-          }
-        : switch (level) {
-            GlassLevel.level1 => glass.fill,
-            GlassLevel.level2 => glass.fillStrong,
-            GlassLevel.level3 => glass.solidStrong.withValues(alpha: 0.94),
-          };
-
-    final Color borderColor = isDark
-        ? switch (level) {
-            GlassLevel.level1 => const Color(0x22FFFFFF),
-            GlassLevel.level2 => const Color(0x30FFFFFF),
-            GlassLevel.level3 => const Color(0x40FFFFFF),
-          }
-        : (level == GlassLevel.level1 ? glass.border : glass.borderStrong);
-
+    final tint = widget.tint;
     final shadows = <BoxShadow>[
-      if (customGlow != null) BoxShadow(color: customGlow!.withValues(alpha: isDark ? 0.25 : 0.18), blurRadius: 18, spreadRadius: 2),
-      if (!isDark && customGlow == null) const BoxShadow(color: Color(0x141A1430), blurRadius: 14, offset: Offset(0, 4)),
-    ];
-
-    // The glow/shadow sits outside the clip so it is not cut off by the rounded corners.
-    Widget content = DecoratedBox(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: shadows.isEmpty ? null : shadows),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-          child: Container(
-            padding: padding ?? const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: fillColor,
-              borderRadius: BorderRadius.circular(radius),
-              border: border ?? Border.all(color: borderColor, width: 1.0),
-            ),
-            child: child,
-          ),
+      if (widget.lift > 0)
+        BoxShadow(
+          color: tint != null ? tint.withValues(alpha: isDark ? 0.28 : 0.20) : colors.shadow,
+          blurRadius: 6.0 + widget.lift * 8,
+          offset: Offset(0, 1.0 + widget.lift * 2),
         ),
+    ];
+    final radius = BorderRadius.circular(widget.radius);
+    Widget content = Padding(padding: widget.padding, child: widget.child);
+    if (widget.clip) content = ClipRRect(borderRadius: radius, child: content);
+    Widget card = AnimatedScale(
+      scale: _down ? 0.985 : 1,
+      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: widget.color ?? colors.surface,
+          borderRadius: radius,
+          border:
+              widget.border ??
+              Border.all(color: tint != null ? Color.alphaBlend(tint.withValues(alpha: 0.55), colors.surface) : colors.border, width: tint != null ? 1.5 : 1),
+          boxShadow: shadows,
+        ),
+        child: content,
       ),
     );
-
-    if (onTap != null) {
-      content = GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: content);
+    if (widget.onTap != null) {
+      card = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: widget.onTap,
+        child: MouseRegion(cursor: SystemMouseCursors.click, child: card),
+      );
     }
-
-    if (margin != null) {
-      content = Padding(padding: margin!, child: content);
-    }
-
-    return content;
+    if (widget.margin != null) card = Padding(padding: widget.margin!, child: card);
+    return card;
   }
 }
 
-/// A lantern's glow behind a screen's content: light in [color] that fades out to nothing (Night Market's ambient
-/// bloom). Decorative: it takes no taps.
+/// The tactile button: a solid face on a darker edge (its depth) that sinks 3 px under the finger, 100–150 ms, with a
+/// light haptic. [primary] is brand purple; otherwise a white face with a hairline border. [color] gives another fill
+/// (green to continue after a right answer, coral after a wrong one).
+class TactileButton extends StatefulWidget {
+  const TactileButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.leadingIcon,
+    this.primary = true,
+    this.color,
+    this.foreground,
+    this.height = 54,
+    this.expand = true,
+    this.uppercase = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// After the label (a chevron, play).
+  final IconData? icon;
+
+  /// Before the label.
+  final IconData? leadingIcon;
+  final bool primary;
+  final Color? color;
+  final Color? foreground;
+  final double height;
+  final bool expand;
+  final bool uppercase;
+
+  @override
+  State<TactileButton> createState() => _TactileButtonState();
+}
+
+class _TactileButtonState extends State<TactileButton> {
+  bool _down = false;
+  static const _depth = 4.0;
+
+  void _set(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = _colorsOf(context);
+    final enabled = widget.onPressed != null;
+    final scheme = Theme.of(context).colorScheme;
+    final Color face;
+    final Color ink;
+    final Color edge;
+    if (!enabled) {
+      face = colors.surfaceMuted;
+      ink = colors.textMuted;
+      edge = Color.alphaBlend(colors.textMuted.withValues(alpha: 0.18), colors.surfaceMuted);
+    } else if (widget.color != null || widget.primary) {
+      face = widget.color ?? scheme.primary;
+      ink = widget.foreground ?? CourseAccent.readableOn(face);
+      edge = CourseAccent.edgeOf(face);
+    } else {
+      face = colors.surface;
+      ink = widget.foreground ?? colors.textPrimary;
+      edge = colors.border;
+    }
+    final down = _down && enabled;
+    final duration = context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110);
+    final label = widget.uppercase ? widget.label.toUpperCase() : widget.label;
+    final body = AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOut,
+      height: widget.height - _depth,
+      margin: EdgeInsets.only(top: down ? _depth - 1 : 0, bottom: down ? 1 : _depth),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: face,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: !widget.primary && widget.color == null && enabled ? Border.all(color: colors.border, width: 1.5) : null,
+        boxShadow: [BoxShadow(color: edge, offset: Offset(0, down ? 1 : _depth))],
+      ),
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.leadingIcon != null) ...[Icon(widget.leadingIcon, size: 19, color: ink), const SizedBox(width: 8)],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: widget.uppercase ? 0.6 : 0.1, color: ink),
+            ),
+          ),
+          if (widget.icon != null) ...[const SizedBox(width: 8), Icon(widget.icon, size: 19, color: ink)],
+        ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.label,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => _set(true) : null,
+          onTapCancel: () => _set(false),
+          onTapUp: (_) => _set(false),
+          onTap: enabled
+              ? () {
+                  HapticFeedback.lightImpact();
+                  widget.onPressed!();
+                }
+              : null,
+          child: SizedBox(height: widget.height, width: widget.expand ? double.infinity : null, child: body),
+        ),
+      ),
+    );
+  }
+}
+
+/// A rounded progress bar: brand purple (or [color]) on a muted track, animating to [value] (0–1).
+class ProgressPill extends StatelessWidget {
+  const ProgressPill({super.key, required this.value, this.color, this.height = 10, this.track});
+
+  final double value;
+  final Color? color;
+  final Color? track;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = _colorsOf(context);
+    final fill = color ?? Theme.of(context).colorScheme.primary;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: track ?? colors.surfaceMuted),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: value.clamp(0.0, 1.0)),
+              duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 380),
+              curve: Curves.easeOutCubic,
+              builder: (context, v, _) => FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: v,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: BorderRadius.circular(height),
+                    // A highlight along the top: the bar looks filled, not painted.
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color.alphaBlend(Colors.white.withValues(alpha: 0.22), fill), fill],
+                      stops: const [0.0, 0.55],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A round icon badge in a soft tint (list rows: review, play, pathway).
+class IconBadge extends StatelessWidget {
+  const IconBadge({super.key, required this.icon, required this.color, this.size = 44, this.background});
+
+  final IconData icon;
+  final Color color;
+  final Color? background;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: background ?? color.withValues(alpha: isDark ? 0.20 : 0.14),
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      child: Icon(icon, size: size * 0.48, color: color),
+    );
+  }
+}
+
+/// A lantern's glow behind a screen's content. Kept for the immersive dark screens (calls, audio); the everyday
+/// screens are flat and clean. Decorative: it takes no taps.
 class LanternBloom extends StatelessWidget {
   const LanternBloom({super.key, required this.color, required this.size});
 
@@ -124,4 +362,60 @@ class LanternBloom extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A tappable row card: an icon badge, a title and a line under it, and a chevron when it leads somewhere (Home's
+/// pathway, review and games rows; the games hub; settings links).
+class ActionRow extends StatelessWidget {
+  const ActionRow({super.key, required this.icon, required this.tint, required this.title, this.subtitle, this.onTap, this.trailing, this.highlight = false});
+
+  final IconData icon;
+  final Color tint;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  /// Draws the eye (a review that is due): the card's border and shadow take [tint].
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = _colorsOf(context);
+    return Semantics(
+      button: onTap != null,
+      label: subtitle == null ? title : '$title. $subtitle',
+      excludeSemantics: true,
+      child: SurfaceCard(
+        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+        radius: 20,
+        tint: highlight ? tint : null,
+        onTap: onTap,
+        child: Row(
+          children: [
+            IconBadge(icon: icon, color: tint),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.textPrimary, height: 1.25),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle!, style: TextStyle(fontSize: 13.5, color: colors.textSecondary, height: 1.3)),
+                  ],
+                ],
+              ),
+            ),
+            ?trailing,
+            if (onTap != null && trailing == null) Icon(Icons.chevron_right_rounded, size: 26, color: colors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
 }

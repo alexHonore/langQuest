@@ -1,10 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
+import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/accents.dart';
+import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
@@ -14,9 +20,9 @@ import '../learn/learn_widgets.dart';
 import '../learn/mission_path_screen.dart';
 import '../scenes/animated_scene.dart';
 
-/// The pathway: a walk through the course's places, strung along a line of lanterns. A lit lantern is a mission
-/// done; the glowing one is the next, shown with its place alive and the stop to take; the others wait, dimmed. A
-/// mission opens once the one before it is completed; a locked one says which mission to finish first.
+/// Learn › the pathway: each chapter is a journey through the course's places. Missions are stops on a winding road:
+/// a green check when done, the brand purple (with its place and the stop to take) for the next one, a lock for those
+/// ahead. A mission opens once the one before it is completed; a locked one says which mission to finish first.
 class MissionsScreen extends ConsumerWidget {
   const MissionsScreen({super.key});
 
@@ -25,62 +31,74 @@ class MissionsScreen extends ConsumerWidget {
     final appState = ref.watch(appStateProvider);
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
-    final accent = appState.accent;
     final colors = appState.colors;
     final l10n = context.l10n;
     final next = appState.nextMission(course);
 
     return Scaffold(
       backgroundColor: colors.background,
-      body: Stack(
-        children: [
-          Positioned(
-            top: -120,
-            right: -160,
-            child: LanternBloom(color: accent.lantern[1].withValues(alpha: appState.isDark ? 0.20 : 0.10), size: 420),
-          ),
-          SafeArea(
-            bottom: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 110),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            Row(
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(course.track.name(appState.uiLanguage), style: displayStyle(size: 28, color: colors.textPrimary)),
+                IconButton(
+                  tooltip: l10n.backHome,
+                  onPressed: () => context.go('/'),
+                  icon: Icon(LucideIcons.arrowLeft, color: colors.textPrimary),
                 ),
-                const SizedBox(height: 2),
-                Text(l10n.fromLanguage(course.source), style: TextStyle(fontSize: 14, color: colors.textSecondary)),
-                for (final chapter in course.chapters) ...[
-                  const SizedBox(height: 22),
-                  _ChapterHeader(
-                    chapter: chapter,
-                    source: course.source,
-                    done: chapter.missions.where((m) => appState.progress.isMissionCompleted(m.key)).length,
-                  ),
-                  const SizedBox(height: 18),
-                  for (final (i, mission) in chapter.missions.indexed)
-                    _MissionRow(
-                      mission: mission,
-                      number: course.indexOfMission(mission.key) + 1,
-                      isFirst: i == 0,
-                      isLast: i == chapter.missions.length - 1,
-                      completed: appState.progress.isMissionCompleted(mission.key),
-                      isNext: next?.key == mission.key,
-                      unlocked: appState.isUnlocked(course, mission.key),
-                      lockedBy: course.indexOfMission(mission.key) > 0 ? course.missions[course.indexOfMission(mission.key) - 1] : null,
-                      source: course.source,
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(course.track.name(appState.uiLanguage), style: displayStyle(size: 22, color: colors.textPrimary)),
+                        Text(l10n.fromLanguage(course.source), style: TextStyle(fontSize: 13, color: colors.textMuted)),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
+            for (final chapter in course.chapters) ...[
+              const SizedBox(height: 16),
+              _ChapterHeader(chapter: chapter, source: course.source, done: chapter.missions.where((m) => appState.progress.isMissionCompleted(m.key)).length),
+              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, box) => Column(
+                  children: [
+                    for (final (i, mission) in chapter.missions.indexed)
+                      _PathNode(
+                        width: box.maxWidth,
+                        index: i,
+                        isFirst: i == 0,
+                        isLast: i == chapter.missions.length - 1,
+                        mission: mission,
+                        number: course.indexOfMission(mission.key) + 1,
+                        completed: appState.progress.isMissionCompleted(mission.key),
+                        isNext: next?.key == mission.key,
+                        unlocked: appState.isUnlocked(course, mission.key),
+                        lockedBy: course.indexOfMission(mission.key) > 0 ? course.missions[course.indexOfMission(mission.key) - 1] : null,
+                        source: course.source,
+                        previousDone: i > 0 && appState.progress.isMissionCompleted(chapter.missions[i - 1].key),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// A chapter: its name, how far the learner is in it, and — for a draft — that nobody has reviewed it yet.
+/// A chapter: a purple banner with its name and how far the learner is in it, and — for a draft — that nobody has
+/// reviewed it yet.
 class _ChapterHeader extends ConsumerWidget {
   const _ChapterHeader({required this.chapter, required this.source, required this.done});
 
@@ -92,56 +110,58 @@ class _ChapterHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
     final colors = appState.colors;
-    final accent = appState.accent;
     final l10n = context.l10n;
     final total = chapter.missions.length;
+    const onBrand = Colors.white;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.chapterLabel(chapter.chapterIndex),
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: accent.primaryText),
-        ),
-        const SizedBox(height: 2),
-        Text(chapter.titleIn(source) ?? '', style: displayStyle(size: 21, color: colors.textPrimary, bold: false)),
-        const SizedBox(height: 10),
-        ExcludeSemantics(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: SizedBox(
-              height: 6,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ColoredBox(color: colors.surfaceMuted),
-                  FractionallySizedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: total == 0 ? 0 : done / total,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: colors.success),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          decoration: BoxDecoration(
+            color: LangQuestColors.brandPrimary,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              const BoxShadow(color: LangQuestColors.brandPrimaryEdge, offset: Offset(0, 4)),
+              BoxShadow(color: colors.shadow, blurRadius: 18, offset: const Offset(0, 8)),
+            ],
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(l10n.chapterProgress(done, total), style: TextStyle(fontSize: 13, color: colors.textSecondary)),
-        if (!chapter.nativeReviewed) ...[
-          const SizedBox(height: 8),
-          Row(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Icon(LucideIcons.info, size: 14, color: colors.warning),
+              Text(l10n.chapterLabel(chapter.chapterIndex).toUpperCase(), style: eyebrowStyle(onBrand.withValues(alpha: 0.85))),
+              const SizedBox(height: 4),
+              Text(chapter.titleIn(source) ?? '', style: displayStyle(size: 22, color: onBrand)),
+              const SizedBox(height: 12),
+              ExcludeSemantics(
+                child: ProgressPill(value: total == 0 ? 0 : done / total, color: Colors.white, track: Colors.white.withValues(alpha: 0.25), height: 8),
               ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(l10n.draftChapterNotice, style: TextStyle(fontSize: 12.5, height: 1.35, color: colors.textMuted)),
+              const SizedBox(height: 8),
+              Text(
+                l10n.chapterProgress(done, total),
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: onBrand.withValues(alpha: 0.92)),
               ),
             ],
+          ),
+        ),
+        if (!chapter.nativeReviewed) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(14)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(LucideIcons.info, size: 16, color: colors.warning),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.draftChapterNotice, style: TextStyle(fontSize: 13, height: 1.35, color: colors.warning)),
+                ),
+              ],
+            ),
           ),
         ],
       ],
@@ -149,33 +169,44 @@ class _ChapterHeader extends ConsumerWidget {
   }
 }
 
-class _MissionRow extends ConsumerWidget {
-  final Mission mission;
-  final int number;
-  final bool isFirst;
-  final bool isLast;
-  final bool completed;
-  final bool isNext;
-  final bool unlocked;
-  final Mission? lockedBy;
-  final String source;
+/// Where the node of the [index]th mission of a chapter sits across the width (0–1): a gentle S-curve.
+double _nodeX(int index) => 0.5 + 0.22 * math.sin(index * math.pi / 2);
 
-  const _MissionRow({
-    required this.mission,
-    required this.number,
+const _nodeSize = 68.0;
+const _nodeTop = 18.0;
+
+class _PathNode extends ConsumerWidget {
+  const _PathNode({
+    required this.width,
+    required this.index,
     required this.isFirst,
     required this.isLast,
+    required this.mission,
+    required this.number,
     required this.completed,
     required this.isNext,
     required this.unlocked,
     required this.lockedBy,
     required this.source,
+    required this.previousDone,
   });
+
+  final double width;
+  final int index;
+  final bool isFirst;
+  final bool isLast;
+  final Mission mission;
+  final int number;
+  final bool completed;
+  final bool isNext;
+  final bool unlocked;
+  final Mission? lockedBy;
+  final String source;
+  final bool previousDone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final accent = appState.accent;
     final colors = appState.colors;
     final l10n = context.l10n;
     final plan = ref.watch(learnPlanProvider(mission.key));
@@ -185,8 +216,6 @@ class _MissionRow extends ConsumerWidget {
     final nextActivity = isNext ? (checkpoint?.stop ?? nextStop(stops, done)) : null;
     final title = mission.titleIn(source) ?? '';
     final sceneId = sceneIdForMission(mission);
-    // The lantern hangs level with the middle of a small card, and with the picture of the next mission's.
-    final lanternTop = isNext ? 34.0 : 18.0;
 
     void open() {
       if (unlocked) {
@@ -198,138 +227,62 @@ class _MissionRow extends ConsumerWidget {
       }
     }
 
-    // The lantern on the string: lit when done, glowing when it is the next, a dim outline while it waits.
-    final lantern = Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: completed ? colors.success : (isNext ? accent.primary : colors.background),
-        border: Border.all(
-          color: completed ? colors.success : (isNext ? accent.primaryText : colors.borderStrong.withValues(alpha: 0.5)),
-          width: isNext ? 2.5 : 1.5,
-        ),
-        boxShadow: isNext ? [BoxShadow(color: accent.primary.withValues(alpha: 0.6), blurRadius: 18, spreadRadius: 2)] : null,
-      ),
-      child: completed
-          ? Icon(LucideIcons.check, size: 20, color: colors.background)
-          : Text('$number', style: displayStyle(size: 17, color: isNext ? accent.onPrimary : colors.textMuted)),
-    );
+    final x = _nodeX(index) * width;
+    final prevX = isFirst ? x : (_nodeX(index) + _nodeX(index - 1)) / 2 * width;
+    final nextX = isLast ? x : (_nodeX(index) + _nodeX(index + 1)) / 2 * width;
+    // The picture of the place sits on the side with more room.
+    final thumbOnLeft = _nodeX(index) > 0.5 || (_nodeX(index) == 0.5 && index % 4 == 2);
+    const thumbW = 104.0;
+    const thumbH = 70.0;
+    final thumbLeft = thumbOnLeft ? math.max(0.0, x - _nodeSize / 2 - 22 - thumbW) : math.min(width - thumbW, x + _nodeSize / 2 + 22);
+    final labelWidth = math.min(176.0, width * 0.5);
 
-    final Widget card;
+    final node = _NodeDisc(completed: completed, isNext: isNext, unlocked: unlocked, number: number);
+    final Widget below;
     if (isNext) {
       final nextStopValue = nextActivity ?? PathStop.mission;
-      card = Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: accent.primary.withValues(alpha: 0.65), width: 1.5),
-          boxShadow: [BoxShadow(color: accent.primary.withValues(alpha: appState.isDark ? 0.28 : 0.16), blurRadius: 22, spreadRadius: 1)],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(21),
-          child: ColoredBox(
-            color: colors.elevated,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AnimatedSceneWidget(
-                  sceneId: sceneId,
-                  title: sceneTitle(l10n, sceneId),
-                  height: 108,
-                  radius: 0,
-                  showTimeToggle: false,
-                  child: plan == null || plan.characterName.isEmpty
-                      ? null
-                      : Positioned(right: 12, bottom: 8, child: CharacterBadge(name: plan.characterName, speaking: false, size: 42)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: displayStyle(size: 19, color: colors.textPrimary)),
-                      if (mission.sceneNoteIn(source) case final note?) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          note,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13.5, height: 1.35, color: colors.textSecondary),
-                        ),
-                      ],
-                      if (stops.isNotEmpty) ...[const SizedBox(height: 10), StopDots(stops: stops, done: done, next: nextActivity)],
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(color: accent.primary, borderRadius: BorderRadius.circular(20)),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(LucideIcons.play, size: 15, color: accent.onPrimary),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  checkpoint != null
-                                      ? l10n.resumeLesson
-                                      : (done.isEmpty
-                                            ? l10n.pathStartStop(stopLabel(l10n, nextStopValue))
-                                            : l10n.pathContinueStop(stopLabel(l10n, nextStopValue))),
-                                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: accent.onPrimary),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+      below = SurfaceCard(
+        lift: 2,
+        tint: colors.accent,
+        onTap: open,
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.missionLabel(number).toUpperCase(), style: eyebrowStyle(colors.accentText, size: 11.5)),
+            const SizedBox(height: 4),
+            Text(title, style: displayStyle(size: 19, color: colors.textPrimary)),
+            if (stops.isNotEmpty) ...[const SizedBox(height: 10), StopDots(stops: stops, done: done, next: nextActivity)],
+            const SizedBox(height: 14),
+            LearnPrimaryButton(
+              label: checkpoint != null
+                  ? l10n.resumeLesson
+                  : (done.isEmpty ? l10n.pathStartStop(stopLabel(l10n, nextStopValue)) : l10n.pathContinueStop(stopLabel(l10n, nextStopValue))),
+              icon: LucideIcons.play,
+              onPressed: open,
             ),
-          ),
+          ],
         ),
       );
     } else {
-      // A place already visited, or one still ahead: its picture, small, and its name.
-      final thumb = RepaintBoundary(
-        child: AnimatedSceneWidget(sceneId: sceneId, height: 60, width: 78, radius: 14, animate: false, showTitle: false, showTimeToggle: false),
-      );
-      card = Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: unlocked ? colors.surface : colors.surface.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: colors.border),
-        ),
-        child: Row(
+      below = SizedBox(
+        width: labelWidth,
+        child: Column(
           children: [
-            unlocked ? thumb : Opacity(opacity: 0.35, child: thumb),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w600, color: unlocked ? colors.textPrimary : colors.textSecondary),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    completed ? l10n.missionDone : (plan == null ? '' : l10n.phrasesCount(plan.phrases.length)),
-                    style: TextStyle(fontSize: 13, color: completed ? colors.success : colors.textMuted),
-                  ),
-                ],
-              ),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 14, height: 1.25, fontWeight: FontWeight.w700, color: unlocked ? colors.textPrimary : colors.textMuted),
             ),
-            const SizedBox(width: 6),
-            Icon(unlocked ? LucideIcons.chevronRight : LucideIcons.lock, size: 18, color: colors.textMuted),
-            const SizedBox(width: 4),
+            if (completed) ...[
+              const SizedBox(height: 2),
+              Text(
+                l10n.missionDone,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: colors.success),
+              ),
+            ],
           ],
         ),
       );
@@ -340,44 +293,182 @@ class _MissionRow extends ConsumerWidget {
       label:
           '${l10n.missionLabel(number)}. $title${unlocked ? '' : ', ${l10n.lockedSemantics}'}${stops.isEmpty ? '' : '. ${l10n.stopsDoneSemantics(done.where(stops.contains).length, stops.length)}'}',
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: open,
-        behavior: HitTestBehavior.opaque,
+      child: CustomPaint(
+        painter: _RoadPainter(
+          from: Offset(prevX, 0),
+          node: Offset(x, _nodeTop + _nodeSize / 2),
+          toX: nextX,
+          isFirst: isFirst,
+          isLast: isLast,
+          walkedIn: completed || isNext || previousDone,
+          walkedOut: completed,
+          walked: colors.successFill.withValues(alpha: 0.55),
+          ahead: colors.border,
+        ),
         child: Stack(
           children: [
-            // The string the lanterns hang on: lit as far as the learner has walked.
-            if (!isFirst)
-              PositionedDirectional(
-                start: 19,
-                top: 0,
-                height: lanternTop,
-                child: Container(width: 2, color: unlocked ? colors.success.withValues(alpha: 0.55) : colors.border),
-              ),
-            if (!isLast)
-              PositionedDirectional(
-                start: 19,
-                top: lanternTop + 40,
-                bottom: 0,
-                child: Container(width: 2, color: completed ? colors.success.withValues(alpha: 0.55) : colors.border),
-              ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(top: lanternTop),
-                  child: lantern,
+            // The place, small: alive for the next mission, still for the others (dimmed while locked).
+            Positioned(
+              left: thumbLeft,
+              top: _nodeTop + _nodeSize / 2 - thumbH / 2,
+              child: ExcludeSemantics(
+                child: Opacity(
+                  opacity: unlocked ? 1 : 0.45,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: colors.surface, width: 3),
+                      boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 10, offset: const Offset(0, 3))],
+                    ),
+                    child: RepaintBoundary(
+                      child: AnimatedSceneWidget(
+                        sceneId: sceneId,
+                        height: thumbH,
+                        width: thumbW,
+                        radius: 13,
+                        animate: false,
+                        showTitle: false,
+                        showTimeToggle: false,
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(padding: const EdgeInsets.only(bottom: 14), child: card),
-                ),
-              ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: _nodeTop, bottom: isNext ? 26 : 22),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(left: x - _nodeSize / 2),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(onTap: open, behavior: HitTestBehavior.opaque, child: node),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (isNext)
+                    below
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(left: (x - labelWidth / 2).clamp(0.0, math.max(0.0, width - labelWidth))),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(onTap: open, behavior: HitTestBehavior.opaque, child: below),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// A stop on the road: a pressable disc with depth.
+class _NodeDisc extends ConsumerWidget {
+  const _NodeDisc({required this.completed, required this.isNext, required this.unlocked, required this.number});
+
+  final bool completed;
+  final bool isNext;
+  final bool unlocked;
+  final int number;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final Color face = completed ? colors.successFill : (isNext ? colors.accent : colors.surfaceMuted);
+    final Color ink = completed || isNext ? Colors.white : colors.textMuted;
+    final disc = Container(
+      width: _nodeSize,
+      height: _nodeSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: face,
+        border: isNext ? Border.all(color: Colors.white, width: 3) : null,
+        boxShadow: [
+          BoxShadow(color: completed || isNext ? CourseAccent.edgeOf(face) : colors.border, offset: const Offset(0, 5)),
+          if (isNext) BoxShadow(color: colors.accent.withValues(alpha: 0.35), blurRadius: 0, spreadRadius: 8),
+        ],
+      ),
+      child: completed
+          ? const Icon(LucideIcons.check, size: 32, color: Colors.white)
+          : isNext
+          ? const Icon(LucideIcons.bookOpen, size: 28, color: Colors.white)
+          : unlocked
+          ? Text('$number', style: displayStyle(size: 22, color: ink))
+          : Icon(LucideIcons.lock, size: 24, color: ink),
+    );
+    if (!isNext) return disc;
+    // The next stop breathes, gently (not under reduced motion).
+    return disc.withMotion(
+      context,
+      (a) =>
+          a.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.05, duration: const Duration(milliseconds: 900), curve: Curves.easeInOut),
+    );
+  }
+}
+
+/// The road through one row: from where the previous row left it, down to this row's node, then on to where the next
+/// row picks it up. Green where the learner has walked, quiet grey ahead.
+class _RoadPainter extends CustomPainter {
+  _RoadPainter({
+    required this.from,
+    required this.node,
+    required this.toX,
+    required this.isFirst,
+    required this.isLast,
+    required this.walkedIn,
+    required this.walkedOut,
+    required this.walked,
+    required this.ahead,
+  });
+
+  final Offset from;
+  final Offset node;
+  final double toX;
+  final bool isFirst;
+  final bool isLast;
+  final bool walkedIn;
+  final bool walkedOut;
+  final Color walked;
+  final Color ahead;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Paint road(Color color) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    if (!isFirst) {
+      final path = Path()
+        ..moveTo(from.dx, from.dy)
+        ..cubicTo(from.dx, node.dy * 0.6, node.dx, node.dy * 0.4, node.dx, node.dy);
+      canvas.drawPath(path, road(walkedIn ? walked : ahead));
+    }
+    if (!isLast) {
+      final end = Offset(toX, size.height);
+      final mid = (size.height - node.dy);
+      final path = Path()
+        ..moveTo(node.dx, node.dy)
+        ..cubicTo(node.dx, node.dy + mid * 0.6, end.dx, size.height - mid * 0.4, end.dx, end.dy);
+      canvas.drawPath(path, road(walkedOut ? walked : ahead));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RoadPainter old) =>
+      old.from != from ||
+      old.node != node ||
+      old.toX != toX ||
+      old.walkedIn != walkedIn ||
+      old.walkedOut != walkedOut ||
+      old.walked != walked ||
+      old.ahead != ahead;
 }
 
 /// The stops of a mission, in order (learn · practise · play · mission): checked when done; the next one stands out.
@@ -395,36 +486,46 @@ class StopDots extends ConsumerWidget {
     final next = this.next ?? nextStop(stops, done);
     return ExcludeSemantics(
       child: Wrap(
-        spacing: 12,
-        runSpacing: 4,
+        spacing: 6,
+        runSpacing: 6,
         children: [
           for (final stop in stops)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (done.contains(stop))
-                  Icon(LucideIcons.circleCheck, size: 14, color: colors.success)
-                else
-                  Container(
-                    width: 9,
-                    height: 9,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: stop == next ? appState.accent.primary : Colors.transparent,
-                      border: Border.all(color: stop == next ? appState.accent.primary : colors.borderStrong, width: 1.5),
+            Container(
+              padding: const EdgeInsets.fromLTRB(7, 4, 10, 4),
+              decoration: BoxDecoration(
+                color: done.contains(stop) ? colors.successSoft : (stop == next ? colors.accentSoft : colors.surfaceMuted),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (done.contains(stop))
+                    Icon(LucideIcons.circleCheck, size: 14, color: colors.success)
+                  else
+                    Container(
+                      width: 9,
+                      height: 9,
+                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: stop == next ? colors.accent : Colors.transparent,
+                        border: Border.all(color: stop == next ? colors.accent : colors.borderStrong, width: 1.5),
+                      ),
+                    ),
+                  const SizedBox(width: 5),
+                  // Flexible: at the largest text sizes a chip may be as wide as the card, and its label wraps.
+                  Flexible(
+                    child: Text(
+                      stopLabel(l10n, stop),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: stop == next || done.contains(stop) ? FontWeight.w700 : FontWeight.w500,
+                        color: done.contains(stop) ? colors.success : (stop == next ? colors.accentText : colors.textMuted),
+                      ),
                     ),
                   ),
-                const SizedBox(width: 5),
-                Text(
-                  stopLabel(l10n, stop),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: stop == next ? FontWeight.w600 : FontWeight.w400,
-                    color: stop == next ? appState.accent.primaryText : (done.contains(stop) ? colors.textSecondary : colors.textMuted),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
         ],
       ),

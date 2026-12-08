@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/services/app_state.dart';
-import '../core/theme/glass.dart';
 import '../features/audio/audio_screens.dart';
 import '../features/call/call_record_screen.dart';
 import '../features/call/call_screen.dart';
@@ -129,9 +128,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// The tab shell: Home, Missions, Play, Progress; Speak when live calls back the course (signed in, the server's
-/// snapshot); Audio when the course's lessons can be heard here (a device voice for it, or the server's AI voice). A
-/// tab never opens onto a placeholder (CONVENTIONS §8): before anything is taught, Play leads to the first lesson.
+/// The tab shell (five tabs at most): Learn (Home and the pathway it opens), Speak when live calls back the course
+/// (signed in, the server's snapshot; signed out, it says how to unlock them), Listen when the course's lessons can be
+/// heard here, Play and Progress. A tab never opens onto a placeholder (CONVENTIONS §8): before anything is taught,
+/// Play leads to the first lesson.
 class AppScaffold extends ConsumerWidget {
   final Widget child;
 
@@ -142,6 +142,7 @@ class AppScaffold extends ConsumerWidget {
     for (var i = tabs.length - 1; i > 0; i--) {
       if (location.startsWith(tabs[i])) return i;
     }
+    // Home and the pathway (/missions) are both Learn.
     return 0;
   }
 
@@ -154,80 +155,95 @@ class AppScaffold extends ConsumerWidget {
     final audio = ref.watch(audioLessonsAvailableProvider);
     // Signed out on a course with calls, the tab says how to unlock them (a free account) rather than hiding them.
     final speak = ref.watch(liveCallCourseProvider) != null || ref.watch(callsNeedAccountProvider);
-    final tabs = ['/', '/missions', '/play', if (speak) '/talk', if (audio) '/audio', '/progress'];
+    final tabs = ['/', if (speak) '/talk', if (audio) '/audio', '/play', '/progress'];
     final selected = _selectedIndex(context, tabs);
     final items = [
-      (LucideIcons.home, l10n.tabHome),
-      (LucideIcons.target, l10n.tabMissions),
+      (LucideIcons.house, l10n.tabLearn),
+      if (speak) (LucideIcons.mic, l10n.tabSpeak),
+      if (audio) (LucideIcons.headphones, l10n.tabListen),
       (LucideIcons.gamepad2, l10n.tabPlay),
-      if (speak) (LucideIcons.messagesSquare, l10n.tabSpeak),
-      if (audio) (LucideIcons.headphones, l10n.tabAudio),
-      (LucideIcons.barChart2, l10n.tabProgress),
+      (LucideIcons.chartNoAxesColumn, l10n.tabProgress),
     ];
 
+    // A real bottom bar, not one floating over the page: content never hides behind it, at any text size.
     return Scaffold(
       backgroundColor: colors.background,
-      body: Stack(
-        children: [
-          Positioned.fill(child: child),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: GlassContainer(
-              level: GlassLevel.level3,
-              radius: 0,
-              padding: EdgeInsets.zero,
-              border: Border(top: BorderSide(color: colors.border, width: 1)),
-              child: SafeArea(
-                top: false,
-                child: SizedBox(
-                  height: 64,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        Expanded(
-                          child: Semantics(
-                            button: true,
-                            selected: i == selected,
-                            label: items[i].$2,
-                            excludeSemantics: true,
-                            child: InkWell(
-                              onTap: () => context.go(tabs[i]),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(items[i].$1, size: 21, color: i == selected ? accent.primaryText : colors.textMuted),
-                                  const SizedBox(height: 4),
-                                  // Up to six tabs: a long label shrinks to fit rather than overflowing.
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                                      child: Text(
-                                        items[i].$2,
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
-                                          color: i == selected ? accent.primaryText : colors.textMuted,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+      body: child,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.border)),
+          boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 16, offset: const Offset(0, -2))],
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 70,
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _TabItem(
+                      icon: items[i].$1,
+                      label: items[i].$2,
+                      selected: i == selected,
+                      ink: i == selected ? accent.primaryText : colors.textMuted,
+                      pill: accent.primarySoft,
+                      onTap: () => context.go(tabs[i]),
+                    ),
                   ),
-                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabItem extends StatelessWidget {
+  const _TabItem({required this.icon, required this.label, required this.selected, required this.ink, required this.pill, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color ink;
+  final Color pill;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            width: 56,
+            height: 32,
+            decoration: BoxDecoration(color: selected ? pill : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+            child: Icon(icon, size: 22, color: ink),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: ink),
               ),
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }

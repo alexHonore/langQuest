@@ -161,7 +161,7 @@ class AudioLibraryScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         children: [
           Semantics(
             header: true,

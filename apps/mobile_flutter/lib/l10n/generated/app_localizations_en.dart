@@ -19,6 +19,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMissions => 'Missions';
 
   @override
+  String get tabLearn => 'Learn';
+
+  @override
+  String get tabListen => 'Listen';
+
+  @override
+  String get homePathwayTitle => 'Your pathway';
+
+  @override
+  String homeStepsProgress(int done, int total) {
+    return '$done of $total steps';
+  }
+
+  @override
+  String pathwayChapterMissions(int done, int total) {
+    return '$done of $total missions completed';
+  }
+
+  @override
   String get tabProgress => 'Progress';
 
   @override
