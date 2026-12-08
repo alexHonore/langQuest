@@ -136,6 +136,7 @@ class OptionTile extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Semantics(
+        container: true,
         button: true,
         enabled: onTap != null,
         label: switch (state) {
@@ -273,6 +274,7 @@ class WordTile extends ConsumerWidget {
       null => placed ? (accent.primarySoft, accent.primary.withValues(alpha: 0.55)) : (colors.surface, colors.border),
     };
     return Semantics(
+      container: true,
       button: true,
       label: semantics,
       excludeSemantics: true,

@@ -213,6 +213,7 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     selected: selected,
     label: label,

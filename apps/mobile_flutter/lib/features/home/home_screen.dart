@@ -107,6 +107,7 @@ class _TopBar extends ConsumerWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Semantics(
+              container: true,
               button: true,
               label: '${l10n.switchCourse}: $name, ${l10n.fromLanguage(course.source)}',
               excludeSemantics: true,
@@ -160,6 +161,7 @@ class _TopBar extends ConsumerWidget {
         const SizedBox(width: 10),
         if (streak > 0) ...[
           Semantics(
+            container: true,
             label: l10n.streakDays(streak),
             excludeSemantics: true,
             child: Container(

@@ -289,6 +289,7 @@ class _PathNode extends ConsumerWidget {
     }
 
     return Semantics(
+      container: true,
       button: true,
       label:
           '${l10n.missionLabel(number)}. $title${unlocked ? '' : ', ${l10n.lockedSemantics}'}${stops.isEmpty ? '' : '. ${l10n.stopsDoneSemantics(done.where(stops.contains).length, stops.length)}'}',

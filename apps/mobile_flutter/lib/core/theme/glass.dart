@@ -238,6 +238,7 @@ class _TactileButtonState extends State<TactileButton> {
       ),
     );
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: widget.label,
@@ -383,6 +384,7 @@ class ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = _colorsOf(context);
     return Semantics(
+      container: true,
       button: onTap != null,
       label: subtitle == null ? title : '$title. $subtitle',
       excludeSemantics: true,

@@ -92,6 +92,8 @@ void main() {
     await settle(t);
     expect(find.text('from French'), findsOneWidget);
     expect(find.text('Start: Learn'), findsOneWidget);
+    // Screen readers (and the web build's semantics) find the hero's button as a button of its own, not merged into the card.
+    expect(find.bySemanticsLabel('Start: Learn'), findsOneWidget);
     // Only tabs backed by something real: no Listen, no Speak.
     expect(find.bySemanticsLabel('Learn'), findsOneWidget);
     expect(find.bySemanticsLabel('Play'), findsOneWidget);
