@@ -251,21 +251,21 @@ class _NextMissionCard extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 14),
+                StopDots(stops: stops, done: done, next: nextStopValue),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: StopDots(stops: stops, done: done, next: nextStopValue),
+                      child: ExcludeSemantics(
+                        child: ProgressPill(value: stops.isEmpty ? 0 : doneCount / stops.length, color: colors.successFill, height: 8),
+                      ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Text(
                       l10n.homeStepsProgress(doneCount, stops.length),
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: doneCount > 0 ? colors.success : colors.textMuted),
                     ),
                   ],
-                ),
-                const SizedBox(height: 8),
-                ExcludeSemantics(
-                  child: ProgressPill(value: stops.isEmpty ? 0 : doneCount / stops.length, color: colors.successFill, height: 8),
                 ),
                 const SizedBox(height: 18),
                 LearnPrimaryButton(

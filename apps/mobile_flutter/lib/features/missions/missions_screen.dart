@@ -486,12 +486,12 @@ class StopDots extends ConsumerWidget {
     final next = this.next ?? nextStop(stops, done);
     return ExcludeSemantics(
       child: Wrap(
-        spacing: 6,
+        spacing: 5,
         runSpacing: 6,
         children: [
           for (final stop in stops)
             Container(
-              padding: const EdgeInsets.fromLTRB(7, 4, 10, 4),
+              padding: const EdgeInsets.fromLTRB(6, 4, 9, 4),
               decoration: BoxDecoration(
                 color: done.contains(stop) ? colors.successSoft : (stop == next ? colors.accentSoft : colors.surfaceMuted),
                 borderRadius: BorderRadius.circular(999),
@@ -505,20 +505,20 @@ class StopDots extends ConsumerWidget {
                     Container(
                       width: 9,
                       height: 9,
-                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: stop == next ? colors.accent : Colors.transparent,
                         border: Border.all(color: stop == next ? colors.accent : colors.borderStrong, width: 1.5),
                       ),
                     ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 4),
                   // Flexible: at the largest text sizes a chip may be as wide as the card, and its label wraps.
                   Flexible(
                     child: Text(
                       stopLabel(l10n, stop),
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: stop == next || done.contains(stop) ? FontWeight.w700 : FontWeight.w500,
                         color: done.contains(stop) ? colors.success : (stop == next ? colors.accentText : colors.textMuted),
                       ),

@@ -12,6 +12,7 @@ import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/services/speaking_stats.dart';
 import '../../core/theme/glass.dart';
+import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../audio/audio_screens.dart';
 import '../learn/learn_content.dart';
@@ -54,55 +55,38 @@ class ProgressScreen extends ConsumerWidget {
       backgroundColor: colors.background,
       body: Stack(
         children: [
-          Positioned(
-            top: 60,
-            left: -40,
-            child: IgnorePointer(
-              child: Container(
-                width: 260,
-                height: 260,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: accent.primary.withValues(alpha: appState.isDark ? 0.12 : 0.07),
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             bottom: false,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
-                Text(
-                  course.track.name(appState.uiLanguage).toUpperCase(),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: accent.primaryText),
-                ),
+                Text(course.track.name(appState.uiLanguage).toUpperCase(), style: eyebrowStyle(accent.primaryText)),
                 const SizedBox(height: 6),
                 Semantics(
                   header: true,
-                  child: Text(
-                    l10n.progressTitle,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                  ),
+                  child: Text(l10n.progressTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                 ),
                 if (!hasActivity) ...[const SizedBox(height: 8), Text(l10n.progressEmpty, style: TextStyle(fontSize: 14, color: colors.textSecondary))],
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StatTile(icon: LucideIcons.sparkles, iconColor: colors.amber, label: l10n.xpLabel, value: '${appState.learner.xpTotal}'),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _StatTile(
-                        icon: LucideIcons.flame,
-                        iconColor: colors.amber,
-                        label: l10n.streakTitle,
-                        value: '$streak',
-                        caption: streak > 0 ? l10n.streakDays(streak) : l10n.streakPaused,
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _StatTile(icon: LucideIcons.sparkles, iconColor: colors.accentText, label: l10n.xpLabel, value: '${appState.learner.xpTotal}'),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatTile(
+                          icon: LucideIcons.flame,
+                          iconColor: colors.amber,
+                          label: l10n.streakTitle,
+                          value: '$streak',
+                          caption: streak > 0 ? l10n.streakDays(streak) : l10n.streakPaused,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(l10n.xpNote, style: TextStyle(fontSize: 12, color: colors.textMuted)),
@@ -473,28 +457,21 @@ class _StatTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ref.watch(appStateProvider.select((s) => s.colors));
-    return GlassContainer(
-      level: GlassLevel.level2,
-      radius: 20,
+    return SurfaceCard(
+      lift: 1,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: iconColor),
-              const SizedBox(width: 6),
-              Text(
-                label.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textMuted),
-              ),
+              IconBadge(icon: icon, color: iconColor, size: 32),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label.toUpperCase(), style: eyebrowStyle(colors.textMuted, size: 11))),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: colors.textPrimary),
-          ),
+          const SizedBox(height: 10),
+          Text(value, style: displayStyle(size: 30, color: colors.textPrimary)),
           if (caption != null) Text(caption!, maxLines: 2, style: TextStyle(fontSize: 12, color: colors.textSecondary)),
         ],
       ),

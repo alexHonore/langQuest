@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 /// (4.5:1) on `surface`, `elevated` and `background`; the `*Fill` tokens are for graphics (progress, nodes, borders)
 /// and reach 3:1. Course hues are not part of this: they tint artwork only ([CourseAccent.lantern]).
 class LangQuestColors {
+  /// The palette of where [context] sits: the app's look, or the dark one inside a call (which overrides the theme).
+  static LangQuestColors of(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? dark : light;
+
   final Color background;
   final Color surface;
   final Color elevated;

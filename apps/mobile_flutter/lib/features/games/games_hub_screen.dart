@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/services/app_state.dart';
-import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_logic.dart';
@@ -63,11 +62,6 @@ class GamesHubScreen extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned(
-          top: -160,
-          left: -140,
-          child: LanternBloom(color: colors.amber.withValues(alpha: appState.isDark ? 0.22 : 0.12), size: 420),
-        ),
         SafeArea(
           bottom: false,
           child: games.isEmpty

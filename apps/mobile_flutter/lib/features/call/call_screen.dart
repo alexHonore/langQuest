@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show Bidi;
@@ -21,6 +22,8 @@ import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speaking_stats.dart';
+import '../../core/theme/accents.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
@@ -474,31 +477,39 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final topic = _topic();
     final course = ref.watch(liveCallCourseProvider);
     if (topic == null) return const MissionUnavailable();
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     final session = _session;
     final phase = session?.phase ?? CallPhase.idle;
 
+    final callAccent = ref.watch(appStateProvider.select((s) => s.callAccent));
+    // The whole call, from the intro to the summary, is dark and immersive (the scene turns to evening with it).
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _session?.abandon();
       },
-      child: Scaffold(
-        backgroundColor: colors.background,
-        body: SafeArea(
-          child: switch (phase) {
-            CallPhase.idle => _IntroView(topic: topic, course: course, onCall: course == null ? null : () => _call(topic, course)),
-            CallPhase.connecting => _RingingView(topic: topic),
-            CallPhase.failed => _FailedView(failure: session!.failure, onRetry: course == null ? null : () => _call(topic, course)),
-            CallPhase.ending => const _EndingView(),
-            CallPhase.ended => _SummaryView(
-              session: session!,
-              elapsed: _elapsed,
-              voice: session.voice,
-              onAgain: course == null ? null : () => _call(topic, course),
-              onBack: () => context.popOrHome(),
+      child: Theme(
+        data: buildAppTheme(colors, callAccent, isDark: true),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: colors.background,
+            body: SafeArea(
+              child: switch (phase) {
+                CallPhase.idle => _IntroView(topic: topic, course: course, onCall: course == null ? null : () => _call(topic, course)),
+                CallPhase.connecting => _RingingView(topic: topic),
+                CallPhase.failed => _FailedView(failure: session!.failure, onRetry: course == null ? null : () => _call(topic, course)),
+                CallPhase.ending => const _EndingView(),
+                CallPhase.ended => _SummaryView(
+                  session: session!,
+                  elapsed: _elapsed,
+                  voice: session.voice,
+                  onAgain: course == null ? null : () => _call(topic, course),
+                  onBack: () => context.popOrHome(),
+                ),
+                CallPhase.active => _activeView(topic, session!),
+              },
             ),
-            CallPhase.active => _activeView(topic, session!),
-          },
+          ),
         ),
       ),
     );
@@ -506,8 +517,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
 
   Widget _activeView(CallTopic topic, CallSession session) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final character = session.character!;
     final name = character.name;
@@ -661,7 +672,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
 
   /// The mission's phrases over the call, to peek at (text and meaning only: nothing plays over the call's audio).
   void _showPhrases(MissionLearnPlan plan) {
-    final colors = ref.read(appStateProvider).colors;
+    final colors = ref.read(appStateProvider).callColors;
     final l10n = context.l10n;
     showModalBottomSheet<void>(
       context: context,
@@ -691,8 +702,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
 
   Widget _controls(CallSession session) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final busy = session.thinking;
     final canSpeak = session.voice && _canRecord;
@@ -836,8 +847,8 @@ class _IntroView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final keeps = ref.watch(accountProvider).lastReport?.keepsRecordings ?? false;
     final voice = course != null && course!.voiceConversation && ref.watch(takeRecorderFactoryProvider) != null && ref.watch(clipPlayerFactoryProvider) != null;
@@ -954,7 +965,7 @@ class CallPhrases extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -991,8 +1002,8 @@ class _RingingView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     Widget ring(int i) =>
         Container(
@@ -1051,7 +1062,7 @@ class _FailedView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     final l10n = context.l10n;
     final message = switch (failure) {
       CallFailure.unavailable => l10n.callFailedUnavailable,
@@ -1087,7 +1098,7 @@ class _EndingView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -1124,8 +1135,8 @@ class _SummaryView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final summary = session.summary;
     final met = summary?.objectivesMet.toSet() ?? const <String>{};
@@ -1331,7 +1342,7 @@ class _GoalsStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     final l10n = context.l10n;
     // Goals the server cannot word in the learner's language (no localized description): their progress only, as
     // dots, never invented text.
@@ -1462,8 +1473,8 @@ class _CharacterBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final latin = appState.learner.latinOnly && line.transliteration?.isNotEmpty == true;
     final display = latin ? line.transliteration! : line.text!;
@@ -1594,7 +1605,7 @@ class _LearnerBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final accent = appState.accent;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final bubble = Container(
       margin: const EdgeInsets.only(bottom: 8, left: 48),
@@ -1647,8 +1658,8 @@ class _MicButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = appState.callColors;
+    final accent = appState.callAccent;
     final l10n = context.l10n;
     final color = recording ? colors.error : accent.primary;
     return Semantics(
@@ -1663,17 +1674,18 @@ class _MicButton extends ConsumerWidget {
           builder: (context, l, child) {
             final swell = recording && !context.reduceMotion ? l : 0.0;
             return SizedBox(
-              width: 120,
-              height: 76,
+              width: 132,
+              height: 96,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  // The orb's halo swells with the learner's voice.
                   Container(
-                    width: 64 + 26 * swell,
-                    height: 64 + 26 * swell,
+                    width: 80 + 30 * swell,
+                    height: 80 + 30 * swell,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: color.withValues(alpha: 0.18 + 0.2 * swell),
+                      color: color.withValues(alpha: 0.16 + 0.22 * swell),
                     ),
                   ),
                   child!,
@@ -1681,14 +1693,24 @@ class _MicButton extends ConsumerWidget {
               ),
             );
           },
+          // The purple mic orb: a lit sphere, coral while recording.
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 64,
-            height: 64,
+            width: 76,
+            height: 76,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: enabled ? color : colors.border,
-              boxShadow: enabled ? [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 14, spreadRadius: 1)] : null,
+              color: enabled ? null : colors.border,
+              gradient: enabled
+                  ? RadialGradient(
+                      center: const Alignment(-0.3, -0.4),
+                      radius: 0.95,
+                      colors: [Color.lerp(color, Colors.white, 0.28)!, color, CourseAccent.edgeOf(color)],
+                      stops: const [0, 0.55, 1],
+                    )
+                  : null,
+              border: Border.all(color: Colors.white.withValues(alpha: enabled ? 0.22 : 0.08), width: 1.5),
+              boxShadow: enabled ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 24, spreadRadius: 2)] : null,
             ),
             child: recording
                 ? Column(
@@ -1701,7 +1723,7 @@ class _MicButton extends ConsumerWidget {
                       ),
                     ],
                   )
-                : Icon(LucideIcons.mic, color: enabled ? accent.onPrimary : colors.textMuted, size: 28),
+                : Icon(LucideIcons.mic, color: enabled ? accent.onPrimary : colors.textMuted, size: 32),
           ),
         ),
       ),
@@ -1748,7 +1770,7 @@ class _Reaction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
+    final colors = appState.callColors;
     final icon = switch (expression) {
       'greeting' => LucideIcons.hand,
       'friendly_success' => LucideIcons.sparkles,
@@ -1767,7 +1789,7 @@ class _Reaction extends ConsumerWidget {
                   shape: BoxShape.circle,
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8)],
                 ),
-                child: Icon(icon, size: 20, color: appState.accent.primaryText),
+                child: Icon(icon, size: 20, color: appState.callAccent.primaryText),
               )
               .animate()
               .fadeIn(duration: 200.ms)

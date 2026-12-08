@@ -419,3 +419,41 @@ class ActionRow extends StatelessWidget {
     );
   }
 }
+
+/// A course's emblem: its first letter in its own script, white on the course's artwork colours (the one place course
+/// hues meet the interface). The fills darken until the glyph (large, bold) reaches 3:1.
+class CourseGlyph extends StatelessWidget {
+  const CourseGlyph({super.key, required this.accent, required this.glyph, this.size = 40, this.fontFallback});
+
+  final CourseAccent accent;
+  final String glyph;
+  final double size;
+  final List<String>? fontFallback;
+
+  static Color _forWhite(Color fill) {
+    var hsl = HSLColor.fromColor(fill);
+    while (CourseAccent.contrast(Colors.white, hsl.toColor()) < 3.0 && hsl.lightness > 0.05) {
+      hsl = hsl.withLightness(hsl.lightness - 0.03);
+    }
+    return hsl.toColor();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.3),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_forWhite(accent.lantern[0]), _forWhite(accent.lantern[1])]),
+      ),
+      child: ExcludeSemantics(
+        child: Text(
+          glyph,
+          style: TextStyle(fontSize: size * 0.48, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1, fontFamilyFallback: fontFallback),
+        ),
+      ),
+    );
+  }
+}

@@ -58,7 +58,6 @@ class DisplaySettings extends ConsumerWidget {
         title: Text(label, style: title),
         subtitle: Text(body, style: note),
         value: value,
-        activeThumbColor: accent.primary,
         onChanged: onChanged,
       ),
     );

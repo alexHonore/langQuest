@@ -105,7 +105,7 @@ class TargetText extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final align = textAlign == TextAlign.center ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final reading = expression.reading;
     final romanization = expression.romanization;
@@ -197,7 +197,7 @@ class LearnTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final value = fraction ?? (total == 0 ? 0.0 : (step / total));
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 4, 16, 6),
@@ -303,7 +303,7 @@ class ReadAloudButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(narrationAvailableProvider).asData?.value != true) return const SizedBox.shrink();
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     return IconButton(
       icon: Icon(LucideIcons.audioLines, size: 18, color: colors.textSecondary),
       tooltip: context.l10n.readAloud,
@@ -340,7 +340,7 @@ class AudioChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
+    final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
     final ink = foreground ?? accent.primaryText;
     // Its own node: next to a phrase's meaning, the chip would otherwise merge with that text into one button.
     return Semantics(
@@ -389,8 +389,8 @@ class CharacterBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
+    final colors = LangQuestColors.of(context);
     final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
     return Semantics(
       label: speaking ? context.l10n.speakingSemantics(name) : name,
@@ -475,8 +475,8 @@ class LineBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = LangQuestColors.of(context);
+    final accent = appState.accentFor(dark: Theme.of(context).brightness == Brightness.dark);
     const corner = Radius.circular(20);
     const tail = Radius.circular(6);
     final bubble = Container(
@@ -554,7 +554,7 @@ class MissionUnavailable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
