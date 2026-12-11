@@ -2361,4 +2361,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get briefingEnter => 'Entrer dans la scène';
+
+  @override
+  String get homeComingUp => 'La suite de l’histoire';
+
+  @override
+  String homeWithCharacter(String name) {
+    return 'avec $name';
+  }
 }

@@ -3997,6 +3997,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter the scene'**
   String get briefingEnter;
+
+  /// Home: the heading over the story’s next missions, after the one to do now.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get homeComingUp;
+
+  /// Home: who the learner meets in a coming mission.
+  ///
+  /// In en, this message translates to:
+  /// **'with {name}'**
+  String homeWithCharacter(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

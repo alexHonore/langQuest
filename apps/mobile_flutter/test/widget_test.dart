@@ -16,6 +16,7 @@ import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/learn_logic.dart';
+import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/learn/practice_session.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
@@ -320,6 +321,25 @@ void main() {
       expect(find.text('How should it be written?'), findsNothing, reason: course);
       expect(find.text('Start: Learn'), findsOneWidget, reason: course);
     }
+  });
+
+  testWidgets('Home tells what comes next: the next two missions, with who the learner meets there', (t) async {
+    usePhone(t);
+    await t.pumpWidget(await testApp());
+    await settle(t);
+    containerOf(t).read(appStateProvider.notifier).enroll('spanish-spain', 'en');
+    await settle(t);
+    final course = containerOf(t).read(appStateProvider).activeCourse!;
+    final first = course.missions.first;
+    // The next mission's character waits in its place.
+    expect(find.byWidgetPredicate((w) => w is CharacterBadge && w.name == testBundle.characterOf(first)!.name), findsWidgets);
+    await t.scrollUntilVisible(find.text('Coming up'), 200, scrollable: find.byType(Scrollable).first);
+    await t.pump();
+    for (final mission in course.missions.skip(1).take(2)) {
+      expect(find.text(mission.titleIn('en')!), findsOneWidget);
+      if (testBundle.characterOf(mission) case final who?) expect(find.text('with ${who.name}'), findsWidgets);
+    }
+    expect(find.text(course.missions[3].titleIn('en')!), findsNothing, reason: 'two at most');
   });
 
   testWidgets('a locked mission says what to finish first', (t) async {

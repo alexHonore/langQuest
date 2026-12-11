@@ -2317,4 +2317,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get briefingEnter => 'Enter the scene';
+
+  @override
+  String get homeComingUp => 'Coming up';
+
+  @override
+  String homeWithCharacter(String name) {
+    return 'with $name';
+  }
 }

@@ -4,13 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../core/content/content_bundle.dart' show Course;
+import '../../core/content/content_bundle.dart' show Course, contentBundleProvider;
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_look.dart';
 import '../course_switcher/course_switcher_sheet.dart';
 import '../games/game_pool.dart';
 import '../learn/learn_logic.dart';
@@ -75,6 +76,8 @@ class HomeScreen extends ConsumerWidget {
                 onTap: () => context.go('/play'),
               ),
             ],
+            // What the story holds next, under the day's things to do.
+            if (next != null) _ComingUp(course: course, after: next),
           ],
         ),
       ),
@@ -218,10 +221,22 @@ class _NextMissionCard extends ConsumerWidget {
             height: 164,
             radius: 0,
             showTimeToggle: false,
-            child: Positioned(
-              right: 12,
-              bottom: 2,
-              child: MeloWidget(state: MeloState.welcome, courseTrackId: appState.activeTrackId, size: 70),
+            child: Stack(
+              children: [
+                // Who the learner meets in this mission, waiting in the place; Melo beside.
+                if (plan.characterName.isNotEmpty)
+                  Positioned(
+                    right: 18,
+                    bottom: 8,
+                    child: CharacterBadge(name: plan.characterName, speaking: false, size: 72, look: plan.characterLook),
+                  ),
+                Positioned(
+                  left: plan.characterName.isNotEmpty ? 12 : null,
+                  right: plan.characterName.isNotEmpty ? null : 12,
+                  bottom: 2,
+                  child: MeloWidget(state: MeloState.welcome, courseTrackId: appState.activeTrackId, size: plan.characterName.isNotEmpty ? 56 : 70),
+                ),
+              ],
             ),
           ),
           Padding(
@@ -345,4 +360,64 @@ class _ReviewRow extends ConsumerWidget {
 /// Opens the course switcher sheet (Home's course chip).
 void showCourseSwitcher(BuildContext context) {
   showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_) => const CourseSwitcherSheet());
+}
+
+/// The story's next missions after the one to do now, each with who the learner will meet there: a reason to come
+/// back. A preview only (they open in turn, from the pathway).
+class _ComingUp extends ConsumerWidget {
+  final Course course;
+  final Mission after;
+  const _ComingUp({required this.course, required this.after});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final l10n = context.l10n;
+    final bundle = ref.watch(contentBundleProvider);
+    final index = course.indexOfMission(after.key);
+    if (index < 0) return const SizedBox.shrink();
+    final upcoming = course.missions.skip(index + 1).take(2).toList();
+    if (upcoming.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text(l10n.homeComingUp, style: displayStyle(size: 16, color: colors.textPrimary, bold: false))),
+          const SizedBox(height: 10),
+          for (final (i, mission) in upcoming.indexed)
+            Builder(
+              builder: (context) {
+                final who = bundle.characterOf(mission);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      if (who != null)
+                        CharacterBadge(name: who.name, speaking: false, size: 44, look: lookOf(who, trackId: course.track.id), showName: false, idle: false)
+                      else
+                        SizedBox.square(dimension: 44, child: Icon(LucideIcons.mapPin, color: colors.textMuted)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.missionLabel(index + 2 + i).toUpperCase(), style: eyebrowStyle(colors.textMuted)),
+                            Text(
+                              mission.titleIn(course.source) ?? '',
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.textPrimary),
+                            ),
+                            if (who != null) Text(l10n.homeWithCharacter(who.name), style: TextStyle(fontSize: 13, color: colors.textSecondary)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
 }

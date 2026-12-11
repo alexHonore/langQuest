@@ -652,5 +652,7 @@
   "testerLockBody": "Le code d'accès sera de nouveau demandé. Un nouveau compte de test commencera alors ; ce que vous avez appris reste sur cet appareil.",
   "briefingMeet": "Qui vous allez rencontrer",
   "briefingYouWillSay": "Ce que vous saurez dire",
-  "briefingEnter": "Entrer dans la scène"
+  "briefingEnter": "Entrer dans la scène",
+  "homeComingUp": "La suite de l’histoire",
+  "homeWithCharacter": "avec {name}"
 }

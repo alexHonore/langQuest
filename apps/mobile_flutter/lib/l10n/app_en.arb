@@ -1524,5 +1524,18 @@
   "briefingEnter": "Enter the scene",
   "@briefingEnter": {
     "description": "Before an episode: the button that starts its first line."
+  },
+  "homeComingUp": "Coming up",
+  "@homeComingUp": {
+    "description": "Home: the heading over the story’s next missions, after the one to do now."
+  },
+  "homeWithCharacter": "with {name}",
+  "@homeWithCharacter": {
+    "description": "Home: who the learner meets in a coming mission.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
