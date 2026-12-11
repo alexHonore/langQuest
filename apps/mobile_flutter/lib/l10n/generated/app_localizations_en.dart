@@ -2091,4 +2091,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesInMissions => 'Each mission also has a round of its own, at its Play step.';
+
+  @override
+  String get passcodeTitle => 'LangQuest is in testing';
+
+  @override
+  String get passcodeBody =>
+      'Enter the passcode you were given to open the app. Each device gets its own test account, so live calls and checked speaking work straight away.';
+
+  @override
+  String get passcodeField => 'Passcode';
+
+  @override
+  String get passcodeShow => 'Show passcode';
+
+  @override
+  String get passcodeHide => 'Hide passcode';
+
+  @override
+  String get passcodeOpen => 'Open LangQuest';
+
+  @override
+  String passcodeWrong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tries left', one: '1 try left');
+    return 'That isn\'t the passcode. $_temp0 before a pause of 8 hours.';
+  }
+
+  @override
+  String passcodeLocked(String time) {
+    return 'Too many wrong tries from this connection. You can try again after $time.';
+  }
+
+  @override
+  String get passcodeUnreachable => 'LangQuest couldn\'t be reached. Check your connection and try again.';
+
+  @override
+  String get passcodeClosed => 'Testing is closed for now.';
+
+  @override
+  String get passcodeEmpty => 'Enter the passcode first.';
+
+  @override
+  String get testerAccessTitle => 'Test access on this device';
+
+  @override
+  String get testerAccessBody => 'This device has its own test account, opened with the passcode. Your progress is saved to it.';
+
+  @override
+  String get testerLock => 'Lock the app on this device';
+
+  @override
+  String get testerLockBody => 'The passcode will be needed again. A new test account starts then; what you learned stays on this device.';
 }

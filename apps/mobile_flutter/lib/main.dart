@@ -22,6 +22,7 @@ import 'core/services/app_state.dart';
 import 'core/services/learner_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/account/email_link_prompt.dart';
+import 'features/account/passcode_gate.dart';
 import 'l10n/l10n.dart';
 import 'navigation/app_router.dart';
 
@@ -126,7 +127,9 @@ class LangQuestApp extends ConsumerWidget {
           child: PhoneFrame(
             backdrop: Color.alphaBlend(Colors.black.withValues(alpha: appState.isDark ? 0.5 : 0.07), colors.background),
             outline: colors.border,
-            child: ActiveCourseGate(child: EmailLinkPrompt(child: child ?? const SizedBox.shrink())),
+            child: PasscodeGate(
+              child: ActiveCourseGate(child: EmailLinkPrompt(child: child ?? const SizedBox.shrink())),
+            ),
           ),
         ),
       ),

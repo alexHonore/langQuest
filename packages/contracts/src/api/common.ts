@@ -182,6 +182,8 @@ const route = <const P extends string>(method: HttpMethod, path: P, auth: RouteD
 export const ROUTES = {
   // §6.1 learner account & catalog
   authSessionRefresh: route('POST', '/v1/auth/session/refresh', 'learner'),
+  /** Temporary tester access: a shared passcode opens the app and creates a tester account (see `TesterUnlockRequestSchema`). */
+  testerUnlock: route('POST', '/v1/tester/unlock', 'public'),
   me: route('GET', '/v1/me', 'learner'),
   meSettingsPatch: route('PATCH', '/v1/me/settings', 'learner'),
   /** §0.2 / §11 / A28: learner-initiated data export (JSON bundle of profile, enrollments, progress, summaries). */

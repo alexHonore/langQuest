@@ -76,6 +76,19 @@ python3 -m venv /tmp/fonts-venv && /tmp/fonts-venv/bin/pip install fonttools==4.
 /tmp/fonts-venv/bin/python tool/subset_fonts.py     # from apps/mobile_flutter
 ```
 
+## Tester passcode (while LangQuest is in testing)
+
+A build with a backend opens on a passcode instead of a sign-in (`lib/features/account/passcode_gate.dart`): nothing of
+the app is built until the device is signed in. The passcode is checked by the API (`POST /v1/tester/unlock`, Worker
+secret `TESTER_PASSCODE`, never in this public repository). A right one creates a confirmed tester account for that
+device (`tester-<uuid>@testers.langquest.app`, `app_metadata.tester`, its password never leaves the Worker) and the app
+signs in with the session it answers, so live calls, checked speaking and sync work at once. Three wrong ones from one
+connection (hashed IP, table `tester_passcode_failures`) lock it for eight hours from the third; the screen says how many
+tries are left, then until when. Settings › Account shows **Test access on this device** and **Lock the app on this
+device** (signs out: the passcode is asked again and a new tester account starts; progress stays on the device). A device
+already signed in to a real account opens as before. A build without a backend (offline, CI's web image) has no passcode
+to check and opens as it always did. The email sign-in and sign-up below stay in the code for when they come back.
+
 ## Account (optional): sign-in and sync
 
 Without a backend the app is offline: progress lives on the device and nothing about accounts is shown. With one

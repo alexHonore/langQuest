@@ -119,7 +119,11 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             child: Semantics(
               header: true,
               child: Text(
-                user == null ? l10n.accountTitle : l10n.accountSignedInAs(user.email),
+                user == null
+                    ? l10n.accountTitle
+                    : user.isTester
+                    ? l10n.testerAccessTitle
+                    : l10n.accountSignedInAs(user.email),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.textPrimary),
               ),
             ),
@@ -194,7 +198,8 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
         }, style: body),
         if (notSaved.isNotEmpty) ...[const SizedBox(height: 6), Text(l10n.accountNotSaved(notSaved.join(', ')), style: body)],
         const SizedBox(height: 6),
-        Text(l10n.accountDeviceOnly, style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted)),
+        Text(user.isTester ? l10n.testerAccessBody : l10n.accountDeviceOnly, style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted)),
+        if (user.isTester) ...[const SizedBox(height: 6), Text(l10n.testerLockBody, style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted))],
         // Admins: which AI model does what, and changing it.
         if (ref.watch(isAdminProvider).asData?.value ?? false) ...[
           const SizedBox(height: 10),
@@ -221,7 +226,10 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
                 style: FilledButton.styleFrom(backgroundColor: accent.primary, foregroundColor: accent.onPrimary),
                 child: Text(l10n.accountTryAgain),
               ),
-            OutlinedButton(onPressed: account.busy ? null : () => ref.read(accountProvider.notifier).signOut(), child: Text(l10n.accountSignOut)),
+            OutlinedButton(
+              onPressed: account.busy ? null : () => ref.read(accountProvider.notifier).signOut(),
+              child: Text(user.isTester ? l10n.testerLock : l10n.accountSignOut),
+            ),
             if (canDownloadFiles)
               OutlinedButton.icon(onPressed: account.busy ? null : _export, icon: const Icon(LucideIcons.download, size: 16), label: Text(l10n.accountExport)),
             TextButton(

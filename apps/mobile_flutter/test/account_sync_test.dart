@@ -22,6 +22,7 @@ import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/features/account/account_section.dart';
 import 'package:langquest_mobile/features/account/email_link_prompt.dart';
+import 'package:langquest_mobile/features/account/passcode_gate.dart';
 import 'package:langquest_mobile/features/learn/learn_logic.dart';
 import 'package:langquest_mobile/l10n/generated/app_localizations.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
@@ -48,6 +49,16 @@ class FakeAuth implements AuthGateway {
   Future<void> signIn(String email, String password) async {
     if (refuseWith != null) throw AuthFailure(refuseWith!);
     user = AccountUser(id: 'u-1', email: email);
+    _changes.add(user);
+  }
+
+  /// Refresh tokens given to [signInWithRefreshToken], in order.
+  final refreshTokens = <String>[];
+
+  @override
+  Future<void> signInWithRefreshToken(String refreshToken) async {
+    refreshTokens.add(refreshToken);
+    user = AccountUser(id: 'tester-${refreshTokens.length}', email: 'tester-${refreshTokens.length}@testers.langquest.app');
     _changes.add(user);
   }
 
@@ -101,6 +112,11 @@ class FakeWorker {
   final failNext = <String, int>{};
   var healthy = true;
 
+  /// The passcode `POST /v1/tester/unlock` takes (null: tester access closed), wrong tries so far, accounts made.
+  String? testerPasscode = 'open-sesame';
+  var testerFailures = 0;
+  var testersMade = 0;
+
   /// Chapters the server's curriculum does not have (yet): their missions answer 404.
   final unknownChapters = <String>{};
 
@@ -116,6 +132,22 @@ class FakeWorker {
         'ok': false,
         'error': {'code': 'internal', 'message': 'boom'},
       }, 500);
+    }
+    if (key == 'POST /v1/tester/unlock') {
+      final code = (jsonDecode(req.body) as Map)['passcode'];
+      if (testerPasscode == null) {
+        return json({
+          'ok': false,
+          'error': {'code': 'capability_unsupported', 'message': 'closed'},
+        }, 503);
+      }
+      if (testerFailures >= 3) return json(ok({'status': 'locked', 'retryAt': '2026-12-11T20:00:00Z'}));
+      if (code != testerPasscode) {
+        testerFailures++;
+        return json(ok(testerFailures >= 3 ? {'status': 'locked', 'retryAt': '2026-12-11T20:00:00Z'} : {'status': 'wrong', 'attemptsLeft': 3 - testerFailures}));
+      }
+      testerFailures = 0;
+      return json(ok({'status': 'unlocked', 'accessToken': 'access', 'refreshToken': 'refresh-${++testersMade}', 'expiresAt': '2026-12-11T13:00:00Z'}));
     }
     if (key == 'GET /healthz') {
       return healthy
@@ -605,6 +637,116 @@ void main() {
       expect(find.text('Choose a new password'), findsNothing);
       expect(find.text('Your password was changed.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 10));
+    });
+  });
+
+  group('tester passcode', () {
+    setUp(() {
+      worker = FakeWorker();
+      auth = FakeAuth();
+    });
+
+    Future<void> pumpGate(WidgetTester tester, {bool backend = true, AccountUser? user}) async {
+      auth.user = user;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...await testOverrides(),
+            if (backend) ...[
+              backendConfigProvider.overrideWithValue(const BackendConfig(supabaseUrl: 'https://sb.test', supabaseAnonKey: 'anon', apiBaseUrl: 'https://api.test')),
+              authGatewayProvider.overrideWithValue(auth),
+              apiProvider.overrideWithValue(LangQuestApi(baseUrl: 'https://api.test', accessToken: auth.accessToken, client: worker.client)),
+            ],
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => PasscodeGate(child: child!),
+            home: const Scaffold(body: SingleChildScrollView(child: Column(children: [Text('the app'), AccountSection()]))),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    Future<void> tryCode(WidgetTester tester, String code) async {
+      await tester.enterText(find.byType(TextField), code);
+      await tester.ensureVisible(find.text('Open LangQuest'));
+      await tester.tap(find.text('Open LangQuest'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('a build with a server opens on the passcode, and nothing of the app is built behind it', (tester) async {
+      await pumpGate(tester);
+      expect(find.text('LangQuest is in testing'), findsOneWidget);
+      expect(find.text('the app'), findsNothing);
+      await tester.tap(find.text('Open LangQuest'));
+      await tester.pump();
+      expect(find.text('Enter the passcode first.'), findsOneWidget);
+      expect(worker.requests, isNot(contains('POST /v1/tester/unlock')), reason: 'an empty passcode is not a try');
+    });
+
+    testWidgets('the right passcode signs this device in to its own tester account and opens the app', (tester) async {
+      await pumpGate(tester);
+      await tryCode(tester, ' open-sesame ');
+      expect(worker.bodies['POST /v1/tester/unlock']!.single, {'passcode': 'open-sesame', 'uiLocale': 'en'});
+      expect(auth.refreshTokens, ['refresh-1']);
+      expect(find.text('the app'), findsOneWidget);
+      expect(find.text('Test access on this device'), findsOneWidget);
+      // Locking signs out: the passcode is asked again.
+      await tester.tap(find.text('Lock the app on this device'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('LangQuest is in testing'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('wrong passcodes say how many tries are left, then the lock and when it ends', (tester) async {
+      await pumpGate(tester);
+      await tryCode(tester, 'nope');
+      expect(find.textContaining('2 tries left'), findsOneWidget);
+      await tryCode(tester, 'nope');
+      expect(find.textContaining('1 try left'), findsOneWidget);
+      await tryCode(tester, 'nope');
+      expect(find.textContaining('Too many wrong tries'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(find.text('the app'), findsNothing);
+      expect(auth.refreshTokens, isEmpty);
+    });
+
+    testWidgets('a server with no passcode set says testing is closed', (tester) async {
+      worker.testerPasscode = null;
+      await pumpGate(tester);
+      await tryCode(tester, 'open-sesame');
+      expect(find.text('Testing is closed for now.'), findsOneWidget);
+      expect(find.text('the app'), findsNothing);
+    });
+
+    testWidgets('a device already signed in opens straight away', (tester) async {
+      await pumpGate(tester, user: const AccountUser(id: 'u-1', email: 'learner@example.test'));
+      expect(find.text('the app'), findsOneWidget);
+      expect(find.text('LangQuest is in testing'), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('the passcode screen holds up at the largest text size (200%) on a small phone', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpGate(tester);
+      await tryCode(tester, 'nope');
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('2 tries left'), findsOneWidget);
+    });
+
+    testWidgets('a build without a server has no passcode to check, and opens as before', (tester) async {
+      await pumpGate(tester, backend: false);
+      expect(find.text('the app'), findsOneWidget);
+      expect(find.text('LangQuest is in testing'), findsNothing);
     });
   });
 }

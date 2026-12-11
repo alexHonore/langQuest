@@ -4021,6 +4021,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      tester_passcode_failures: {
+        Row: {
+          client_key: string;
+          failed_at: string;
+          id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          client_key: string;
+          failed_at?: string;
+          id?: never;
+        };
+        Update: {
+          client_key?: string;
+          failed_at?: string;
+          id?: never;
+        };
+        Relationships: [];
+      };
       transcript_segments: {
         Row: {
           confidence: number | null;

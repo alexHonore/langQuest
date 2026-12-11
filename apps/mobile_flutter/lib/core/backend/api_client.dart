@@ -73,6 +73,12 @@ class LangQuestApi {
     ];
   }
 
+  /// `POST /v1/tester/unlock` (public): the shared tester passcode. `status` is `unlocked` (with a new tester account's
+  /// `refreshToken`), `wrong` (`attemptsLeft`) or `locked` (`retryAt`); `capability_unsupported` when the server has no
+  /// passcode set.
+  Future<Map<String, Object?>> testerUnlock(String passcode, {required String uiLocale}) async =>
+      _object(await _send('POST', '/v1/tester/unlock', {'passcode': passcode, 'uiLocale': uiLocale}));
+
   /// `POST /v1/me/enrollments` — 409 `conflict` when the track already has an active enrollment.
   Future<Map<String, Object?>> createEnrollment(String trackId, String source) async =>
       _object(await _send('POST', '/v1/me/enrollments', {'courseTrackId': trackId, 'sourceLanguageCode': source}));

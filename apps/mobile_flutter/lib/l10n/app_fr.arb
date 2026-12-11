@@ -598,5 +598,20 @@
   "gameMissionDetail": "À présent, utilisez ces phrases dans la mission.",
   "gamesEmptyTitle": "Jouez avec ce que vous apprenez",
   "gamesLearnFirst": "Apprendre mes premières phrases",
-  "gamesInMissions": "Chaque mission a aussi sa propre manche, à son étape Jouer."
+  "gamesInMissions": "Chaque mission a aussi sa propre manche, à son étape Jouer.",
+  "passcodeTitle": "LangQuest est en test",
+  "passcodeBody": "Entrez le code d'accès que l'on vous a donné pour ouvrir l'application. Chaque appareil reçoit son propre compte de test : les appels en direct et la vérification de la prononciation marchent tout de suite.",
+  "passcodeField": "Code d'accès",
+  "passcodeShow": "Afficher le code",
+  "passcodeHide": "Masquer le code",
+  "passcodeOpen": "Ouvrir LangQuest",
+  "passcodeWrong": "Ce n'est pas le bon code. {count, plural, =1{Encore 1 essai} other{Encore {count} essais}} avant une pause de 8 heures.",
+  "passcodeLocked": "Trop d'essais incorrects depuis cette connexion. Vous pourrez réessayer après {time}.",
+  "passcodeUnreachable": "Impossible de joindre LangQuest. Vérifiez votre connexion et réessayez.",
+  "passcodeClosed": "Les tests sont fermés pour le moment.",
+  "passcodeEmpty": "Entrez d'abord le code.",
+  "testerAccessTitle": "Accès de test sur cet appareil",
+  "testerAccessBody": "Cet appareil a son propre compte de test, ouvert avec le code d'accès. Votre progression y est enregistrée.",
+  "testerLock": "Verrouiller l'application sur cet appareil",
+  "testerLockBody": "Le code d'accès sera de nouveau demandé. Un nouveau compte de test commencera alors ; ce que vous avez appris reste sur cet appareil."
 }

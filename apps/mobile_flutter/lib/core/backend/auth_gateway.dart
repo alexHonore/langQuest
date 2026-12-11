@@ -9,6 +9,9 @@ class AccountUser {
   final String id;
   final String email;
 
+  /// An account the tester passcode made (no email of its own; see `POST /v1/tester/unlock`).
+  bool get isTester => email.startsWith('tester-') && email.endsWith('@testers.langquest.app');
+
   @override
   bool operator ==(Object other) => other is AccountUser && other.id == id && other.email == email;
 
@@ -51,6 +54,9 @@ abstract class AuthGateway {
   Future<String?> accessToken();
 
   Future<void> signIn(String email, String password);
+
+  /// Signs in with a session the server made (the tester passcode's account), from its refresh token.
+  Future<void> signInWithRefreshToken(String refreshToken);
 
   /// [redirectTo]: where the confirmation link opens the app (the server falls back to its Site URL).
   Future<SignUpResult> signUp(String email, String password, {required String uiLocale, required String sourceLanguage, String? redirectTo});
@@ -101,6 +107,15 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<void> signIn(String email, String password) async {
     try {
       await _client.auth.signInWithPassword(email: email.trim(), password: password);
+    } on AuthException catch (e) {
+      throw AuthFailure(e.message);
+    }
+  }
+
+  @override
+  Future<void> signInWithRefreshToken(String refreshToken) async {
+    try {
+      await _client.auth.setSession(refreshToken);
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
     }

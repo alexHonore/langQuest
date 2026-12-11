@@ -17,6 +17,7 @@ base URL, nothing else (spec §4.3, §11).
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | no | Acoustic pronunciation assessor for the locales it documents; without it the API reports reference-comparison (no numeric scores) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | no (until R2 is enabled) | S3-compatible presigning for playback/download URLs and multipart uploads |
 | `MEDIA_STREAM_SECRET` | no | Separate HMAC secret for worker-proxied streams (defaults to `AI_SESSION_TICKET_SECRET`) |
+| `TESTER_PASSCODE` | no (while testing) | The shared passcode that opens the learner app for testers (`POST /v1/tester/unlock`: a right one makes a tester account for the device; three wrong ones per client lock it for 8 hours). Unset, the route answers `capability_unsupported` and the app says testing is closed. Never in the repository: it is public |
 
 Vars (non-secret, in `wrangler.toml [vars]`): `API_ENV`, `LOG_LEVEL`, `JOBS_BACKEND` (`postgres` default,
 `cloudflare_queues` optional), `CORS_ALLOWED_ORIGINS` (comma-separated exact origins; localhost is allowed

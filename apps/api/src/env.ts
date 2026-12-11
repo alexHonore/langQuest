@@ -4,7 +4,8 @@
  * Secrets (`wrangler secret put`): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
  * SUPABASE_JWT_SECRET (optional, legacy HS256), OPENROUTER_API_KEY, AI_SESSION_TICKET_SECRET (required as soon as
  * OPENROUTER_API_KEY is set), LEARNER_PSEUDONYM_SALT / MEDIA_STREAM_SECRET (optional, default to the ticket secret),
- * R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_ACCOUNT_ID (optional, S3 presigning), AZURE_SPEECH_KEY/REGION (optional).
+ * R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_ACCOUNT_ID (optional, S3 presigning), AZURE_SPEECH_KEY/REGION (optional),
+ * TESTER_PASSCODE (optional: the shared passcode that opens the app for testers; unset, `POST /v1/tester/unlock` refuses).
  * Vars (`wrangler.toml [vars]`): CORS_ALLOWED_ORIGINS, R2_BUCKET, R2_PUBLIC_BUCKET, JOBS_BACKEND, LOG_LEVEL, API_ENV
  * (required: there is no implicit "development" profile, so a plain deploy can never run with dev-only CORS/HSTS rules).
  * Bindings (optional): MEDIA (R2), RATE_LIMIT (KV), IDEMPOTENCY (KV), JOBS_QUEUE (Queue).
@@ -79,6 +80,8 @@ export interface Env {
   API_ENV?: 'development' | 'staging' | 'production' | string;
   /** HMAC secret for worker-proxied media stream tokens (falls back to AI_SESSION_TICKET_SECRET, never to a Supabase key). */
   MEDIA_STREAM_SECRET?: string;
+  /** Shared passcode that opens the app for testers (`POST /v1/tester/unlock`); unset, the route refuses. */
+  TESTER_PASSCODE?: string;
   MEDIA?: R2BucketLike;
   RATE_LIMIT?: KVNamespaceLike;
   IDEMPOTENCY?: KVNamespaceLike;
@@ -113,6 +116,7 @@ export const ApiEnvSchema = z.object({
   /** No default on purpose: an unset profile must never silently behave like development (localhost CORS, no HSTS). */
   API_ENV: z.enum(['development', 'staging', 'production']),
   MEDIA_STREAM_SECRET: z.string().min(MIN_SECRET_LENGTH).optional(),
+  TESTER_PASSCODE: z.string().min(6).max(200).optional(),
 });
 export type ApiEnv = z.infer<typeof ApiEnvSchema>;
 
