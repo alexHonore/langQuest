@@ -11803,6 +11803,253 @@
         ],
         "type": "object"
       },
+      "PronunciationReportLine": {
+        "additionalProperties": false,
+        "properties": {
+          "band": {
+            "enum": [
+              "native_like",
+              "clear_accent",
+              "hard_to_understand",
+              "off_target",
+              "no_speech"
+            ],
+            "type": "string"
+          },
+          "expressionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "heard": {
+            "type": "string"
+          },
+          "heardIpa": {
+            "type": "string"
+          },
+          "matchesTarget": {
+            "type": "boolean"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetIpa": {
+            "type": "string"
+          },
+          "tip": {
+            "type": "string"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/PronunciationFeedbackWord"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "expressionId",
+          "score",
+          "band",
+          "matchesTarget",
+          "heard",
+          "heardIpa",
+          "targetIpa",
+          "words",
+          "tip"
+        ],
+        "type": "object"
+      },
+      "PronunciationReportRequest": {
+        "properties": {
+          "clientRequestId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "enrollmentId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "missionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "takes": {
+            "items": {
+              "properties": {
+                "audio": {
+                  "properties": {
+                    "base64": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "encoding": {
+                      "enum": [
+                        "wav",
+                        "mp3"
+                      ],
+                      "type": "string"
+                    },
+                    "sampleRateHz": {
+                      "anyOf": [
+                        {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "const": "inline",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "base64",
+                    "encoding",
+                    "sampleRateHz"
+                  ],
+                  "type": "object"
+                },
+                "expressionId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "recording": {
+                  "$ref": "#/components/schemas/RecordingSignals"
+                }
+              },
+              "required": [
+                "expressionId",
+                "audio"
+              ],
+              "type": "object"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
+          "targetVarietyId": {
+            "$ref": "#/components/schemas/VarietyId"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "targetVarietyId",
+          "takes",
+          "clientRequestId"
+        ],
+        "type": "object"
+      },
+      "PronunciationReportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "band": {
+            "enum": [
+              "native_like",
+              "clear_accent",
+              "hard_to_understand",
+              "off_target",
+              "no_speech"
+            ],
+            "type": "string"
+          },
+          "focus": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "expressionIds": {
+                  "items": {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  "type": "array"
+                },
+                "tip": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "tip",
+                "expressionIds"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PronunciationReportLine"
+            },
+            "type": "array"
+          },
+          "method": {
+            "const": "ai_listening",
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reportId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "type": "array"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "targetVarietyId": {
+            "$ref": "#/components/schemas/VarietyId"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId",
+          "targetVarietyId",
+          "method",
+          "lines",
+          "score",
+          "band",
+          "summary",
+          "strengths",
+          "focus",
+          "model",
+          "version"
+        ],
+        "type": "object"
+      },
       "PronunciationScoringMode": {
         "enum": [
           "acoustic",
@@ -26360,6 +26607,76 @@
         "x-langquest-handler": "apps/api/src/routes/speech/speech.ts",
         "x-langquest-rate-class": "ai",
         "x-langquest-route-key": "speechPronunciationFeedback",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/speech/pronunciation-report": {
+      "post": {
+        "description": "Contract auth class: `learner`. Rate-limit class: `ai` (90/min, burst 30), after the per-client `ingress` bucket. A mission's AI pronunciation report: all its takes (WAV or MP3, at most 12) listened to in one model call at the end of the mission; per phrase estimate and tip, strengths, what to rework. A listening model's estimate (`method: ai_listening`), never an acoustic score and never mastery evidence. Silent takes are not sent.",
+        "operationId": "speechPronunciationReport",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PronunciationReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PronunciationReportResponse"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "POST /v1/speech/pronunciation-report",
+        "tags": [
+          "speech"
+        ],
+        "x-langquest-auth": "learner",
+        "x-langquest-handler": "apps/api/src/routes/speech/speech.ts",
+        "x-langquest-rate-class": "ai",
+        "x-langquest-route-key": "speechPronunciationReport",
         "x-langquest-schema-source": "table"
       }
     },

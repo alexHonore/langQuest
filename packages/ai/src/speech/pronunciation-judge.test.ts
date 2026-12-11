@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChatCompletionRequest, ChatCompletionResult } from '../openrouter/client';
 import { ModelProfileRegistry } from '../profiles';
 import { MemoryAiRequestSink } from '../reasoner';
-import { LlmPronunciationJudge, PronunciationJudgeError, bandFor, judgePrompt, parseJudgement } from './pronunciation-judge';
+import { LlmPronunciationJudge, PRONUNCIATION_REPORT_MAX_TAKES, PronunciationJudgeError, bandFor, judgePrompt, parseJudgement, parseReport, reportPrompt } from './pronunciation-judge';
 
 const answer = (content: string): ChatCompletionResult =>
   ({
@@ -99,5 +99,82 @@ describe('AI pronunciation feedback (a listening model)', () => {
     const broken = new LlmPronunciationJudge({ client: { chatCompletions: async () => answer('Sorry.') }, sink });
     await expect(broken.judge(input)).rejects.toBeInstanceOf(PronunciationJudgeError);
     expect(sink.records[0]).toMatchObject({ success: false, errorCode: 'invalid_output' });
+  });
+});
+
+describe('One pronunciation report per mission (every take in one model call)', () => {
+  const take = (text: string, byte: number) => ({ audio: { bytes: new Uint8Array([82, 73, 70, byte]), format: 'wav' as const }, targetText: text });
+  const takes = [take('Здравствуйте!', 1), take('Как у вас дела?', 2), take('Очень приятно.', 3)];
+  const reportInput = { takes, varietyName: 'Russian', sourceLanguage: 'fr' };
+  const lines = [
+    { line: 2, targetIpa: 'kak u vas dʲɪˈla', heardIpa: 'kak u vas dʲɪˈla', heard: 'Как у вас дела?', matchesTarget: true, score: 92, words: [{ word: 'Как', status: 'good', tip: null }], tip: '' },
+    { line: 1, targetIpa: 'ˈzdrastvʊjtʲe', heardIpa: 'zdravstvuˈjte', heard: 'Здравствуйте', matchesTarget: true, score: 64, words: [{ word: 'Здравствуйте', status: 'mispronounced', tip: 'Le premier в est muet.' }], tip: 'Dites « ZDRAST-vouï-té ».' },
+    { line: 3, targetIpa: 'ˈot͡ɕɪnʲ prʲɪˈjatnə', heardIpa: 'ot͡ɕenʲ prʲiˈjatno', heard: 'Очень приятно', matchesTarget: true, score: 58, words: [{ word: 'приятно', status: 'mispronounced', tip: 'Le o final se dit « a ».' }], tip: '« pri-YAT-na »' },
+  ];
+  const report = JSON.stringify({
+    lines,
+    summary: 'Clair, avec un accent.',
+    strengths: ['Le rythme de « Как у вас дела? »', '', 'Le р roulé'],
+    focus: [
+      { title: 'Les o non accentués', tip: 'Un o hors de l’accent se dit « a ».', lines: [3, 3, 9] },
+      { title: 'Les lettres muettes', tip: 'Le premier в de Здравствуйте ne se dit pas.', lines: [1] },
+      { title: '', tip: 'ignored without a title', lines: [2] },
+    ],
+  });
+
+  it('one call: the prompt, then each phrase followed by its take; the cost is recorded once, as a mission report', async () => {
+    const sent: ChatCompletionRequest[] = [];
+    const sink = new MemoryAiRequestSink();
+    const judge = new LlmPronunciationJudge({ client: { chatCompletions: async (req) => (sent.push(req), answer(report)) }, sink });
+    const result = await judge.report(reportInput, { enrollmentId: 'e-1' });
+    expect(sent).toHaveLength(1);
+    const parts = sent[0]!.messages[0]!.content as readonly { type: string; text?: string; input_audio?: { data: string } }[];
+    expect(parts.map((p) => p.type)).toEqual(['text', 'text', 'input_audio', 'text', 'input_audio', 'text', 'input_audio']);
+    expect(parts[1]!.text).toBe('Recording 1: the phrase "Здравствуйте!".');
+    expect(parts[6]!.input_audio!.data).toBe('UklGAw==');
+    expect(sink.records).toHaveLength(1);
+    expect(sink.records[0]).toMatchObject({ task: 'pronunciation_feedback', success: true, redactedLog: { method: 'ai_listening', mode: 'mission_report', takes: 3 } });
+
+    // In the order of the takes, whatever order the model answered in.
+    expect(result.lines.map((l) => [l.score, l.band])).toEqual([
+      [64, 'clear_accent'],
+      [92, 'native_like'],
+      [58, 'clear_accent'],
+    ]);
+    expect(result.lines[1]!.words[0]!.tip).toBeNull();
+    expect(result.score).toBe(71);
+    expect(result.strengths).toEqual(['Le rythme de « Как у вас дела? »', 'Le р roulé']);
+    // Focus lines become take positions (0-based), deduplicated, out-of-range numbers dropped; an item without a title is dropped.
+    expect(result.focus).toEqual([
+      { title: 'Les o non accentués', tip: 'Un o hors de l’accent se dit « a ».', takes: [2] },
+      { title: 'Les lettres muettes', tip: 'Le premier в de Здравствуйте ne se dit pas.', takes: [0] },
+    ]);
+  });
+
+  it('the prompt asks for IPA before comparing, for every recording, then strengths and focus in the learner\'s language', () => {
+    const prompt = reportPrompt({ varietyName: 'Russian', sourceLanguage: 'fr', count: 3 });
+    expect(prompt).toContain('Below are 3 recordings');
+    expect(prompt).toContain('as if you did not know the target');
+    expect(prompt.indexOf('"heardIpa"')).toBeGreaterThan(prompt.indexOf('"targetIpa"'));
+    expect(prompt).toContain('"strengths"');
+    expect(prompt).toContain('"focus"');
+    expect(prompt).toContain('in French, simply, for a beginner');
+  });
+
+  it('a report that misses a recording, repeats one or is not JSON is no report (never completed by guesswork)', async () => {
+    expect(parseReport(report, 3)).not.toBeNull();
+    expect(parseReport(report, 4)).toBeNull();
+    expect(parseReport(JSON.stringify({ lines: [lines[0], lines[0], lines[1]] }), 3)).toBeNull();
+    expect(parseReport('I could not hear it.', 3)).toBeNull();
+    const sink = new MemoryAiRequestSink();
+    const judge = new LlmPronunciationJudge({ client: { chatCompletions: async () => answer(JSON.stringify({ lines: lines.slice(0, 2) })) }, sink });
+    await expect(judge.report(reportInput)).rejects.toBeInstanceOf(PronunciationJudgeError);
+    expect(sink.records[0]).toMatchObject({ success: false, errorCode: 'invalid_output' });
+  });
+
+  it('1 to 12 takes', async () => {
+    const judge = new LlmPronunciationJudge({ client: { chatCompletions: async () => answer(report) } });
+    await expect(judge.report({ ...reportInput, takes: [] })).rejects.toBeInstanceOf(PronunciationJudgeError);
+    await expect(judge.report({ ...reportInput, takes: Array.from({ length: PRONUNCIATION_REPORT_MAX_TAKES + 1 }, (_, i) => take('Да', i)) })).rejects.toBeInstanceOf(PronunciationJudgeError);
   });
 });

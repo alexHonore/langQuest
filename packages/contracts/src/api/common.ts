@@ -223,6 +223,8 @@ export const ROUTES = {
   speechPronunciationAssess: route('POST', '/v1/speech/pronunciation-assess', 'learner'),
   /** AI pronunciation feedback (a listening model's estimate; never an acoustic score, never mastery evidence). */
   speechPronunciationFeedback: route('POST', '/v1/speech/pronunciation-feedback', 'learner'),
+  /** A mission's AI pronunciation report: all its takes in one model call, at its end (never mastery evidence). */
+  speechPronunciationReport: route('POST', '/v1/speech/pronunciation-report', 'learner'),
   speechSynthesize: route('POST', '/v1/speech/synthesize', 'learner'),
   speechNarrate: route('POST', '/v1/speech/narrate', 'learner'),
   modelCapabilities: route('GET', '/v1/ai/model-capabilities', 'learner'),

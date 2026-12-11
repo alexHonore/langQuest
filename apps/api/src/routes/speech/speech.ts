@@ -16,9 +16,9 @@ import type { AiServices } from '@langquest/ai';
 import { providerLocaleFor, capabilityFromStatus, resolveVariety } from '@langquest/ai/capability/registry';
 import { MEANING_THRESHOLDS, type MeaningScoreResult } from '@langquest/ai/semantic/meaning';
 import { applySpeechScreening, noSpeechAssessment, SILENCE_PEAK_DBFS, speechDetectionOf, toSpeechDetection, type SpeechScreening } from '@langquest/ai/speech/speech-detection';
-import { PRONUNCIATION_JUDGE_VERSION, PronunciationJudgeError } from '@langquest/ai/speech/pronunciation-judge';
+import { PRONUNCIATION_JUDGE_VERSION, PRONUNCIATION_REPORT_VERSION, PronunciationJudgeError } from '@langquest/ai/speech/pronunciation-judge';
 import { base64ToBytes } from '@langquest/ai/util';
-import { AI_TASK_NAME_VALUES, ModelCapabilitiesQuerySchema, ModelCapabilitiesResponseSchema, PronunciationAssessRequestSchema, PronunciationAssessResponseSchema, PronunciationFeedbackRequestSchema, PronunciationFeedbackResponseSchema, LANGUAGE_VARIETIES, isCourseTrackId, SynthesizeRequestSchema, SynthesizeResponseSchema, NarrateRequestSchema, NarrateResponseSchema, COURSE_TRACKS, TranscribeRequestSchema, TranscribeResponseSchema, getCourseTrack, isAcousticAssessmentMode, speechObservationOutcome, unsupportedCapability, type AiTaskName, type AudioInput, type Capability, type PronunciationAssessment, type SkillObservationInput, type SourceLanguageCode, type SpeechEvaluationResult, type SpeechRetention, type VarietyId } from '@langquest/contracts';
+import { AI_TASK_NAME_VALUES, ModelCapabilitiesQuerySchema, ModelCapabilitiesResponseSchema, PronunciationAssessRequestSchema, PronunciationAssessResponseSchema, PronunciationFeedbackRequestSchema, PronunciationFeedbackResponseSchema, PronunciationReportRequestSchema, PronunciationReportResponseSchema, LANGUAGE_VARIETIES, isCourseTrackId, SynthesizeRequestSchema, SynthesizeResponseSchema, NarrateRequestSchema, NarrateResponseSchema, COURSE_TRACKS, TranscribeRequestSchema, TranscribeResponseSchema, getCourseTrack, isAcousticAssessmentMode, speechObservationOutcome, unsupportedCapability, type AiTaskName, type AudioInput, type Capability, type PronunciationAssessment, type SkillObservationInput, type SourceLanguageCode, type SpeechEvaluationResult, type SpeechRetention, type VarietyId } from '@langquest/contracts';
 import { sha256Hex as mediaSha256 } from '@langquest/media/hashing';
 import { buildMasterKey, extensionForMime } from '@langquest/media/keys';
 import { sha256Hex } from '@langquest/telemetry/privacy';
@@ -249,6 +249,63 @@ export function registerSpeechRoutes(define: DefineRoute): void {
       c,
       PronunciationFeedbackResponseSchema.parse({ ...base, score: judgement.score, band: judgement.band, matchesTarget: judgement.matchesTarget, heard: judgement.heard, heardIpa: judgement.heardIpa, targetIpa: judgement.targetIpa, words: judgement.words, summary: judgement.summary, tip: judgement.tip, model: judgement.model }),
     );
+  });
+
+  // A mission's AI pronunciation report: every take of the mission listened to in ONE model call, at its end (the
+  // owner's cost rule of 2026-12-11: no model call per take). Same honesty as the feedback above: an estimate, never
+  // an acoustic score, nothing recorded as mastery evidence. Silent takes are answered `no_speech` and not sent; with
+  // no take left to hear, the model is not called.
+  define('speechPronunciationReport', { rate: 'ai', timeoutMs: AI_TIMEOUT_MS, bodyLimitBytes: SPEECH_BODY_LIMIT_BYTES, idempotent: false }, async (c) => {
+    const body = await parseBody(c, PronunciationReportRequestSchema);
+    const s = c.get('services')!;
+    const { db } = s.requireUser();
+    const enrollment = await loadOwnedEnrollment(db, body.enrollmentId);
+    assertVarietyMatches(enrollment, body.targetVarietyId);
+    if (!s.config.env.OPENROUTER_API_KEY) throw problem.unsupported('AI pronunciation feedback is not available on this deployment', { capability: unsupportedCapability('openrouter', ['provider_disabled']) });
+    const variety = varietyOf(enrollment);
+    const ids = [...new Set(body.takes.map((t) => t.expressionId))];
+    const found = await db.from('expressions').select('id, canonical_text, target_variety_id').in('id', ids);
+    const texts = new Map(((found.data ?? []) as { id: string; canonical_text: string; target_variety_id: string }[]).map((e) => [e.id, e]));
+    for (const id of ids) {
+      const expression = texts.get(id);
+      if (!expression) throw problem.notFound('Expression');
+      if (expression.target_variety_id !== variety) throw problem.validation(`Expression is ${expression.target_variety_id}, not ${variety}`);
+    }
+    const spoken = body.takes.map((take, i) => ({ take, i })).filter(({ take }) => !(typeof take.recording?.peakLevelDb === 'number' && take.recording.peakLevelDb <= SILENCE_PEAK_DBFS));
+    const silentLine = (expressionId: string) => ({ expressionId, score: null, band: 'no_speech' as const, matchesTarget: false, heard: '', heardIpa: '', targetIpa: '', words: [], tip: '' });
+    const base = { reportId: crypto.randomUUID(), targetVarietyId: body.targetVarietyId, method: 'ai_listening' as const, version: PRONUNCIATION_REPORT_VERSION };
+    if (spoken.length === 0) {
+      return respondOk(c, PronunciationReportResponseSchema.parse({ ...base, lines: body.takes.map((t) => silentLine(t.expressionId)), score: null, band: 'no_speech', summary: '', strengths: [], focus: [], model: null }));
+    }
+    if (!isCourseTrackId(enrollment.course_track_id)) throw problem.internal('Enrollment references an unknown track');
+    const track = getCourseTrack(enrollment.course_track_id);
+    const varietyInfo = LANGUAGE_VARIETIES.find((v) => v.id === track.targetVarietyId);
+    const varietyName = varietyInfo && varietyInfo.name !== track.displayName ? `${track.displayName} — ${varietyInfo.name}` : track.displayName;
+    const ai = await s.ai();
+    let report;
+    try {
+      report = await ai.pronunciationJudge.report(
+        {
+          takes: spoken.map(({ take }) => ({ audio: { bytes: base64ToBytes(take.audio.base64), format: take.audio.encoding }, targetText: texts.get(take.expressionId)!.canonical_text, transliteration: null })),
+          varietyName,
+          sourceLanguage: enrollment.source_language_code,
+          targetVariety: body.targetVarietyId,
+        },
+        { traceId: s.requestId, enrollmentId: enrollment.id },
+      );
+    } catch (error) {
+      s.log.warn('speech.pronunciation_report_failed', { enrollmentId: enrollment.id, takes: spoken.length, error: error instanceof Error ? error.message : String(error) });
+      if (error instanceof PronunciationJudgeError) throw problem.provider('The pronunciation report could not be prepared this time. Please try again.');
+      throw problem.provider();
+    }
+    const judged = new Map(spoken.map(({ i }, n) => [i, report.lines[n]!]));
+    const lines = body.takes.map((take, i) => {
+      const line = judged.get(i);
+      return line ? { expressionId: take.expressionId, score: line.score, band: line.band, matchesTarget: line.matchesTarget, heard: line.heard, heardIpa: line.heardIpa, targetIpa: line.targetIpa, words: line.words, tip: line.tip } : silentLine(take.expressionId);
+    });
+    const focus = report.focus.map((f) => ({ title: f.title, tip: f.tip, expressionIds: [...new Set(f.takes.map((n) => spoken[n]!.take.expressionId))] }));
+    s.log.info('speech.pronunciation_report', { enrollmentId: enrollment.id, missionId: body.missionId ?? null, takes: body.takes.length, judged: spoken.length, costUsd: report.costUsd });
+    return respondOk(c, PronunciationReportResponseSchema.parse({ ...base, lines, score: report.score, band: report.band, summary: report.summary, strengths: report.strengths, focus, model: report.model }));
   });
 
   define('speechSynthesize', { rate: 'ai', timeoutMs: AI_TIMEOUT_MS, idempotent: false }, async (c) => {

@@ -264,6 +264,76 @@ export const PronunciationFeedbackResponseSchema = z.object({
   version: z.string(),
 });
 export type PronunciationFeedbackResponse = z.infer<typeof PronunciationFeedbackResponseSchema>;
+
+/** A mission's report listens to at most this many takes (a mission has six to eight lines to say). */
+export const PRONUNCIATION_REPORT_MAX_TAKES = 12;
+
+/**
+ * `POST /v1/speech/pronunciation-report` — the AI pronunciation report of a whole mission: every take the learner said
+ * in it, listened to in ONE model call at the end of the mission (instead of one call per take), then summed up: what
+ * went well, what to rework, a tip per phrase. Same honesty as `pronunciation-feedback`: a listening model's estimate,
+ * never `PronunciationAssessment.numericScore`, never mastery evidence. Takes metered as silent are answered
+ * `no_speech` and not sent to the model; when every take is silent, the model is not called at all.
+ */
+export const PronunciationReportRequestSchema = z.object({
+  enrollmentId: UuidSchema,
+  targetVarietyId: VarietyIdSchema,
+  /** The mission the takes were said in (its server id), for the record. */
+  missionId: UuidSchema.optional(),
+  takes: z
+    .array(
+      z.object({
+        /** The phrase said: published course content only. */
+        expressionId: UuidSchema,
+        audio: z.object({
+          source: z.literal('inline'),
+          base64: z.string().min(1),
+          encoding: z.enum(['wav', 'mp3']),
+          sampleRateHz: z.number().int().positive().nullable(),
+        }),
+        recording: RecordingSignalsSchema.optional(),
+      }),
+    )
+    .min(1)
+    .max(PRONUNCIATION_REPORT_MAX_TAKES),
+  clientRequestId: UuidSchema,
+});
+export type PronunciationReportRequest = z.infer<typeof PronunciationReportRequestSchema>;
+
+export const PronunciationReportLineSchema = z.object({
+  expressionId: UuidSchema,
+  /** The model's estimate, 0-100; null for a take without speech. */
+  score: z.number().int().min(0).max(100).nullable(),
+  band: z.enum(['native_like', 'clear_accent', 'hard_to_understand', 'off_target', 'no_speech']),
+  matchesTarget: z.boolean(),
+  heard: z.string(),
+  heardIpa: z.string(),
+  targetIpa: z.string(),
+  words: z.array(PronunciationFeedbackWordSchema),
+  /** The most useful thing to practise on this phrase, in the learner's instruction language ('' when nothing). */
+  tip: z.string(),
+});
+export type PronunciationReportLine = z.infer<typeof PronunciationReportLineSchema>;
+
+export const PronunciationReportResponseSchema = z.object({
+  reportId: UuidSchema,
+  targetVarietyId: VarietyIdSchema,
+  method: z.literal('ai_listening'),
+  /** One per take sent, in the order sent. */
+  lines: z.array(PronunciationReportLineSchema),
+  /** The mean estimate of the takes with speech; null when none had speech. */
+  score: z.number().int().min(0).max(100).nullable(),
+  band: z.enum(['native_like', 'clear_accent', 'hard_to_understand', 'off_target', 'no_speech']),
+  /** In the learner's instruction language. */
+  summary: z.string(),
+  /** At most three things the learner did well. */
+  strengths: z.array(z.string()).max(3),
+  /** At most three things to rework, the most useful first, each with the phrases where it was heard. */
+  focus: z.array(z.object({ title: z.string(), tip: z.string(), expressionIds: z.array(UuidSchema) })).max(3),
+  model: z.string().nullable(),
+  version: z.string(),
+});
+export type PronunciationReportResponse = z.infer<typeof PronunciationReportResponseSchema>;
 export type PronunciationAssessResponse = z.infer<typeof PronunciationAssessResponseSchema>;
 
 // --- synthesize -------------------------------------------------------------
