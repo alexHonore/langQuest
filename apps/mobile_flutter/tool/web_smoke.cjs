@@ -117,8 +117,9 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   // The first course ends the first run with a warm-up phrase.
   await expectButton('Record yourself');
   await tap('Start learning', { wait: 1500 });
+  await tap('Enter the scene', { wait: 1200 });
   await expectButton('Next');
-  ok('the first-run warm-up opens straight on the character’s first turn');
+  ok('the first-run warm-up opens the first episode’s briefing, then the character’s first turn');
 
   await tap('Next');
   await expectButton('Continue without recording');
