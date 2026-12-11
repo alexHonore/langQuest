@@ -6,6 +6,7 @@
  */
 import type { CourseTrackId } from '@langquest/contracts';
 import { chapterOneDialogueFor, type ChapterOneDialogueInput } from '../../chapter-one-dialogue';
+import arabicMoroccan from './arabic-moroccan.json';
 import chineseMandarin from './chinese-mandarin.json';
 import italian from './italian.json';
 import kinyarwanda from './kinyarwanda.json';
@@ -13,7 +14,7 @@ import lingala from './lingala.json';
 import russian from './russian.json';
 
 /** Every overlay, as written (Chinese Simplified shares Mandarin's chapter 1, and its overlay). */
-export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [russian, italian, lingala, kinyarwanda, chineseMandarin] as ChapterOneDialogueInput[];
+export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [russian, italian, lingala, kinyarwanda, chineseMandarin, arabicMoroccan] as ChapterOneDialogueInput[];
 
 const SHARED: Partial<Record<CourseTrackId, CourseTrackId>> = { 'chinese-simplified': 'chinese-mandarin' };
 

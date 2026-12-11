@@ -1,0 +1,426 @@
+{
+  "track": "arabic-moroccan",
+  "notes": [
+    "Wordings to check first: «مازال ما تعارفنا، ياك؟», Youssef's pun «نص ليك ونص ليا», «غدا فنفس الوقت؟», «هادشي تقيل بزاف», «ما تقولش لا», «فين نوقف ليك؟».",
+    "Facts to verify: petits taxis do not go to Mohammed V airport (a grand taxi, about 300 DH, or the train); a noss-noss at 12 DH, Midelt apples at 20 then 15 DH, 18 DH on the meter to the old medina.",
+    "Existing learner lines speak to two women in the masculine: منين نتا، كتهضر، قول ليا (Nadia), نقص (Lalla Fatima). Their notes give the feminine forms (منين نتي، كتهضري، قولي ليا، نقصي): consider recording them. New lines avoid a gender for the learner where Darija allows it (past tense, -k endings, no a khouya or a weldi); Nadia's invitation and Omar's repeat keep the masculine imperatives of the existing lines, with the feminine in their notes.",
+    "New lines follow chapters 1–2's arabizi: 3 = ع, 7 = ح, 9 = ق, kh, gh, ch, ou; a doubled consonant where the article melts in (ssalam, nness, sserf); ق as g in kaygoul and ma tgoulch, as in goul liya. Scenes also use two existing variants: salam_reply, ma_fhemtch."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new neighbourhood. Sara, who lives nearby, stops on her way to work: greet her, introduce yourself, ask her name and say goodbye.",
+        "fr": "C'est le matin, dans votre nouveau quartier. Sara, qui habite tout près, s'arrête en partant au travail : saluez-la, présentez-vous, demandez son prénom, dites au revoir."
+      },
+      "order": ["salam", "salam_reply", "labas_q", "sara_fine", "labas_reply", "sara_not_met", "smiti", "chno_smitek", "sara_name", "metcharfin", "sara_welcome", "bslama", "sara_bye"],
+      "lines": [
+        {
+          "key": "sara_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "بخير، الحمد لله. لاباس عليك؟",
+          "forms": { "arabizi": "bkhir, l7amdullah. labas 3lik?" },
+          "difficulty": 0.3,
+          "en": { "m": "Fine, thank God. And you, all well?", "n": "Labas 3lik? ('no harm on you?') sends the question back, to a man or a woman alike. Bkhir = well, fine.", "l": "with-good, the-praise to-God. no-harm on-you" },
+          "fr": { "m": "Bien, Dieu merci. Et toi, ça va ?", "n": "« labas 3lik ? » (pas de mal sur toi ?) vous renvoie la question, à un homme comme à une femme. « bkhir » = bien (mot à mot « avec du bien ») : « kh » (خ) se prononce comme la jota espagnole.", "l": "avec-bien, la-louange à-Dieu. pas-de-mal sur-toi" }
+        },
+        {
+          "key": "sara_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "مازال ما تعارفنا، ياك؟",
+          "forms": { "arabizi": "mazal ma t3arefna, yak?" },
+          "difficulty": 0.4,
+          "en": { "m": "We haven't met yet, have we?", "n": "Mazal ma + verb = not yet. Yak? at the end means 'right?'. Your cue to say your name.", "l": "still not we-got-acquainted, right" },
+          "fr": { "m": "On ne se connaît pas encore, hein ?", "n": "« mazal ma » + verbe = pas encore. « yak ? » en fin de phrase = « hein ? », « n'est-ce pas ? ». C'est le moment de dire votre prénom. Le 3 (ع) : un « a » serré tout au fond de la gorge.", "l": "encore ne nous-sommes-connus, n'est-ce-pas" }
+        },
+        {
+          "key": "sara_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "أنا سارة، ساكنة فهاد الحومة.",
+          "forms": { "arabizi": "ana sara, sakna f had l7ouma." },
+          "difficulty": 0.4,
+          "pron": "7 is ح, a strong breathy h: l7ouma.",
+          "en": { "m": "I'm Sara. I live in this neighbourhood.", "n": "L7ouma, the neighbourhood, is where daily life happens in a Moroccan city. Sakna (living) is feminine; a man says saken.", "l": "I Sara, living in-this the-neighbourhood" },
+          "fr": { "m": "Moi, c'est Sara. J'habite dans le quartier.", "n": "« l7ouma » = le quartier, cœur de la vie de tous les jours. « sakna » (j'habite) est au féminin ; un homme dit « saken ». Le 7 (ح) : un h très soufflé, comme pour embuer une vitre.", "l": "moi Sara, habitante dans-ce le-quartier" }
+        },
+        {
+          "key": "sara_welcome",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "مرحبا بيك فالحومة! يالله، أنا غادية للخدمة.",
+          "forms": { "arabizi": "mer7ba bik f l7ouma! yallah, ana ghadya l lkhedma." },
+          "difficulty": 0.45,
+          "pron": "gh is غ, a gargled sound like the French r: ghadya.",
+          "en": { "m": "Welcome to the neighbourhood! Right, I'm off to work.", "n": "Yallah ('come on!') gets you moving. Ghadya, 'on my way', is the feminine of ghadi. Lkhedma = work.", "l": "welcome to-you in the-neighbourhood! come-on, I going to the-work" },
+          "fr": { "m": "Bienvenue dans le quartier ! Bon, je file au travail.", "n": "« yallah » (allez !) sert à se mettre en route. « ghadya » (je vais, en route) est le féminin de « ghadi ». « lkhedma » = le travail. « gh » (غ) se prononce comme le r de « Paris ».", "l": "bienvenue à-toi dans le-quartier ! allez, moi allant à le-travail" }
+        },
+        {
+          "key": "sara_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "الله يسلمك، نهارك سعيد!",
+          "forms": { "arabizi": "llah ysellmek, nharek sa3id!" },
+          "difficulty": 0.35,
+          "pron": "3 is ع, a tight sound squeezed deep in the throat: sa3id.",
+          "en": { "m": "Take care, have a nice day!", "n": "Llah ysellmek ('God keep you safe') is the usual reply to bslama. Nharek sa3id = have a nice day.", "l": "God he-keeps-safe-you, day-your happy" },
+          "fr": { "m": "Prends soin de toi, bonne journée !", "n": "« llah ysellmek » (que Dieu te protège) : la réponse habituelle à « bslama ». « nharek sa3id » = bonne journée, mot à mot « ton jour heureux ». Le 3 (ع) : un « a » serré dans la gorge.", "l": "Dieu te-protège, jour-ton heureux" }
+        }
+      ]
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A neighbourhood café terrace in Casablanca. Youssef, a quick waiter who loves a joke, takes your order: order a coffee, say how you take it, then ask for the bill.",
+        "fr": "Terrasse d'un café de quartier, à Casablanca. Youssef, un serveur rapide et blagueur, prend votre commande : commandez un café, noir ou noss-noss, puis demandez l'addition."
+      },
+      "order": ["salam_short", "youssef_hello", "bghit_qahwa", "k7la_wla_nessness", "nessness_3afak", "youssef_coffee", "ch7al_l7sab", "youssef_total", "llah_y3tik_se77a", "youssef_bye"],
+      "lines": [
+        {
+          "key": "youssef_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "مرحبا! آش نجيب ليك؟",
+          "forms": { "arabizi": "mer7ba! ach njib lik?" },
+          "difficulty": 0.3,
+          "en": { "m": "Welcome! What can I get you?", "n": "Njib = I bring: 'what shall I bring you?' is the waiter's usual question. Ach is another word for chno, 'what'.", "l": "welcome! what I-bring to-you" },
+          "fr": { "m": "Bienvenue ! Qu'est-ce que je vous sers ?", "n": "« njib » = j'apporte : « qu'est-ce que je t'apporte ? », la question habituelle du serveur. « ach » est une variante de « chno » (quoi). Le 7 (ح) de « mer7ba » : un h très soufflé.", "l": "bienvenue ! quoi j'apporte à-toi" }
+        },
+        {
+          "key": "youssef_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "casual",
+          "text": "هاهو النص نص: نص ليك ونص ليا!",
+          "forms": { "arabizi": "hahouwa nness ness: ness lik w ness liya!" },
+          "difficulty": 0.45,
+          "en": { "m": "Here it is, one ness-ness: half for you, half for me!", "n": "Hahouwa = here it is. Youssef is playing on the drink's name: ness = half, lik = for you, liya = for me.", "l": "here-it-is the-half half: half for-you and-half for-me" },
+          "fr": { "m": "Et voilà, un noss-noss : moitié pour vous, moitié pour moi !", "n": "« hahouwa » = le voilà. Youssef joue sur le nom de la boisson : « ness » = moitié ; « lik » = pour toi, « liya » = pour moi. Doublez le n de « nness » : l'article s'y fond.", "l": "le-voilà la-moitié moitié : moitié pour-toi et-moitié pour-moi" }
+        },
+        {
+          "key": "youssef_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "casual",
+          "text": "طناش درهم، عافاك.",
+          "forms": { "arabizi": "tnach derhem, 3afak." },
+          "difficulty": 0.35,
+          "pron": "The 3 of 3afak is ع: a tight a, squeezed deep in the throat.",
+          "en": { "m": "Twelve dirhams, please.", "n": "3afak, the please you met in your order, works both ways. From eleven on, derhem stays singular.", "l": "twelve dirham, please" },
+          "fr": { "m": "Douze dirhams, s'il vous plaît.", "n": "« 3afak » : le « s'il te plaît » de votre commande sert dans les deux sens. « tnach » = douze ; à partir de onze, « derhem » reste au singulier. Le 3 (ع) : un « a » serré tout au fond de la gorge.", "l": "douze dirham, s'il-te-plaît" }
+        },
+        {
+          "key": "youssef_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "casual",
+          "text": "وإياك! غدا فنفس الوقت؟",
+          "forms": { "arabizi": "w iyyak! ghedda f nefs lwe9t?" },
+          "difficulty": 0.4,
+          "en": { "m": "You too! Tomorrow, same time?", "n": "W iyyak ('and you') answers a blessing such as llah y3tik sse77a. Ghedda = tomorrow; lwe9t = the time.", "l": "and-you! tomorrow in-same the-time" },
+          "fr": { "m": "Vous aussi ! Demain, même heure ?", "n": "« w iyyak » (et toi aussi) répond à une bénédiction comme « llah y3tik sse77a ». « ghedda » = demain ; « lwe9t » = le temps, l'heure. Le 9 (ق) : un « k » prononcé tout au fond de la gorge.", "l": "et-toi ! demain dans-même le-temps" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall at the souk. Lalla Fatima, a tough bargainer with a soft heart, praises her apples: ask the price, haggle with a smile, buy, and say no to her pomegranates.",
+        "fr": "Un étal de fruits au souk. Lalla Fatima, marchande coriace au grand cœur, vante ses pommes : demandez le prix, marchandez avec le sourire, achetez, et refusez ses grenades."
+      },
+      "order": ["salam_souk", "fatima_hello", "bch7al_hada", "b3echrin_derhem", "ghali_bzzaf", "fatima_midelt", "n9es_chwiya", "fatima_deal", "wakha_nchri", "fatima_rmman", "la_chokran", "fatima_bye"],
+      "lines": [
+        {
+          "key": "fatima_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "وعليكم السلام! التفاح حلو بحال العسل!",
+          "forms": { "arabizi": "wa 3likom ssalam! tteffa7 7lou b7al l3sel!" },
+          "difficulty": 0.4,
+          "pron": "7 is ح, a strong breathy h: 7lou, b7al.",
+          "en": { "m": "And peace be upon you! The apples are as sweet as honey!", "n": "Wa 3likom ssalam is the reply to salam 3likom. B7al = like, as; 7lou = sweet.", "l": "and-on-you the-peace! the-apples sweet like the-honey" },
+          "fr": { "m": "Bonjour ! Les pommes sont sucrées comme du miel !", "n": "« wa 3likom ssalam » répond à « salam 3likom ». « b7al » = comme ; « 7lou » = sucré. Le 7 (ح) : un h très soufflé, comme pour embuer une vitre.", "l": "et-sur-vous la-paix ! les-pommes sucrées comme le-miel" }
+        },
+        {
+          "key": "fatima_midelt",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "غالي؟ هادا تفاح ديال ميدلت!",
+          "forms": { "arabizi": "ghali? hada teffa7 dyal midelt!" },
+          "difficulty": 0.45,
+          "en": { "m": "Expensive? These are apples from Midelt!", "n": "Midelt, in the Atlas mountains, is Morocco's apple capital: the name says it all. Dyal = of.", "l": "expensive? this apples of Midelt" },
+          "fr": { "m": "Cher ? Ce sont des pommes de Midelt !", "n": "Midelt, dans l'Atlas, est la capitale marocaine de la pomme : le nom suffit. « dyal » = de.", "l": "cher ? ceci pommes de Midelt" }
+        },
+        {
+          "key": "fatima_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "صافي، غير ليك: خمسطاش درهم.",
+          "forms": { "arabizi": "safi, ghir lik: khmestach derhem." },
+          "difficulty": 0.45,
+          "en": { "m": "All right, just for you: fifteen dirhams.", "n": "Safi = done, all right. Ghir lik, 'only for you', is every seller's favourite line.", "l": "done, only for-you: fifteen dirham" },
+          "fr": { "m": "Bon, rien que pour toi : quinze dirhams.", "n": "« safi » = c'est bon, d'accord. « ghir lik » (rien que pour toi) : la phrase préférée des marchands. « khmestach » = quinze ; « kh » (خ) se prononce comme la jota espagnole.", "l": "c'est-bon, seulement pour-toi : quinze dirham" }
+        },
+        {
+          "key": "fatima_rmman",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "بغيتي حتى شي رمان؟",
+          "forms": { "arabizi": "bghiti 7ta chi rmman?" },
+          "difficulty": 0.35,
+          "en": { "m": "Would you like some pomegranates too?", "n": "Bghiti = you want (bghit = I want). 7ta = also; chi = some.", "l": "you-wanted also some pomegranates" },
+          "fr": { "m": "Tu veux aussi des grenades ?", "n": "« bghiti » = tu veux (« bghit » = je veux). « 7ta » = aussi, même ; « chi » = un peu de, quelques. « gh » (غ) se prononce comme le r de « Paris ».", "l": "tu-as-voulu aussi quelques grenades" }
+        },
+        {
+          "key": "fatima_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_goodbye",
+          "register": "neutral",
+          "text": "ما كاين باس، بالصحة!",
+          "forms": { "arabizi": "ma kayn bas, bsse77a!" },
+          "difficulty": 0.35,
+          "en": { "m": "No problem. Enjoy them!", "n": "Ma kayn bas = no problem (the bas of labas). Bsse77a, 'with health', is said to anyone who has just bought something.", "l": "not existing harm, with-the-health" },
+          "fr": { "m": "Pas de souci. Régale-toi !", "n": "« ma kayn bas » = pas de problème (le « bas » de « labas »). « bsse77a » (avec la santé) se dit à qui vient d'acheter quelque chose. Le 7 (ح), doublé : un h très soufflé.", "l": "ne existant mal, avec-la-santé" }
+        }
+      ]
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station. Omar, a helpful passer-by, explains the way far too fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Omar, un passant serviable, vous explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["sme7_liya", "fin_lma7atta", "sir_nichan", "dor_3la_limen", "3awed_3afak", "omar_again", "ma_fhemtch", "bchwiya_3afak", "omar_slowly", "wach_b3ida", "9riba_khams_d9ay9", "chokran_bzzaf", "omar_bye"],
+      "lines": [
+        {
+          "key": "omar_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "سير نيشان حتى للجامع، ودور على ليمن، ساهلة!",
+          "forms": { "arabizi": "sir nichan 7ta l jjame3, w dor 3la limen, sahla!" },
+          "difficulty": 0.5,
+          "en": { "m": "Straight on to the mosque, then turn right, easy!", "n": "He says it all again, just as fast. Jjame3, the mosque, is the landmark of every neighbourhood. Sahla = easy.", "l": "go straight until to the-mosque, and-turn on right, easy" },
+          "fr": { "m": "Tout droit jusqu'à la mosquée, puis à droite, c'est facile !", "n": "Il répète tout, aussi vite qu'avant. « jjame3 » = la mosquée, le repère de tous les quartiers ; « 7ta l » = jusqu'à ; « sahla » = c'est facile.", "l": "va droit jusqu'à à la-mosquée, et-tourne sur droite, facile" }
+        },
+        {
+          "key": "omar_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "سمح ليا! نيشان، حتى للجامع. ومن بعد، على ليمن.",
+          "forms": { "arabizi": "sme7 liya! nichan, 7ta l jjame3. w men be3d, 3la limen." },
+          "difficulty": 0.45,
+          "en": { "m": "Sorry! Straight on, to the mosque. Then, to the right.", "n": "Sme7 liya also means 'sorry'. Men be3d = then, afterwards.", "l": "forgive to-me! straight, until to the-mosque. and-from after, on right" },
+          "fr": { "m": "Pardon ! Tout droit, jusqu'à la mosquée. Ensuite, à droite.", "n": "« sme7 liya » sert aussi à s'excuser. « men be3d » = ensuite, après. Le 3 (ع) de « be3d » : un « a » serré tout au fond de la gorge.", "l": "pardonne à-moi ! droit, jusqu'à à la-mosquée. et-de après, sur droite" }
+        },
+        {
+          "key": "omar_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "بلا جميل، طريق السلامة!",
+          "forms": { "arabizi": "bla jmil, tri9 ssalama!" },
+          "difficulty": 0.35,
+          "pron": "9 is ق, a k made far back in the throat: tri9.",
+          "en": { "m": "You're welcome, safe travels!", "n": "Bla jmil ('no favour owed') answers thanks. Tri9 ssalama, 'the road of safety', is said to anyone setting off on a journey.", "l": "without favour, road the-safety" },
+          "fr": { "m": "De rien, bon voyage !", "n": "« bla jmil » (sans faveur) répond à un merci. « tri9 ssalama » (la route de la sécurité) se dit à qui part en voyage. Le 9 (ق) : un « k » prononcé tout au fond de la gorge.", "l": "sans faveur, route la-sécurité" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Nadia, a chatty neighbour laden with shopping, wants to know who you are, and no one gets away from her without a glass of tea.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Nadia, une voisine bavarde chargée de courses, veut savoir qui vous êtes, et personne ne lui échappe sans un verre de thé."
+      },
+      "order": ["nadia_hello", "ana_ljar_jdid", "mer7ba_bik", "mnin_nta", "nadia_from", "ana_men_kanada", "wach_kathder_fransawiya", "nadia_compliment", "chwiya", "nadia_heavy", "ila_7tajiti", "nadia_tea", "chokran_llah_ykhellik"],
+      "lines": [
+        {
+          "key": "nadia_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "سلام! واش عاد جيتي للحومة؟",
+          "forms": { "arabizi": "salam! wach 3ad jiti l l7ouma?" },
+          "difficulty": 0.3,
+          "en": { "m": "Hi! Have you just moved into the neighbourhood?", "n": "Wach makes a yes/no question. 3ad + the past = just: 3ad jiti, you've just come (the same for a man or a woman).", "l": "peace! is just you-came to the-neighbourhood" },
+          "fr": { "m": "Salut ! Tu viens d'arriver dans le quartier ?", "n": "« wach » pose une question fermée. « 3ad » + passé = venir de : « 3ad jiti », tu viens d'arriver (pareil pour un homme ou une femme). « l7ouma » = le quartier ; le 7 (ح) est un h soufflé du fond de la gorge.", "l": "paix ! est-ce-que juste tu-es-venu au le-quartier" }
+        },
+        {
+          "key": "nadia_from",
+          "slot": "+",
+          "by": "character",
+          "intent": "introduce_name",
+          "register": "neutral",
+          "text": "أنا نادية، من كازا. ومنين جيتي؟",
+          "forms": { "arabizi": "ana nadia, men kaza. w mnin jiti?" },
+          "difficulty": 0.35,
+          "en": { "m": "I'm Nadia, from Casa. And where are you from?", "n": "Kaza is what Casablancans call their city. A Casablancan is a kazawi, or a kazawiya for a woman.", "l": "I Nadia, from Casa. and-from-where you-came" },
+          "fr": { "m": "Moi, c'est Nadia, de Casa. Et toi, tu viens d'où ?", "n": "« Kaza » : c'est ainsi que les Casablancais appellent leur ville. Un Casablancais est un « kazawi », une Casablancaise une « kazawiya ».", "l": "moi Nadia, de Casa. et-d'où tu-es-venu" }
+        },
+        {
+          "key": "nadia_compliment",
+          "slot": "+",
+          "by": "character",
+          "intent": "compliment",
+          "register": "neutral",
+          "text": "إيه! والدارجة ديالك مزيانة، تبارك الله!",
+          "forms": { "arabizi": "iyeh! w ddarija dyalek mzyana, tbarkellah!" },
+          "difficulty": 0.45,
+          "en": { "m": "Yes! And your Darija is good, well done!", "n": "Iyeh = yes. Mzyana = good (darija is feminine). Tbarkellah ('blessed be God') goes with every compliment: it keeps the evil eye away.", "l": "yes! and-the-Darija of-you good, blessed-be God" },
+          "fr": { "m": "Oui ! Et tu parles bien darija, bravo !", "n": "« iyeh » = oui. « mzyana » = bonne (darija est féminin). « tbarkellah » (Dieu soit béni) accompagne tout compliment : il écarte le mauvais œil. « darija » : l'arabe marocain de tous les jours.", "l": "oui ! et-le-darija de-toi bonne, béni-soit Dieu" }
+        },
+        {
+          "key": "nadia_heavy",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "casual",
+          "text": "شوية بشوية! أوف، هادشي تقيل بزاف.",
+          "forms": { "arabizi": "chwiya b chwiya! ouf, hadchi t9il bzzaf." },
+          "difficulty": 0.4,
+          "en": { "m": "Little by little! Phew, this is so heavy.", "n": "Chwiya b chwiya = little by little. Hadchi = this (stuff); t9il = heavy. Your cue to offer a hand.", "l": "a-little with a-little! phew, this-thing heavy a-lot" },
+          "fr": { "m": "Petit à petit ! Ouf, c'est vraiment lourd.", "n": "« chwiya b chwiya » = petit à petit. « hadchi » = ça ; « t9il » = lourd, avec le 9 (ق), un « k » du fond de la gorge. C'est le moment de proposer votre aide.", "l": "un-peu avec un-peu ! ouf, cette-chose lourd beaucoup" }
+        },
+        {
+          "key": "nadia_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "casual",
+          "text": "شكرا بزاف! أجي تشرب معايا أتاي، ما تقولش لا!",
+          "forms": { "arabizi": "chokran bzzaf! aji tchreb m3aya atay, ma tgoulch la!" },
+          "difficulty": 0.5,
+          "pron": "In tgoulch the ق is said g, as in goul liya.",
+          "en": { "m": "Thanks a lot! Come and have tea with me, don't say no!", "n": "Atay, mint tea, is the heart of Moroccan hospitality. Ma and -ch around the verb make it negative: ma tgoulch, don't say (to a woman: tchrbi, ma tgoulich).", "l": "thanks much! come you-drink with-me tea, not you-say-not no" },
+          "fr": { "m": "Merci beaucoup ! Viens boire un thé avec moi, ne dis pas non !", "n": "« atay » : le thé à la menthe, cœur de l'hospitalité marocaine. « ma tgoulch » = ne dis pas : la négation encadre le verbe (à une femme : « tchrbi », « ma tgoulich »). Le ق s'y prononce « g », comme dans « goul liya ».", "l": "merci beaucoup ! viens tu-bois avec-moi thé, ne tu-dis-pas non" }
+        }
+      ]
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "A red petit taxi in Casablanca. Hamid, a talkative driver who knows every street, takes you to the old medina: ask for the meter, ask about the airport, pay.",
+        "fr": "Un petit taxi rouge à Casablanca. Hamid, chauffeur bavard qui connaît chaque rue, vous emmène à la vieille médina : demandez le compteur, renseignez-vous pour l'aéroport, payez."
+      },
+      "order": ["taxi", "fin_ghadi", "l_lmdina_l9dima", "khdem_lkontour", "hamid_meter", "bch7al_7ta_lmatar", "hamid_airport", "hamid_here", "w9ef_hna", "hamid_total", "3ndek_sserf", "hamid_change", "chokran_bslama"],
+      "lines": [
+        {
+          "key": "hamid_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "هاهو خدام! كازا كاملة كنعرفها زنقة بزنقة.",
+          "forms": { "arabizi": "hahouwa khddam! kaza kamla kan3refha zen9a b zen9a." },
+          "difficulty": 0.45,
+          "en": { "m": "There, it's running! I know all of Casa, street by street.", "n": "Khddam = running, working. Zen9a = street; kan3refha = I know it (Casa is feminine).", "l": "here-it-is working! Casa whole I-know-her street by-street" },
+          "fr": { "m": "Voilà, il tourne ! Je connais tout Casa, rue par rue.", "n": "« khddam » = en marche (de « khdem », faire marcher). « zen9a » = rue ; « kan3refha » = je la connais. Le 9 (ق) : un « k » du fond de la gorge.", "l": "le-voici marchant ! Casa entière je-la-connais rue par-rue" }
+        },
+        {
+          "key": "hamid_airport",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "المطار؟ خاصك طاكسي كبير، شي تلتمية درهم.",
+          "forms": { "arabizi": "lmatar? khassek taxi kbir, chi teltmiya derhem." },
+          "difficulty": 0.5,
+          "pron": "kh is خ, the rasping sound of Scottish 'loch': khassek.",
+          "en": { "m": "The airport? You need a grand taxi, about three hundred dirhams.", "n": "Petits taxis stay inside the city: for Mohammed V airport you take a white grand taxi at a fixed price, or the train. Chi + a number = about.", "l": "the-airport? it-is-necessary-for-you taxi big, some three-hundred dirham" },
+          "fr": { "m": "L'aéroport ? Il te faut un grand taxi, dans les trois cents dirhams.", "n": "Le petit taxi ne sort pas de la ville : pour l'aéroport Mohammed V, on prend un grand taxi blanc, au forfait, ou le train. « khassek » = il te faut ; « chi » devant un nombre = environ.", "l": "l'aéroport ? il-te-faut taxi grand, quelque trois-cents dirham" }
+        },
+        {
+          "key": "hamid_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "ها حنا وصلنا. فين نوقف ليك؟",
+          "forms": { "arabizi": "ha 7na wselna. fin nw9ef lik?" },
+          "difficulty": 0.4,
+          "en": { "m": "Here we are. Where shall I drop you?", "n": "Ha 7na = here we are. Nw9ef = I stop: the same verb as w9ef, 'stop!'.", "l": "here we we-arrived. where I-stop for-you" },
+          "fr": { "m": "Nous y voilà. Je te dépose où ?", "n": "« ha 7na » = nous voici. « nw9ef » = je m'arrête : le même verbe que « w9ef » (arrête-toi). Le 7 (ح) : un h très soufflé.", "l": "voici nous nous-sommes-arrivés. où je-m'arrête pour-toi" }
+        },
+        {
+          "key": "hamid_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "الكونطور كيقول تمنطاش درهم.",
+          "forms": { "arabizi": "lkontour kaygoul tmentach derhem." },
+          "difficulty": 0.4,
+          "en": { "m": "The meter says eighteen dirhams.", "n": "Kaygoul = it says, from goul, 'to say'. Tmentach = eighteen; from eleven on, derhem stays singular.", "l": "the-meter it-says eighteen dirham" },
+          "fr": { "m": "Le compteur indique dix-huit dirhams.", "n": "« kaygoul » = il dit (verbe « goul », dire, où le ق se prononce « g »). « tmentach » = dix-huit ; à partir de onze, « derhem » reste au singulier.", "l": "le-compteur il-dit dix-huit dirham" }
+        },
+        {
+          "key": "hamid_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "إيه، عندي. هاهو الصرف ديالك.",
+          "forms": { "arabizi": "iyeh, 3ndi. hahouwa sserf dyalek." },
+          "difficulty": 0.35,
+          "en": { "m": "Yes, I do. Here's your change.", "n": "Hahouwa = here it is. 3ndi = I have, literally 'at me'.", "l": "yes, at-me. here-it-is the-change of-you" },
+          "fr": { "m": "Oui, j'en ai. Voilà ta monnaie.", "n": "« hahouwa » = la voilà. « 3ndi » = j'ai, mot à mot « chez moi ». Le 3 (ع) : un « a » serré tout au fond de la gorge.", "l": "oui, chez-moi. la-voilà la-monnaie de-toi" }
+        }
+      ]
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Salma, nine, knows exactly which flavour she wants, and she will try her luck for a second scoop.",
+        "fr": "À la sortie de l'école, devant le marchand de glaces. Salma, neuf ans, sait exactement quel parfum elle veut, et elle va tenter sa chance pour une deuxième boule."
+      },
+      "order": ["bghit_glas", "chocolat_wla_fraise", "chocolat", "wa7ed_lboule", "wakha_jouj", "la_wa7ed_safi", "salma_please", "wakha", "bnin_bzzaf", "7ta_ana_chocolat", "chokran_kid", "bla_jmil"],
+      "lines": [
+        {
+          "key": "salma_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "عافاك عافاك! غير هاد المرة!",
+          "forms": { "arabizi": "3afak 3afak! ghir had lmerra!" },
+          "difficulty": 0.3,
+          "pron": "3 is ع, a tight sound squeezed deep in the throat; roll the double r of lmerra.",
+          "en": { "m": "Please, please! Just this once!", "n": "Ghir = only, just. Had lmerra = this time.", "l": "please please! only this the-time" },
+          "fr": { "m": "S'il te plaît, s'il te plaît ! Rien que cette fois !", "n": "« ghir » = seulement ; « had lmerra » = cette fois-ci. Roulez bien le r doublé de « lmerra ».", "l": "s'il-te-plaît s'il-te-plaît ! seulement cette la-fois" }
+        }
+      ]
+    }
+  ]
+}
