@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
+import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
@@ -470,8 +471,8 @@ void main() {
       await settle(t);
       expect(find.text(phrase.text), findsOneWidget);
       expect(find.text(phrase.romanization!), findsOneWidget);
-      expect(find.bySemanticsLabel(phrase.displayLabel(latinOnly: false)), findsOneWidget);
-      state.setLatinOnly(true);
+      expect(find.bySemanticsLabel(phrase.displayLabel(display: ScriptDisplay.nativeFirst)), findsOneWidget);
+      state.setScriptDisplay('arabic-moroccan', ScriptDisplay.latinOnly);
       await settle(t);
       expect(find.text(phrase.text), findsNothing);
       expect(find.text(phrase.romanization!), findsOneWidget);

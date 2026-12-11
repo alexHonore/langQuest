@@ -17,6 +17,7 @@ import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
+import '../onboarding/arrival_screen.dart';
 
 /// One course before enrolling (CONVENTIONS §8 disclosure): what it includes from the chosen instruction
 /// language, and what it does not have yet — the draft status first. Learners only enroll where content exists.
@@ -248,14 +249,15 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   icon: LucideIcons.chevronRight,
                   onPressed: () {
                     final notifier = ref.read(appStateProvider.notifier);
-                    // The very first course ends the first run with a warm-up phrase; later ones open Home.
+                    // The very first course ends the first run with a warm-up phrase; later ones open Home. Melo asks
+                    // first what is still to ask (the learner's name on the first run, how a new script is written).
                     final firstCourse = !ref.read(appStateProvider).hasEnrollment;
                     if (enrolled) {
                       notifier.switchCourse(course.id);
                     } else {
                       notifier.enroll(track.id, course.source);
                     }
-                    context.go(firstCourse ? '/warmup' : '/');
+                    context.go(arrivalRoute(state: ref.read(appStateProvider), firstRun: firstCourse, next: firstCourse ? '/warmup' : '/'));
                   },
                 ),
               ),

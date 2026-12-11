@@ -544,7 +544,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
           children: [
             for (var i = 0; i < exchange.options.length; i++)
               OptionTile(
-                semantics: exchange.options[i].displayLabel(latinOnly: appState.learner.latinOnly),
+                semantics: exchange.options[i].displayLabel(display: appState.scriptDisplay),
                 locale: contentLanguageOf(plan.track),
                 state: _selected == i ? (i == exchange.answerIndex ? OptionState.right : OptionState.wrong) : OptionState.idle,
                 onTap: () => _choose(exchange, i),
@@ -675,7 +675,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             ).withMotion(context, (a) => a.scale(begin: const Offset(0.6, 0.6), duration: 650.ms, curve: Curves.elasticOut)),
             const SizedBox(height: 20),
             Text(
-              l10n.missionCompleted,
+              switch (appState.learner.firstName) {
+                final name? => l10n.missionCompletedNamed(name),
+                null => l10n.missionCompleted,
+              },
               textAlign: TextAlign.center,
               style: displayStyle(size: 28, color: colors.textPrimary),
             ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/content/script_display.dart';
 import '../../core/content/content_bundle.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/script_fonts.dart';
@@ -74,7 +75,8 @@ class CallRecordScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    String shownText(CallRecordLine line) => appState.learner.latinOnly && line.transliteration?.isNotEmpty == true ? line.transliteration! : line.text;
+    final script = appState.scriptDisplay;
+    String shownText(CallRecordLine line) => writtenAs(script, line.text, line.transliteration).lead;
     final colors = appState.colors;
     final accent = appState.accent;
     final l10n = context.l10n;
@@ -295,10 +297,11 @@ class CallRecordScreen extends ConsumerWidget {
                                     textDirection: directionOf(shownText(line)),
                                     style: target(15.5, color: line.fromLearner ? accent.onPrimary : null),
                                   ),
-                                  if (!appState.learner.latinOnly && line.transliteration != null && line.transliteration!.isNotEmpty)
+                                  if (writtenAs(script, line.text, line.transliteration) case (under: final under?, latinLeads: final latinLeads, lead: _))
                                     Text(
-                                      line.transliteration!,
-                                      style: TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: colors.textMuted),
+                                      under,
+                                      textDirection: directionOf(under),
+                                      style: TextStyle(fontSize: 12.5, fontStyle: latinLeads ? FontStyle.normal : FontStyle.italic, color: colors.textMuted),
                                     ),
                                   if (line.gloss != null && line.gloss!.isNotEmpty)
                                     Padding(

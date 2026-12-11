@@ -156,7 +156,7 @@ List<PracticeStep> buildPracticeSession(MissionLearnPlan plan, {List<MissionLear
   final pool = plan.pairPhrases;
   final rounds = plan.pairRounds;
   final hears = canHear ?? (_) => false;
-  String tileSource(Expression e) => plan.track.usesRomanization ? (e.romanization ?? '') : e.text;
+  String tileSource(Expression e) => plan.track.usesRomanization && !plan.ownScriptTiles ? (e.romanization ?? '') : e.text;
 
   // How often each phrase was asked so far: the next question goes to one of the least asked.
   final asked = <String, int>{};

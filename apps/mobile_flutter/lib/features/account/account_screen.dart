@@ -16,6 +16,7 @@ import '../call/call_history.dart';
 import '../games/game_pool.dart';
 import 'account_section.dart';
 import 'display_settings.dart';
+import 'first_name_field.dart';
 
 /// Settings: the interface language, the theme, the learner's courses, and the data kept on this device.
 /// Every control here does what it says (CONVENTIONS §8).
@@ -104,6 +105,8 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
             const AccountSection(),
+            section(l10n.firstNameSetting),
+            const FirstNameField(),
             section(l10n.appLanguage),
             SegmentedButton<String>(
               segments: [for (final code in supportedInstructionLanguages) ButtonSegment(value: code, label: Text(code == 'en' ? 'English' : 'Français'))],

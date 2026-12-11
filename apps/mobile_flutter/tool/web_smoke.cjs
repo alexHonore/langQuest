@@ -1,6 +1,6 @@
 // Browser smoke test of the release web build, as CI serves it from the root Dockerfile's image. The widget tests run
 // on the Dart VM; this catches what only the compiled web app does (a dart2js miscompile once broke recording there
-// while every VM test passed). First run → the warm-up → a lesson → record yourself with Chromium's fake microphone →
+// while every VM test passed). First run → the learner's name and script → the warm-up → a lesson → record yourself with Chromium's fake microphone →
 // the practice session's pairs → the Play tab → Settings › Display → reload. Any page error fails it. It also checks which course files the browser fetches: none on
 // a first visit (the catalog says what each course offers), the opened course's only, then the learner's only.
 //
@@ -100,6 +100,19 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   expectCourseFiles(['chapters/arabic-egyptian.json'], 'opening and starting Egyptian Arabic');
   if (!['content/chapters/arabic-egyptian.json', 'content/voices/arabic-egyptian.json'].every((path) => cairoAssets.has(path))) throw new Error('The Cairo chapters and voices were not loaded together.');
   ok('opened the current Egyptian Arabic course with the previous public index');
+
+  // Before it, Melo asks the learner's first name and how the course is written (Egyptian Arabic: its script, Latin
+  // letters, or both with one first).
+  await expectButton('Let’s go');
+  await page.getByRole('textbox', { name: 'Your first name' }).fill('Alex', { timeout: 15000 });
+  await page.waitForTimeout(500);
+  // The steps below read the course's script first (the labels of the practice pairs).
+  const writing = page.getByRole('radio', { name: 'Both, Arabic script first', exact: true });
+  await writing.or(button('Both, Arabic script first')).first().click({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  await tap('Let’s go', { wait: 1500 });
+  await page.getByText('Hello, Alex!', { exact: true }).waitFor({ timeout: 15000 });
+  ok('Melo asks the first name and how the course is written, then greets the learner by name');
 
   // The first course ends the first run with a warm-up phrase.
   await expectButton('Record yourself');

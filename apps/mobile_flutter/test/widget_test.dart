@@ -85,7 +85,19 @@ void main() {
 
     await tapText(t, 'Start this course');
     expect(containerOf(t).read(appStateProvider).activeCourse?.id, 'spanish-spain|fr');
+    // Melo greets in Spanish and asks the learner's first name: Spanish is written in Latin letters, nothing else to ask.
+    expect(find.text('Hola, buenos días.'), findsOneWidget);
+    expect(find.text('What’s your first name?'), findsOneWidget);
+    expect(find.text('How should it be written?'), findsNothing);
+    await t.enterText(find.byType(TextField), 'Alex');
+    await settle(t);
+    // Their own introduction, with its meaning in French (the course's instruction language).
+    expect(find.text('Me llamo Alex'), findsOneWidget);
+    expect(find.text("Je m'appelle Alex"), findsOneWidget);
+    await tapText(t, 'Let’s go');
+    expect(containerOf(t).read(appStateProvider).learner.firstName, 'Alex');
     // The first run ends with a warm-up: the course's first phrase, unscored.
+    expect(find.text('Hello, Alex!'), findsOneWidget);
     expect(find.text('Try your first phrase'), findsOneWidget);
     expect(find.text('Hola, buenos días.'), findsOneWidget);
     expect(find.text('Bonjour.'), findsOneWidget);
@@ -285,8 +297,21 @@ void main() {
     await settle(t);
     await tapText(t, 'Start this course');
     expect(containerOf(t).read(appStateProvider).activeCourse?.id, 'japanese|fr');
+    // A course in another script asks once how it is written; the first name belongs to the first run.
+    expect(find.text('How should it be written?'), findsOneWidget);
+    expect(find.text('What’s your first name?'), findsNothing);
+    await tapText(t, 'Let’s go');
+    expect(containerOf(t).read(appStateProvider).learner.choseScriptFor('japanese'), isTrue);
     expect(find.text('Try your first phrase'), findsNothing);
     expect(find.text('Start: Learn'), findsOneWidget);
+    // Nothing left to ask: Home directly, for a course in Latin letters and for one already answered.
+    for (final course in ['italian', 'japanese']) {
+      containerOf(t).read(appRouterProvider).go('/course/$course');
+      await settle(t);
+      await tapText(t, course == 'japanese' ? 'Continue this course' : 'Start this course');
+      expect(find.text('How should it be written?'), findsNothing, reason: course);
+      expect(find.text('Start: Learn'), findsOneWidget, reason: course);
+    }
   });
 
   testWidgets('a locked mission says what to finish first', (t) async {
@@ -324,6 +349,17 @@ void main() {
     await tapText(t, 'Arabe (marocain)');
     await t.scrollUntilVisible(find.text('Des extraits audio pour les phrases du cours'), 200, scrollable: find.byType(Scrollable).first);
     await tapText(t, 'Commencer ce cours');
+    // Melo asks the first name, then how Darija is written: its script, Arabizi, or both with one first.
+    expect(find.text('Comment vous appelez-vous ?'), findsOneWidget);
+    expect(find.text('Comment l’écrire ?'), findsOneWidget);
+    for (final choice in ['Alphabet arabe', 'Les deux, alphabet arabe en premier', 'Les deux, lettres latines en premier', 'Lettres latines']) {
+      expect(find.text(choice), findsOneWidget, reason: choice);
+    }
+    await t.enterText(find.byType(TextField), 'Alex');
+    await settle(t);
+    expect(find.text('smiti Alex'), findsOneWidget);
+    await tapText(t, 'C’est parti');
+    expect(containerOf(t).read(appStateProvider).learner.scriptFor('arabic-moroccan'), ScriptDisplay.nativeFirst);
     // The warm-up phrase, in French, without voice controls (no Darija voice).
     expect(find.text('Essayez votre première phrase'), findsOneWidget);
     expect(find.text('Écouter'), findsNothing);

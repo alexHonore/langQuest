@@ -15,5 +15,6 @@ final learnPlanProvider = Provider.family<MissionLearnPlan?, String>((ref, missi
   final course = content.course(id.substring(0, sep), id.substring(sep + 1));
   if (course == null || course.indexOfMission(missionKey) < 0) return null;
   final mission = content.mission(missionKey)!;
-  return buildLearnPlan(mission: mission, track: course.track, source: course.source, character: content.characterOf(mission));
+  final script = ref.watch(appStateProvider.select((s) => s.learner.scriptFor(course.track.id)));
+  return buildLearnPlan(mission: mission, track: course.track, source: course.source, character: content.characterOf(mission), script: script);
 });

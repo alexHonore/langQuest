@@ -36,7 +36,7 @@ String promptMeaning(String meaning) {
 
 /// Lower-case, punctuation-free form used to compare phrases and tiles ("¿Me cobras?" == "me cobras").
 String normalizeForCompare(String text) =>
-    text.toLowerCase().replaceAll(RegExp(r'''[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟—–-]'''), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    text.toLowerCase().replaceAll(RegExp(r'''[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟।॥·—–-]'''), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// Split a sentence into tiles: whitespace-separated words without their leading/trailing punctuation.
 List<String> tileTokens(String text) => [
@@ -44,7 +44,7 @@ List<String> tileTokens(String text) => [
     if (_trimPunctuation(raw).isNotEmpty) _trimPunctuation(raw),
 ];
 
-String _trimPunctuation(String token) => token.replaceAll(RegExp(r'''^[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟]+|[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟]+$'''), '');
+String _trimPunctuation(String token) => token.replaceAll(RegExp(r'''^[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟।॥·]+|[.,!?;:¿¡…«»"“”‘’()\[\]、。！？،؟।॥·]+$'''), '');
 
 /// One line of the L1 scene.
 class SceneLine {
@@ -144,6 +144,10 @@ class MissionLearnPlan {
   /// Practice: complete a phrase with its missing word (before the tiles), when the mission has one to offer.
   final GapChallenge? gap;
 
+  /// Sentences are built from tiles in the course's own script (a learner who reads it alone, in a script with word
+  /// tiles: [tilesInOwnScript]), not from its Latin letters.
+  final bool ownScriptTiles;
+
   const MissionLearnPlan({
     required this.mission,
     required this.track,
@@ -156,6 +160,7 @@ class MissionLearnPlan {
     required this.exchanges,
     this.choices = const [],
     this.gap,
+    this.ownScriptTiles = false,
   });
 
   String? get voiceLocale => track.voiceLocale;
@@ -189,8 +194,9 @@ class MissionLearnPlan {
     return literal == null || normalizeForCompare(literal) == normalizeForCompare(shortMeaningOf(e)) ? null : literal;
   }
 
-  /// The text a learner builds tiles from: the romanization for non-Latin scripts, else the text itself.
-  String tileSourceOf(Expression e) => track.usesRomanization ? (e.romanization ?? e.text) : e.text;
+  /// The text a learner builds tiles from: the romanization for non-Latin scripts (unless [ownScriptTiles]), else the
+  /// text itself.
+  String tileSourceOf(Expression e) => track.usesRomanization && !ownScriptTiles ? (e.romanization ?? e.text) : e.text;
 }
 
 const _maxPairsPerRound = 5;
@@ -230,7 +236,15 @@ List<List<T>> evenRounds<T>(List<T> items, int maxPerRound) {
 }
 
 /// Build the learn plan of [mission] for a learner taught from [source]. Pure and deterministic.
-MissionLearnPlan buildLearnPlan({required Mission mission, required CourseTrackInfo track, required String source, StoryCharacter? character}) {
+/// [script]: how the learner reads the course ([ScriptDisplay]); it decides which letters its tiles are made of.
+MissionLearnPlan buildLearnPlan({
+  required Mission mission,
+  required CourseTrackInfo track,
+  required String source,
+  StoryCharacter? character,
+  ScriptDisplay script = ScriptDisplay.nativeFirst,
+}) {
+  final ownScriptTiles = track.usesRomanization && tilesInOwnScript(track.primaryScript, script);
   String meaning(Expression e) => e.meaningIn(source)?.meaning ?? '';
   final characterName = character?.name ?? '';
 
@@ -260,7 +274,7 @@ MissionLearnPlan buildLearnPlan({required Mission mission, required CourseTrackI
   final pairRounds = evenRounds(pairPhrases, _maxPairsPerRound);
 
   // Tiles: the longest learner dialogue line of 3–7 words without a name placeholder.
-  String tileSource(Expression e) => track.usesRomanization ? (e.romanization ?? '') : e.text;
+  String tileSource(Expression e) => track.usesRomanization && !ownScriptTiles ? (e.romanization ?? '') : e.text;
   TileChallenge? tiles;
   final candidates = [
     for (final e in dialogue)
@@ -326,13 +340,14 @@ MissionLearnPlan buildLearnPlan({required Mission mission, required CourseTrackI
     exchanges: exchanges,
     choices: choices,
     gap: gap,
+    ownScriptTiles: ownScriptTiles,
   );
 }
 
-/// Whether a phrase leaves something for the learner to fill in ("Me llamo …"): such a line is never rebuilt, typed
-/// or completed.
+/// Whether a phrase leaves something for the learner to fill in ("Me llamo …"), or is the learner's own version of
+/// one ([Expression.personal]: their name in it): such a line is never rebuilt, typed or completed.
 bool hasPlaceholder(Expression expression, [String source = '']) =>
-    expression.text.contains('…') || expression.text.contains('...') || source.contains('…') || source.contains('...');
+    expression.personal || expression.text.contains('…') || expression.text.contains('...') || source.contains('…') || source.contains('...');
 
 /// Whether [expression] can be rebuilt from tiles made of [source] (its text, or its romanization for non-Latin
 /// scripts): 3–7 words, no name placeholder.

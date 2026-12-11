@@ -1486,8 +1486,8 @@ class _CharacterBubble extends ConsumerWidget {
     final colors = appState.callColors;
     final accent = appState.callAccent;
     final l10n = context.l10n;
-    final latin = appState.learner.latinOnly && line.transliteration?.isNotEmpty == true;
-    final display = latin ? line.transliteration! : line.text!;
+    final written = writtenAs(appState.learner.scriptFor(track.id), line.text!, line.transliteration);
+    final display = written.lead;
     final still = context.reduceMotion;
     final style = TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w600, color: colors.textPrimary, fontFamilyFallback: fontFallbackFor(track));
     // Arabic or Hebrew runs right to left; the script's own fonts draw it (the bundle's subsets, then the system's).
@@ -1565,11 +1565,15 @@ class _CharacterBubble extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       words,
-                      if (!latin && line.transliteration != null) ...[
+                      if (written.under case final under?) ...[
                         const SizedBox(height: 2),
                         Text(
-                          line.transliteration!,
-                          style: TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: colors.textSecondary),
+                          under,
+                          textDirection: directionOf(under),
+                          locale: written.latinLeads ? locale : null,
+                          style: written.latinLeads
+                              ? TextStyle(fontSize: 13.5, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track))
+                              : TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: colors.textSecondary),
                         ),
                       ],
                       if (showGloss && line.gloss != null) ...[

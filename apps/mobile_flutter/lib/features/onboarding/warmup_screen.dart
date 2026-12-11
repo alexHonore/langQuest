@@ -36,6 +36,14 @@ class WarmupScreen extends ConsumerWidget {
         child: SpacedPage(
           top: [
             MeloWidget(state: MeloState.welcome, courseTrackId: appState.activeTrackId, size: 88),
+            if (appState.learner.firstName case final name?) ...[
+              const SizedBox(height: 10),
+              Text(
+                l10n.meloHello(name),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: appState.accent.primaryText),
+              ),
+            ],
             const SizedBox(height: 16),
             Semantics(
               header: true,

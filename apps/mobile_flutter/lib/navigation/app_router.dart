@@ -23,6 +23,7 @@ import '../features/learn/pronunciation_report_screen.dart';
 import '../features/learn/scene_lesson_screen.dart';
 import '../features/missions/mission_player_screen.dart';
 import '../features/missions/missions_screen.dart';
+import '../features/onboarding/arrival_screen.dart';
 import '../features/onboarding/warmup_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/progress/progress_screen.dart';
@@ -123,6 +124,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/play/ear', (_) => const EarGameScreen()),
       page('/play/dash', (_) => const DashGameScreen()),
       page('/warmup', (_) => const WarmupScreen()),
+      page('/arrival', (s) => ArrivalScreen(next: s.uri.queryParameters['next'] ?? '/', askName: s.uri.queryParameters['name'] == '1')),
       page('/review', (_) => const ReviewScreen()),
       page('/account', (_) => const AccountScreen()),
     ],

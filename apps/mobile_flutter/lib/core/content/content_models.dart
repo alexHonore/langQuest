@@ -6,6 +6,10 @@
 /// LangQuest API's course manifest.
 library;
 
+import 'script_display.dart';
+
+export 'script_display.dart';
+
 enum Speaker { learner, character }
 
 /// The instruction languages this app's interface is translated into (CONVENTIONS §2.2: no mixed-language UI).
@@ -87,6 +91,10 @@ class Expression {
   final String? codeSwitchNote;
   final String? pronunciationNote;
 
+  /// The learner's own version of a line the course left for them to complete (their first name in "Me llamo …"):
+  /// its recording and its speech check are the course's line, so it is said, never rebuilt, typed or heard back.
+  final bool personal;
+
   const Expression({
     required this.id,
     required this.key,
@@ -99,6 +107,7 @@ class Expression {
     required this.register,
     this.codeSwitchNote,
     this.pronunciationNote,
+    this.personal = false,
   });
 
   factory Expression.fromJson(Map<String, Object?> json) => Expression(
@@ -115,7 +124,13 @@ class Expression {
     pronunciationNote: _strOrNull(json['pronunciationNote']),
   );
 
-  Expression withWording({String? text, List<ExpressionForm>? forms, required Map<String, Meaning> meanings, bool keepPronunciationNote = true}) => Expression(
+  Expression withWording({
+    String? text,
+    List<ExpressionForm>? forms,
+    required Map<String, Meaning> meanings,
+    bool keepPronunciationNote = true,
+    bool? personal,
+  }) => Expression(
     id: id,
     key: key,
     intentKey: intentKey,
@@ -127,15 +142,19 @@ class Expression {
     register: register,
     codeSwitchNote: codeSwitchNote,
     pronunciationNote: keepPronunciationNote ? pronunciationNote : null,
+    personal: personal ?? this.personal,
   );
 
-  String displayLabel({required bool latinOnly}) {
+  /// The expression on one line (a choice's label, what a screen reader says), written as [display] says.
+  String displayLabel({required ScriptDisplay display}) {
     final latin = romanization;
-    return latin == null
-        ? text
-        : latinOnly
-        ? latin
-        : '$text, $latin';
+    if (latin == null) return text;
+    return switch (display) {
+      ScriptDisplay.nativeFirst => '$text, $latin',
+      ScriptDisplay.latinFirst => '$latin, $text',
+      ScriptDisplay.nativeOnly => text,
+      ScriptDisplay.latinOnly => latin,
+    };
   }
 
   bool get byLearner => speaker == Speaker.learner;

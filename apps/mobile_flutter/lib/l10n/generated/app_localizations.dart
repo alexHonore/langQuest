@@ -242,17 +242,107 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 mission} other{{count} missions}}'**
   String missionsCount(int count);
 
-  /// No description provided for @latinOnlySetting.
+  /// No description provided for @arrivalSkip.
   ///
   /// In en, this message translates to:
-  /// **'Latin phonetics only'**
-  String get latinOnlySetting;
+  /// **'Skip'**
+  String get arrivalSkip;
 
-  /// No description provided for @latinOnlyHelp.
+  /// No description provided for @arrivalContinue.
   ///
   /// In en, this message translates to:
-  /// **'Use Latin pronunciation in place of the original script when a reading is available.'**
-  String get latinOnlyHelp;
+  /// **'Let’s go'**
+  String get arrivalContinue;
+
+  /// No description provided for @arrivalHello.
+  ///
+  /// In en, this message translates to:
+  /// **'I’m Melo, your guide on this trip. Shall we get acquainted?'**
+  String get arrivalHello;
+
+  /// No description provided for @arrivalOneQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'One question before we start.'**
+  String get arrivalOneQuestion;
+
+  /// No description provided for @firstNameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s your first name?'**
+  String get firstNameQuestion;
+
+  /// No description provided for @firstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get firstNameHint;
+
+  /// No description provided for @firstNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Melo will greet you by name. It stays on this device.'**
+  String get firstNameNote;
+
+  /// No description provided for @firstNameIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how you’ll introduce yourself:'**
+  String get firstNameIntro;
+
+  /// No description provided for @firstNameSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get firstNameSetting;
+
+  /// No description provided for @meloHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String meloHello(String name);
+
+  /// No description provided for @scriptChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should it be written?'**
+  String get scriptChoiceTitle;
+
+  /// No description provided for @scriptChoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin letters show how it sounds. You can change this any time in Settings.'**
+  String get scriptChoiceNote;
+
+  /// No description provided for @scriptOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'{script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{The course’s own script}}'**
+  String scriptOwn(String script);
+
+  /// No description provided for @scriptOwnFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Both, {script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{the course’s own script}} first'**
+  String scriptOwnFirst(String script);
+
+  /// No description provided for @scriptLatinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Both, Latin letters first'**
+  String get scriptLatinFirst;
+
+  /// No description provided for @scriptLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin letters'**
+  String get scriptLatin;
+
+  /// No description provided for @scriptSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing: {course}'**
+  String scriptSetting(String course);
 
   /// No description provided for @speakerFormTitle.
   ///
@@ -805,6 +895,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mission completed!'**
   String get missionCompleted;
+
+  /// No description provided for @missionCompletedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission completed, {name}!'**
+  String missionCompletedNamed(String name);
 
   /// No description provided for @missionXpOnce.
   ///

@@ -115,10 +115,87 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get latinOnlySetting => 'Phonétique latine seule';
+  String get arrivalSkip => 'Passer';
 
   @override
-  String get latinOnlyHelp => 'Afficher la prononciation en lettres latines quand elle est disponible.';
+  String get arrivalContinue => 'C’est parti';
+
+  @override
+  String get arrivalHello => 'Je suis Melo, votre guide pour ce voyage. On fait connaissance ?';
+
+  @override
+  String get arrivalOneQuestion => 'Une question avant de commencer.';
+
+  @override
+  String get firstNameQuestion => 'Comment vous appelez-vous ?';
+
+  @override
+  String get firstNameHint => 'Votre prénom';
+
+  @override
+  String get firstNameNote => 'Melo vous appellera par votre prénom. Il reste sur cet appareil.';
+
+  @override
+  String get firstNameIntro => 'Voici comment vous vous présenterez :';
+
+  @override
+  String get firstNameSetting => 'Votre prénom';
+
+  @override
+  String meloHello(String name) {
+    return 'Bonjour $name !';
+  }
+
+  @override
+  String get scriptChoiceTitle => 'Comment l’écrire ?';
+
+  @override
+  String get scriptChoiceNote => 'Les lettres latines montrent la prononciation. Vous pourrez changer d’avis à tout moment dans les réglages.';
+
+  @override
+  String scriptOwn(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Lettres cyrilliques',
+      'Arab': 'Alphabet arabe',
+      'Hans': 'Caractères chinois',
+      'Hant': 'Caractères chinois',
+      'Jpan': 'Écriture japonaise',
+      'Kore': 'Hangeul',
+      'Grek': 'Lettres grecques',
+      'Hebr': 'Lettres hébraïques',
+      'Deva': 'Devanagari',
+      'other': 'L’écriture du cours',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scriptOwnFirst(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'lettres cyrilliques',
+      'Arab': 'alphabet arabe',
+      'Hans': 'caractères chinois',
+      'Hant': 'caractères chinois',
+      'Jpan': 'écriture japonaise',
+      'Kore': 'hangeul',
+      'Grek': 'lettres grecques',
+      'Hebr': 'lettres hébraïques',
+      'Deva': 'devanagari',
+      'other': 'l’écriture du cours',
+    });
+    return 'Les deux, $_temp0 en premier';
+  }
+
+  @override
+  String get scriptLatinFirst => 'Les deux, lettres latines en premier';
+
+  @override
+  String get scriptLatin => 'Lettres latines';
+
+  @override
+  String scriptSetting(String course) {
+    return 'Écriture : $course';
+  }
 
   @override
   String get speakerFormTitle => 'Quelle forme utilisez-vous ?';
@@ -456,6 +533,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get missionCompleted => 'Mission accomplie !';
+
+  @override
+  String missionCompletedNamed(String name) {
+    return 'Mission accomplie, $name !';
+  }
 
   @override
   String get missionXpOnce => 'Les XP d’une mission ne comptent qu’une fois ; cette reprise est de l’entraînement.';

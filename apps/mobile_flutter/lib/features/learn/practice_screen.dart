@@ -401,7 +401,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             OptionTile(
               semantics: byMeaning
                   ? plan.shortMeaningOf(q.options[i])
-                  : q.options[i].displayLabel(latinOnly: ref.watch(appStateProvider.select((s) => s.learner.latinOnly))),
+                  : q.options[i].displayLabel(display: ref.watch(appStateProvider.select((s) => s.scriptDisplay))),
               locale: byMeaning ? null : contentLanguageOf(plan.track),
               state: optionState(i, picked: _picked, answer: q.answerIndex),
               onTap: _picked != null
@@ -594,7 +594,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final accent = appState.accent;
     final l10n = context.l10n;
     final phrasesById = {for (final e in plan.pairPhrases) e.id: e};
-    final latinOnly = ref.watch(appStateProvider.select((s) => s.learner.latinOnly));
+    final script = ref.watch(appStateProvider.select((s) => s.scriptDisplay));
     // A card is as tall as its text needs at the learner's text size, and never taller than its share of the screen.
     final cardHeight = MediaQuery.textScalerOf(context).scale(84).clamp(84.0, 190.0);
 
@@ -618,7 +618,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           ? accent.primarySoft
           : (isPhrase ? colors.elevated : colors.surface);
       final expression = isPhrase ? phrasesById[c.pairId] : null;
-      final label = expression?.displayLabel(latinOnly: latinOnly) ?? c.label;
+      final label = expression?.displayLabel(display: script) ?? c.label;
       return Flexible(
         child: SizedBox(
           height: cardHeight,

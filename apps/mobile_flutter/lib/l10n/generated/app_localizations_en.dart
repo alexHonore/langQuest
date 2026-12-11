@@ -102,10 +102,87 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get latinOnlySetting => 'Latin phonetics only';
+  String get arrivalSkip => 'Skip';
 
   @override
-  String get latinOnlyHelp => 'Use Latin pronunciation in place of the original script when a reading is available.';
+  String get arrivalContinue => 'Let’s go';
+
+  @override
+  String get arrivalHello => 'I’m Melo, your guide on this trip. Shall we get acquainted?';
+
+  @override
+  String get arrivalOneQuestion => 'One question before we start.';
+
+  @override
+  String get firstNameQuestion => 'What’s your first name?';
+
+  @override
+  String get firstNameHint => 'Your first name';
+
+  @override
+  String get firstNameNote => 'Melo will greet you by name. It stays on this device.';
+
+  @override
+  String get firstNameIntro => 'This is how you’ll introduce yourself:';
+
+  @override
+  String get firstNameSetting => 'Your first name';
+
+  @override
+  String meloHello(String name) {
+    return 'Hello, $name!';
+  }
+
+  @override
+  String get scriptChoiceTitle => 'How should it be written?';
+
+  @override
+  String get scriptChoiceNote => 'Latin letters show how it sounds. You can change this any time in Settings.';
+
+  @override
+  String scriptOwn(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Cyrillic letters',
+      'Arab': 'Arabic script',
+      'Hans': 'Chinese characters',
+      'Hant': 'Chinese characters',
+      'Jpan': 'Japanese script',
+      'Kore': 'Hangul',
+      'Grek': 'Greek letters',
+      'Hebr': 'Hebrew letters',
+      'Deva': 'Devanagari',
+      'other': 'The course’s own script',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scriptOwnFirst(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Cyrillic letters',
+      'Arab': 'Arabic script',
+      'Hans': 'Chinese characters',
+      'Hant': 'Chinese characters',
+      'Jpan': 'Japanese script',
+      'Kore': 'Hangul',
+      'Grek': 'Greek letters',
+      'Hebr': 'Hebrew letters',
+      'Deva': 'Devanagari',
+      'other': 'the course’s own script',
+    });
+    return 'Both, $_temp0 first';
+  }
+
+  @override
+  String get scriptLatinFirst => 'Both, Latin letters first';
+
+  @override
+  String get scriptLatin => 'Latin letters';
+
+  @override
+  String scriptSetting(String course) {
+    return 'Writing: $course';
+  }
 
   @override
   String get speakerFormTitle => 'Which form do you use?';
@@ -437,6 +514,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get missionCompleted => 'Mission completed!';
+
+  @override
+  String missionCompletedNamed(String name) {
+    return 'Mission completed, $name!';
+  }
 
   @override
   String get missionXpOnce => 'XP for a mission counts once; this replay is practice.';

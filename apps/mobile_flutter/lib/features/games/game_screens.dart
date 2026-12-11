@@ -226,7 +226,7 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
       final isPhrase = card.side == MemorySide.phrase;
       final wrong = open && board.mismatch;
       final expression = _phrases[card.pairId]!.expression;
-      final label = isPhrase ? expression.displayLabel(latinOnly: appState.learner.latinOnly) : card.label;
+      final label = isPhrase ? expression.displayLabel(display: appState.scriptDisplay) : card.label;
       final face = shown
           ? Container(
               key: ValueKey('up-$index-$matched-$wrong'),
@@ -781,7 +781,7 @@ class _EarGameScreenState extends ConsumerState<EarGameScreen> with _GameHost {
                   const SizedBox(height: 18),
                   for (final (i, option) in question.options.indexed)
                     OptionTile(
-                      semantics: _phrases[option.id]!.expression.displayLabel(latinOnly: appState.learner.latinOnly),
+                      semantics: _phrases[option.id]!.expression.displayLabel(display: appState.scriptDisplay),
                       locale: contentLanguageOf(track),
                       state: optionState(i, picked: picked, answer: question.answerIndex),
                       onTap: picked == null ? () => _pick(question, i) : null,
