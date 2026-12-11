@@ -1,0 +1,37 @@
+/**
+ * Chapter 1's conversations, course by course (`../../chapter-one-dialogue.ts`): what each mission's character says
+ * around the learner's lines, and the order of each scene. AI-assisted drafts: `review_needed`, never native-reviewed.
+ * Each file passes `checkChapterOneDialogue` (`content/chapter-one-dialogue.test.ts`). A course without a file keeps
+ * the chapter 1 it had.
+ */
+import type { CourseTrackId } from '@langquest/contracts';
+import { chapterOneDialogueFor, type ChapterOneDialogueInput } from '../../chapter-one-dialogue';
+import chineseMandarin from './chinese-mandarin.json';
+import italian from './italian.json';
+import kinyarwanda from './kinyarwanda.json';
+import lingala from './lingala.json';
+import russian from './russian.json';
+
+/** Every overlay, as written (Chinese Simplified shares Mandarin's chapter 1, and its overlay). */
+export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [russian, italian, lingala, kinyarwanda, chineseMandarin] as ChapterOneDialogueInput[];
+
+const SHARED: Partial<Record<CourseTrackId, CourseTrackId>> = { 'chinese-simplified': 'chinese-mandarin' };
+
+/** The overlay of [track]'s chapter 1, when it has one (written and checked; see [liveChapterOneDialogueOf]). */
+export function chapterOneDialogueOf(track: CourseTrackId): ChapterOneDialogueInput | undefined {
+  const own = CHAPTER_ONE_DIALOGUE_INPUTS.find((d) => d.track === track);
+  if (own) return own;
+  const shared = SHARED[track];
+  const source = shared ? CHAPTER_ONE_DIALOGUE_INPUTS.find((d) => d.track === shared) : undefined;
+  return source ? chapterOneDialogueFor(track, source) : undefined;
+}
+
+/**
+ * The courses whose conversations reach the apps. Chapter 1 is voiced throughout by recordings bundled with the app
+ * (`synthesize-bundle-audio`, a paid run the owner approves), so a course's conversations go live in the same change
+ * as their recordings; until then the course keeps the chapter 1 it had.
+ */
+export const LIVE_CONVERSATION_TRACKS: ReadonlySet<CourseTrackId> = new Set<CourseTrackId>([]);
+
+/** The overlay the apps get for [track]'s chapter 1: its overlay once the course is in [LIVE_CONVERSATION_TRACKS]. */
+export const liveChapterOneDialogueOf = (track: CourseTrackId): ChapterOneDialogueInput | undefined => (LIVE_CONVERSATION_TRACKS.has(track) ? chapterOneDialogueOf(track) : undefined);
