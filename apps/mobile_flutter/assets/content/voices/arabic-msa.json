@@ -178,10 +178,6 @@
       "file": "assets/audio/lines/arabic-msa-puck-8f5ea293db11d924.mp3",
       "voice": "arabic-msa-puck"
     },
-    "arabic_msa_ch1:arabic_msa_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/arabic-msa-puck-eb905ae40c71ddfe.mp3",
-      "voice": "arabic-msa-puck"
-    },
     "arabic_msa_ch1:arabic_msa_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/arabic-msa-puck-5c93b891cd56dc8c.mp3",
       "voice": "arabic-msa-puck"

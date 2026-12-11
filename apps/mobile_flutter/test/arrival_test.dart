@@ -63,9 +63,9 @@ void main() {
       // Never rebuilt from word tiles or compared word for word: the name is the learner's own.
       expect(hasPlaceholder(filled), isTrue);
       expect(named.referenceFor(filled.id), testBundle.referenceFor(line.id));
-      // The course as written keeps its blank; other courses are untouched.
+      // The course as written keeps its blank; a mission without one is untouched.
       expect(testBundle.mission('es_greet_and_introduce')!.expressions.singleWhere((e) => e.id == line.id).text, 'Me llamo …');
-      expect(identical(named.mission('russian_greet_and_introduce'), testBundle.mission('russian_greet_and_introduce')), isTrue);
+      expect(identical(named.mission('es_cafe_order_drink'), testBundle.mission('es_cafe_order_drink')), isTrue);
     });
 
     test('Japanese: no space in the line; in its meaning the name stands apart from the words around it', () {
@@ -86,7 +86,11 @@ void main() {
     });
 
     test('a line with an example name is not the learner’s, and without a name nothing changes', () {
-      expect(nameLineOf(testBundle, 'russian'), isNull, reason: 'Меня зовут Анна. is an example');
+      // At work (chapter 3) the learner plays a new colleague with a name of their own: an example, not a blank.
+      final example = testBundle.mission('italian_talk_about_work')!.expressions.firstWhere((e) => e.byLearner && e.intentKey == 'introduce_name');
+      expect(example.text, contains('Sam Martin'));
+      expect(leavesNameBlank(example), isFalse);
+      expect(withLearnerName(testBundle, 'Alex').mission('italian_talk_about_work')!.expressions.firstWhere((e) => e.id == example.id).text, example.text);
       expect(identical(withLearnerName(testBundle, null), testBundle), isTrue);
       expect(identical(withLearnerName(testBundle, ''), testBundle), isTrue);
     });
@@ -186,10 +190,15 @@ void main() {
     }
     await t.enterText(find.byType(TextField), '  Alex ');
     await settle(t);
-    // Russian's first introduction uses an example name ("Меня зовут Анна."): no line of the learner's own to show.
-    expect(find.text('This is how you’ll introduce yourself:'), findsNothing);
+    // Russian's first introduction leaves a blank for the learner's name: Melo shows it with theirs.
+    expect(find.text('This is how you’ll introduce yourself:'), findsOneWidget);
+    expect(find.text('Меня зовут Alex'), findsOneWidget);
+    expect(find.text('Menya zovut Alex'), findsOneWidget);
+    expect(find.text("Je m'appelle Alex"), findsOneWidget);
     await tapText(t, 'Latin letters');
     expect(containerOf(t).read(appStateProvider).learner.scriptFor('russian'), ScriptDisplay.latinOnly);
+    expect(find.text('Menya zovut Alex'), findsOneWidget);
+    expect(find.text('Меня зовут Alex'), findsNothing, reason: 'written in Latin letters alone, as chosen');
     await tapText(t, 'Let’s go');
     final learner = containerOf(t).read(appStateProvider).learner;
     expect(learner.firstName, 'Alex');

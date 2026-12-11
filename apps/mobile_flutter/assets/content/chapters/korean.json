@@ -43,7 +43,12 @@
         "buy_ice_cream: Casual (banmal) is used for the child's lines and the grown-up's lines to the child, as the brief requires. Please check that this feels natural for a child speaking to an adult.",
         "buy_ice_cream: The 'okay' slot contradicts the 'just_one' refusal, so it is meant as an optional alternative branch.",
         "buy_ice_cream: Please confirm that 스쿱 is what a Korean cart seller would say, versus 한 개 or 하나.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "The name line 저는 에밀리예요 becomes 저는 …입니다: 예요 / 이에요 depend on the last sound of the name (예요 after a vowel, 이에요 after a consonant), so no single 해요체 form fits every learner, while 입니다 does. It is a little more formal than the chapter's 해요체 but natural when introducing yourself; its note teaches both.",
+        "Wordings to check first: 덕분에요! 잘 지내시죠? (잘 지내세요? suits people who have met: the scene makes Jisu a neighbour the learner has passed but never talked to), 우리 아직 인사 못 했죠?, 이거 청송 사과예요!, 이거 하나는 서비스예요, 아이고, 무거워라!, 제발! 조금만 더, 응?; the prices (4,500 won for an iced Americano, apples down from 5,000 to 4,000 won a kilo, a taxi quoted at 15,000 that costs 12,000 on the meter).",
+        "Fixes: 주문할게요 is said hal-kke-yo (the ㄱ after ㄹ is tense, not soft); 지하철역 gets an extra l before 역 (the tip blamed the ㄱ); the French meanings of 만나서 반가워요 and 어서 와요! 잘 오셨어요 no longer assume the learner's gender (Enchanté(e), venu(e)). Four names start with 민 (민지, 민준, 민정, 민수) and 지수 / 지우 are close: consider varying.",
+        "New lines follow chapters 1 and 2: 해요체 with honorific -(으)세요 towards strangers and staff, 반말 only between the learner and the child; romanization in lower case, spaced like the Hangul, sound changes inside a word written out (osyeonneyo, motaeyo), tensification not shown (deokbuneyo, haetjyo)."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Rencontrer une voisine"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a friendly neighbour who is in a hurry but takes a moment to say hello and ask where you live.",
-            "fr": "C'est le matin et vous croisez une voisine sympathique, pressée, qui prend pourtant un instant pour vous saluer et vous demander où vous habitez."
+            "en": "Morning, in your street. Jisu, a neighbour you often pass but have never really met, is rushing to work but stops to chat: greet her, introduce yourself, say goodbye.",
+            "fr": "Le matin, dans votre rue. Jisu, une voisine que vous croisez souvent sans la connaître, file au travail mais s'arrête : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "jisu_morning",
+            "greeting",
+            "how_are_you",
+            "jisu_fine",
+            "fine",
+            "jisu_not_met",
+            "my_name",
+            "your_name",
+            "jisu_name",
+            "nice_to_meet",
+            "jisu_hurry",
+            "goodbye",
+            "jisu_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -268,29 +288,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "저는 에밀리예요.",
+              "text": "저는 …입니다.",
               "forms": [
                 {
                   "script": "Kore",
                   "scheme": null,
-                  "text": "저는 에밀리예요."
+                  "text": "저는 …입니다."
                 },
                 {
                   "script": "Latn",
                   "scheme": "revised-romanization",
-                  "text": "jeoneun emillieyo."
+                  "text": "jeoneun … imnida."
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "I'm Emily.",
-                  "note": "Replace 에밀리 with your own name. After a vowel use 예요; after a consonant use 이에요.",
-                  "literal": "As-for-me Emily-am."
+                  "meaning": "I'm ….",
+                  "note": "Say your own name before 입니다 ('am'), which fits every name. In 해요체 you would say 예요 after a vowel (지수예요) and 이에요 after a consonant.",
+                  "literal": "As-for-me …-am."
                 },
                 "fr": {
-                  "meaning": "Moi, c'est Emily.",
-                  "note": "Remplacez 에밀리 par votre prénom. Après une voyelle, on utilise 예요 ; après une consonne, 이에요.",
-                  "literal": "Quant-à-moi Emily-suis."
+                  "meaning": "Moi, c'est ….",
+                  "note": "Dites votre prénom devant 입니다 (« suis »), qui convient à tous les prénoms. En 해요체, on dirait 예요 après une voyelle (지수예요) et 이에요 après une consonne. 입니다 se dit « im-ni-da ».",
+                  "literal": "Quant-à-moi …-suis."
                 }
               },
               "register": "polite",
@@ -358,9 +378,9 @@
                   "literal": "Meeting, I'm glad."
                 },
                 "fr": {
-                  "meaning": "Enchantée de vous rencontrer.",
+                  "meaning": "Enchanté(e).",
                   "note": "Se dit après avoir échangé les prénoms.",
-                  "literal": "En rencontrant, je-suis-contente."
+                  "literal": "En rencontrant, je-suis-content(e)."
                 }
               },
               "register": "polite",
@@ -471,6 +491,216 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "또 has a tense ㄸ: no puff of air."
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_morning",
+              "key": "jisu_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "jisu_morning",
+              "speaker": "character",
+              "text": "어머, 좋은 아침이에요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "어머, 좋은 아침이에요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "eomeo, joeun achimieyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning!",
+                  "note": "어머 is a surprised 'oh!', said mostly by women. 좋은 아침이에요 ('it's a good morning') is a friendly morning greeting; 안녕하세요 works at any time.",
+                  "literal": "oh-my, good morning-it-is"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour !",
+                  "note": "« 어머 » : un « oh ! » de surprise, surtout dans la bouche des femmes. « 좋은 아침이에요 » (c'est un bon matin) : un bonjour matinal et amical ; 안녕하세요 convient à toute heure.",
+                  "literal": "oh-là, bon matin-c'est"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_fine",
+              "key": "jisu_fine",
+              "intentKey": "express_feeling",
+              "slotId": "jisu_fine",
+              "speaker": "character",
+              "text": "네, 덕분에요! 잘 지내시죠?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "네, 덕분에요! 잘 지내시죠?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "ne, deokbuneyo! jal jinaesijyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, thanks to you! And you're well, I hope?",
+                  "note": "덕분에요 ('thanks to you') is the modest reply to 잘 지내세요?. -죠 asks you to agree: 'you're well, aren't you?'.",
+                  "literal": "yes, thanks-to-you! well get-along(honorific)-right?"
+                },
+                "fr": {
+                  "meaning": "Oui, grâce à vous ! Et vous, vous allez bien ?",
+                  "note": "« 덕분에요 » (grâce à vous) : la réponse modeste à 잘 지내세요 ?. « -죠 » demande votre accord : « vous allez bien, n'est-ce pas ? ».",
+                  "literal": "oui, grâce-à-vous ! bien vivez(honorifique)-n'est-ce-pas ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_not_met",
+              "key": "jisu_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "jisu_not_met",
+              "speaker": "character",
+              "text": "그런데 우리 아직 인사 못 했죠?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "그런데 우리 아직 인사 못 했죠?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "geureonde uri ajik insa mot haetjyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "But we haven't introduced ourselves yet, have we?",
+                  "note": "인사 is a greeting, and also introducing yourself. 못 = could not; -죠 asks you to agree. Your cue to say your name.",
+                  "literal": "by-the-way we still greeting could-not did-right?"
+                },
+                "fr": {
+                  "meaning": "Mais on ne s'est pas encore présentés, non ?",
+                  "note": "« 인사 » : la salutation, et aussi les présentations. « 못 » : ne pas avoir pu ; « -죠 » demande votre accord. C'est le moment de dire votre prénom.",
+                  "literal": "au-fait nous encore salutation pas-pu avons-fait-n'est-ce-pas ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_name",
+              "key": "jisu_name",
+              "intentKey": "say_where_from",
+              "slotId": "jisu_name",
+              "speaker": "character",
+              "text": "저는 지수예요. 옆 건물에 살아요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "저는 지수예요. 옆 건물에 살아요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "jeoneun jisuyeyo. yeop geonmure sarayo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Jisu. I live in the building next door.",
+                  "note": "지수 ends in a vowel, so 예요. 옆 = next to; 건물 = building; 에 marks where you live.",
+                  "literal": "as-for-me Jisu-am. next building-at live"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Jisu. J'habite l'immeuble d'à côté.",
+                  "note": "지수 finit par une voyelle, d'où 예요. « 옆 » : à côté ; « 건물 » : bâtiment ; « 에 » marque le lieu où l'on habite. 살아요 se dit « sa-ra-yo ».",
+                  "literal": "quant-à-moi Jisu-suis. à-côté bâtiment-à habite"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_hurry",
+              "key": "jisu_hurry",
+              "intentKey": "apologise",
+              "slotId": "jisu_hurry",
+              "speaker": "character",
+              "text": "저도요! 죄송해요, 회사에 늦었어요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "저도요! 죄송해요, 회사에 늦었어요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "jeodoyo! joesonghaeyo, hoesae neujeosseoyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm late for work.",
+                  "note": "저도요 ('me too') is the short reply to 만나서 반가워요. 회사 = the office, the company. 늦었어요 ('I was late') says you are already late.",
+                  "literal": "me-too! sorry, company-to was-late"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Désolée, je suis en retard au travail.",
+                  "note": "« 저도요 » (moi aussi) : la réponse courte à 만나서 반가워요. « 회사 » : le bureau, l'entreprise. « 늦었어요 » (j'ai été en retard) : on se dit déjà en retard.",
+                  "literal": "moi-aussi ! désolée, entreprise-à ai-été-en-retard"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_greet_and_introduce:jisu_bye",
+              "key": "jisu_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "jisu_bye",
+              "speaker": "character",
+              "text": "네, 좋은 하루 보내세요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "네, 좋은 하루 보내세요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "ne, joeun haru bonaeseyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, have a good day!",
+                  "note": "좋은 하루 보내세요 ('spend a good day') is the usual way to wish someone a good day.",
+                  "literal": "yes, good day spend(honorific)-please"
+                },
+                "fr": {
+                  "meaning": "Oui, bonne journée à vous !",
+                  "note": "« 좋은 하루 보내세요 » (passez une bonne journée) : la façon habituelle de souhaiter une bonne journée. Le ㅂ de 보내세요 est doux, entre « p » et « b ».",
+                  "literal": "oui, bonne journée passez(honorifique)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -486,9 +716,22 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You step up to the counter on a busy café terrace, where a quick, friendly server is ready to take your order.",
-            "fr": "Vous vous approchez du comptoir d'une terrasse de café animée, où une serveuse rapide et souriante est prête à prendre votre commande."
+            "en": "A busy café in Seoul. Minji, a quick, cheerful server, takes your order at the counter: order a drink, choose hot or iced, then pay.",
+            "fr": "Un café animé de Séoul. Minji, une serveuse rapide et souriante, prend votre commande au comptoir : commandez une boisson, choisissez chaud ou glacé, puis payez."
           },
+          "sceneOrder": [
+            "greeting",
+            "minji_hello",
+            "order",
+            "options",
+            "choice",
+            "minji_more",
+            "bill",
+            "minji_total",
+            "ask_for_bill_variant_9",
+            "thanks",
+            "minji_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -543,13 +786,13 @@
                 },
                 "fr": {
                   "meaning": "Bonjour, je voudrais commander.",
-                  "note": "Reprend 안녕하세요 vu plus tôt dans le chapitre et ajoute une façon naturelle de commencer à commander. Prononcez 주문할게요 « ju-mun-hal-gué-yo » : la liaison ㄹ+ㄱ reste douce.",
+                  "note": "Reprend 안녕하세요 vu plus tôt dans le chapitre et ajoute une façon naturelle de commencer à commander. 주문할게요 se prononce « ju-moun-hal-kké-yo » : après ㄹ, le ㄱ devient un k tendu.",
                   "literal": "bonjour, (je) vais commander"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "주문할게요 is said like 'ju-mun-hal-ge-yo'. The ㄹ+ㄱ link is soft."
+              "pronunciationNote": "주문할게요 is said ju-mun-hal-kke-yo: after ㄹ, the ㄱ of 게 becomes a tense kk."
             },
             {
               "id": "korean_ch1:korean_cafe_order_drink:order",
@@ -865,6 +1108,146 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_cafe_order_drink:minji_hello",
+              "key": "minji_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "minji_hello",
+              "speaker": "character",
+              "text": "어서 오세요! 뭘로 드릴까요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "어서 오세요! 뭘로 드릴까요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "eoseo oseyo! mwollo deurilkkayo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome! What can I get you?",
+                  "note": "어서 오세요 greets customers in every shop and café. 뭘로 드릴까요? ('with what shall I serve you?') is how staff take your order.",
+                  "literal": "quickly come(honorific)! what-with shall-I-give(humble)?"
+                },
+                "fr": {
+                  "meaning": "Bienvenue ! Qu'est-ce que je vous sers ?",
+                  "note": "« 어서 오세요 » accueille les clients dans tous les commerces. « 뭘로 드릴까요 ? » (avec quoi vous servirai-je ?) : la question du personnel pour prendre la commande. Le « eo » de 어서 est un o ouvert.",
+                  "literal": "vite venez(honorifique) ! quoi-avec vous-donnerai-je(humble) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_cafe_order_drink:minji_more",
+              "key": "minji_more",
+              "intentKey": "confirm_order",
+              "slotId": "minji_more",
+              "speaker": "character",
+              "text": "아이스 아메리카노 한 잔이요. 더 필요하신 거 있으세요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "아이스 아메리카노 한 잔이요. 더 필요하신 거 있으세요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "aiseu amerikano han janiyo. deo piryohasin geo isseuseyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "One iced Americano. Will there be anything else?",
+                  "note": "Adding 요 (이요 after a consonant) to a noun confirms it politely. 더 = more; 필요하신 거 = 'something you need' (honorific).",
+                  "literal": "iced Americano one cup-(polite). more need(honorific) thing exists(honorific)?"
+                },
+                "fr": {
+                  "meaning": "Un americano glacé. Il vous faut autre chose ?",
+                  "note": "Ajouter 요 (이요 après une consonne) à un nom le confirme poliment. « 더 » : plus ; « 필요하신 거 » : « quelque chose dont vous avez besoin », à la forme honorifique.",
+                  "literal": "glacé americano une tasse-(poli). plus avoir-besoin(honorifique) chose il-y-a(honorifique) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_cafe_order_drink:minji_total",
+              "key": "minji_total",
+              "intentKey": "state_price",
+              "slotId": "minji_total",
+              "speaker": "character",
+              "text": "네, 사천오백 원이에요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "네, 사천오백 원이에요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "ne, sacheonobaek wonieyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure, that's 4,500 won.",
+                  "note": "Prices use Sino-Korean numbers: 사천 (4,000) + 오백 (500). Cards are taken everywhere, even for one coffee.",
+                  "literal": "yes, four-thousand five-hundred won-is"
+                },
+                "fr": {
+                  "meaning": "Oui, ça fait 4 500 wons.",
+                  "note": "Les prix utilisent les nombres sino-coréens : 사천 (4 000) + 오백 (500). La carte est acceptée partout, même pour un seul café. 원이에요 se dit « wo-ni-é-yo ».",
+                  "literal": "oui, quatre-mille cinq-cents wons-c'est"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_cafe_order_drink:minji_bye",
+              "key": "minji_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "minji_bye",
+              "speaker": "character",
+              "text": "맛있게 드세요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "맛있게 드세요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "masitge deuseyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Enjoy your drink!",
+                  "note": "맛있게 드세요 ('eat or drink deliciously', honorific) is what staff say as they hand you your order.",
+                  "literal": "deliciously eat(honorific)-please"
+                },
+                "fr": {
+                  "meaning": "Régalez-vous !",
+                  "note": "« 맛있게 드세요 » (mangez ou buvez avec plaisir, forme honorifique) : ce que dit le personnel en vous servant. 맛있게 se dit « ma-chit-ké ».",
+                  "literal": "délicieusement mangez(honorifique)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -880,9 +1263,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You walk up to a fruit stall where apples and strawberries are priced per kilo, and the friendly vendor is ready for a little light bargaining.",
-            "fr": "Vous vous approchez d'un étal de fruits où les pommes et les fraises sont vendues au kilo, et la marchande sympathique est prête à négocier un peu."
+            "en": "A fruit stall at a Seoul market. Misuk, a cheerful, generous seller, is praising her apples: ask the price, haggle a little, buy, and say no to her strawberries.",
+            "fr": "Un étal de fruits sur un marché de Séoul. Misuk, une vendeuse joviale et généreuse, vante ses pommes : demandez le prix, marchandez un peu, achetez, et refusez ses fraises."
           },
+          "sceneOrder": [
+            "greeting",
+            "misuk_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "misuk_reason",
+            "lower",
+            "misuk_deal",
+            "deal",
+            "misuk_offer",
+            "no_thanks",
+            "misuk_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1333,6 +1730,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_market_ask_price:misuk_hello",
+              "key": "misuk_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "misuk_hello",
+              "speaker": "character",
+              "text": "어서 오세요! 사과가 아주 달아요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "어서 오세요! 사과가 아주 달아요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "eoseo oseyo! sagwaga aju darayo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome! The apples are very sweet!",
+                  "note": "달아요 = it's sweet (달다). 가 marks the subject: 사과가, the apples. 아주 = very.",
+                  "literal": "quickly come(honorific)! apples(subject) very are-sweet"
+                },
+                "fr": {
+                  "meaning": "Bienvenue ! Les pommes sont bien sucrées !",
+                  "note": "« 달아요 » : c'est sucré (verbe 달다). « 가 » marque le sujet : 사과가, les pommes. « 아주 » : très. 달아요 se dit « da-ra-yo » : le ㄹ entre deux voyelles sonne comme un r léger.",
+                  "literal": "vite venez(honorifique) ! pommes(sujet) très sont-sucrées"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_market_ask_price:misuk_reason",
+              "key": "misuk_reason",
+              "intentKey": "give_reason",
+              "slotId": "misuk_reason",
+              "speaker": "character",
+              "text": "비싸요? 이거 청송 사과예요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "비싸요? 이거 청송 사과예요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "bissayo? igeo cheongsong sagwayeyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? These are Cheongsong apples!",
+                  "note": "Cheongsong, in North Gyeongsang province, is famous for its apples. 이거 = this (thing); 사과예요 = they are apples.",
+                  "literal": "expensive? this Cheongsong apple-is"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont des pommes de Cheongsong !",
+                  "note": "Cheongsong, dans la province du Gyeongsang du Nord, est réputée pour ses pommes. « 이거 » : ceci ; « 사과예요 » : ce sont des pommes. Le ㅊ de 청송 est soufflé : « tch » suivi d'un souffle.",
+                  "literal": "cher ? ceci Cheongsong pomme-est"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_market_ask_price:misuk_deal",
+              "key": "misuk_deal",
+              "intentKey": "accept_offer",
+              "slotId": "misuk_deal",
+              "speaker": "character",
+              "text": "알았어요, 그럼 사천 원에 드릴게요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "알았어요, 그럼 사천 원에 드릴게요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "arasseoyo, geureom sacheon wone deurilgeyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, then you can have them for 4,000 won.",
+                  "note": "알았어요 = 'OK, got it'. 그럼 = then. 드릴게요 is the humble 'I'll give (you)': the seller shows respect to her customer.",
+                  "literal": "understood, then four-thousand won-at I-will-give(humble)"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord : je vous les fais à 4 000 wons.",
+                  "note": "« 알았어요 » : « d'accord, entendu ». « 그럼 » : alors. « 드릴게요 » : « je vous donnerai », à la forme humble, par respect pour le client.",
+                  "literal": "compris, alors quatre-mille wons-à je-donnerai(humble)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_market_ask_price:misuk_offer",
+              "key": "misuk_offer",
+              "intentKey": "offer_options",
+              "slotId": "misuk_offer",
+              "speaker": "character",
+              "text": "딸기도 좀 드릴까요? 오늘 딸기 좋아요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "딸기도 좀 드릴까요? 오늘 딸기 좋아요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "ttalgido jom deurilkkayo? oneul ttalgi joayo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Shall I give you some strawberries too? They're good today!",
+                  "note": "도 = also, too. 좀 ('a little') softens the offer. Verb + 드릴까요? = shall I… for you?",
+                  "literal": "strawberries-also a-little shall-I-give(humble)? today strawberries good"
+                },
+                "fr": {
+                  "meaning": "Je vous mets aussi des fraises ? Elles sont belles aujourd'hui !",
+                  "note": "« 도 » : aussi. « 좀 » (un peu) adoucit l'offre. Verbe + « 드릴까요 ? » : « voulez-vous que je… ? ». Le ㄸ de 딸기 est un « t » tendu, sans souffle.",
+                  "literal": "fraises-aussi un-peu vous-donnerai-je(humble) ? aujourd'hui fraises bonnes"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_market_ask_price:misuk_bye",
+              "key": "misuk_bye",
+              "intentKey": "say_goodbye",
+              "slotId": "misuk_bye",
+              "speaker": "character",
+              "text": "그럼 이거 하나는 서비스예요. 또 오세요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "그럼 이거 하나는 서비스예요. 또 오세요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "geureom igeo hananeun seobiseuyeyo. tto oseyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Then this one's on the house. Come again!",
+                  "note": "서비스 (from English 'service') means a free extra: sellers often slip one into your bag. 또 오세요 = come again.",
+                  "literal": "then this one-as-for service-is. again come(honorific)"
+                },
+                "fr": {
+                  "meaning": "Alors celle-ci, c'est cadeau. Revenez nous voir !",
+                  "note": "« 서비스 » (de l'anglais « service ») : un petit extra offert, que les vendeurs glissent souvent dans le sac. « 또 오세요 » : revenez.",
+                  "literal": "alors ceci un-quant-à service-c'est. encore venez(honorifique)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1348,9 +1920,23 @@
             "fr": "Demander le chemin de la gare"
           },
           "sceneNotes": {
-            "en": "You are visiting Seoul and looking for the subway station, so you stop a passer-by who talks very fast and ask for help.",
-            "fr": "Vous visitez Séoul et cherchez la station de métro : vous interpellez un passant qui parle très vite pour lui demander de l'aide."
+            "en": "You're looking for the subway station. Minjun, a friendly man in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la station de métro. Minjun, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "minjun_again",
+            "slower",
+            "minjun_slowly",
+            "far",
+            "near",
+            "thanks",
+            "minjun_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1452,13 +2038,13 @@
                 },
                 "fr": {
                   "meaning": "Où est la station de métro ?",
-                  "note": "Vous pouvez remplacer par un autre lieu, par ex. 화장실 (toilettes). Dans 지하철역, le ㄱ final se lie et donne un son « l » : jihacheollyeok.",
+                  "note": "Vous pouvez remplacer par un autre lieu, par ex. 화장실 (toilettes). Dans 지하철역, un son l supplémentaire se glisse devant 역 : « ji-ha-tcheol-lyeok ».",
                   "literal": "station de métro + où est"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "In 지하철역, ㅊ+ㅕㄱ links into a 'l' sound: jihacheollyeok."
+              "pronunciationNote": "지하철역 is said ji-ha-cheol-lyeok: an extra l sound slips in before 역."
             },
             {
               "id": "korean_ch1:korean_ask_directions:straight",
@@ -1809,6 +2395,111 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_ask_directions:minjun_again",
+              "key": "minjun_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "minjun_again",
+              "speaker": "character",
+              "text": "이 길로 쭉 가서 두 번째 골목에서 오른쪽이요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "이 길로 쭉 가서 두 번째 골목에서 오른쪽이요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "i gillo jjuk gaseo du beonjjae golmogeseo oreunjjogiyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight down this road, then right at the second alley!",
+                  "note": "He says it all again, just as fast, in one breath. -서 links the two steps: 'go, and then…'.",
+                  "literal": "this road-by straight going second alley-at right-(polite)"
+                },
+                "fr": {
+                  "meaning": "Tout droit par cette rue, puis à droite à la deuxième ruelle !",
+                  "note": "Il répète tout, aussi vite, d'une traite. « -서 » relie les deux étapes : « allez, puis… ».",
+                  "literal": "cette rue-par tout-droit en-allant deuxième ruelle-à droite-(poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_ask_directions:minjun_slowly",
+              "key": "minjun_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "minjun_slowly",
+              "speaker": "character",
+              "text": "아, 네. 쭉 가세요. 두 번째 골목에서 오른쪽이요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "아, 네. 쭉 가세요. 두 번째 골목에서 오른쪽이요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "a, ne. jjuk gaseyo. du beonjjae golmogeseo oreunjjogiyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, OK. Go straight. Then right at the second alley.",
+                  "note": "This time he takes it slowly, one step at a time. 두 번째 = second; 오른쪽 = right, 왼쪽 = left.",
+                  "literal": "ah, yes. straight go(honorific). second alley-at right-(polite)"
+                },
+                "fr": {
+                  "meaning": "Ah, d'accord. Allez tout droit. Puis à droite à la deuxième ruelle.",
+                  "note": "Cette fois, il prend son temps, étape par étape. « 두 번째 » : deuxième ; « 오른쪽 » : droite, « 왼쪽 » : gauche. Le ㄱ final de 쪽 se lie à la syllabe suivante : « o-reun-tcho-gi-yo ».",
+                  "literal": "ah, oui. tout-droit allez(honorifique). deuxième ruelle-à droite-(poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "In 오른쪽이요 the final ㄱ links to the next syllable: o-reun-jjo-gi-yo."
+            },
+            {
+              "id": "korean_ch1:korean_ask_directions:minjun_bye",
+              "key": "minjun_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "minjun_bye",
+              "speaker": "character",
+              "text": "아니에요! 조심히 가세요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "아니에요! 조심히 가세요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "anieyo! josimhi gaseyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Not at all! Take care!",
+                  "note": "아니에요 ('it is not') is a modest reply to thanks: 'it's nothing'. 조심히 가세요 ('go carefully') wishes someone a safe trip.",
+                  "literal": "it-is-not! carefully go(honorific)"
+                },
+                "fr": {
+                  "meaning": "De rien ! Faites attention à vous !",
+                  "note": "« 아니에요 » (ce n'est pas ça) : une réponse modeste à un merci, « ce n'est rien ». « 조심히 가세요 » (allez prudemment) souhaite un bon trajet.",
+                  "literal": "ce-n'est-pas ! prudemment allez(honorifique)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1824,9 +2515,24 @@
             "fr": "Rencontrer votre nouveau voisin"
           },
           "sceneNotes": {
-            "en": "You run into your neighbour in the stairwell while they carry shopping bags, and you introduce yourself.",
-            "fr": "Vous croisez votre voisine dans la cage d'escalier alors qu'elle porte des sacs de courses, et vous vous présentez."
+            "en": "The stairwell of your new building. Ms Kim Minjeong, a warm, chatty neighbour, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "La cage d'escalier de votre nouvel immeuble. Mme Kim Minjeong, une voisine chaleureuse et bavarde, porte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "minjeong_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "minjeong_seoul",
+            "from",
+            "minjeong_far",
+            "little",
+            "speak_lang",
+            "minjeong_bags",
+            "offer_help",
+            "minjeong_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1923,9 +2629,9 @@
                   "literal": "quickly come! well came (honorific)"
                 },
                 "fr": {
-                  "meaning": "Bienvenue ! Je suis contente que vous soyez venu.",
-                  "note": "Un accueil chaleureux d'une voisine sympathique. 잘 오셨어요 signifie littéralement « vous êtes bien venu ».",
-                  "literal": "vite viens ! bien êtes venu (honorifique)"
+                  "meaning": "Bienvenue ! Je suis contente que vous soyez venu(e).",
+                  "note": "Un accueil chaleureux d'une voisine sympathique. 잘 오셨어요 signifie littéralement « vous êtes bien venu(e) ».",
+                  "literal": "vite viens ! bien êtes venu(e) (honorifique)"
                 }
               },
               "register": "neutral",
@@ -2211,6 +2917,181 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_meet_neighbour:minjeong_who",
+              "key": "minjeong_who",
+              "intentKey": "greet_hello",
+              "slotId": "minjeong_who",
+              "speaker": "character",
+              "text": "어, 안녕하세요! 누구 찾으세요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "어, 안녕하세요! 누구 찾으세요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "eo, annyeonghaseyo! nugu chajeuseyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, hello! Who are you looking for?",
+                  "note": "What residents ask a face they don't know. 찾으세요 is the honorific of 찾아요 (to look for).",
+                  "literal": "oh, hello! who look-for(honorific)?"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour ! Vous cherchez quelqu'un ?",
+                  "note": "Ce que demandent les habitants à un visage inconnu. « 찾으세요 » est la forme honorifique de 찾아요 (chercher).",
+                  "literal": "oh, bonjour ! qui cherchez(honorifique) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_meet_neighbour:minjeong_seoul",
+              "key": "minjeong_seoul",
+              "intentKey": "say_where_from",
+              "slotId": "minjeong_seoul",
+              "speaker": "character",
+              "text": "저요? 서울 사람이에요. 고향이 어디세요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "저요? 서울 사람이에요. 고향이 어디세요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "jeoyo? seoul saramieyo. gohyangi eodiseyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? I'm from Seoul. Where's your hometown?",
+                  "note": "Place + 사람 (person) says where someone is from. 고향 = hometown; 어디세요 = where is it (honorific).",
+                  "literal": "me? Seoul person-am. hometown(subject) where-is(honorific)?"
+                },
+                "fr": {
+                  "meaning": "Moi ? Je suis de Séoul. Et vous, vous êtes d'où ?",
+                  "note": "Lieu + 사람 (personne) dit d'où l'on vient. « 고향 » : ville natale ; « 어디세요 » : où est-ce (forme honorifique).",
+                  "literal": "moi ? Séoul personne-suis. ville-natale(sujet) où-est(honorifique) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_meet_neighbour:minjeong_far",
+              "key": "minjeong_far",
+              "intentKey": "react_to_origin",
+              "slotId": "minjeong_far",
+              "speaker": "character",
+              "text": "와, 멀리서 오셨네요! 한국어 하세요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "와, 멀리서 오셨네요! 한국어 하세요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "wa, meolliseo osyeonneyo! hangugeo haseyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wow, you've come a long way! Do you speak Korean?",
+                  "note": "멀리서 = from far away. The ending -네요 shows surprise. 한국어 하세요? ('do you do Korean?') is how you ask if someone speaks it.",
+                  "literal": "wow, far-from came(honorific)-(surprise)! Korean do(honorific)?"
+                },
+                "fr": {
+                  "meaning": "Oh, vous venez de loin ! Vous parlez coréen ?",
+                  "note": "« 멀리서 » : de loin. La terminaison « -네요 » marque la surprise. « 한국어 하세요 ? » (vous faites du coréen ?) : c'est ainsi qu'on demande si quelqu'un parle une langue. 오셨네요 se dit « o-syeon-né-yo ».",
+                  "literal": "ouah, loin-de êtes-venu(honorifique)-(surprise) ! coréen faites(honorifique) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_meet_neighbour:minjeong_bags",
+              "key": "minjeong_bags",
+              "intentKey": "express_feeling",
+              "slotId": "minjeong_bags",
+              "speaker": "character",
+              "text": "아니요, 영어는 잘 못해요. 아이고, 무거워라!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "아니요, 영어는 잘 못해요. 아이고, 무거워라!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "aniyo, yeongeoneun jal motaeyo. aigo, mugeowora!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, I can't speak English well. Oof, so heavy!",
+                  "note": "잘 못해요 = 'can't do it well', a modest no. 아이고 is the classic Korean sigh; 무거워라! ('how heavy!') is said to herself. Your cue to offer a hand.",
+                  "literal": "no, English-as-for well cannot-do. aigo, heavy-(exclamation)!"
+                },
+                "fr": {
+                  "meaning": "Non, je ne parle pas bien anglais. Ouf, que c'est lourd !",
+                  "note": "« 잘 못해요 » : « je ne le fais pas bien », un non modeste. « 아이고 » est le soupir coréen par excellence ; « 무거워라 ! » (que c'est lourd !) se dit pour soi. C'est le moment de proposer votre aide.",
+                  "literal": "non, anglais-quant-à bien ne-peux-faire. aïe, lourd-(exclamation) !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_meet_neighbour:minjeong_tea",
+              "key": "minjeong_tea",
+              "intentKey": "invite",
+              "slotId": "minjeong_tea",
+              "speaker": "character",
+              "text": "고마워요! 이따 우리 집에서 차 한잔해요!",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "고마워요! 이따 우리 집에서 차 한잔해요!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "gomawoyo! itta uri jibeseo cha hanjanhaeyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! Come and have a cup of tea at my place later!",
+                  "note": "이따 = later today. 우리 집 ('our house') is how Koreans say 'my home'. 차 한잔해요 = let's have a cup of tea.",
+                  "literal": "thanks! later our house-at tea one-cup-let's-do"
+                },
+                "fr": {
+                  "meaning": "Merci ! Venez prendre un thé chez moi tout à l'heure !",
+                  "note": "« 이따 » : tout à l'heure. « 우리 집 » (notre maison) : c'est ainsi qu'on dit « chez moi » en coréen. « 차 한잔해요 » : prenons une tasse de thé.",
+                  "literal": "merci ! plus-tard notre maison-à thé une-tasse-faisons"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2226,9 +3107,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You get into a taxi in heavy traffic, heading to the old town, and the chatty driver may offer a flat price instead of using the meter.",
-            "fr": "Vous montez dans un taxi en pleine circulation dense pour aller à la vieille ville, et le chauffeur bavard pourrait vous proposer un prix fixe au lieu d'utiliser le compteur."
+            "en": "Rush hour, on the way to the old town. Minsu, a chatty driver in a hurry, offers a flat price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe, en route vers la vieille ville. Minsu, un chauffeur bavard et pressé, propose un prix fixe sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "minsu_price",
+            "meter",
+            "minsu_meter",
+            "minsu_here",
+            "stop",
+            "minsu_total",
+            "change",
+            "minsu_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2648,6 +3544,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_take_taxi:minsu_price",
+              "key": "minsu_price",
+              "intentKey": "state_price",
+              "slotId": "minsu_price",
+              "speaker": "character",
+              "text": "미터기 없이 만 오천 원 어때요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "미터기 없이 만 오천 원 어때요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "miteogi eopsi man ocheon won eottaeyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "How about 15,000 won, without the meter?",
+                  "note": "없이 = without. 만 = 10,000, so 만 오천 is 15,000. Seoul taxis run on the meter: a flat price is a bad sign.",
+                  "literal": "meter without ten-thousand five-thousand won how-is?"
+                },
+                "fr": {
+                  "meaning": "Que diriez-vous de 15 000 wons, sans compteur ?",
+                  "note": "« 없이 » : sans. « 만 » = 10 000, donc 만 오천 = 15 000. À Séoul, les taxis roulent au compteur : un prix forfaitaire n'annonce rien de bon.",
+                  "literal": "compteur sans dix-mille cinq-mille wons comment-est ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_take_taxi:minsu_meter",
+              "key": "minsu_meter",
+              "intentKey": "agree",
+              "slotId": "minsu_meter",
+              "speaker": "character",
+              "text": "아, 네네, 켤게요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "아, 네네, 켤게요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "a, nene, kyeolgeyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, sure, sure, I'll turn it on.",
+                  "note": "네네 ('yes, yes') gives in a little too quickly. 켤게요 = I'll turn it on, from 켜다.",
+                  "literal": "ah, yes-yes, I-will-turn-on"
+                },
+                "fr": {
+                  "meaning": "Ah, oui, oui, je l'allume.",
+                  "note": "« 네네 » (oui, oui) : il cède un peu trop vite. « 켤게요 » : je vais l'allumer (verbe 켜다). Le ㅋ est soufflé, comme un k suivi d'un léger h.",
+                  "literal": "ah, oui-oui, je-vais-allumer"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_take_taxi:minsu_here",
+              "key": "minsu_here",
+              "intentKey": "ask_clarification",
+              "slotId": "minsu_here",
+              "speaker": "character",
+              "text": "다 왔어요. 어디서 세워 드릴까요?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "다 왔어요. 어디서 세워 드릴까요?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "da wasseoyo. eodiseo sewo deurilkkayo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We're here. Where shall I stop for you?",
+                  "note": "다 왔어요 ('all came') means 'we're here'. 세워 드릴까요? = shall I stop for you?, the same 세우다 as in 여기서 세워 주세요.",
+                  "literal": "all came. where-at stop shall-I-give(humble)?"
+                },
+                "fr": {
+                  "meaning": "On est arrivés. Je vous arrête où ?",
+                  "note": "« 다 왔어요 » (tout venu) : « on y est ». « 세워 드릴까요 ? » : « voulez-vous que je m'arrête ? », le même 세우다 que dans 여기서 세워 주세요.",
+                  "literal": "tout sommes-venus. où-à arrêter vous-donnerai-je(humble) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_take_taxi:minsu_total",
+              "key": "minsu_total",
+              "intentKey": "state_price",
+              "slotId": "minsu_total",
+              "speaker": "character",
+              "text": "만 이천 원 나왔어요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "만 이천 원 나왔어요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "man icheon won nawasseoyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "It came to 12,000 won.",
+                  "note": "나왔어요 ('came out') is how the meter's total is given. Less than his 15,000: the meter paid off.",
+                  "literal": "ten-thousand two-thousand won came-out"
+                },
+                "fr": {
+                  "meaning": "Ça fait 12 000 wons.",
+                  "note": "« 나왔어요 » (c'est sorti) : c'est ainsi qu'on annonce le total du compteur. Moins que ses 15 000 : le compteur valait la peine.",
+                  "literal": "dix-mille deux-mille wons est-sorti"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_take_taxi:minsu_change",
+              "key": "minsu_change",
+              "intentKey": "give_change",
+              "slotId": "minsu_change",
+              "speaker": "character",
+              "text": "네, 여기 팔천 원이요.",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "네, 여기 팔천 원이요."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "ne, yeogi palcheon woniyo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure, here's 8,000 won.",
+                  "note": "You paid with two 10,000-won notes. 여기 ('here') is said as you hand something over.",
+                  "literal": "yes, here eight-thousand won-(polite)"
+                },
+                "fr": {
+                  "meaning": "Oui, voici 8 000 wons.",
+                  "note": "Vous avez payé avec deux billets de 10 000 wons. « 여기 » (ici) se dit en tendant quelque chose.",
+                  "literal": "oui, ici huit-mille wons-(poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2663,9 +3734,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You take a child to the ice-cream cart outside the school, where only two flavours are left, and kindly say no when they ask for a second scoop.",
-            "fr": "Vous emmenez un enfant au camion de glaces devant l'école, où il ne reste que deux parfums, et vous refusez gentiment une deuxième boule quand il en demande une."
+            "en": "After school, at the ice-cream cart. Little Jiu wants a treat; only strawberry and chocolate are left, and she will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Jiu veut une glace ; il ne reste que fraise et chocolat, et elle va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "jiu_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -3197,6 +4282,41 @@
                   "meaning": "Juste une aujourd'hui. On en reprendra la prochaine fois.",
                   "note": "Un refus plus doux qui promet une autre gourmandise.",
                   "literal": "aujourd'hui-quant à un-seulement. prochaine fois encore mangeons"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "korean_ch1:korean_buy_ice_cream:jiu_please",
+              "key": "jiu_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "jiu_please",
+              "speaker": "character",
+              "text": "제발! 조금만 더, 응?",
+              "forms": [
+                {
+                  "script": "Kore",
+                  "scheme": null,
+                  "text": "제발! 조금만 더, 응?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "revised-romanization",
+                  "text": "jebal! jogeumman deo, eung?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Please! Just a little more, OK?",
+                  "note": "제발 is a pleading 'please!'. 조금만 더 = just a bit more. 응? at the end begs: 'say yes!'.",
+                  "literal": "please! a-little-only more, yes?"
+                },
+                "fr": {
+                  "meaning": "S'il te plaît ! Juste un petit peu plus, d'accord ?",
+                  "note": "« 제발 » : un « s'il te plaît ! » suppliant. « 조금만 더 » : juste un peu plus. « 응 ? » à la fin supplie : « dis oui ! ».",
+                  "literal": "s'il-te-plaît ! un-peu-seulement plus, oui ?"
                 }
               },
               "register": "casual",

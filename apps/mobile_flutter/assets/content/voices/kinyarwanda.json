@@ -186,10 +186,6 @@
       "file": "assets/audio/lines/kinyarwanda-puck-1cbad86fbc6ead3f.mp3",
       "voice": "kinyarwanda-puck"
     },
-    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/kinyarwanda-puck-9647d846d14a515e.mp3",
-      "voice": "kinyarwanda-puck"
-    },
     "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/kinyarwanda-puck-216c1a145d63427b.mp3",
       "voice": "kinyarwanda-puck"

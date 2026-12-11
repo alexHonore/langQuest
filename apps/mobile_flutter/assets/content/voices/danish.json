@@ -170,10 +170,6 @@
       "file": "assets/audio/lines/danish-puck-00e08fe7aaae8b70.mp3",
       "voice": "danish-puck"
     },
-    "danish_ch1:danish_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/danish-puck-731299b8aadac44e.mp3",
-      "voice": "danish-puck"
-    },
     "danish_ch1:danish_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/danish-puck-efa24326865932dd.mp3",
       "voice": "danish-puck"

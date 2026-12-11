@@ -40,7 +40,12 @@
         "take_taxi: For Québec, 'la monnaie' and 'compteur' are fine, but 'taxi' could also be 'un taxi' and 'vingt piasses' would be casual slang; none used here.",
         "buy_ice_cream: Learner speaks to the child with tu and to the seller with vous (the scoop line); please confirm the shift feels natural.",
         "buy_ice_cream: Boule is standard in France; in Québec 'une boule' is also common, but 'cornet' and 'crème glacée' are used more often than 'glace'.",
-        "buy_ice_cream: 'Je voudrais' for a child is polite; 'Je veux' would also be natural but blunter."
+        "buy_ice_cream: 'Je voudrais' for a child is polite; 'Je veux' would also be natural but blunter.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Register as in chapter 2: vous both ways with Camille, Julien the waiter, Martine the vendor, Julien the passer-by, Martine the neighbour and Michel; tu only between the learner and Léa. New lines never agree with the learner's gender (Vous cherchez quelqu’un ?, Ça vous va ?, Je vous dépose où ?); the characters agree with themselves (Camille enchantée, pressée; Martine lyonnaise).",
+        "The market's price line said «Six euros le kilo, ma belle !», calling the learner a woman: it now reads «Six euros le kilo, c’est donné !», and its note still explains ma belle and mon grand. Name clashes: two Juliens (the waiter, the passer-by) and two Martines (the vendor, the neighbour; chapter 2's Martine is the neighbour).",
+        "Wordings to check first: «On ne se connaît pas encore, je crois ?», «Cher ? Mais ce sont des gariguettes !», «Allez, cinq euros, parce que c’est vous !», «Tenez, des cerises, c’est cadeau !», «Ah, chouette ! Vous parlez bien français !», «Passez prendre un thé ce soir !», «Je vous dépose où ?».",
+        "Facts to check: an espresso at €2.50 on a Lyon terrace; strawberries at €6 a kilo, let go for €5; a taxi to the Vieux Lyon quoted at €20 with the meter off, €13.50 on the meter. No pronunciation tip was clearly wrong; how_are_you's could name the liaison of comment allez (ko-mahn-tah-LAY)."
       ],
       "characters": [
         {
@@ -119,8 +124,23 @@
             "en": "Meeting a Neighbour"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a friendly neighbour on the street who is in a hurry but stops to say hello."
+            "en": "Morning, in your new street in Lyon. Camille, who lives at the end of the street, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye."
           },
+          "sceneOrder": [
+            "camille_morning",
+            "greeting",
+            "how_are_you",
+            "camille_fine",
+            "fine",
+            "camille_not_met",
+            "my_name",
+            "your_name",
+            "camille_name",
+            "nice_to_meet",
+            "camille_hurry",
+            "goodbye",
+            "camille_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -233,19 +253,19 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Je m’appelle Sam.",
+              "text": "Je m’appelle …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Je m’appelle Sam."
+                  "text": "Je m’appelle …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sam.",
-                  "note": "Replace \"Sam\" with your own name.",
-                  "literal": "I myself call Sam"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after appelle. Word for word: 'I call myself …'.",
+                  "literal": "I myself call …"
                 }
               },
               "register": "polite",
@@ -401,6 +421,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_morning",
+              "key": "camille_morning",
+              "intentKey": "small_talk_weather",
+              "slotId": "camille_morning",
+              "speaker": "character",
+              "text": "Oh, bonjour ! Il fait beau, ce matin !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oh, bonjour ! Il fait beau, ce matin !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, hello! Lovely weather this morning!",
+                  "note": "French uses faire (to make) for the weather: il fait beau (it's nice), il fait froid (it's cold), il fait chaud (it's hot).",
+                  "literal": "oh, good-day! it makes beautiful, this morning"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Il fait beau: eel feh BOH; the t of fait is silent."
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_fine",
+              "key": "camille_fine",
+              "intentKey": "express_feeling",
+              "slotId": "camille_fine",
+              "speaker": "character",
+              "text": "Très bien, merci ! Et vous ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Très bien, merci ! Et vous ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thanks! And you?",
+                  "note": "Et vous ? (and you?) hands the question back: your cue to say how you are.",
+                  "literal": "very well, thanks! and you"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Très: treh, with a silent s."
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_not_met",
+              "key": "camille_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "camille_not_met",
+              "speaker": "character",
+              "text": "On ne se connaît pas encore, je crois ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "On ne se connaît pas encore, je crois ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I don't think we've met yet, have we?",
+                  "note": "On is the everyday word for 'we'. Se connaître: to know each other. Your cue to say your name.",
+                  "literal": "one not oneself knows not yet, I believe"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Connaît: ko-NEH, with a silent t. Crois: krwah."
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_name",
+              "key": "camille_name",
+              "intentKey": "say_where_from",
+              "slotId": "camille_name",
+              "speaker": "character",
+              "text": "Moi, c’est Camille. J’habite au bout de la rue.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Moi, c’est Camille. J’habite au bout de la rue."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Camille. I live at the end of the street.",
+                  "note": "Moi, c’est + a name is the everyday way to say who you are. Au bout de: at the end of.",
+                  "literal": "me, it is Camille. I live at-the end of the street"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The h of habite is silent: j’habite sounds like zha-BEET."
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_hurry",
+              "key": "camille_hurry",
+              "intentKey": "apologise",
+              "slotId": "camille_hurry",
+              "speaker": "character",
+              "text": "Enchantée ! Pardon, je suis pressée, je file !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Enchantée ! Pardon, je suis pressée, je file !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Nice to meet you! Sorry, I'm in a hurry, I must dash!",
+                  "note": "Camille writes enchantée and pressée with an extra e because she is a woman; a man says pressé, which sounds the same. Je file: I'm off.",
+                  "literal": "enchanted! pardon, I am pressed, I dash"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Enchantée and pressée end in the same 'ay' sound: ahn-shahn-TAY, preh-SAY."
+            },
+            {
+              "id": "french_ch1:french_greet_and_introduce:camille_bye",
+              "key": "camille_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "camille_bye",
+              "speaker": "character",
+              "text": "Merci, vous aussi ! À bientôt !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Merci, vous aussi ! À bientôt !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! See you soon!",
+                  "note": "Vous aussi (you too) sends a good wish such as bonne journée straight back.",
+                  "literal": "thanks, you also! to soon"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Bientôt: byan-TOH; the first syllable is nasal, with no clear n."
             }
           ]
         },
@@ -415,8 +585,20 @@
             "en": "Ordering a Drink at a Café"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace where a quick, friendly server comes over to take your order."
+            "en": "A busy café terrace in Lyon. Julien, a quick, smiling waiter, comes to take your order: order a coffee, say how you take it, then ask for the bill."
           },
+          "sceneOrder": [
+            "greeting",
+            "julien_hello",
+            "order",
+            "options",
+            "choice",
+            "julien_coffee",
+            "bill",
+            "julien_total",
+            "thanks",
+            "julien_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -643,6 +825,106 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_cafe_order_drink:julien_hello",
+              "key": "julien_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "julien_hello",
+              "speaker": "character",
+              "text": "Bonjour ! Qu’est-ce que je vous sers ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bonjour ! Qu’est-ce que je vous sers ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! What can I get you?",
+                  "note": "Servir: to serve. Waiters and shopkeepers ask this all day long. Qu’est-ce que is the usual start of a 'what' question.",
+                  "literal": "good-day! what is-it that I you serve"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Qu’est-ce que is said in two beats: KESS-kuh. Sers: sehr, with a silent s."
+            },
+            {
+              "id": "french_ch1:french_cafe_order_drink:julien_coffee",
+              "key": "julien_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "julien_coffee",
+              "speaker": "character",
+              "text": "Et voilà votre café ! Autre chose ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Et voilà votre café ! Autre chose ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your coffee! Anything else?",
+                  "note": "Et voilà: 'there you go', said when serving or handing something over. Autre chose ? (other thing?) means 'anything else?'.",
+                  "literal": "and there-is your coffee! other thing"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Voilà: vwah-LAH. Chose: shohz."
+            },
+            {
+              "id": "french_ch1:french_cafe_order_drink:julien_total",
+              "key": "julien_total",
+              "intentKey": "state_price",
+              "slotId": "julien_total",
+              "speaker": "character",
+              "text": "Tout de suite ! Ça fait deux euros cinquante.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tout de suite ! Ça fait deux euros cinquante."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right away! That's two euros fifty.",
+                  "note": "Tout de suite: right away. Ça fait (that makes) gives the total. Euros come first, then the cents: deux euros cinquante is €2.50.",
+                  "literal": "all of following! that makes two euros fifty"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Deux euros links with a z: duh-zuh-ROH. Cinquante: san-KAHNT."
+            },
+            {
+              "id": "french_ch1:french_cafe_order_drink:julien_bye",
+              "key": "julien_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "julien_bye",
+              "speaker": "character",
+              "text": "Avec plaisir ! Bonne journée !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Avec plaisir ! Bonne journée !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My pleasure! Have a good day!",
+                  "note": "Avec plaisir (with pleasure) is a warm answer to merci; de rien is the everyday one.",
+                  "literal": "with pleasure! good day"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Plaisir: pleh-ZEER."
             }
           ]
         },
@@ -657,8 +939,22 @@
             "en": "Asking Prices at the Market"
           },
           "sceneNotes": {
-            "en": "You are at a fruit stall in a French market, asking the vendor about prices per kilo and maybe getting a little surprise."
+            "en": "A Saturday market by the Saône in Lyon. Martine, a chatty fruit seller who loves to tease, praises her strawberries: ask the price, haggle, buy, and turn down her cherries."
           },
+          "sceneOrder": [
+            "greeting",
+            "martine_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "martine_cher",
+            "lower",
+            "martine_deal",
+            "deal",
+            "martine_more",
+            "no_thanks",
+            "martine_gift"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -746,24 +1042,24 @@
               "intentKey": "state_price",
               "slotId": "price",
               "speaker": "character",
-              "text": "Six euros le kilo, ma belle !",
+              "text": "Six euros le kilo, c’est donné !",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Six euros le kilo, ma belle !"
+                  "text": "Six euros le kilo, c’est donné !"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "Six euros a kilo, my dear!",
-                  "note": "Vendors often use friendly words like ma belle or mon grand. Say it as 'see zeu-RO'.",
-                  "literal": "Six euros the kilo, my beautiful"
+                  "meaning": "Six euros a kilo, it's a steal!",
+                  "note": "C’est donné (it's given away) means 'it's a bargain'. Vendors love to joke and may call you ma belle (to a woman) or mon grand (to a man).",
+                  "literal": "six euros the kilo, it is given"
                 }
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": null
+              "pronunciationNote": "Six euros: the x sounds like z, see-zuh-ROH. Donné: do-NAY."
             },
             {
               "id": "french_ch1:french_market_ask_price:expensive",
@@ -939,6 +1235,131 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_market_ask_price:martine_hello",
+              "key": "martine_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "martine_hello",
+              "speaker": "character",
+              "text": "Bonjour ! Elles sont toutes fraîches, mes fraises !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bonjour ! Elles sont toutes fraîches, mes fraises !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! My strawberries are really fresh!",
+                  "note": "Spoken French often names the thing at the end: elles means mes fraises. Fraîches (fresh) and fraises (strawberries) differ only in their last sound.",
+                  "literal": "good-day! they are all fresh, my strawberries"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Fraîches ends in 'sh', fraises in 'z': fresh, frez."
+            },
+            {
+              "id": "french_ch1:french_market_ask_price:martine_cher",
+              "key": "martine_cher",
+              "intentKey": "give_reason",
+              "slotId": "martine_cher",
+              "speaker": "character",
+              "text": "Cher ? Mais ce sont des gariguettes !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Cher ? Mais ce sont des gariguettes !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But these are Gariguettes!",
+                  "note": "The gariguette is a prized French strawberry, one of the first of the season. Ce sont (these are, those are) is the plural of c’est.",
+                  "literal": "expensive? but these are some gariguettes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Gariguettes: ga-ree-GET."
+            },
+            {
+              "id": "french_ch1:french_market_ask_price:martine_deal",
+              "key": "martine_deal",
+              "intentKey": "accept_offer",
+              "slotId": "martine_deal",
+              "speaker": "character",
+              "text": "Allez, cinq euros, parce que c’est vous !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Allez, cinq euros, parce que c’est vous !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, go on: five euros, because it's you!",
+                  "note": "Allez (go on) gives in with a smile. Parce que c’est vous is a classic market joke, even with a customer the seller has never met.",
+                  "literal": "go, five euros, because that it is you"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Cinq euros: the q is said, san-kuh-ROH."
+            },
+            {
+              "id": "french_ch1:french_market_ask_price:martine_more",
+              "key": "martine_more",
+              "intentKey": "offer_options",
+              "slotId": "martine_more",
+              "speaker": "character",
+              "text": "Et avec ceci ? Des cerises, peut-être ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Et avec ceci ? Des cerises, peut-être ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Anything else? Some cherries, maybe?",
+                  "note": "Et avec ceci ? (and with this?) is what French shopkeepers ask: 'anything else?'. Your cue to say that's all.",
+                  "literal": "and with this? some cherries, maybe"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ceci: suh-SEE. Cerises: suh-REEZ."
+            },
+            {
+              "id": "french_ch1:french_market_ask_price:martine_gift",
+              "key": "martine_gift",
+              "intentKey": "wish_good_day",
+              "slotId": "martine_gift",
+              "speaker": "character",
+              "text": "Tenez, des cerises, c’est cadeau ! Bonne journée !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tenez, des cerises, c’est cadeau ! Bonne journée !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here, some cherries, on the house! Have a good day!",
+                  "note": "Tenez (here, take this) is said as you hand something over. C’est cadeau: it's a gift, it's free.",
+                  "literal": "hold, some cherries, it is gift! good day"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Tenez: tuh-NAY. Cadeau: ka-DOH."
             }
           ]
         },
@@ -953,8 +1374,22 @@
             "en": "Finding the Station"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the train station, and a passer-by gives you quick directions, so you need to ask them to repeat and slow down."
+            "en": "You're looking for the train station in Lyon. Julien, a friendly passer-by in a hurry, explains the way far too fast: ask him to repeat, then to slow down."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "julien_again",
+            "slower",
+            "julien_slowly",
+            "far",
+            "near",
+            "thanks",
+            "julien_trip"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1293,6 +1728,81 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_ask_directions:julien_again",
+              "key": "julien_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "julien_again",
+              "speaker": "character",
+              "text": "Tout droit, puis à gauche au feu, c’est facile !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tout droit, puis à gauche au feu, c’est facile !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, then left at the lights, it's easy!",
+                  "note": "He says it all again, just as fast. Au feu: at the traffic lights. Facile: easy.",
+                  "literal": "all straight, then to left at-the light, it is easy"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Droit: drwah, with a silent t. Gauche: gohsh."
+            },
+            {
+              "id": "french_ch1:french_ask_directions:julien_slowly",
+              "key": "julien_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "julien_slowly",
+              "speaker": "character",
+              "text": "Oh, désolé ! D’abord, tout droit. Ensuite, à gauche au feu.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oh, désolé ! D’abord, tout droit. Ensuite, à gauche au feu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, sorry! First, straight on. Then, left at the lights.",
+                  "note": "This time he takes it slowly. D’abord: first. Ensuite: then, next. Désolé (sorry) is spelt désolée by a woman.",
+                  "literal": "oh, sorry! at-first, all straight. then, to left at-the light"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Désolé: day-zo-LAY. Ensuite: ahn-SWEET."
+            },
+            {
+              "id": "french_ch1:french_ask_directions:julien_trip",
+              "key": "julien_trip",
+              "intentKey": "respond_to_thanks",
+              "slotId": "julien_trip",
+              "speaker": "character",
+              "text": "De rien ! Bon voyage !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "De rien ! Bon voyage !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a good trip!",
+                  "note": "De rien (of nothing) is the everyday answer to merci. Bon voyage, since you are off to the station.",
+                  "literal": "of nothing! good journey"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Voyage: vwah-YAZH."
             }
           ]
         },
@@ -1307,8 +1817,23 @@
             "en": "Meeting Your New Neighbour"
           },
           "sceneNotes": {
-            "en": "You bump into a neighbour carrying shopping bags in the stairwell of your new building, and she turns out to be friendly and chatty."
+            "en": "The stairwell of your new building in Lyon. Martine, a warm and curious neighbour, is back from the shops with heavy bags: introduce yourself, chat a little, offer to help."
           },
+          "sceneOrder": [
+            "martine_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "martine_from",
+            "from",
+            "martine_french",
+            "little",
+            "speak_lang",
+            "martine_bags",
+            "offer_help",
+            "martine_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1618,6 +2143,131 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_meet_neighbour:martine_who",
+              "key": "martine_who",
+              "intentKey": "greet_hello",
+              "slotId": "martine_who",
+              "speaker": "character",
+              "text": "Bonjour ! Vous cherchez quelqu’un ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bonjour ! Vous cherchez quelqu’un ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Are you looking for someone?",
+                  "note": "What residents ask a face they don't know yet. Chercher: to look for. Your cue to say who you are.",
+                  "literal": "good-day! you seek someone"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Cherchez: sher-SHAY. Quelqu’un ends in a nasal vowel."
+            },
+            {
+              "id": "french_ch1:french_meet_neighbour:martine_from",
+              "key": "martine_from",
+              "intentKey": "say_where_from",
+              "slotId": "martine_from",
+              "speaker": "character",
+              "text": "Moi ? Je suis d’ici, je suis lyonnaise ! Et vous ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Moi ? Je suis d’ici, je suis lyonnaise ! Et vous ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? I'm from here, I'm from Lyon! And you?",
+                  "note": "Lyonnaise: a woman from Lyon (a man is lyonnais). D’ici: from here. Et vous ? sends the question back to you.",
+                  "literal": "me? I am from-here, I am Lyonnaise! and you"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Lyonnaise: lyoh-NEZ."
+            },
+            {
+              "id": "french_ch1:french_meet_neighbour:martine_french",
+              "key": "martine_french",
+              "intentKey": "compliment",
+              "slotId": "martine_french",
+              "speaker": "character",
+              "text": "Ah, chouette ! Vous parlez bien français !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ah, chouette ! Vous parlez bien français !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, great! You speak good French!",
+                  "note": "Chouette (literally 'owl') is a friendly 'great!' or 'lovely!'. Bien (well) goes right after the verb: vous parlez bien. Your cue to be modest.",
+                  "literal": "ah, nice! you speak well French"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Chouette is one syllable: shwet."
+            },
+            {
+              "id": "french_ch1:french_meet_neighbour:martine_bags",
+              "key": "martine_bags",
+              "intentKey": "express_feeling",
+              "slotId": "martine_bags",
+              "speaker": "character",
+              "text": "Non, pas du tout ! Oh là là, ces sacs sont lourds !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Non, pas du tout ! Oh là là, ces sacs sont lourds !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, not at all! Oh dear, these bags are heavy!",
+                  "note": "Pas du tout: not at all. Oh là là marks effort or surprise, not only shock. Your cue to offer a hand.",
+                  "literal": "no, not of-the all! oh there there, these bags are heavy"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Lourds: loor; the d and s are silent."
+            },
+            {
+              "id": "french_ch1:french_meet_neighbour:martine_tea",
+              "key": "martine_tea",
+              "intentKey": "invite",
+              "slotId": "martine_tea",
+              "speaker": "character",
+              "text": "Volontiers, merci ! Passez prendre un thé ce soir !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Volontiers, merci ! Passez prendre un thé ce soir !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Gladly, thank you! Come round for tea this evening!",
+                  "note": "Volontiers (gladly) accepts an offer. Passer prendre un thé (to drop by for a tea) is the classic neighbourly invitation.",
+                  "literal": "willingly, thanks! pass to-take a tea this evening"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Volontiers: vo-lon-TYAY. Thé: tay, the h is silent."
             }
           ]
         },
@@ -1632,8 +2282,23 @@
             "en": "Taking a Taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi to the old town, the traffic is heavy, and the chatty driver quotes a price without using the meter."
+            "en": "Rush hour in Lyon, on the way to the old town. Michel, a chatty driver in a bit of a hurry, names a price with the meter off: ask him to turn it on."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "michel_price",
+            "meter",
+            "michel_meter",
+            "michel_here",
+            "stop",
+            "michel_total",
+            "change",
+            "michel_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1943,6 +2608,131 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_take_taxi:michel_price",
+              "key": "michel_price",
+              "intentKey": "state_price",
+              "slotId": "michel_price",
+              "speaker": "character",
+              "text": "Vingt euros, sans compteur. Ça vous va ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Vingt euros, sans compteur. Ça vous va ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Twenty euros, without the meter. Does that suit you?",
+                  "note": "A price with the meter off: in a French taxi you can always ask for the meter. Ça vous va ? (does that suit you?) is a handy question.",
+                  "literal": "twenty euros, without meter. that to-you goes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Vingt euros: the t is said before the vowel, van-tuh-ROH."
+            },
+            {
+              "id": "french_ch1:french_take_taxi:michel_meter",
+              "key": "michel_meter",
+              "intentKey": "agree",
+              "slotId": "michel_meter",
+              "speaker": "character",
+              "text": "Bon, bon, d’accord, je le mets !",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bon, bon, d’accord, je le mets !"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, all right, I'll put it on!",
+                  "note": "Bon, bon: giving in, a little reluctantly. Le stands for le compteur; mettre: to put, to switch on.",
+                  "literal": "good, good, of agreement, I it put"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Mets: meh; the t and s are silent."
+            },
+            {
+              "id": "french_ch1:french_take_taxi:michel_here",
+              "key": "michel_here",
+              "intentKey": "ask_clarification",
+              "slotId": "michel_here",
+              "speaker": "character",
+              "text": "Voilà le Vieux Lyon ! Je vous dépose où ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Voilà le Vieux Lyon ! Je vous dépose où ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the old town! Where shall I drop you?",
+                  "note": "Le Vieux Lyon is the name of Lyon's old town. Déposer: to drop someone off. Your cue to say where to stop.",
+                  "literal": "there-is the Old Lyon! I you drop-off where"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Vieux: vyuh, with rounded lips; the x is silent."
+            },
+            {
+              "id": "french_ch1:french_take_taxi:michel_total",
+              "key": "michel_total",
+              "intentKey": "state_price",
+              "slotId": "michel_total",
+              "speaker": "character",
+              "text": "Et voilà ! Ça fait treize euros cinquante.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Et voilà ! Ça fait treize euros cinquante."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are! That's thirteen euros fifty.",
+                  "note": "Much less than his twenty euros: the meter paid off. Ça fait (that makes) gives the total.",
+                  "literal": "and there-is! that makes thirteen euros fifty"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Treize: trez. Cinquante: san-KAHNT."
+            },
+            {
+              "id": "french_ch1:french_take_taxi:michel_change",
+              "key": "michel_change",
+              "intentKey": "give_change",
+              "slotId": "michel_change",
+              "speaker": "character",
+              "text": "Oui, bien sûr. Voilà six euros cinquante.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oui, bien sûr. Voilà six euros cinquante."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, of course. Here's six euros fifty.",
+                  "note": "Your change from twenty euros. Voilà: here you are. Bien sûr (well sure) means 'of course'.",
+                  "literal": "yes, well sure. there-is six euros fifty"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Sûr has the French u: say 'ee' with rounded lips."
             }
           ]
         },
@@ -1957,8 +2747,22 @@
             "en": "Buying Ice Cream Outside School"
           },
           "sceneNotes": {
-            "en": "You are at the ice-cream cart outside the school with a child who wants a treat, but only two flavours are left and one scoop is the limit."
+            "en": "After school, at the ice-cream cart with little Léa. Only vanilla and chocolate are left: buy her a scoop, and kindly say no when she asks for a second one."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "lea_okay",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2330,6 +3134,31 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "french_ch1:french_buy_ice_cream:lea_okay",
+              "key": "lea_okay",
+              "intentKey": "agree",
+              "slotId": "lea_okay",
+              "speaker": "character",
+              "text": "Bon, d’accord ! Je peux la manger, maintenant ?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bon, d’accord ! Je peux la manger, maintenant ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right! Can I eat it now?",
+                  "note": "Bon, d’accord: 'oh, all right', giving in. La stands for la glace, which is feminine.",
+                  "literal": "good, of agreement! I can it eat, now"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Manger: mahn-ZHAY."
             }
           ]
         }

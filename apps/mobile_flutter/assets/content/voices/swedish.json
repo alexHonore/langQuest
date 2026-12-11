@@ -182,10 +182,6 @@
       "file": "assets/audio/lines/swedish-puck-d6031c3da7e17560.mp3",
       "voice": "swedish-puck"
     },
-    "swedish_ch1:swedish_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/swedish-puck-d000a3d73f0c892f.mp3",
-      "voice": "swedish-puck"
-    },
     "swedish_ch1:swedish_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/swedish-puck-57a97a6f803819d6.mp3",
       "voice": "swedish-puck"

@@ -43,7 +43,12 @@
         "buy_ice_cream: Please check agreement of the loanword \"ice cream\" (imwe, iraryoshye, indi, ndayikunda) and whether a native word is preferred locally.",
         "buy_ice_cream: Flavour spellings vanille/shokola are my choice; confirm common spoken forms.",
         "buy_ice_cream: \"Nta kibazo\" and \"Ntacyo\" are used as casual replies; check they sound natural when speaking to a child.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two different characters are called Mukamana: the fruit seller (mission 3) and the neighbour in the learner's building (mission 5). Consider renaming one.",
+        "Wordings to check first: Yego, mwaramutse! (yego opening the reply to a greeting), Ndabona ko uri mushya hano, Mushaka nde? (can it sound wary from a warm neighbour?), Uturutse kure!, Iyi mifuka iraremereye, Ni ibihumbi bitanu, nta compteur, Mpagarare he?, Ndakwinginze! Ntoya gusa!; mu mujyi wa kera (the old town) is kept from chapter 1, though Kigali speakers may just say mu mujyi. The prices (1,000 francs a coffee; a taxi quoted at 5,000 that costs 3,500 on the meter) are plausible examples, not checked.",
+        "Address follows chapter 1's existing lines: Mutesi (whom the learner calls u-), Eric, the fruit seller (ndakongeraho) and Keza say u- to the learner, Emmanuel mu- (Murajya he?); the neighbour says mu- to a stranger, then u- once she knows you (as in her kukubona). Claudine's new lines take the polite mu- that staff use in chapters 2-4 (Mushaka, yanyu): her slot line options (Ushaka, already flagged) should follow if you agree.",
+        "market_ask_price plays the existing variant state_price_variant_10 (300 francs and a free banana) as the seller's answer to Wagabanya gato?. Notes corrected: the French cy tips of cafe_order_drink/thanks and market_ask_price/expensive said « ch », which a French reader says [ʃ] (now « tch »); new_neighbour's pron put the tapped r in 'ru' (it is in ra); « polite » became « polie » in buy_ice_cream's variant."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Saluer une voisine"
           },
           "sceneNotes": {
-            "en": "It is morning and you meet a friendly neighbour on the street who is in a hurry but stops to say hello.",
-            "fr": "C'est le matin et vous croisez dans la rue une voisine sympathique, pressée, qui s'arrête pourtant pour vous saluer."
+            "en": "Morning, in your new street in Kigali. Mutesi, who lives nearby, is hurrying to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue à Kigali. Mutesi, qui habite tout près, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "greeting",
+            "mutesi_hello",
+            "how_are_you",
+            "mutesi_fine",
+            "fine",
+            "mutesi_new",
+            "my_name",
+            "your_name",
+            "mutesi_name",
+            "nice_to_meet",
+            "mutesi_work",
+            "goodbye",
+            "mutesi_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -253,24 +273,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Nitwa Anna.",
+              "text": "Nitwa …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Nitwa Anna."
+                  "text": "Nitwa …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Anna.",
-                  "note": "Replace Anna with your own name.",
-                  "literal": "I-am-called Anna"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after Nitwa. Word for word: 'I am called …'.",
+                  "literal": "I-am-called …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Anna.",
-                  "note": "Remplacez Anna par votre prénom.",
-                  "literal": "je-m'appelle Anna"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « Nitwa ». Mot à mot : « je suis appelé(e) … ».",
+                  "literal": "je-m'appelle …"
                 }
               },
               "register": "polite",
@@ -456,6 +476,186 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_hello",
+              "key": "mutesi_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "mutesi_hello",
+              "speaker": "character",
+              "text": "Yego, mwaramutse!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Yego, mwaramutse!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning to you!",
+                  "note": "Yego (yes) often opens the reply to a greeting: you answer Mwaramutse with Mwaramutse.",
+                  "literal": "yes, you-have-woken-up"
+                },
+                "fr": {
+                  "meaning": "Bonjour à vous !",
+                  "note": "« Yego » (oui) ouvre souvent la réponse à une salutation : à « Mwaramutse », on répond « Mwaramutse ».",
+                  "literal": "oui, vous-vous-êtes-réveillé(e)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_fine",
+              "key": "mutesi_fine",
+              "intentKey": "express_feeling",
+              "slotId": "mutesi_fine",
+              "speaker": "character",
+              "text": "Meze neza! Nawe se?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Meze neza! Nawe se?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm well! And you?",
+                  "note": "Meze neza: 'I'm well'. Nawe se? ('and you?') sends the question back to one person.",
+                  "literal": "I-am well! and-you what-about?"
+                },
+                "fr": {
+                  "meaning": "Je vais bien ! Et toi ?",
+                  "note": "« Meze neza » : « je vais bien ». « Nawe se ? » (et toi ?) vous renvoie la question ; « nawe » s'adresse à une seule personne.",
+                  "literal": "je-suis bien ! et-toi alors ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_new",
+              "key": "mutesi_new",
+              "intentKey": "state_opinion",
+              "slotId": "mutesi_new",
+              "speaker": "character",
+              "text": "Ndabona ko uri mushya hano.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ndabona ko uri mushya hano."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I can see you're new here.",
+                  "note": "Ndabona ko: 'I see that'. Uri: 'you are', to one person. Your cue to say your name.",
+                  "literal": "I-see that you-are new here"
+                },
+                "fr": {
+                  "meaning": "Je vois que tu viens d'arriver ici.",
+                  "note": "« Ndabona ko » : « je vois que ». « Uri » = tu es ; « mushya » = nouveau ou nouvelle, sans marque de genre. À vous de dire votre prénom.",
+                  "literal": "je-vois que tu-es nouveau ici"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_name",
+              "key": "mutesi_name",
+              "intentKey": "say_where_from",
+              "slotId": "mutesi_name",
+              "speaker": "character",
+              "text": "Nitwa Mutesi. Ntuye hano hafi.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nitwa Mutesi. Ntuye hano hafi."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Mutesi. I live close by.",
+                  "note": "Ntuye: 'I live (here)', from gutura, to settle. Hano hafi: near here.",
+                  "literal": "I-am-called Mutesi. I-live here near"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Mutesi. J'habite tout près.",
+                  "note": "« Ntuye » : « j'habite », du verbe « gutura » (s'installer). « Hano hafi » = tout près d'ici.",
+                  "literal": "je-m'appelle Mutesi. j'habite ici près"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_work",
+              "key": "mutesi_work",
+              "intentKey": "apologise",
+              "slotId": "mutesi_work",
+              "speaker": "character",
+              "text": "Nanjye! Mbabarira, ngiye ku kazi.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nanjye! Mbabarira, ngiye ku kazi."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm off to work.",
+                  "note": "Nanjye: 'me too'. Mbabarira ('forgive me') says sorry to one person. Akazi is work; ku kazi, to work.",
+                  "literal": "me-too! forgive-me, I-am-going to work"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Pardon, je file au travail.",
+                  "note": "« Nanjye » = moi aussi. « Mbabarira » (pardonne-moi) : pour s'excuser auprès d'une seule personne. « Akazi » = le travail ; « ku kazi » = au travail.",
+                  "literal": "moi-aussi ! pardonne-moi, je-vais à travail"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_bye",
+              "key": "mutesi_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "mutesi_bye",
+              "speaker": "character",
+              "text": "Tuzabonana! Ugire umunsi mwiza!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tuzabonana! Ugire umunsi mwiza!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "See you! Have a good day!",
+                  "note": "Tuzabonana: 'we'll see each other'. Ugire umunsi mwiza wishes one person a good day; to several, mugire.",
+                  "literal": "we-will-see-each-other! you-have day good"
+                },
+                "fr": {
+                  "meaning": "À la prochaine ! Bonne journée !",
+                  "note": "« Tuzabonana » : « on se reverra ». « Ugire umunsi mwiza » souhaite une bonne journée à une seule personne ; à plusieurs, « mugire ». Le g reste dur devant i : « gui ».",
+                  "literal": "nous-nous-verrons ! tu-aies jour bon"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The g is always hard, as in 'get': u-gi-re."
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down at a busy café terrace in Kigali, and a quick, friendly server comes over to take your drink order.",
-            "fr": "Vous vous asseyez à la terrasse animée d'un café de Kigali, et une serveuse rapide et sympathique vient prendre votre commande."
+            "en": "Afternoon on a busy café terrace in Kigali. Claudine, a quick, cheerful waitress, takes your order: order a coffee, say how you take it, then ask what you owe.",
+            "fr": "L'après-midi, sur une terrasse animée de Kigali. Claudine, une serveuse vive et souriante, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "claudine_hello",
+            "order",
+            "options",
+            "choice",
+            "claudine_coffee",
+            "bill",
+            "claudine_total",
+            "thanks",
+            "claudine_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -673,7 +885,7 @@
                 },
                 "fr": {
                   "meaning": "Merci beaucoup !",
-                  "note": "Reprend la formule Murakoze vue plus tôt dans le chapitre. Le « cy » se prononce comme « ch » avec un léger glissement vers le y.",
+                  "note": "Reprend la formule Murakoze vue plus tôt dans le chapitre. Le « cy » de cyane se prononce à peu près « tch », avec un léger glissement vers le y.",
                   "literal": "Vous-remerciez beaucoup"
                 }
               },
@@ -800,6 +1012,126 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_hello",
+              "key": "claudine_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "claudine_hello",
+              "speaker": "character",
+              "text": "Murakaza neza! Mushaka kunywa iki?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Murakaza neza! Mushaka kunywa iki?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome! What would you like to drink?",
+                  "note": "Murakaza neza is the usual welcome. Mu-shaka: you (polite) want; you'll also hear the singular u-shaka. Kunywa: to drink.",
+                  "literal": "you(pl)-have-arrived well! you(pl)-want to-drink what?"
+                },
+                "fr": {
+                  "meaning": "Bienvenue ! Qu'est-ce que vous voulez boire ?",
+                  "note": "« Murakaza neza » : la formule d'accueil habituelle. Mu-shaka : vous voulez (politesse) ; vous entendrez aussi le singulier u-shaka. « Kunywa » = boire ; « ny » se dit comme « gn » dans « agneau ».",
+                  "literal": "vous-êtes-arrivés bien ! vous-voulez boire quoi ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ny in kunywa is like the ny in 'canyon'."
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_coffee",
+              "key": "claudine_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "claudine_coffee",
+              "speaker": "character",
+              "text": "Dore ikawa yanyu. Hari ikindi?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Dore ikawa yanyu. Hari ikindi?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your coffee. Anything else?",
+                  "note": "Dore: 'here is'. Yanyu (your, polite) agrees with ikawa. Hari ikindi?: 'is there anything else?'",
+                  "literal": "here-is coffee of-you(pl). there-is another-thing?"
+                },
+                "fr": {
+                  "meaning": "Voici votre café. Autre chose ?",
+                  "note": "« Dore » = voici. « Yanyu » (votre, politesse) s'accorde avec « ikawa ». « Hari ikindi ? » : il y a autre chose ?",
+                  "literal": "voici café de-vous. il-y-a autre-chose ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_total",
+              "key": "claudine_total",
+              "intentKey": "state_price",
+              "slotId": "claudine_total",
+              "speaker": "character",
+              "text": "Ni amafaranga igihumbi.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ni amafaranga igihumbi."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's a thousand francs.",
+                  "note": "Amafaranga means money, and francs. Igihumbi: one thousand.",
+                  "literal": "it-is money thousand"
+                },
+                "fr": {
+                  "meaning": "Ça fait mille francs.",
+                  "note": "« Amafaranga » : l'argent, et les francs (le mot vient de « franc »). « Igihumbi » = mille ; le h est soufflé.",
+                  "literal": "c'est argent mille"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_bye",
+              "key": "claudine_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "claudine_bye",
+              "speaker": "character",
+              "text": "Murakoze namwe! Muzagaruke!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Murakoze namwe! Muzagaruke!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you too! Come again!",
+                  "note": "Namwe: 'you too' (polite). Mu-za-garuk-e: 'may you come back', a warm goodbye to customers.",
+                  "literal": "thank-you you-too! you(pl)-will-come-back"
+                },
+                "fr": {
+                  "meaning": "Merci à vous ! Revenez nous voir !",
+                  "note": "« Namwe » : vous aussi (politesse). « Muzagaruke » : revenez (un autre jour), l'au revoir chaleureux aux clients.",
+                  "literal": "merci vous-aussi ! vous-reviendrez"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -815,9 +1147,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You are at a fruit stall in a Rwandan market, greeting the vendor and asking the price per kilo of bananas.",
-            "fr": "Vous êtes devant un étal de fruits sur un marché rwandais : vous saluez la vendeuse et demandez le prix des bananes au kilo."
+            "en": "Morning at Kimironko market in Kigali. Mukamana, a warm, chatty fruit seller, is praising her bananas: ask the price, haggle a little, buy, and turn down her pineapple.",
+            "fr": "Le matin, au marché de Kimironko, à Kigali. Mukamana, une vendeuse de fruits chaleureuse et bavarde, vante ses bananes : demandez le prix, marchandez, achetez, refusez son ananas."
           },
+          "sceneOrder": [
+            "greeting",
+            "mukamana_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "mukamana_sweet",
+            "lower",
+            "state_price_variant_10",
+            "deal",
+            "mukamana_more",
+            "no_thanks",
+            "mukamana_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -961,7 +1307,7 @@
                 },
                 "fr": {
                   "meaning": "C'est très cher !",
-                  "note": "Dites-le en souriant : ici, le marchandage reste léger et amical. « cy » sonne comme un « ch » doux mêlé à un « y ».",
+                  "note": "Dites-le en souriant : ici, le marchandage reste léger et amical. « cy » se prononce à peu près « tch », suivi d'un léger y.",
                   "literal": "Elles sont chères très"
                 }
               },
@@ -1148,6 +1494,126 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_hello",
+              "key": "mukamana_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "mukamana_hello",
+              "speaker": "character",
+              "text": "Karibu! Mfite imineke myiza.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Karibu! Mfite imineke myiza."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome! I've got lovely bananas.",
+                  "note": "Karibu, from Swahili, is how sellers call you in. Mfite: 'I have'. Imineke are sweet bananas; cooking bananas are ibitoki.",
+                  "literal": "welcome! I-have bananas good"
+                },
+                "fr": {
+                  "meaning": "Bienvenue ! J'ai de belles bananes.",
+                  "note": "« Karibu », emprunté au swahili : c'est ainsi que les vendeuses vous accueillent. « Mfite » = j'ai. « Imineke » : les bananes douces ; les bananes à cuire sont les « ibitoki ».",
+                  "literal": "bienvenue ! j'ai bananes bonnes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_sweet",
+              "key": "mukamana_sweet",
+              "intentKey": "give_reason",
+              "slotId": "mukamana_sweet",
+              "speaker": "character",
+              "text": "Birahenze? Ariko iraryoshye cyane!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Birahenze? Ariko iraryoshye cyane!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But they're so sweet!",
+                  "note": "Ariko: 'but'. In iraryoshye ('they're tasty') the i- stands for imineke.",
+                  "literal": "they-are-expensive? but they-are-tasty very"
+                },
+                "fr": {
+                  "meaning": "Chères ? Mais elles sont délicieuses !",
+                  "note": "« Ariko » = mais. Dans « iraryoshye » (elles sont bonnes), le i- reprend « imineke ». « ry » : un r battu suivi d'un y.",
+                  "literal": "elles-sont-chères ? mais elles-sont-bonnes très"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_more",
+              "key": "mukamana_more",
+              "intentKey": "offer_options",
+              "slotId": "mukamana_more",
+              "speaker": "character",
+              "text": "Ushaka n'inanasi? Ni nziza!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ushaka n'inanasi? Ni nziza!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Would you like a pineapple too? It's lovely!",
+                  "note": "N' is na ('and, too') before a vowel. Nziza (lovely) agrees with inanasi.",
+                  "literal": "you-want and-pineapple? it-is good"
+                },
+                "fr": {
+                  "meaning": "Un ananas avec ça ? Il est excellent !",
+                  "note": "N' = na (et, aussi) devant une voyelle. « Nziza » (bon, beau) s'accorde avec « inanasi ».",
+                  "literal": "tu-veux et-ananas ? c'est bon"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_bye",
+              "key": "mukamana_bye",
+              "intentKey": "invite",
+              "slotId": "mukamana_bye",
+              "speaker": "character",
+              "text": "Nta kibazo! Uzagaruke ejo!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nta kibazo! Uzagaruke ejo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem! Come back tomorrow!",
+                  "note": "Nta kibazo: 'no problem'. Uzagaruke: 'do come back', to one person. Ejo means both tomorrow and yesterday.",
+                  "literal": "no problem! you-will-come-back tomorrow"
+                },
+                "fr": {
+                  "meaning": "Pas de souci ! Revenez demain !",
+                  "note": "« Nta kibazo » = pas de problème. « Uzagaruke » : revenez (un autre jour) ; son u- s'adresse à une seule personne. « Ejo » veut dire à la fois demain et hier.",
+                  "literal": "pas-de problème ! tu-reviendras demain"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1163,9 +1629,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor in Kigali looking for the station, and a passer-by who talks very fast stops to help.",
-            "fr": "Vous êtes en visite à Kigali et cherchez la gare ; un passant qui parle très vite s'arrête pour vous aider."
+            "en": "You're looking for the bus station in Kigali. Eric, a friendly passer-by in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare routière de Kigali. Eric, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "eric_again",
+            "slower",
+            "eric_slowly",
+            "far",
+            "near",
+            "thanks",
+            "eric_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1564,6 +2044,96 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_again",
+              "key": "eric_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "eric_again",
+              "speaker": "character",
+              "text": "Ugororotse, iburyo, ibumoso. Biroroshye!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ugororotse, iburyo, ibumoso. Biroroshye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, right, left. Easy!",
+                  "note": "He says it all again, just as fast and even shorter. Biroroshye: 'it's easy'.",
+                  "literal": "straight, right, left. it-is-easy"
+                },
+                "fr": {
+                  "meaning": "Tout droit, à droite, à gauche. Facile !",
+                  "note": "Il répète tout, aussi vite et encore plus court. « Biroroshye » : c'est facile.",
+                  "literal": "tout-droit, droite, gauche. c'est-facile"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_slowly",
+              "key": "eric_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "eric_slowly",
+              "speaker": "character",
+              "text": "Yego rwose. Ugororotse, hanyuma iburyo, hanyuma ibumoso.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Yego rwose. Ugororotse, hanyuma iburyo, hanyuma ibumoso."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. Straight on, then right, then left.",
+                  "note": "This time he takes it slowly. Rwose: 'really, of course'. Hanyuma: 'then'.",
+                  "literal": "yes really. straight, then right, then left"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. Tout droit, ensuite à droite, puis à gauche.",
+                  "note": "Cette fois, il prend son temps. « Rwose » = vraiment, bien sûr. « Hanyuma » = ensuite ; son h est soufflé, jamais muet.",
+                  "literal": "oui vraiment. tout-droit, ensuite droite, ensuite gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Breathe the h in hanyuma: it is never silent."
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_bye",
+              "key": "eric_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "eric_bye",
+              "speaker": "character",
+              "text": "Ntacyo! Urugendo rwiza!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ntacyo! Urugendo rwiza!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Don't mention it! Have a good trip!",
+                  "note": "Ntacyo ('nothing') is a common reply to thanks. Urugendo rwiza: 'good journey', said to anyone setting off.",
+                  "literal": "nothing! journey good"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bon voyage !",
+                  "note": "« Ntacyo » (rien) : une réponse courante à un merci. « Urugendo rwiza » : bon voyage, à quiconque se met en route.",
+                  "literal": "rien ! voyage bon"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1579,9 +2149,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You meet your neighbour in the stairwell of your new building as they carry their shopping bags upstairs.",
-            "fr": "Vous croisez votre voisine dans la cage d'escalier de votre nouvel immeuble, alors qu'elle monte ses sacs de courses."
+            "en": "The stairwell of your new building in Kigali. Mukamana, a warm neighbour born in the city, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "L'escalier de votre nouvel immeuble, à Kigali. Mukamana, une voisine chaleureuse née dans la ville, monte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "mukamana_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "mukamana_born",
+            "from",
+            "mukamana_far",
+            "little",
+            "speak_lang",
+            "mukamana_bags",
+            "offer_help",
+            "mukamana_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1645,7 +2230,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say 'ru' in 'umuturanyi' with a light tap of the tongue; 'ny' sounds like Spanish ñ."
+              "pronunciationNote": "Tap the r of umuturanyi lightly (u-mu-tu-ra-nyi); 'ny' sounds like Spanish ñ."
             },
             {
               "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:welcome",
@@ -1946,6 +2531,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_who",
+              "key": "mukamana_who",
+              "intentKey": "greet_hello",
+              "slotId": "mukamana_who",
+              "speaker": "character",
+              "text": "Muraho! Mushaka nde?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Muraho! Mushaka nde?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Who are you looking for?",
+                  "note": "What residents ask a face they don't know. Gushaka is both 'to want' and 'to look for'. Nde: who.",
+                  "literal": "hello! you(pl)-look-for who?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous cherchez qui ?",
+                  "note": "Ce que demandent les habitants à un visage inconnu. « Gushaka » veut dire à la fois vouloir et chercher. « Nde » = qui.",
+                  "literal": "bonjour ! vous-cherchez qui ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_born",
+              "key": "mukamana_born",
+              "intentKey": "narrate_past_event",
+              "slotId": "mukamana_born",
+              "speaker": "character",
+              "text": "Navukiye hano i Kigali. Nawe se?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Navukiye hano i Kigali. Nawe se?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I was born right here in Kigali. And you?",
+                  "note": "Navukiye: 'I was born in'. Towns take i: i Kigali. Nawe (and you), like her kukubona, speaks to you in the singular.",
+                  "literal": "I-was-born-at here at Kigali. and-you what-about?"
+                },
+                "fr": {
+                  "meaning": "Je suis née ici même, à Kigali. Et toi ?",
+                  "note": "« Navukiye » : « je suis né(e) à ». Les villes prennent « i » : i Kigali. « Nawe » (et toi), comme son « kukubona », vous parle au singulier : elle vous tutoie.",
+                  "literal": "je-suis-née-à ici à Kigali. et-toi alors ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_far",
+              "key": "mukamana_far",
+              "intentKey": "react_to_origin",
+              "slotId": "mukamana_far",
+              "speaker": "character",
+              "text": "Uturutse kure! Uvuga Ikinyarwanda?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Uturutse kure! Uvuga Ikinyarwanda?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You've come a long way! Do you speak Kinyarwanda?",
+                  "note": "Kure: far. Uturutse comes from guturuka, the verb of your Nturuka. Uvuga: you speak, to one person.",
+                  "literal": "you-have-come-from far! you-speak Kinyarwanda?"
+                },
+                "fr": {
+                  "meaning": "Tu viens de loin ! Tu parles kinyarwanda ?",
+                  "note": "« Kure » = loin. « Uturutse » vient de « guturuka », le verbe de votre « Nturuka ». « Uvuga » = tu parles. Dans « Ikinyarwanda », « ny » se dit comme « gn » dans « agneau ».",
+                  "literal": "tu-es-venu(e)-de loin ! tu-parles kinyarwanda ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_bags",
+              "key": "mukamana_bags",
+              "intentKey": "express_feeling",
+              "slotId": "mukamana_bags",
+              "speaker": "character",
+              "text": "Oya, gake gusa. Iyi mifuka iraremereye!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oya, gake gusa. Iyi mifuka iraremereye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Not really, just a little. These bags are heavy!",
+                  "note": "Gake ('a little') is the word you just used. Imifuka: bags. Your cue to offer a hand.",
+                  "literal": "no, a-little only. these bags are-heavy"
+                },
+                "fr": {
+                  "meaning": "Pas vraiment, juste un peu. Ces sacs sont lourds !",
+                  "note": "« Gake » (un peu) : le mot que vous venez d'employer. « Imifuka » = des sacs. C'est le moment de proposer votre aide.",
+                  "literal": "non, un-peu seulement. ces sacs sont-lourds"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_tea",
+              "key": "mukamana_tea",
+              "intentKey": "invite",
+              "slotId": "mukamana_tea",
+              "speaker": "character",
+              "text": "Urakoze! Uzaze kunywa icyayi iwanjye.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Urakoze! Uzaze kunywa icyayi iwanjye."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! Come and have tea at my place.",
+                  "note": "Urakoze: thank you, to one person. Uzaze: 'do come' (some day). Iwanjye: at my home; iwacu, at our home.",
+                  "literal": "you-thank! you-will-come to-drink tea at-my-home"
+                },
+                "fr": {
+                  "meaning": "Merci ! Viens prendre le thé chez moi.",
+                  "note": "« Urakoze » : merci, à une seule personne. « Uzaze » : viens (un de ces jours). « Iwanjye » = chez moi ; « iwacu » = chez nous.",
+                  "literal": "tu-remercies ! tu-viendras boire thé chez-moi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1961,9 +2696,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You wave down a taxi in busy traffic and ask the talkative driver to take you to the old town.",
-            "fr": "Vous hélez un taxi dans la circulation dense et vous demandez au chauffeur bavard de vous conduire à la vieille ville."
+            "en": "Rush hour in Kigali, on the way to the old town. Emmanuel, a chatty and slightly pushy taxi driver, names a price with the meter off: ask him to use it.",
+            "fr": "Heure de pointe à Kigali, en route vers la vieille ville. Emmanuel, un chauffeur de taxi bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de le mettre."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "emmanuel_price",
+            "meter",
+            "emmanuel_meter",
+            "emmanuel_here",
+            "stop",
+            "emmanuel_total",
+            "change",
+            "emmanuel_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2328,6 +3078,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_price",
+              "key": "emmanuel_price",
+              "intentKey": "state_price",
+              "slotId": "emmanuel_price",
+              "speaker": "character",
+              "text": "Ni ibihumbi bitanu, nta compteur.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ni ibihumbi bitanu, nta compteur."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "It's five thousand, no meter.",
+                  "note": "Ibihumbi bitanu: five thousand (francs goes without saying). Nta: 'no, there's no'.",
+                  "literal": "it-is thousands five, no meter"
+                },
+                "fr": {
+                  "meaning": "C'est cinq mille, sans compteur.",
+                  "note": "« Ibihumbi bitanu » : cinq mille (« francs » est sous-entendu). « Nta » = pas de.",
+                  "literal": "c'est milliers cinq, pas-de compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_meter",
+              "key": "emmanuel_meter",
+              "intentKey": "agree",
+              "slotId": "emmanuel_meter",
+              "speaker": "character",
+              "text": "Sawa, sawa, ndayikoresha.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sawa, sawa, ndayikoresha."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'll use it.",
+                  "note": "Sawa twice: he gives in, a little reluctantly. In nda-yi-koresha, -yi- is 'it', the meter.",
+                  "literal": "OK, OK, I-it-use"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je mets le compteur.",
+                  "note": "« Sawa » deux fois : il cède, un peu à contrecœur. Dans nda-yi-koresha, -yi- = le (le compteur).",
+                  "literal": "d'accord, d'accord, je-le-utilise"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_here",
+              "key": "emmanuel_here",
+              "intentKey": "ask_clarification",
+              "slotId": "emmanuel_here",
+              "speaker": "character",
+              "text": "Tugeze mu mujyi wa kera. Mpagarare he?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tugeze mu mujyi wa kera. Mpagarare he?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are in the old town. Where shall I stop?",
+                  "note": "Tugeze: 'we've arrived'. Mpagarare comes from guhagarara, the verb of your answer: n + h becomes mp.",
+                  "literal": "we-have-arrived in town of old. that-I-stop where?"
+                },
+                "fr": {
+                  "meaning": "Nous voilà dans la vieille ville. Je m'arrête où ?",
+                  "note": "« Tugeze » : nous sommes arrivés. « Mpagarare » vient de « guhagarara » (s'arrêter), le verbe de votre réponse : n + h devient mp.",
+                  "literal": "nous-sommes-arrivés dans ville de ancien. que-je-m'arrête où ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_total",
+              "key": "emmanuel_total",
+              "intentKey": "state_price",
+              "slotId": "emmanuel_total",
+              "speaker": "character",
+              "text": "Ni ibihumbi bitatu na magana atanu.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ni ibihumbi bitatu na magana atanu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's three thousand five hundred.",
+                  "note": "Less than his 5,000: the meter paid off. Na: 'and'. Magana atanu: five hundred.",
+                  "literal": "it-is thousands three and hundreds five"
+                },
+                "fr": {
+                  "meaning": "Ça fait trois mille cinq cents.",
+                  "note": "Moins que ses 5 000 : le compteur valait la peine. « Na » = et ; « magana atanu » = cinq cents.",
+                  "literal": "c'est milliers trois et centaines cinq"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_change",
+              "key": "emmanuel_change",
+              "intentKey": "give_change",
+              "slotId": "emmanuel_change",
+              "speaker": "character",
+              "text": "Yego, dore chenji yanyu.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Yego, dore chenji yanyu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, here's your change.",
+                  "note": "Dore: 'here is'. Yanyu ('your', polite) agrees with chenji, from English 'change'.",
+                  "literal": "yes, here-is change of-you(pl)"
+                },
+                "fr": {
+                  "meaning": "Oui, voici votre monnaie.",
+                  "note": "« Dore » = voici. « Yanyu » (votre, politesse) s'accorde avec « chenji », de l'anglais « change ».",
+                  "literal": "oui, voici monnaie de-vous"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2343,9 +3243,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants an ice cream, and only two flavours are left.",
-            "fr": "Vous êtes à un chariot de glaces devant l'école avec une enfant qui veut une glace, et il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart by the gate. Little Keza, whom you're looking after, wants a treat; only vanilla and chocolate are left, and she'll try for a second one.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Keza, que vous gardez, veut une glace ; il ne reste que vanille et chocolat, et elle en réclamera une deuxième."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "keza_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2805,11 +3719,41 @@
                 },
                 "fr": {
                   "meaning": "Je voudrais une glace, s'il vous plaît.",
-                  "note": "Une variante polite plus complète.",
+                  "note": "Une variante polie, plus complète.",
                   "literal": null
                 }
               },
               "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "kinyarwanda_ch1:kinyarwanda_buy_ice_cream:keza_please",
+              "key": "keza_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "keza_please",
+              "speaker": "character",
+              "text": "Ndakwinginze! Ntoya gusa!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ndakwinginze! Ntoya gusa!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Please, please! Just a small one!",
+                  "note": "Ndakwinginze ('I beg you') is a stronger please than nyabuneka. Ntoya (small) agrees with ice cream; gusa, 'just', echoes your no.",
+                  "literal": "I-beg-you! small only"
+                },
+                "fr": {
+                  "meaning": "Je t'en supplie ! Juste une petite !",
+                  "note": "« Ndakwinginze » (je t'en supplie) : un « s'il te plaît » plus insistant que « nyabuneka ». « Ntoya » (petite) s'accorde avec « ice cream » ; « gusa » (juste) reprend votre refus.",
+                  "literal": "je-te-supplie ! petite seulement"
+                }
+              },
+              "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
             }

@@ -44,7 +44,12 @@
         "buy_ice_cream: Written in neutral standard Swahili; the Kenya/Tanzania selector was not specified. Please confirm 'aiskrimu' (Tanzanian spelling) and the Kenyan alternative 'aisikrimu'/'ice cream'.",
         "buy_ice_cream: Please check whether 'kijiko' is the natural word for a scoop at an ice-cream cart, or whether vendors say 'scoop' or 'tonge'.",
         "buy_ice_cream: 'Karibu sana' as a reply to thanks is common in Tanzania; Kenyans may prefer 'Starehe' or 'Hakuna shida'.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Names repeat: two Aminas (the acquaintance of mission 1, the market vendor of 3), two Jumas (the passer-by of 4, the taxi driver of 6), and Neema is both the waitress (2) and the child (7). Mama Neema (5) means 'Neema's mother': the child could be her daughter. Consider renaming.",
+        "Wordings to check first: «Naona umehamia mtaa huu», «Nami pia! Samahani, nina haraka», «Habari! Unamtafuta mtu?», «Mimi nilizaliwa hapa Dar», «Kidogo tu, kama wewe!», «Karibu kwangu jioni, tunywe chai», «Mita? Imeharibika!», «Haya basi. Naweza kula sasa?». The free mango (Nakuongezea embe moja bure) follows the chapter's own note.",
+        "Facts to check: tea at 2,000 shillings in Dar; oranges at 200 a kilo, 170 after haggling, in Mombasa; a Zanzibar taxi to Stone Town at 15,000 then 10,000 shillings, with no working meter (most taxis there have none). Haya (right, OK), most typical of Tanzania, is given only to the characters of Dar and Zanzibar; sawa is heard everywhere.",
+        "Corrected: hail's tip stressed sa-MA-ha-ni (it is sa-ma-HA-ni, as excuse_me says); mzima has a syllabic m (m-ZI-ma), not a blended mz; the French tip for ngapi compared ng to «parking» (that is ng'), now «bingo» as in chapter 2. French meanings: nice_to_meet «Enchanté(e)», the child's thanks «contente». French uses vous with adults, tu with the child, as chapter 2."
       ],
       "characters": [
         {
@@ -124,9 +129,24 @@
             "fr": "Saluer un nouveau voisin"
           },
           "sceneNotes": {
-            "en": "It is morning and you meet a friendly neighbour on the street who is in a hurry but stops to say hello.",
-            "fr": "Le matin, vous croisez dans la rue une voisine sympathique qui est pressée mais s'arrête pour vous dire bonjour."
+            "en": "Morning, in your new street in Mombasa. Amina, who lives nearby, is hurrying to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue à Mombasa. Amina, qui habite tout près, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "greeting",
+            "amina_good",
+            "how_are_you",
+            "amina_fine",
+            "fine",
+            "amina_new",
+            "my_name",
+            "your_name",
+            "amina_name",
+            "nice_to_meet",
+            "amina_hurry",
+            "goodbye",
+            "amina_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -240,13 +260,13 @@
                 },
                 "fr": {
                   "meaning": "Je vais bien, je suis en forme. Merci !",
-                  "note": "« Sijambo » est la réponse habituelle à « Hujambo ». « Nzuri » ou « Salama » conviennent aussi. Le « mz » de « mzima » se prononce comme un seul son lié.",
+                  "note": "« Sijambo » est la réponse habituelle à « Hujambo ». « Nzuri » ou « Salama » conviennent aussi. Dans « mzima », le m forme une syllabe à lui seul, un petit « mm » avant le z : m-ZI-ma.",
                   "literal": "je n'ai pas de problème, je suis en bonne santé. Merci"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'mz' in 'mzima' is one blended sound: mzee-ma."
+              "pronunciationNote": "Mzima: the m is a short hum of its own before the z, m-ZEE-ma."
             },
             {
               "id": "swahili_ch1:swahili_greet_and_introduce:my_name",
@@ -254,24 +274,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Jina langu ni Sam.",
+              "text": "Jina langu ni …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Jina langu ni Sam."
+                  "text": "Jina langu ni …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sam.",
-                  "note": "Replace 'Sam' with your own name.",
-                  "literal": "name my is Sam"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after ni (is). Word for word: 'name my is …'.",
+                  "literal": "name my is …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Sam.",
-                  "note": "Remplacez « Sam » par votre prénom.",
-                  "literal": "nom mon est Sam"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « ni » (est). Mot à mot : « nom mon est … ».",
+                  "literal": "nom mon est …"
                 }
               },
               "register": "polite",
@@ -329,9 +349,9 @@
                   "literal": "I am happy to meet with you"
                 },
                 "fr": {
-                  "meaning": "Enchanté de faire votre connaissance.",
-                  "note": "Prononcez « nawe » en deux syllabes bien nettes : na-we.",
-                  "literal": "je suis heureux de te rencontrer"
+                  "meaning": "Enchanté(e) de faire votre connaissance.",
+                  "note": "Prononcez « nawe » en deux syllabes bien nettes : na-we. « Nawe » = « na wewe » (avec toi).",
+                  "literal": "je suis heureux/heureuse de te rencontrer"
                 }
               },
               "register": "polite",
@@ -427,6 +447,186 @@
               "register": "casual",
               "codeSwitchNote": "'Mambo' and 'Poa' are casual street Swahili, and very common in Kenyan Sheng.",
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_good",
+              "key": "amina_good",
+              "intentKey": "express_feeling",
+              "slotId": "amina_good",
+              "speaker": "character",
+              "text": "Nzuri sana, asante!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nzuri sana, asante!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thank you!",
+                  "note": "Nzuri (good) is the usual answer to any question that starts with habari (news).",
+                  "literal": "good very, thanks!"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci !",
+                  "note": "« Nzuri » (bon, bien) est la réponse habituelle à toute question qui commence par « habari » (nouvelles). Le n et le z se disent d'un seul élan : « nzou-ri ».",
+                  "literal": "bon très, merci !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_fine",
+              "key": "amina_fine",
+              "intentKey": "express_feeling",
+              "slotId": "amina_fine",
+              "speaker": "character",
+              "text": "Sijambo! Na wewe je?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sijambo! Na wewe je?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm fine! And you?",
+                  "note": "Sijambo ('I have no trouble') answers your Hujambo. Je at the end of a question means 'what about…?'.",
+                  "literal": "I-have-no-problem! and you what-about?"
+                },
+                "fr": {
+                  "meaning": "Je vais bien ! Et vous ?",
+                  "note": "« Sijambo » (je n'ai pas de souci) répond à votre « Hujambo ». « Je » en fin de question veut dire « et… alors ? » ; il se prononce « djé ».",
+                  "literal": "je-n'ai-pas-de-problème ! et toi alors ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_new",
+              "key": "amina_new",
+              "intentKey": "state_opinion",
+              "slotId": "amina_new",
+              "speaker": "character",
+              "text": "Naona umehamia mtaa huu.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Naona umehamia mtaa huu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I see you've moved into this street.",
+                  "note": "U-me-hamia: you have moved (in); -me- marks something done. Mtaa: a street or neighbourhood. Your cue to say your name.",
+                  "literal": "I-see you-have-moved-to street this"
+                },
+                "fr": {
+                  "meaning": "Je vois que vous venez d'emménager dans la rue.",
+                  "note": "U-me-hamia : tu as emménagé ; -me- marque l'action accomplie. « Mtaa » : la rue, le quartier. C'est le moment de dire votre prénom.",
+                  "literal": "je-vois tu-as-emménagé rue cette"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_name",
+              "key": "amina_name",
+              "intentKey": "say_where_from",
+              "slotId": "amina_name",
+              "speaker": "character",
+              "text": "Mimi ni Amina. Ninaishi hapa karibu.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Mimi ni Amina. Ninaishi hapa karibu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Amina. I live near here.",
+                  "note": "Ni-na-ishi: I live. Karibu means 'near' as well as 'welcome'.",
+                  "literal": "I am Amina. I-live here near"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Amina. J'habite tout près d'ici.",
+                  "note": "Ni-na-ishi : j'habite (ni- = je, -na- = présent). « Karibu » veut dire « près » autant que « bienvenue ». « Ninaishi » compte quatre syllabes : ni-na-I-chi.",
+                  "literal": "moi suis Amina. j'habite ici près"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ninaishi has four syllables: nee-na-EE-shee."
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_hurry",
+              "key": "amina_hurry",
+              "intentKey": "apologise",
+              "slotId": "amina_hurry",
+              "speaker": "character",
+              "text": "Nami pia! Samahani, nina haraka, naenda kazini.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nami pia! Samahani, nina haraka, naenda kazini."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm in a hurry, I'm off to work.",
+                  "note": "Nami = na mimi ('and me'), like nawe = na wewe in your line. Kazi-ni: to work (-ni means 'at, to, in').",
+                  "literal": "and-me also! sorry, I-have hurry, I-go work-at"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Pardon, je suis pressée, je file au travail.",
+                  "note": "« Nami » = « na mimi » (et moi), comme « nawe » = « na wewe » dans votre phrase. Kazi-ni : au travail (-ni = à, dans).",
+                  "literal": "et-moi aussi ! pardon, je-suis-avec hâte, je-vais travail-à"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_greet_and_introduce:amina_bye",
+              "key": "amina_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "amina_bye",
+              "speaker": "character",
+              "text": "Kwaheri, siku njema!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Kwaheri, siku njema!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Goodbye, have a good day!",
+                  "note": "Siku njema: 'good day'. Njema goes with good wishes: safari njema, have a good trip.",
+                  "literal": "goodbye, day good!"
+                },
+                "fr": {
+                  "meaning": "Au revoir, bonne journée !",
+                  "note": "« Siku njema » : bonne journée. « Njema » sert aux vœux : safari njema, bon voyage. Le « nj » se dit d'un seul trait, comme « ndj ».",
+                  "literal": "au-revoir, jour bon !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -442,9 +642,23 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down at a busy café terrace where a quick, friendly server comes over to take your order.",
-            "fr": "Vous vous installez à la terrasse animée d'un café, où une serveuse rapide et sympathique vient prendre votre commande."
+            "en": "Afternoon on a busy café terrace in Dar es Salaam. Neema, a quick, cheerful waitress, takes your order: ask for tea, say how you take it, then ask for the bill.",
+            "fr": "L'après-midi, sur une terrasse animée de Dar es Salaam. Neema, une serveuse vive et souriante, prend votre commande : demandez un thé, dites comment vous le prenez, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "neema_hello",
+            "order",
+            "options",
+            "choice",
+            "neema_sugar",
+            "choose_option_variant_8",
+            "neema_tea",
+            "bill",
+            "neema_total",
+            "thanks",
+            "neema_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -711,6 +925,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_cafe_order_drink:neema_hello",
+              "key": "neema_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "neema_hello",
+              "speaker": "character",
+              "text": "Nzuri, karibu! Ungependa kunywa nini?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nzuri, karibu! Ungependa kunywa nini?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fine, welcome! What would you like to drink?",
+                  "note": "U-nge-penda: 'you would like', the polite way to offer. Ku-nywa: to drink.",
+                  "literal": "good, welcome! you-would-like to-drink what?"
+                },
+                "fr": {
+                  "meaning": "Bien, bienvenue ! Qu'est-ce que vous aimeriez boire ?",
+                  "note": "U-nge-penda : « tu aimerais » ; -nge- donne le conditionnel poli. « Kunywa » : boire ; le « ny » se prononce comme le « gn » d'« agneau ».",
+                  "literal": "bien, bienvenue ! tu-aimerais boire quoi ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ny in kunywa is one sound, as in 'canyon'."
+            },
+            {
+              "id": "swahili_ch1:swahili_cafe_order_drink:neema_sugar",
+              "key": "neema_sugar",
+              "intentKey": "ask_clarification",
+              "slotId": "neema_sugar",
+              "speaker": "character",
+              "text": "Sawa! Na sukari pia?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sawa! Na sukari pia?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK! With sugar too?",
+                  "note": "Na means both 'and' and 'with'. Pia: too, also.",
+                  "literal": "okay! with sugar also?"
+                },
+                "fr": {
+                  "meaning": "D'accord ! Avec du sucre aussi ?",
+                  "note": "« Na » veut dire à la fois « et » et « avec ». « Pia » : aussi.",
+                  "literal": "d'accord ! avec sucre aussi ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_cafe_order_drink:neema_tea",
+              "key": "neema_tea",
+              "intentKey": "confirm_order",
+              "slotId": "neema_tea",
+              "speaker": "character",
+              "text": "Haya, chai yako hii hapa. Kitu kingine?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Haya, chai yako hii hapa. Kitu kingine?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right, here's your tea. Anything else?",
+                  "note": "Hii hapa ('this here') is how you hand something over. Haya (right, OK) is heard everywhere in Tanzania.",
+                  "literal": "okay, tea your this here. thing other?"
+                },
+                "fr": {
+                  "meaning": "Voilà, votre thé. Vous désirez autre chose ?",
+                  "note": "« Hii hapa » (celui-ci, ici) : la façon de tendre quelque chose. « Haya » (bon, d'accord) s'entend partout en Tanzanie. « Kitu kingine » : autre chose.",
+                  "literal": "bon, thé ton celui-ci ici. chose autre ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_cafe_order_drink:neema_total",
+              "key": "neema_total",
+              "intentKey": "state_price",
+              "slotId": "neema_total",
+              "speaker": "character",
+              "text": "Bili yako ni shilingi elfu mbili.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bili yako ni shilingi elfu mbili."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Your bill is two thousand shillings.",
+                  "note": "Elfu = thousand, and the number comes after it: elfu mbili, 'thousand two'. These are Tanzanian shillings.",
+                  "literal": "bill your is shillings thousand two"
+                },
+                "fr": {
+                  "meaning": "Votre addition fait deux mille shillings.",
+                  "note": "« Elfu » = mille, et le nombre se place après : elfu mbili, « mille deux ». Ce sont des shillings tanzaniens.",
+                  "literal": "addition ton est shillings mille deux"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_cafe_order_drink:neema_bye",
+              "key": "neema_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "neema_bye",
+              "speaker": "character",
+              "text": "Karibu sana! Karibu tena.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Karibu sana! Karibu tena."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're very welcome! Come again.",
+                  "note": "Karibu answers asante (thank you). Karibu tena, 'welcome again': come back soon.",
+                  "literal": "welcome very! welcome again"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! Revenez nous voir.",
+                  "note": "« Karibu » répond à « asante » (merci). « Karibu tena », « bienvenue encore » : revenez bientôt.",
+                  "literal": "bienvenue beaucoup ! bienvenue encore"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -726,9 +1090,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You are at a fruit stall in the market, ready to ask the vendor how much the fruit costs per kilo.",
-            "fr": "Vous êtes à un étal de fruits au marché et vous vous apprêtez à demander à la vendeuse combien coûtent les fruits au kilo."
+            "en": "A fruit stall in a Mombasa market. Amina, a cheerful, generous vendor, is praising her oranges: ask the price, haggle a little, buy, then say no to her bananas.",
+            "fr": "Un étal de fruits dans un marché de Mombasa. Amina, une vendeuse joyeuse et généreuse, vante ses oranges : demandez le prix, marchandez un peu, achetez, puis refusez ses bananes."
           },
+          "sceneOrder": [
+            "greeting",
+            "amina_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "amina_sweet",
+            "lower",
+            "amina_deal",
+            "deal",
+            "amina_mango",
+            "no_thanks",
+            "amina_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1059,6 +1437,156 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_market_ask_price:amina_hello",
+              "key": "amina_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "amina_hello",
+              "speaker": "character",
+              "text": "Nzuri sana! Karibu, machungwa ni matamu leo.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nzuri sana! Karibu, machungwa ni matamu leo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well! Welcome, the oranges are sweet today.",
+                  "note": "The adjective takes the noun's prefix: machungwa (oranges) are ma-tamu (sweet).",
+                  "literal": "good very! welcome, oranges are sweet today"
+                },
+                "fr": {
+                  "meaning": "Très bien ! Bienvenue, les oranges sont bien sucrées aujourd'hui.",
+                  "note": "L'adjectif reprend le préfixe du nom : machungwa (oranges) → ma-tamu (sucrées). « Ch » se prononce « tch ».",
+                  "literal": "bon très ! bienvenue, oranges sont sucrées aujourd'hui"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_market_ask_price:amina_sweet",
+              "key": "amina_sweet",
+              "intentKey": "give_reason",
+              "slotId": "amina_sweet",
+              "speaker": "character",
+              "text": "Ghali? Hapana! Ni matamu kama asali.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ghali? Hapana! Ni matamu kama asali."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? No! They're as sweet as honey.",
+                  "note": "Kama: like, as. Asali: honey.",
+                  "literal": "expensive? no! they-are sweet like honey"
+                },
+                "fr": {
+                  "meaning": "Cher ? Mais non ! Elles sont sucrées comme du miel.",
+                  "note": "« Kama » : comme. « Asali » : le miel. « Ghali » reprend votre mot, avec son « gh » proche du r français.",
+                  "literal": "cher ? non ! elles-sont sucrées comme miel"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_market_ask_price:amina_deal",
+              "key": "amina_deal",
+              "intentKey": "accept_offer",
+              "slotId": "amina_deal",
+              "speaker": "character",
+              "text": "Sawa, nitakupa kwa mia moja na sabini.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sawa, nitakupa kwa mia moja na sabini."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, you can have them for a hundred and seventy.",
+                  "note": "Ni-ta-ku-pa: I-will-you-give. Mia moja na sabini: 'hundred one and seventy', a kilo.",
+                  "literal": "okay, I-will-you-give for hundred one and seventy"
+                },
+                "fr": {
+                  "meaning": "Bon, pour vous, ce sera cent soixante-dix.",
+                  "note": "Ni-ta-ku-pa : je-te-donnerai (-ta- = futur, -ku- = te). Mia moja na sabini : « cent un et soixante-dix », le kilo.",
+                  "literal": "d'accord, je-te-donnerai pour cent un et soixante-dix"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_market_ask_price:amina_mango",
+              "key": "amina_mango",
+              "intentKey": "offer_options",
+              "slotId": "amina_mango",
+              "speaker": "character",
+              "text": "Nakuongezea embe moja bure! Na ndizi je?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nakuongezea embe moja bure! Na ndizi je?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'll throw in a mango for free! And how about some bananas?",
+                  "note": "Na-ku-ongezea: 'I add for you'. Bure: free of charge. Ndizi: bananas.",
+                  "literal": "I-you-add mango one free! and bananas what-about?"
+                },
+                "fr": {
+                  "meaning": "Je vous ajoute une mangue gratuite ! Et des bananes ?",
+                  "note": "Na-ku-ongezea : « je t'ajoute ». « Bure » : gratuit. « Ndizi » : des bananes ; le « nd » se dit d'un seul élan.",
+                  "literal": "je-te-ajoute mangue une gratuite ! et bananes alors ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Nakuongezea: na-koo-on-geh-ZEH-a, with a hard g."
+            },
+            {
+              "id": "swahili_ch1:swahili_market_ask_price:amina_bye",
+              "key": "amina_bye",
+              "intentKey": "invite",
+              "slotId": "amina_bye",
+              "speaker": "character",
+              "text": "Hakuna shida! Karibu tena kesho.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hakuna shida! Karibu tena kesho."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem! Come back tomorrow.",
+                  "note": "Hakuna shida: 'there is no problem'. Kesho: tomorrow, as in your answer.",
+                  "literal": "there-is-no problem! welcome again tomorrow"
+                },
+                "fr": {
+                  "meaning": "Pas de souci ! Revenez demain.",
+                  "note": "« Hakuna shida » : « il n'y a pas de problème ». « Kesho » : demain, comme dans votre réponse.",
+                  "literal": "il-n'y-a-pas problème ! bienvenue encore demain"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1074,9 +1602,23 @@
             "fr": "Demander le chemin de la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the station, and a friendly passer-by gives you directions very quickly, so you need to ask them to slow down.",
-            "fr": "Vous êtes de passage et cherchez la gare ; un passant aimable vous indique le chemin très vite, vous devrez donc lui demander de parler plus lentement."
+            "en": "You're looking for the station in Dar es Salaam. Juma, a friendly passer-by, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare, à Dar es Salaam. Juma, un passant aimable, vous explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "juma_again",
+            "slower",
+            "juma_slowly",
+            "far",
+            "near",
+            "thanks",
+            "juma_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1445,6 +1987,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_ask_directions:juma_again",
+              "key": "juma_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "juma_again",
+              "speaker": "character",
+              "text": "Moja kwa moja, halafu kushoto, basi umefika!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Moja kwa moja, halafu kushoto, basi umefika!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, then left, and you're there!",
+                  "note": "He says it all again, just as fast. Halafu: then. U-me-fika: you have arrived.",
+                  "literal": "one by one, then left, so you-have-arrived!"
+                },
+                "fr": {
+                  "meaning": "Tout droit, puis à gauche, et vous y êtes !",
+                  "note": "Il répète tout, aussi vite qu'avant. « Halafu » : ensuite. « Umefika » : vous y êtes (kufika = arriver).",
+                  "literal": "un par un, ensuite gauche, alors tu-y-es !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_ask_directions:juma_slowly",
+              "key": "juma_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "juma_slowly",
+              "speaker": "character",
+              "text": "Sawa, polepole: moja kwa moja, kisha kushoto.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sawa, polepole: moja kwa moja, kisha kushoto."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, slowly: straight on, then left.",
+                  "note": "Polepole (slowly) echoes your request. Kisha and halafu both mean 'then'.",
+                  "literal": "okay, slowly: one by one, then left"
+                },
+                "fr": {
+                  "meaning": "D'accord, lentement : tout droit, puis à gauche.",
+                  "note": "« Polepole » (lentement) reprend votre demande. « Kisha » et « halafu » veulent tous deux dire « ensuite ».",
+                  "literal": "d'accord, lentement : un par un, ensuite gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_ask_directions:juma_bye",
+              "key": "juma_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "juma_bye",
+              "speaker": "character",
+              "text": "Karibu sana! Safari njema!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Karibu sana! Safari njema!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a good trip!",
+                  "note": "Karibu answers asante. Safari: a journey, the word English borrowed.",
+                  "literal": "welcome very! journey good!"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bon voyage !",
+                  "note": "« Karibu » répond à « asante ». « Safari » : le voyage, d'où le mot français.",
+                  "literal": "bienvenue beaucoup ! voyage bon !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1460,9 +2092,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You meet a neighbour carrying shopping bags in the stairwell of your new building, and you introduce yourself.",
-            "fr": "Vous croisez une voisine chargée de sacs de courses dans la cage d'escalier de votre nouvel immeuble, et vous vous présentez."
+            "en": "The stairwell of your new building in Dar es Salaam. Mama Neema, a warm, chatty neighbour, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Dar es Salaam. Mama Neema, une voisine chaleureuse et bavarde, porte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "mama_hello",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "mama_born",
+            "from",
+            "mama_far",
+            "little",
+            "speak_lang",
+            "mama_bags",
+            "offer_help",
+            "mama_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1797,6 +2444,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_meet_neighbour:mama_hello",
+              "key": "mama_hello",
+              "intentKey": "greet_hello",
+              "slotId": "mama_hello",
+              "speaker": "character",
+              "text": "Habari! Unamtafuta mtu?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Habari! Unamtafuta mtu?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Are you looking for someone?",
+                  "note": "U-na-m-tafuta: you are looking for him or her. Mtu: a person, someone. What residents ask a face they don't know.",
+                  "literal": "news! you-are-him/her-looking-for person?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous cherchez quelqu'un ?",
+                  "note": "U-na-m-tafuta : tu le (ou la) cherches. « Mtu » : une personne, quelqu'un ; le m se dit seul : m-tou. Ce que demandent les habitants à un visage inconnu.",
+                  "literal": "nouvelles ! tu-le-cherches personne ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_meet_neighbour:mama_born",
+              "key": "mama_born",
+              "intentKey": "narrate_past_event",
+              "slotId": "mama_born",
+              "speaker": "character",
+              "text": "Mimi nilizaliwa hapa Dar. Na wewe je?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Mimi nilizaliwa hapa Dar. Na wewe je?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I was born here in Dar. And you?",
+                  "note": "Ni-li-zaliwa: I was born; -li- marks the past. Everyone calls Dar es Salaam simply Dar.",
+                  "literal": "me I-was-born here Dar. and you what-about?"
+                },
+                "fr": {
+                  "meaning": "Moi, je suis née ici, à Dar. Et vous ?",
+                  "note": "Ni-li-zaliwa : je suis né(e) ; -li- marque le passé. Tout le monde dit simplement « Dar » pour Dar es Salaam.",
+                  "literal": "moi je-suis-née ici Dar. et toi alors ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Nilizaliwa: nee-lee-za-LEE-wa."
+            },
+            {
+              "id": "swahili_ch1:swahili_meet_neighbour:mama_far",
+              "key": "mama_far",
+              "intentKey": "react_to_origin",
+              "slotId": "mama_far",
+              "speaker": "character",
+              "text": "Lo, mbali sana! Unaongea Kiswahili?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Lo, mbali sana! Unaongea Kiswahili?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wow, that's far! Do you speak Swahili?",
+                  "note": "Lo! shows surprise. Mbali: far. Languages start with Ki-: Kiswahili, Kiingereza (English).",
+                  "literal": "wow, far very! you-speak Swahili?"
+                },
+                "fr": {
+                  "meaning": "Oh là là, c'est loin ! Vous parlez swahili ?",
+                  "note": "« Lo ! » marque la surprise. « Mbali » : loin. Les noms de langues commencent par Ki- : Kiswahili, Kiingereza (l'anglais), Kifaransa (le français).",
+                  "literal": "oh, loin très ! tu-parles swahili ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_meet_neighbour:mama_bags",
+              "key": "mama_bags",
+              "intentKey": "express_feeling",
+              "slotId": "mama_bags",
+              "speaker": "character",
+              "text": "Kidogo tu, kama wewe! Mifuko hii ni mizito!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Kidogo tu, kama wewe! Mifuko hii ni mizito!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Just a little, like you! These bags are heavy!",
+                  "note": "The mi- of mifuko (bags) comes back on what goes with it: mi-zito (heavy). Your cue to offer a hand.",
+                  "literal": "little only, like you! bags these are heavy!"
+                },
+                "fr": {
+                  "meaning": "Juste un peu, comme vous ! Ces sacs sont lourds !",
+                  "note": "Le mi- de « mifuko » (sacs) revient sur ce qui l'accompagne : mi-zito (lourds). C'est le moment de proposer votre aide.",
+                  "literal": "peu seulement, comme toi ! sacs ces sont lourds !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_meet_neighbour:mama_tea",
+              "key": "mama_tea",
+              "intentKey": "invite",
+              "slotId": "mama_tea",
+              "speaker": "character",
+              "text": "Asante sana! Karibu kwangu jioni, tunywe chai.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Asante sana! Karibu kwangu jioni, tunywe chai."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you so much! Come over this evening for tea.",
+                  "note": "Kwangu: at my place. Tu-nyw-e: let's drink. Chai is tea, often with milk and spices.",
+                  "literal": "thanks very! welcome at-mine evening, we-drink tea"
+                },
+                "fr": {
+                  "meaning": "Merci beaucoup ! Venez prendre le thé chez moi ce soir.",
+                  "note": "« Kwangu » : chez moi. Tu-nyw-e : buvons (tu- = nous). Le « chai » est un thé souvent au lait et aux épices ; « ch » se dit « tch ».",
+                  "literal": "merci beaucoup ! bienvenue chez-moi soir, buvons thé"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1812,9 +2609,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You are in heavy traffic and need a taxi to the old town, and the driver is chatty and may quote a price without using the meter.",
-            "fr": "Vous êtes pris dans les embouteillages et il vous faut un taxi pour la vieille ville ; le chauffeur est bavard et pourrait vous annoncer un prix sans utiliser le compteur."
+            "en": "Rush hour in Zanzibar, on the way to Stone Town. Juma, a chatty, slightly pushy driver, names his price: ask for the meter, then pay with a big note and get your change.",
+            "fr": "Heure de pointe à Zanzibar, en route vers Stone Town. Juma, chauffeur bavard et un peu insistant, annonce son prix : demandez le compteur, payez avec un gros billet, récupérez la monnaie."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "juma_price",
+            "meter",
+            "juma_meter",
+            "juma_here",
+            "stop",
+            "juma_total",
+            "change",
+            "juma_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1872,13 +2684,13 @@
                 },
                 "fr": {
                   "meaning": "Excusez-moi, vous êtes libre ?",
-                  "note": "À dire par la vitre de la voiture ou à la station de taxis. Accent sur l'avant-dernière syllabe : sa-MA-ha-ni.",
+                  "note": "À dire par la vitre de la voiture ou à la station de taxis. Accent sur l'avant-dernière syllabe : sa-ma-HA-ni.",
                   "literal": "Excuse-moi, tu-es libre ?"
                 }
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "Stress the second-to-last syllable: sa-MA-ha-ni."
+              "pronunciationNote": "Stress the second-to-last syllable: sa-ma-HA-ni."
             },
             {
               "id": "swahili_ch1:swahili_take_taxi:where_to",
@@ -1992,7 +2804,7 @@
                 },
                 "fr": {
                   "meaning": "Combien coûte la course, s'il vous plaît ?",
-                  "note": "À demander avant de partir. Dans « ngapi », prononcez le ng comme dans « parking ».",
+                  "note": "À demander avant de partir. Dans « ngapi », le ng s'entend n+g, comme dans « bingo ».",
                   "literal": "Course est shillings combien, s'il vous plaît ?"
                 }
               },
@@ -2179,6 +2991,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_take_taxi:juma_price",
+              "key": "juma_price",
+              "intentKey": "state_price",
+              "slotId": "juma_price",
+              "speaker": "character",
+              "text": "Elfu kumi na tano tu. Panda, panda!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Elfu kumi na tano tu. Panda, panda!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Only fifteen thousand. Get in, get in!",
+                  "note": "Elfu kumi na tano: 'thousand ten and five', in Tanzanian shillings. Ku-panda: to get into a vehicle (also to climb, to plant).",
+                  "literal": "thousand ten and five only. get-in, get-in!"
+                },
+                "fr": {
+                  "meaning": "Quinze mille seulement. Montez, montez !",
+                  "note": "Elfu kumi na tano : « mille dix et cinq », en shillings tanzaniens. « Kupanda » : monter dans un véhicule (mais aussi grimper, planter).",
+                  "literal": "mille dix et cinq seulement. monte, monte !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_take_taxi:juma_meter",
+              "key": "juma_meter",
+              "intentKey": "say_unavailable",
+              "slotId": "juma_meter",
+              "speaker": "character",
+              "text": "Mita? Imeharibika! Haya, elfu kumi basi.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Mita? Imeharibika! Haya, elfu kumi basi."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "The meter? It's broken! OK, ten thousand, then.",
+                  "note": "I-me-haribika: it has broken down. Zanzibar taxis rarely run a meter: agree on the price before you set off.",
+                  "literal": "meter? it-has-broken! okay, thousand ten then"
+                },
+                "fr": {
+                  "meaning": "Le compteur ? Il est en panne ! Bon, dix mille, alors.",
+                  "note": "I-me-haribika : il est tombé en panne. À Zanzibar, les taxis n'ont presque jamais de compteur : fixez le prix avant de partir.",
+                  "literal": "compteur ? il-s'est-abîmé ! bon, mille dix alors"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Imeharibika: ee-meh-ha-ree-BEE-ka."
+            },
+            {
+              "id": "swahili_ch1:swahili_take_taxi:juma_here",
+              "key": "juma_here",
+              "intentKey": "ask_clarification",
+              "slotId": "juma_here",
+              "speaker": "character",
+              "text": "Tumefika Mji Mkongwe! Nisimame wapi?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tumefika Mji Mkongwe! Nisimame wapi?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are in Stone Town! Where shall I stop?",
+                  "note": "Tu-me-fika: we have arrived. Ni-simam-e: 'should I stop'; your answer uses the same verb: u-simam-e.",
+                  "literal": "we-have-arrived town old! I-should-stop where?"
+                },
+                "fr": {
+                  "meaning": "Nous voilà à Stone Town ! Je m'arrête où ?",
+                  "note": "Tu-me-fika : nous sommes arrivés. Ni-simam-e : « que je m'arrête » ; votre réponse reprend le même verbe : u-simam-e.",
+                  "literal": "nous-sommes-arrivés ville vieille ! que-je-m'arrête où ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_take_taxi:juma_total",
+              "key": "juma_total",
+              "intentKey": "state_price",
+              "slotId": "juma_total",
+              "speaker": "character",
+              "text": "Ni elfu kumi. Asante sana!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ni elfu kumi. Asante sana!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's ten thousand. Thanks a lot!",
+                  "note": "He pockets your 20,000-shilling note: your cue to ask for your change.",
+                  "literal": "it-is thousand ten. thanks very!"
+                },
+                "fr": {
+                  "meaning": "Ça fait dix mille. Merci beaucoup !",
+                  "note": "Il empoche votre billet de 20 000 shillings : c'est le moment de réclamer votre monnaie.",
+                  "literal": "c'est mille dix. merci beaucoup !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_take_taxi:juma_change",
+              "key": "juma_change",
+              "intentKey": "give_change",
+              "slotId": "juma_change",
+              "speaker": "character",
+              "text": "Ah, kweli! Chenji yako hii hapa.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ah, kweli! Chenji yako hii hapa."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, right! Here's your change.",
+                  "note": "Kweli: true, right. Chenji comes from English 'change'.",
+                  "literal": "ah, true! change your this here"
+                },
+                "fr": {
+                  "meaning": "Ah, c'est vrai ! Voici votre monnaie.",
+                  "note": "« Kweli » : vrai. « Chenji » vient de l'anglais « change » (monnaie) ; « ch » se dit « tch ».",
+                  "literal": "ah, vrai ! monnaie ta celle-ci ici"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2194,9 +3156,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants an ice cream, and only two flavours are left.",
-            "fr": "Vous êtes à un chariot de glaces devant l'école avec un enfant qui veut une glace, mais il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart. Little Neema, cheerful and a bit cheeky, wants a treat: only vanilla and strawberry are left, and she will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Neema, gaie et un peu espiègle, veut une glace : il ne reste que vanille et fraise, et elle va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "neema_eat",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2535,9 +3511,9 @@
                   "literal": "thanks, I am happy very"
                 },
                 "fr": {
-                  "meaning": "Merci, je suis super content(e) !",
+                  "meaning": "Merci, je suis super contente !",
                   "note": null,
-                  "literal": "merci, je suis content très"
+                  "literal": "merci, je suis contente très"
                 }
               },
               "register": "casual",
@@ -2628,6 +3604,36 @@
                   "meaning": "Aujourd'hui, c'est juste une, d'accord ?",
                   "note": "Un refus plus doux qui demande l'accord de l'enfant.",
                   "literal": "aujourd'hui c'est une seulement, d'accord ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "swahili_ch1:swahili_buy_ice_cream:neema_eat",
+              "key": "neema_eat",
+              "intentKey": "ask_permission",
+              "slotId": "neema_eat",
+              "speaker": "character",
+              "text": "Haya basi. Naweza kula sasa?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Haya basi. Naweza kula sasa?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right. Can I eat it now?",
+                  "note": "Haya basi: 'all right then', giving in with a little sigh. Naweza (I can) + a ku- verb asks permission.",
+                  "literal": "okay then. I-can to-eat now?"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord. Je peux la manger maintenant ?",
+                  "note": "« Haya basi » : « bon, d'accord », on cède avec un petit soupir. « Naweza » (je peux) + un verbe en ku- demande la permission.",
+                  "literal": "bon alors. je-peux manger maintenant ?"
                 }
               },
               "register": "casual",

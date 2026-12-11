@@ -170,10 +170,6 @@
       "file": "assets/audio/lines/hebrew-puck-74747be6eba346ec.mp3",
       "voice": "hebrew-puck"
     },
-    "hebrew_ch1:hebrew_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/hebrew-puck-10efd340f2664bb2.mp3",
-      "voice": "hebrew-puck"
-    },
     "hebrew_ch1:hebrew_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/hebrew-puck-7ddadf38bfdf1448.mp3",
       "voice": "hebrew-puck"

@@ -179,12 +179,16 @@
       "voice": "russian-puck"
     },
     "russian_ch1:russian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/russian-puck-7df2bc60b3b71a89.mp3",
+      "file": "assets/audio/lines/russian-puck-b34c162df690a4ba.mp3",
       "voice": "russian-puck"
     },
     "russian_ch1:russian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/russian-puck-4ebca8e103492a70.mp3",
       "voice": "russian-puck"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_morning": {
+      "file": "assets/audio/lines/russian-aoede-75e9fe4ff84961ed.mp3",
+      "voice": "russian-aoede"
     },
     "russian_ch1:russian_greet_and_introduce:say_goodbye_variant_9": {
       "file": "assets/audio/lines/russian-puck-c42e25fdd8d06d11.mp3",

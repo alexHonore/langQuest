@@ -23,7 +23,11 @@
       "notes": [
         "Castilian usage (tú/usted, \"vale\", \"¿me cobras?\") to be confirmed by a reviewer from Spain; no Latin American substitutions.",
         "Gendered adjectives (encantado/a, el nuevo vecino / la nueva vecina) need feminine variants recorded.",
-        "fr learner text: anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "fr learner text: anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Castilian wordings to check first: ¿Qué te pongo?, Son uno ochenta, ¡Qué va!, ¡Eres un sol!, Pásate, Venga (to close a chat or to give in), ¡Qué acento más bonito tienes! Characters say tú where the learner's own lines do (Lucía, Javi, Paco, Marta) and usted with Carmen and Antonio.",
+        "Facts to verify: the fixed taxi fare from central Madrid to Barajas airport (33 euros here); a café con leche at 1.80; melons at 3 euros a kilo, 2.50 after Paco's discount; the taxi ride at 12.50.",
+        "How the story joins existing lines: Javi asks ¿Solo o con leche? after the order because of the noise, then apologises; Paco gives a small discount although haggling is rare in Spain; the learner's offer of help answers Marta's daughter living in London. The directions use the variant No entiendo before ¿Puede repetir? No existing tip or note needed correcting."
       ],
       "characters": [
         {
@@ -94,9 +98,24 @@
             "fr": "Saluer et se présenter"
           },
           "sceneNotes": {
-            "en": "Morning in the street; a neighbour you have seen before stops to say hello.",
-            "fr": "Vous croisez dans la rue, un matin, une voisine que vous connaissez déjà : elle s'arrête pour vous dire bonjour."
+            "en": "Friday morning, in your street in Madrid. Lucía, a cheerful neighbour you often see, stops to say hello: greet her, introduce yourselves at last, then let her hurry off.",
+            "fr": "Vendredi matin, dans votre rue à Madrid. Lucía, une voisine joyeuse que vous croisez souvent, s'arrête pour vous saluer : saluez-la, présentez-vous enfin, puis laissez-la filer."
           },
+          "sceneOrder": [
+            "hola",
+            "que_tal",
+            "lucia_look",
+            "bien_gracias",
+            "lucia_fine",
+            "lucia_not_met",
+            "me_llamo",
+            "como_te_llamas",
+            "lucia_name",
+            "encantado",
+            "lucia_hurry",
+            "hasta_luego",
+            "lucia_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -367,6 +386,186 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_look",
+              "key": "lucia_look",
+              "intentKey": "compliment",
+              "slotId": "lucia_look",
+              "speaker": "character",
+              "text": "¡Buenos días! ¡Qué bien te veo!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenos días! ¡Qué bien te veo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! You look well!",
+                  "note": "¡Qué bien te veo! ('how well I see you!') is a warm compliment between people who know each other.",
+                  "literal": "good days! how well you I-see!"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Tu as l'air en forme !",
+                  "note": "« ¡Qué bien te veo! » (comme je te vois bien !) : un compliment chaleureux entre gens qui se connaissent. Le v de « veo » se prononce comme un b doux : BÉ-o.",
+                  "literal": "bons jours ! que bien te je-vois !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_fine",
+              "key": "lucia_fine",
+              "intentKey": "express_feeling",
+              "slotId": "lucia_fine",
+              "speaker": "character",
+              "text": "¡Muy bien, muy contenta! Es viernes.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Muy bien, muy contenta! Es viernes."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, really happy! It's Friday.",
+                  "note": "Contenta agrees with Lucía: a man would say contento.",
+                  "literal": "very well, very happy! it-is Friday"
+                },
+                "fr": {
+                  "meaning": "Très bien, très contente ! C'est vendredi.",
+                  "note": "« Contenta » s'accorde avec Lucía : un homme dirait « contento ». « Muy » se prononce « mouï ».",
+                  "literal": "très bien, très contente ! est vendredi"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_not_met",
+              "key": "lucia_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "lucia_not_met",
+              "speaker": "character",
+              "text": "Oye, ¡nunca nos hemos presentado!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oye, ¡nunca nos hemos presentado!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hey, we've never introduced ourselves!",
+                  "note": "Oye ('listen!') is the casual way to say 'hey'. Your cue to say your name.",
+                  "literal": "listen, never ourselves we-have introduced!"
+                },
+                "fr": {
+                  "meaning": "Dis donc, on ne s'est jamais présentés !",
+                  "note": "« Oye » (écoute) : le « dis donc » familier, qui se dit « O-yé ». C'est le moment de dire votre prénom.",
+                  "literal": "écoute, jamais nous nous-sommes présentés !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_name",
+              "key": "lucia_name",
+              "intentKey": "say_where_from",
+              "slotId": "lucia_name",
+              "speaker": "character",
+              "text": "Lucía. Vivo aquí al lado.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Lucía. Vivo aquí al lado."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Lucía. I live right next door.",
+                  "note": "Al lado: 'next door'. Vivo: I live (vivir).",
+                  "literal": "Lucía. I-live here at-the side"
+                },
+                "fr": {
+                  "meaning": "Lucía. J'habite juste à côté.",
+                  "note": "« Al lado » : à côté. En Espagne, le c de « Lucía » se prononce comme le « th » anglais de « think » : lou-THI-a.",
+                  "literal": "Lucía. j'habite ici au côté"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "In Spain, c before i sounds like th in 'think': loo-THEE-ah."
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_hurry",
+              "key": "lucia_hurry",
+              "intentKey": "apologise",
+              "slotId": "lucia_hurry",
+              "speaker": "character",
+              "text": "¡Igualmente! Perdona, ¡llego tarde al trabajo!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Igualmente! Perdona, ¡llego tarde al trabajo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise! Sorry, I'm late for work!",
+                  "note": "Igualmente ('equally') is the short reply to encantado. Perdona is the tú form; to a stranger, perdone.",
+                  "literal": "equally! forgive, I-arrive late to-the work!"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Pardon, je vais être en retard au travail !",
+                  "note": "« Igualmente » (également) : la réponse courte à « encantado ». « Perdona » tutoie ; à un inconnu, on dit « perdone ». Le ll de « llego » se prononce « y » : YÉ-go.",
+                  "literal": "également ! pardonne, j'arrive tard au travail !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_bye",
+              "key": "lucia_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "lucia_bye",
+              "speaker": "character",
+              "text": "¡Venga, buen fin de semana!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Venga, buen fin de semana!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right then, have a good weekend!",
+                  "note": "Venga ('come on') is how people in Spain wrap up a chat. Fin de semana: weekend.",
+                  "literal": "come, good end of week!"
+                },
+                "fr": {
+                  "meaning": "Allez, bon week-end !",
+                  "note": "« Venga » (allez) : en Espagne, le mot qui clôt une conversation. « Fin de semana » : le week-end. Le v se prononce comme un b : BÈN-ga.",
+                  "literal": "viens, bonne fin de semaine !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -382,9 +581,21 @@
             "fr": "Commander au comptoir"
           },
           "sceneNotes": {
-            "en": "A neighbourhood bar at breakfast time; the waiter is quick and informal.",
-            "fr": "Vous êtes dans un bar de quartier à l'heure du petit-déjeuner ; le serveur est rapide et décontracté."
+            "en": "Breakfast in a noisy neighbourhood bar in Madrid. Javi, a quick, friendly waiter, takes your order over the din: order a white coffee, say it again, then pay.",
+            "fr": "Petit-déjeuner dans un bar de quartier bruyant de Madrid. Javi, un serveur rapide et sympathique, prend votre commande dans le vacarme : commandez un café au lait, répétez, puis payez."
           },
+          "sceneOrder": [
+            "buenos_dias",
+            "javi_hello",
+            "cafe_con_leche",
+            "solo_o_con_leche",
+            "con_leche",
+            "javi_sorry",
+            "me_cobras",
+            "javi_price",
+            "gracias",
+            "javi_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -621,6 +832,126 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_hello",
+              "key": "javi_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "javi_hello",
+              "speaker": "character",
+              "text": "¡Buenas! ¿Qué te pongo?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenas! ¿Qué te pongo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! What can I get you?",
+                  "note": "¿Qué te pongo? ('what do I put you?') is the bar's question in Spain, where staff often say tú.",
+                  "literal": "good! what to-you I-put?"
+                },
+                "fr": {
+                  "meaning": "Salut ! Qu'est-ce que je te sers ?",
+                  "note": "« ¿Qué te pongo? » (qu'est-ce que je te mets ?) : la question du bar en Espagne, où l'on tutoie volontiers. « Buenas » : salut familier, à toute heure.",
+                  "literal": "bonnes ! quoi te je-mets ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_sorry",
+              "key": "javi_sorry",
+              "intentKey": "apologise",
+              "slotId": "javi_sorry",
+              "speaker": "character",
+              "text": "¡Perdona, con este ruido! Aquí tienes.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Perdona, con este ruido! Aquí tienes."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry, with all this noise! Here you go.",
+                  "note": "He hadn't heard your order. Aquí tienes ('here you have') is said when handing something over.",
+                  "literal": "forgive, with this noise! here you-have"
+                },
+                "fr": {
+                  "meaning": "Pardon, avec tout ce bruit ! Voilà pour toi.",
+                  "note": "Il n'avait pas entendu votre commande. « Aquí tienes » (ici tu as) : ce qu'on dit en tendant quelque chose. Le r de « ruido » est roulé.",
+                  "literal": "pardonne, avec ce bruit ! ici tu-as"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_price",
+              "key": "javi_price",
+              "intentKey": "state_price",
+              "slotId": "javi_price",
+              "speaker": "character",
+              "text": "Son uno ochenta.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Son uno ochenta."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's one eighty.",
+                  "note": "Prices are read like this: uno ochenta is €1.80, with no euros or céntimos.",
+                  "literal": "they-are one eighty"
+                },
+                "fr": {
+                  "meaning": "Ça fait un euro quatre-vingts.",
+                  "note": "Les prix se lisent ainsi : « uno ochenta » = 1,80 €, sans dire « euros » ni « céntimos ». Le ch se prononce « tch » : o-TCHÈN-ta.",
+                  "literal": "sont un quatre-vingts"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_bye",
+              "key": "javi_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "javi_bye",
+              "speaker": "character",
+              "text": "¡A ti! ¡Hasta luego!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡A ti! ¡Hasta luego!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! See you!",
+                  "note": "A ti ('to you') sends the thanks back; to someone you call usted: a usted.",
+                  "literal": "to you! until later!"
+                },
+                "fr": {
+                  "meaning": "Merci à toi ! À plus !",
+                  "note": "« A ti » (à toi) renvoie le merci ; à quelqu'un que l'on vouvoie : « a usted ».",
+                  "literal": "à toi ! jusqu'à ensuite !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -636,9 +967,23 @@
             "fr": "Demander le prix au marché"
           },
           "sceneNotes": {
-            "en": "A fruit stall at a covered market; prices are per kilo and bargaining is unusual.",
-            "fr": "Vous êtes devant un étal de fruits dans un marché couvert, où les prix sont indiqués au kilo et où l'on marchande rarement."
+            "en": "A fruit stall in a Madrid covered market. Paco, loud and proud of his melons, is generous though no one haggles here: ask the price, try for a bit off, buy one, skip his cherries.",
+            "fr": "Un étal de fruits d'un marché couvert de Madrid. Paco, bruyant et fier de ses melons, est généreux, même si l'on marchande peu : demandez le prix, un rabais, achetez, refusez ses cerises."
           },
+          "sceneOrder": [
+            "hola_buenas",
+            "paco_hello",
+            "cuanto_cuesta",
+            "tres_euros_kilo",
+            "que_caro",
+            "paco_best",
+            "mas_barato",
+            "paco_deal",
+            "me_lo_llevo",
+            "paco_more",
+            "no_gracias",
+            "paco_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -909,6 +1254,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_market_ask_price:paco_hello",
+              "key": "paco_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "paco_hello",
+              "speaker": "character",
+              "text": "¡Buenos días! ¡Mira qué melones!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenos días! ¡Mira qué melones!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! Look at these melons!",
+                  "note": "Mira ('look') is the tú form: market sellers in Spain often say tú to customers.",
+                  "literal": "good days! look what melons!"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Regarde-moi ces melons !",
+                  "note": "« Mira » (regarde) : sur les marchés espagnols, le vendeur tutoie volontiers ses clients. « ¡Qué melones! » = « quels melons ! ».",
+                  "literal": "bons jours ! regarde quels melons !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_market_ask_price:paco_best",
+              "key": "paco_best",
+              "intentKey": "give_reason",
+              "slotId": "paco_best",
+              "speaker": "character",
+              "text": "¿Caro? ¡Son los mejores del mercado!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¿Caro? ¡Son los mejores del mercado!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? They're the best in the market!",
+                  "note": "Del = de + el ('of the'). Mejores: best.",
+                  "literal": "expensive? they-are the best of-the market!"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont les meilleurs du marché !",
+                  "note": "« Del » = de + el, comme « du ». « Mejores » : meilleurs ; le j se racle au fond de la gorge : mé-RHO-rèss.",
+                  "literal": "cher ? sont les meilleurs du marché !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_market_ask_price:paco_deal",
+              "key": "paco_deal",
+              "intentKey": "accept_offer",
+              "slotId": "paco_deal",
+              "speaker": "character",
+              "text": "Venga, para ti, dos cincuenta.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Venga, para ti, dos cincuenta."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Go on then, for you, two fifty.",
+                  "note": "Venga ('come on'): giving in with a smile. Dos cincuenta: €2.50 a kilo.",
+                  "literal": "come, for you, two fifty"
+                },
+                "fr": {
+                  "meaning": "Allez, pour toi, deux cinquante.",
+                  "note": "« Venga » (allez) : on cède avec le sourire. « Dos cincuenta » : 2,50 € le kilo. En Espagne, le c de « cincuenta » se dit « th » : thin-COUÈN-ta.",
+                  "literal": "viens, pour toi, deux cinquante"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_market_ask_price:paco_more",
+              "key": "paco_more",
+              "intentKey": "offer_options",
+              "slotId": "paco_more",
+              "speaker": "character",
+              "text": "¿Algo más? Tengo unas cerezas buenísimas.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¿Algo más? Tengo unas cerezas buenísimas."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Anything else? I've got some wonderful cherries.",
+                  "note": "-ísimo adds 'very': buenas becomes buenísimas.",
+                  "literal": "something more? I-have some cherries very-good"
+                },
+                "fr": {
+                  "meaning": "Autre chose ? J'ai des cerises excellentes.",
+                  "note": "Le suffixe -ísimo renforce l'adjectif : buenas → buenísimas. En Espagne, le z et le c devant e se disent « th » : thé-RÉ-thas.",
+                  "literal": "quelque-chose plus ? j'ai des cerises très-bonnes"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_market_ask_price:paco_bye",
+              "key": "paco_bye",
+              "intentKey": "say_goodbye",
+              "slotId": "paco_bye",
+              "speaker": "character",
+              "text": "¡Pues hasta la próxima! Que lo disfrutes.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Pues hasta la próxima! Que lo disfrutes."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Well, until next time! Enjoy it.",
+                  "note": "Hasta la próxima: 'until next time'. Lo is the melon.",
+                  "literal": "well until the next! that it you-enjoy"
+                },
+                "fr": {
+                  "meaning": "Eh bien, à la prochaine ! Régale-toi.",
+                  "note": "« Hasta la próxima » : à la prochaine. « Lo » reprend le melon. Le x de « próxima » se prononce [ks] : PROK-si-ma.",
+                  "literal": "eh-bien jusqu'à la prochaine ! que le tu-savoures"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -924,9 +1419,24 @@
             "fr": "Demander son chemin"
           },
           "sceneNotes": {
-            "en": "Looking for the train station; the passer-by speaks quickly.",
-            "fr": "Vous cherchez la gare et Carmen, une passante, vous répond en parlant vite."
+            "en": "You're looking for the train station. Carmen, a helpful passer-by, gives precise directions, but far too fast: ask her to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Carmen, une passante serviable, donne des indications précises, mais bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "perdone",
+            "donde_esta_estacion",
+            "todo_recto",
+            "gire_derecha",
+            "no_entiendo",
+            "puede_repetir",
+            "carmen_again",
+            "mas_despacio",
+            "carmen_slowly",
+            "esta_lejos",
+            "esta_cerca",
+            "muchas_gracias",
+            "carmen_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1265,6 +1775,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_ask_directions:carmen_again",
+              "key": "carmen_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "carmen_again",
+              "speaker": "character",
+              "text": "Todo recto hasta el semáforo y luego a la derecha.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Todo recto hasta el semáforo y luego a la derecha."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on to the traffic lights, then right.",
+                  "note": "She says it all again, just as fast. Semáforo: traffic light.",
+                  "literal": "all straight until the traffic-light and then to the right"
+                },
+                "fr": {
+                  "meaning": "Tout droit jusqu'au feu, puis à droite.",
+                  "note": "Elle répète tout, aussi vite qu'avant. « Semáforo » : le feu de circulation.",
+                  "literal": "tout droit jusqu'à le feu et ensuite à la droite"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_ask_directions:carmen_slowly",
+              "key": "carmen_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "carmen_slowly",
+              "speaker": "character",
+              "text": "Claro. Primero, todo recto. Después, a la derecha.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Claro. Primero, todo recto. Después, a la derecha."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. First, straight on. Then, right.",
+                  "note": "Primero: first. Después: then, afterwards.",
+                  "literal": "clear. first, all straight. after, to the right"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. D'abord, tout droit. Ensuite, à droite.",
+                  "note": "« Primero » : d'abord ; « después » : ensuite. Cette fois, elle détache chaque mot.",
+                  "literal": "clair. d'abord, tout droit. après, à la droite"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_ask_directions:carmen_bye",
+              "key": "carmen_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "carmen_bye",
+              "speaker": "character",
+              "text": "De nada. ¡Buen viaje!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "De nada. ¡Buen viaje!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome. Have a good trip!",
+                  "note": "De nada ('of nothing') is the everyday reply to gracias.",
+                  "literal": "of nothing. good trip!"
+                },
+                "fr": {
+                  "meaning": "De rien. Bon voyage !",
+                  "note": "« De nada » (de rien) : la réponse courante à « gracias ». Le v de « viaje » se prononce comme un b, et le j se racle : BIA-rhé.",
+                  "literal": "de rien. bon voyage !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1280,9 +1880,24 @@
             "fr": "Rencontrer une voisine"
           },
           "sceneNotes": {
-            "en": "In the stairwell; the neighbour carries shopping bags and is curious about the newcomer.",
-            "fr": "Vous êtes dans la cage d'escalier ; la voisine porte des sacs de courses et se montre curieuse envers le nouvel arrivant."
+            "en": "The stairwell of your new building in Madrid. Marta, a curious, welcoming neighbour, wants to know all about you: introduce yourself, talk languages, offer your help.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Madrid. Marta, une voisine curieuse et accueillante, veut tout savoir de vous : présentez-vous, parlez langues et proposez votre aide."
           },
+          "sceneOrder": [
+            "marta_hello",
+            "nuevo_vecino",
+            "bienvenido",
+            "marta_accent",
+            "soy_de_canada",
+            "de_donde_eres",
+            "marta_far",
+            "un_poco",
+            "hablas_ingles",
+            "marta_daughter",
+            "si_necesitas_algo",
+            "marta_coffee",
+            "muy_amable"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1557,6 +2172,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_hello",
+              "key": "marta_hello",
+              "intentKey": "greet_hello",
+              "slotId": "marta_hello",
+              "speaker": "character",
+              "text": "¡Hola! ¿Vives aquí?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Hola! ¿Vives aquí?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! Do you live here?",
+                  "note": "Vives is the tú form: neighbours in Spain soon say tú to each other.",
+                  "literal": "hello! you-live here?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Tu habites ici ?",
+                  "note": "« Vives » tutoie : en Espagne, les voisins se tutoient vite. Le v se prononce comme un b : BI-bèss.",
+                  "literal": "salut ! tu-vis ici ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_accent",
+              "key": "marta_accent",
+              "intentKey": "compliment",
+              "slotId": "marta_accent",
+              "speaker": "character",
+              "text": "¡Qué acento más bonito tienes!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Qué acento más bonito tienes!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "What a lovely accent you have!",
+                  "note": "Bonito: pretty, lovely. Your cue to say where you're from.",
+                  "literal": "what accent more pretty you-have!"
+                },
+                "fr": {
+                  "meaning": "Quel joli accent tu as !",
+                  "note": "« ¡Qué acento más bonito! » : tournure espagnole pour « quel joli accent ! ». C'est le moment de dire d'où vous venez. En Espagne, le c de « acento » se dit « th » : a-THÈN-to.",
+                  "literal": "quel accent plus joli tu-as !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_far",
+              "key": "marta_far",
+              "intentKey": "react_to_origin",
+              "slotId": "marta_far",
+              "speaker": "character",
+              "text": "¡Canadá, qué lejos! Yo soy de aquí. ¿Hablas español?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Canadá, qué lejos! Yo soy de aquí. ¿Hablas español?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Canada, that's far! I'm from here. Do you speak Spanish?",
+                  "note": "Lejos: far. Yo soy de aquí: she's a Madrid local.",
+                  "literal": "Canada, how far! I am from here. you-speak Spanish?"
+                },
+                "fr": {
+                  "meaning": "Le Canada, c'est loin ! Moi, je suis d'ici. Tu parles espagnol ?",
+                  "note": "« Lejos » : loin ; le j se racle au fond de la gorge : LÉ-rhoss. « Yo soy de aquí » : elle est madrilène.",
+                  "literal": "Canada, que loin ! moi suis d'ici. tu-parles espagnol ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_daughter",
+              "key": "marta_daughter",
+              "intentKey": "describe_family",
+              "slotId": "marta_daughter",
+              "speaker": "character",
+              "text": "¡Qué va, nada! Y mi hija vive en Londres.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Qué va, nada! Y mi hija vive en Londres."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No way, not a word! And my daughter lives in London.",
+                  "note": "¡Qué va! is a very Spanish 'no way!'. Your cue to offer her a hand with English.",
+                  "literal": "what goes, nothing! and my daughter lives in London"
+                },
+                "fr": {
+                  "meaning": "Pas du tout ! Et ma fille vit à Londres.",
+                  "note": "« ¡Qué va! » : un « pas du tout ! » très espagnol. C'est le moment de lui proposer votre aide avec l'anglais. Le h de « hija » est muet et le j se racle : I-rha.",
+                  "literal": "quoi va, rien ! et ma fille vit en Londres"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_coffee",
+              "key": "marta_coffee",
+              "intentKey": "invite",
+              "slotId": "marta_coffee",
+              "speaker": "character",
+              "text": "¡Eres un sol! Pásate un día a tomar café.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Eres un sol! Pásate un día a tomar café."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're a sweetheart! Drop by for coffee some day.",
+                  "note": "Eres un sol ('you're a sun') is a warm Spanish thank-you. Pasarse: to drop in.",
+                  "literal": "you-are a sun! pass-yourself one day to take coffee"
+                },
+                "fr": {
+                  "meaning": "Tu es un amour ! Passe prendre un café un de ces jours.",
+                  "note": "« Eres un sol » (tu es un soleil) : un merci chaleureux très espagnol. « Pasarse » : passer chez quelqu'un. « Tomar » (prendre) sert aussi pour boire.",
+                  "literal": "tu-es un soleil ! passe-toi un jour à prendre café"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1572,9 +2337,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "A white Madrid taxi; the meter is always used, so asking for it is only a check.",
-            "fr": "Vous montez dans un taxi blanc de Madrid ; le compteur est toujours utilisé, donc le demander n'est qu'une simple vérification."
+            "en": "A white Madrid taxi, heading for the centre. Antonio, a chatty football fan, always runs the meter: check anyway, ask the fixed airport fare for later, then stop and pay.",
+            "fr": "Un taxi blanc de Madrid, en route vers le centre. Antonio, chauffeur bavard et fan de foot, met toujours le compteur : vérifiez quand même, demandez le tarif pour l'aéroport, puis payez."
           },
+          "sceneOrder": [
+            "taxi",
+            "adonde_va",
+            "al_centro",
+            "con_taximetro",
+            "antonio_meter",
+            "cuanto_aeropuerto",
+            "antonio_fixed",
+            "antonio_football",
+            "pare_aqui",
+            "antonio_total",
+            "tiene_cambio",
+            "antonio_change",
+            "gracias_adios"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1847,6 +2627,156 @@
                 }
               },
               "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_take_taxi:antonio_meter",
+              "key": "antonio_meter",
+              "intentKey": "agree",
+              "slotId": "antonio_meter",
+              "speaker": "character",
+              "text": "¡Claro! En Madrid, siempre con taxímetro.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Claro! En Madrid, siempre con taxímetro."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course! In Madrid, it's always on the meter.",
+                  "note": "Madrid taxis always run the meter in town: asking is just a check.",
+                  "literal": "clear! in Madrid, always with taximeter"
+                },
+                "fr": {
+                  "meaning": "Bien sûr ! À Madrid, c'est toujours au compteur.",
+                  "note": "En ville, les taxis madrilènes roulent toujours au compteur : le demander n'est qu'une vérification. « Claro » (clair) = bien sûr.",
+                  "literal": "clair ! en Madrid, toujours avec taximètre"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_take_taxi:antonio_fixed",
+              "key": "antonio_fixed",
+              "intentKey": "state_price",
+              "slotId": "antonio_fixed",
+              "speaker": "character",
+              "text": "Al aeropuerto hay tarifa fija: treinta y tres euros.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Al aeropuerto hay tarifa fija: treinta y tres euros."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "To the airport there's a fixed fare: thirty-three euros.",
+                  "note": "From central Madrid to Barajas airport, taxis charge a flat fare. Tens and units are joined with y: treinta y tres.",
+                  "literal": "to-the airport there-is fare fixed: thirty and three euros"
+                },
+                "fr": {
+                  "meaning": "Pour l'aéroport, il y a un tarif fixe : trente-trois euros.",
+                  "note": "Entre le centre de Madrid et l'aéroport de Barajas, la course est à prix fixe. Dizaines et unités se relient par « y » : treinta y tres. Le j de « fija » se racle : FI-rha.",
+                  "literal": "à-l' aéroport il-y-a tarif fixe : trente et trois euros"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_take_taxi:antonio_football",
+              "key": "antonio_football",
+              "intentKey": "narrate_past_event",
+              "slotId": "antonio_football",
+              "speaker": "character",
+              "text": "¡Ayer ganó el Atleti, tres a cero!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Ayer ganó el Atleti, tres a cero!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Atleti won yesterday, three-nil!",
+                  "note": "Atleti is Atlético de Madrid, the city's other big club besides Real Madrid. Ganó: won (ganar).",
+                  "literal": "yesterday won the Atleti, three to zero!"
+                },
+                "fr": {
+                  "meaning": "Hier, l'Atleti a gagné, trois à zéro !",
+                  "note": "L'Atleti, c'est l'Atlético de Madrid, l'autre grand club de la ville avec le Real. « Ganó » : a gagné (ganar).",
+                  "literal": "hier gagna l'Atleti, trois à zéro !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_take_taxi:antonio_total",
+              "key": "antonio_total",
+              "intentKey": "state_price",
+              "slotId": "antonio_total",
+              "speaker": "character",
+              "text": "Son doce euros con cincuenta.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Son doce euros con cincuenta."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's twelve euros fifty.",
+                  "note": "Con cincuenta ('with fifty') adds the cents.",
+                  "literal": "they-are twelve euros with fifty"
+                },
+                "fr": {
+                  "meaning": "Ça fait douze euros cinquante.",
+                  "note": "« Con cincuenta » (avec cinquante) ajoute les centimes. En Espagne, le c de « doce » se dit « th » : DO-thé.",
+                  "literal": "sont douze euros avec cinquante"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "es_es_ch1_arrival_madrid:es_take_taxi:antonio_change",
+              "key": "antonio_change",
+              "intentKey": "give_change",
+              "slotId": "antonio_change",
+              "speaker": "character",
+              "text": "Sí, claro. Aquí tiene: siete cincuenta.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sí, claro. Aquí tiene: siete cincuenta."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, of course. Here you are: seven fifty.",
+                  "note": "Your change from a twenty. Aquí tiene is the usted form of 'here you are'.",
+                  "literal": "yes, clear. here you-have: seven fifty"
+                },
+                "fr": {
+                  "meaning": "Oui, bien sûr. Voici : sept cinquante.",
+                  "note": "Votre monnaie sur un billet de vingt euros. « Aquí tiene » (ici vous avez) : le « voici » du vouvoiement.",
+                  "literal": "oui, clair. ici vous-avez : sept cinquante"
+                }
+              },
+              "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
             }

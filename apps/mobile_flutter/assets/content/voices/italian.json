@@ -178,10 +178,6 @@
       "file": "assets/audio/lines/italian-puck-42d4e22ebde91a1f.mp3",
       "voice": "italian-puck"
     },
-    "italian_ch1:italian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/italian-puck-50bd3a34d0c0003f.mp3",
-      "voice": "italian-puck"
-    },
     "italian_ch1:italian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/italian-puck-54203d5fc6382c99.mp3",
       "voice": "italian-puck"

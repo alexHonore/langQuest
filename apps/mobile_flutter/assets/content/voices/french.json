@@ -170,10 +170,6 @@
       "file": "assets/audio/lines/french-puck-31b800a8964befb4.mp3",
       "voice": "french-puck"
     },
-    "french_ch1:french_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/french-puck-80492092d9868732.mp3",
-      "voice": "french-puck"
-    },
     "french_ch1:french_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/french-puck-ed411293cf0254c9.mp3",
       "voice": "french-puck"
@@ -221,10 +217,6 @@
     "french_ch1:french_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/french-puck-0893ce14bd12a243.mp3",
       "voice": "french-puck"
-    },
-    "french_ch1:french_market_ask_price:price": {
-      "file": "assets/audio/lines/french-aoede-449d4de2faedbdde.mp3",
-      "voice": "french-aoede"
     },
     "french_ch1:french_market_ask_price:say_too_expensive_variant_9": {
       "file": "assets/audio/lines/french-puck-4b77768e7225944f.mp3",

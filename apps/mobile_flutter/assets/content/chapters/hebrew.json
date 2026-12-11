@@ -43,7 +43,12 @@
         "buy_ice_cream: The child is written as a girl (Noa), so rotsa is feminine. Please check the gender agreement, or change the character to a boy if you prefer.",
         "buy_ice_cream: The learner's lines are gender-neutral wherever possible. The only exception is ohev/ohevet, which has a feminine variant.",
         "buy_ice_cream: Please check whether בכיף! would be a more natural reply than בבקשה! for welcome. The word גלידה is spelled without niqqud ligatures, and the pointed form uses the standard gelida/glida variants.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Five characters are called Yossi (the acquaintance, the market vendor, the passer-by, the neighbour and the taxi driver) and two Noa (the waitress and the child). Consider renaming some.",
+        "The learner's gender is unknown: new lines never address the learner in a gendered form, using the impersonal plural (מה שותים?, מחפשים מישהו?), an infinitive (איפה לעצור?) or no 'you' (ומאיפה המבטא?, ואיך העברית?). Existing lines keep the masculine default (ברוך הבא לבניין).",
+        "Wordings to check first: נראה לי שעוד לא הכרנו, רק בגלל החיוך: שבע לקילו, אי אפשר לפספס, ומאיפה המבטא?, הדלת תמיד פתוחה לקפה. Prices: 20 shekels for a small hafukh, apples at 8 then 7 a kilo, a taxi quoted at 50 with the meter off that costs 40 on it.",
+        "Fixed: the tip on קצת said it starts with ts (it is k + ts); the tip on bevakasha named a kh it lacks; the niqqud of השקיות (offer_help) read ha-skiyot, now הַשַּׂקִּיּוֹת. New lines follow chapter 2's transliteration and standard pointed spelling (קֹדֶם, הָעֹדֶף)."
       ],
       "characters": [
         {
@@ -123,9 +128,23 @@
             "fr": "Rencontre avec un voisin"
           },
           "sceneNotes": {
-            "en": "It's morning and a friendly neighbour, rushing along the street, stops for a quick hello and asks where you live.",
-            "fr": "C'est le matin et un voisin sympathique, pressé dans la rue, s'arrête pour vous saluer rapidement et vous demande où vous habitez."
+            "en": "Morning, in your new street. Yossi, who lives across the road, is rushing to work but stops to say hello: greet him, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue. Yossi, qui habite en face, file au travail mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "greeting",
+            "yossi_morning",
+            "fine",
+            "how_are_you",
+            "yossi_not_met",
+            "my_name",
+            "your_name",
+            "yossi_name",
+            "nice_to_meet",
+            "yossi_hurry",
+            "goodbye",
+            "yossi_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -283,34 +302,34 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "קוראים לי דן.",
+              "text": "קוראים לי …",
               "forms": [
                 {
                   "script": "Hebr",
                   "scheme": null,
-                  "text": "קוראים לי דן."
+                  "text": "קוראים לי …"
                 },
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "korim li Dan."
+                  "text": "korim li …"
                 },
                 {
                   "script": "Hebr",
                   "scheme": "niqqud",
-                  "text": "קוֹרְאִים לִי דָּן."
+                  "text": "קוֹרְאִים לִי …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Dan.",
-                  "note": "Replace 'Dan' with your own name.",
-                  "literal": "they-call to-me Dan"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after li. Word for word: 'they call me …'. The same for men and women.",
+                  "literal": "they-call to-me …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Dan.",
-                  "note": "Remplacez « Dan » par votre propre prénom.",
-                  "literal": "ils-appellent à-moi Dan"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « li ». Mot à mot : « on m'appelle … ». Identique pour un homme et pour une femme.",
+                  "literal": "ils-appellent à-moi …"
                 }
               },
               "register": "polite",
@@ -388,8 +407,8 @@
                   "literal": "pleasant to-know"
                 },
                 "fr": {
-                  "meaning": "Enchanté.",
-                  "note": "Le ' de na'im est une courte pause entre les deux voyelles.",
+                  "meaning": "Enchanté(e).",
+                  "note": "Identique pour un homme et pour une femme. Le ' de na'im est une courte pause entre les deux voyelles.",
                   "literal": "agréable de-connaître"
                 }
               },
@@ -556,6 +575,206 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_greet_and_introduce:yossi_morning",
+              "key": "yossi_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "yossi_morning",
+              "speaker": "character",
+              "text": "בוקר טוב! מה נשמע?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "בוקר טוב! מה נשמע?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "boker tov! ma nishma?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "בֹּקֶר טוֹב! מָה נִשְׁמָע?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! How's it going?",
+                  "note": "Ma nishma? ('what's heard?') is the everyday 'how are you?', said the same way to a man or a woman.",
+                  "literal": "morning good! what is-heard"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Ça va ?",
+                  "note": "« Ma nishma ? » (qu'est-ce qu'on entend ?) : le « ça va ? » de tous les jours, identique pour un homme et pour une femme.",
+                  "literal": "matin bon ! quoi s'entend"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_greet_and_introduce:yossi_not_met",
+              "key": "yossi_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "yossi_not_met",
+              "speaker": "character",
+              "text": "מצוין, תודה! נראה לי שעוד לא הכרנו.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "מצוין, תודה! נראה לי שעוד לא הכרנו."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "metsuyan, toda! nir'e li she-od lo hikarnu."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "מְצֻיָּן, תּוֹדָה! נִרְאֶה לִי שֶׁעוֹד לֹא הִכַּרְנוּ."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Great, thanks! I don't think we've met yet.",
+                  "note": "Nir'e li ('it seems to me') softens a remark. Hikarnu (we met) is the same for men and women. Your cue to say your name.",
+                  "literal": "excellent, thanks! seems to-me that-still not we-got-acquainted"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Je crois qu'on ne se connaît pas encore.",
+                  "note": "« Nir'e li » (il me semble) adoucit une remarque. C'est le moment de dire votre prénom. L'apostrophe de « nir'e » marque une courte coupure : nir-È.",
+                  "literal": "excellent, merci ! semble à-moi que-encore pas nous-avons-fait-connaissance"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The ' in nir'e marks a tiny break: neer-EH."
+            },
+            {
+              "id": "hebrew_ch1:hebrew_greet_and_introduce:yossi_name",
+              "key": "yossi_name",
+              "intentKey": "say_where_from",
+              "slotId": "yossi_name",
+              "speaker": "character",
+              "text": "יוסי. אני גר בבניין ממול.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "יוסי. אני גר בבניין ממול."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Yossi. ani gar ba-binyan mimul."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "יוֹסִי. אֲנִי גָּר בַּבִּנְיָן מִמּוּל."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yossi. I live in the building opposite.",
+                  "note": "Gar (live) is a man's form; a woman says gara. Mimul: 'opposite, across the street'.",
+                  "literal": "Yossi. I live in-the-building opposite"
+                },
+                "fr": {
+                  "meaning": "Yossi. J'habite l'immeuble d'en face.",
+                  "note": "« Gar » (j'habite) est la forme masculine ; une femme dit « gara ». « Mimul » = en face.",
+                  "literal": "Yossi. j'habite dans-l'immeuble en-face"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_greet_and_introduce:yossi_hurry",
+              "key": "yossi_hurry",
+              "intentKey": "apologise",
+              "slotId": "yossi_hurry",
+              "speaker": "character",
+              "text": "גם לי! סליחה, אני ממהר לעבודה.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "גם לי! סליחה, אני ממהר לעבודה."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "gam li! slikha, ani memaher la-avoda."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "גַּם לִי! סְלִיחָה, אֲנִי מְמַהֵר לָעֲבוֹדָה."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise! Sorry, I'm rushing to work.",
+                  "note": "Gam li ('to me too') is the short reply to na'im lehakir. Memaher (hurrying) is a man's form; a woman says memaheret.",
+                  "literal": "also to-me! sorry, I hurrying to-the-work"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Pardon, je file au travail.",
+                  "note": "« Gam li » (à moi aussi) : la réponse courte à « na'im lehakir ». « Memaher » (pressé) est la forme masculine ; une femme dit « memaheret ».",
+                  "literal": "aussi à-moi ! pardon, je me-pressant au-travail"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_greet_and_introduce:yossi_bye",
+              "key": "yossi_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "yossi_bye",
+              "speaker": "character",
+              "text": "יום נעים! נתראה!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "יום נעים! נתראה!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yom na'im! nitra'e!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "יוֹם נָעִים! נִתְרָאֶה!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Have a nice day! See you!",
+                  "note": "Nitra'e ('we'll see each other') comes from the same root as lehitra'ot.",
+                  "literal": "day pleasant! we-will-see-each-other"
+                },
+                "fr": {
+                  "meaning": "Bonne journée ! À la prochaine !",
+                  "note": "« Nitra'e » (on se reverra) vient de la même racine que « lehitra'ot ».",
+                  "literal": "jour agréable ! nous-nous-reverrons"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -571,9 +790,21 @@
             "fr": "Commander un café en terrasse"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace and a quick, friendly server comes to take your order.",
-            "fr": "Vous vous installez à la terrasse animée d'un café, et une serveuse souriante et rapide vient prendre votre commande."
+            "en": "Lunchtime on a busy café terrace in Tel Aviv. Noa, a quick and cheerful waitress, takes your order: order a latte, pick a size, then ask for the bill.",
+            "fr": "Midi, sur une terrasse animée de Tel-Aviv. Noa, une serveuse rapide et souriante, prend votre commande : commandez un café au lait, choisissez la taille, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "noa_hello",
+            "order",
+            "options",
+            "choice",
+            "noa_coffee",
+            "bill",
+            "noa_total",
+            "thanks",
+            "noa_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -920,6 +1151,166 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_cafe_order_drink:noa_hello",
+              "key": "noa_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "noa_hello",
+              "speaker": "character",
+              "text": "צהריים טובים! מה שותים?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "צהריים טובים! מה שותים?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "tsohorayim tovim! ma shotim?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "צָהֳרַיִם טוֹבִים! מָה שׁוֹתִים?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! What would you like to drink?",
+                  "note": "Ma shotim? ('what are [we] drinking?'): the plural with no 'you' fits any customer, man or woman.",
+                  "literal": "afternoon good! what drinking(pl)"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce qu'on boit ?",
+                  "note": "« Ma shotim ? » (que boit-on ?) : ce pluriel sans « tu » convient à tout client, homme ou femme.",
+                  "literal": "après-midi bons ! quoi buvant(pl)"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_cafe_order_drink:noa_coffee",
+              "key": "noa_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "noa_coffee",
+              "speaker": "character",
+              "text": "בבקשה, הפוך קטן. עוד משהו?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "בבקשה, הפוך קטן. עוד משהו?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "bevakasha, hafukh katan. od mashehu?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "בְּבַקָּשָׁה, הָפוּךְ קָטָן. עוֹד מַשֶּׁהוּ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here you are, a small latte. Anything else?",
+                  "note": "Bevakasha also means 'here you are' when handing something over. Od mashehu? = anything else?",
+                  "literal": "please, upside-down small. more something"
+                },
+                "fr": {
+                  "meaning": "Voilà, un petit café au lait. Autre chose ?",
+                  "note": "« Bevakasha » veut aussi dire « voilà » quand on tend quelque chose. « Od mashehu ? » = autre chose ?",
+                  "literal": "s'il-vous-plaît, renversé petit. encore quelque-chose"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_cafe_order_drink:noa_total",
+              "key": "noa_total",
+              "intentKey": "state_price",
+              "slotId": "noa_total",
+              "speaker": "character",
+              "text": "בטח! עשרים שקל.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "בטח! עשרים שקל."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "betakh! esrim shekel."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "בֶּטַח! עֶשְׂרִים שֶׁקֶל."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure! Twenty shekels.",
+                  "note": "Betakh = sure, of course. In speech, shekel usually stays singular after a number.",
+                  "literal": "surely! twenty shekel"
+                },
+                "fr": {
+                  "meaning": "Bien sûr ! Vingt shekels.",
+                  "note": "« Betakh » = bien sûr. À l'oral, « shekel » reste en général au singulier après un nombre. Le « kh » final se prononce comme la jota espagnole.",
+                  "literal": "sûrement ! vingt shekel"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_cafe_order_drink:noa_bye",
+              "key": "noa_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "noa_bye",
+              "speaker": "character",
+              "text": "בשמחה! המשך יום נעים!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "בשמחה! המשך יום נעים!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "be-simkha! hemshekh yom na'im!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "בְּשִׂמְחָה! הֶמְשֵׁךְ יוֹם נָעִים!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My pleasure! Have a nice rest of your day!",
+                  "note": "Be-simkha ('with joy') answers thanks. Hemshekh yom na'im ('continuation of a pleasant day') is the usual send-off in cafés and shops.",
+                  "literal": "with-joy! continuation day pleasant"
+                },
+                "fr": {
+                  "meaning": "Avec plaisir ! Bonne fin de journée !",
+                  "note": "« Be-simkha » (avec joie) répond à un merci. « Hemshekh yom na'im » (suite d'une journée agréable) : la formule d'au revoir des cafés et des boutiques.",
+                  "literal": "avec-joie ! suite jour agréable"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -935,9 +1326,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall in the market, ask how much the apples cost per kilo, and see whether the vendor throws in something extra for free.",
-            "fr": "Vous vous arrêtez devant un étal de fruits au marché, vous demandez le prix des pommes au kilo et vous voyez si le vendeur vous offre un petit extra."
+            "en": "Evening at Mahane Yehuda market in Jerusalem. Yossi, a fruit seller who loves a joke, praises his apples: ask the price, haggle a little, buy, and say no to his grapes.",
+            "fr": "Le soir, au marché Mahane Yehuda de Jérusalem. Yossi, un marchand de fruits blagueur, vante ses pommes : demandez le prix, marchandez un peu, achetez, et refusez son raisin."
           },
+          "sceneOrder": [
+            "greeting",
+            "yossi_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "yossi_galil",
+            "lower",
+            "yossi_deal",
+            "deal",
+            "yossi_grapes",
+            "no_thanks",
+            "yossi_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1161,13 +1566,13 @@
                 },
                 "fr": {
                   "meaning": "C'est un peu cher.",
-                  "note": "Plus doux et plus aimable que de dire simplement זה יקר ! Commencez קצת par un ts rapide : ktsat.",
+                  "note": "Plus doux et plus aimable que de dire simplement זה יקר ! קצת commence par un k suivi d'un ts, sans voyelle entre les deux : ktsat.",
                   "literal": "ça un-peu cher"
                 }
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "Start קצת with a quick ts sound: ktsat."
+              "pronunciationNote": "קצת starts with k, then ts, with no vowel between them: ktsat."
             },
             {
               "id": "hebrew_ch1:hebrew_market_ask_price:lower",
@@ -1328,6 +1733,206 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_market_ask_price:yossi_hello",
+              "key": "yossi_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "yossi_hello",
+              "speaker": "character",
+              "text": "ערב טוב! תפוחים טריים, מתוקים כמו דבש!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "ערב טוב! תפוחים טריים, מתוקים כמו דבש!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "erev tov! tapukhim triyim, metukim kmo dvash!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "עֶרֶב טוֹב! תַּפּוּחִים טְרִיִּים, מְתוּקִים כְּמוֹ דְּבַשׁ!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good evening! Fresh apples, sweet as honey!",
+                  "note": "At Mahane Yehuda, sellers call out their fruit all day long. Kmo = like, as.",
+                  "literal": "evening good! apples fresh, sweet like honey"
+                },
+                "fr": {
+                  "meaning": "Bonsoir ! Des pommes fraîches, sucrées comme le miel !",
+                  "note": "Au marché Mahane Yehuda, les vendeurs vantent leurs fruits à la criée toute la journée. « Kmo » = comme.",
+                  "literal": "soir bon ! pommes fraîches, sucrées comme miel"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_market_ask_price:yossi_galil",
+              "key": "yossi_galil",
+              "intentKey": "give_reason",
+              "slotId": "yossi_galil",
+              "speaker": "character",
+              "text": "יקר? אלה תפוחים מהגליל!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "יקר? אלה תפוחים מהגליל!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yakar? ele tapukhim me-ha-galil!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "יָקָר? אֵלֶּה תַּפּוּחִים מֵהַגָּלִיל!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? These are apples from the Galilee!",
+                  "note": "Apples grow in the cool hills of the Upper Galilee, in the north: the name says it all.",
+                  "literal": "expensive? these apples from-the-Galilee"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont des pommes de Galilée !",
+                  "note": "Les pommes poussent dans les collines fraîches de Haute-Galilée, au nord du pays : tout est dit.",
+                  "literal": "cher ? celles-ci pommes de-la-Galilée"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_market_ask_price:yossi_deal",
+              "key": "yossi_deal",
+              "intentKey": "accept_offer",
+              "slotId": "yossi_deal",
+              "speaker": "character",
+              "text": "נו, טוב, רק בגלל החיוך: שבע לקילו!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "נו, טוב, רק בגלל החיוך: שבע לקילו!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "nu, tov, rak biglal ha-khiyukh: sheva la-kilo!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "נוּ, טוֹב, רַק בִּגְלַל הַחִיּוּךְ: שֶׁבַע לַקִּילוֹ!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right, just for that smile: seven a kilo!",
+                  "note": "Nu, tov: 'oh, all right', giving in with a grin. Sheva la-kilo: seven [shekels] a kilo; sellers often leave out shekel.",
+                  "literal": "well, good, only because-of the-smile: seven to-the-kilo"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord, rien que pour ce sourire : sept le kilo !",
+                  "note": "« Nu, tov » : « bon, d'accord », on cède avec le sourire. « Sheva la-kilo » : sept (shekels) le kilo ; les vendeurs omettent souvent « shekel ».",
+                  "literal": "allez, bon, seulement à-cause-du sourire : sept au-kilo"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Khiyukh has the throaty kh of Scottish 'loch' at both ends: khee-YOOKH."
+            },
+            {
+              "id": "hebrew_ch1:hebrew_market_ask_price:yossi_grapes",
+              "key": "yossi_grapes",
+              "intentKey": "offer_options",
+              "slotId": "yossi_grapes",
+              "speaker": "character",
+              "text": "ואולי גם קצת ענבים?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "ואולי גם קצת ענבים?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ve-ulai gam ktsat anavim?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "וְאוּלַי גַּם קְצָת עֲנָבִים?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "And maybe some grapes too?",
+                  "note": "Ulai (maybe) softens an offer, as in your ulai akhar kakh. Anavim: grapes.",
+                  "literal": "and-maybe also a-little grapes"
+                },
+                "fr": {
+                  "meaning": "Et un peu de raisin, peut-être ?",
+                  "note": "« Ulai » (peut-être) adoucit une proposition, comme dans votre « ulai akhar kakh ». « Anavim » : du raisin (mot à mot « des raisins »).",
+                  "literal": "et-peut-être aussi un-peu raisins"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_market_ask_price:yossi_bye",
+              "key": "yossi_bye",
+              "intentKey": "tell_time",
+              "slotId": "yossi_bye",
+              "speaker": "character",
+              "text": "אין בעיה, אני פה עד שמונה!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "אין בעיה, אני פה עד שמונה!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ein be'aya, ani po ad shmone!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "אֵין בְּעָיָה, אֲנִי פֹּה עַד שְׁמוֹנֶה!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem, I'm here till eight!",
+                  "note": "He takes your 'maybe later' at its word. Ad = until; shmone (eight) is the number from his price.",
+                  "literal": "there-isn't problem, I here until eight"
+                },
+                "fr": {
+                  "meaning": "Pas de problème, je suis là jusqu'à huit heures !",
+                  "note": "Il vous prend au mot : « peut-être plus tard ». « Ad » = jusqu'à ; « shmone » (huit) est le nombre de son prix.",
+                  "literal": "il-n'y-a-pas problème, je ici jusqu'à huit"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1343,9 +1948,23 @@
             "fr": "Demander son chemin vers la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the train station, and a friendly passer-by tells you it is a ten-minute walk with two turns, but he talks fast.",
-            "fr": "Vous êtes un visiteur à la recherche de la gare, et un passant sympathique vous explique qu'elle est à dix minutes à pied avec deux virages, mais il parle vite."
+            "en": "You're looking for the train station. Yossi, a friendly passer-by in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Yossi, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "yossi_again",
+            "slower",
+            "yossi_slowly",
+            "far",
+            "near",
+            "thanks",
+            "yossi_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1824,6 +2443,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_ask_directions:yossi_again",
+              "key": "yossi_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "yossi_again",
+              "speaker": "character",
+              "text": "ישר ישר, ואז בשנייה שמאלה. אי אפשר לפספס!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "ישר ישר, ואז בשנייה שמאלה. אי אפשר לפספס!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yashar yashar, ve-az ba-shniya smola. i efshar lefasfes!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "יָשָׁר יָשָׁר, וְאָז בַּשְּׁנִיָּה שְׂמֹאלָה. אִי אֶפְשָׁר לְפַסְפֵס!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight, straight, then left at the second. You can't miss it!",
+                  "note": "He says it all again, just as fast. I efshar ('not possible') + a verb: you can't…, with no 'you' in it.",
+                  "literal": "straight straight, and-then at-the-second left. not possible to-miss"
+                },
+                "fr": {
+                  "meaning": "Tout droit, tout droit, puis à gauche à la deuxième. Impossible de la rater !",
+                  "note": "Il répète tout, aussi vite qu'avant. « I efshar » (pas possible) + verbe = impossible de…, sans « tu ».",
+                  "literal": "droit droit, et-alors à-la-deuxième à-gauche. pas possible rater"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_ask_directions:yossi_slowly",
+              "key": "yossi_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "yossi_slowly",
+              "speaker": "character",
+              "text": "סליחה! קודם ישר. ואז, בפנייה השנייה, שמאלה.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "סליחה! קודם ישר. ואז, בפנייה השנייה, שמאלה."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "slikha! kodem yashar. ve-az, ba-pniya ha-shniya, smola."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "סְלִיחָה! קֹדֶם יָשָׁר. וְאָז, בַּפְּנִיָּה הַשְּׁנִיָּה, שְׂמֹאלָה."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry! First straight on. Then, at the second turn, left.",
+                  "note": "This time he takes it slowly. Kodem = first; ve-az = and then.",
+                  "literal": "sorry! first straight. and-then, at-the-turn the-second, left"
+                },
+                "fr": {
+                  "meaning": "Pardon ! D'abord tout droit. Puis, à la deuxième rue, à gauche.",
+                  "note": "Cette fois, il parle lentement. « Kodem » = d'abord ; « ve-az » = et ensuite.",
+                  "literal": "pardon ! d'abord droit. et-alors, dans-le-tournant le-deuxième, à-gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_ask_directions:yossi_bye",
+              "key": "yossi_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "yossi_bye",
+              "speaker": "character",
+              "text": "אין בעד מה! בהצלחה!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "אין בעד מה! בהצלחה!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ein be'ad ma! be-hatslakha!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "אֵין בְּעַד מָה! בְּהַצְלָחָה!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Good luck!",
+                  "note": "Ein be'ad ma ('there's nothing to thank for') answers thanks. Be-hatslakha, 'with success', means good luck.",
+                  "literal": "there-isn't for what! with-success"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bonne chance !",
+                  "note": "« Ein be'ad ma » (il n'y a pas de quoi) répond à un merci. « Be-hatslakha » (avec succès) = bonne chance. Le « ts » se dit d'un seul son, comme dans « tsar ».",
+                  "literal": "il-n'y-a-pas pour quoi ! avec-succès"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The ts in be-hatslakha is one sound, as in 'cats'."
             }
           ]
         },
@@ -1839,9 +2578,24 @@
             "fr": "Rencontrer votre nouveau voisin"
           },
           "sceneNotes": {
-            "en": "You meet your neighbour Yossi in the stairwell as he carries shopping bags up to his flat.",
-            "fr": "Vous croisez votre voisin Yossi dans la cage d'escalier, tandis qu'il monte ses sacs de courses jusqu'à son appartement."
+            "en": "The stairwell of your new building in Haifa. Yossi, a warm, chatty neighbour who has lived here for years, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Haïfa. Yossi, un voisin chaleureux et bavard qui vit ici depuis toujours, porte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "yossi_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "yossi_haifa",
+            "from",
+            "yossi_far",
+            "little",
+            "speak_lang",
+            "yossi_bags",
+            "offer_help",
+            "yossi_coffee",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -2138,7 +2892,7 @@
                 {
                   "script": "Hebr",
                   "scheme": "niqqud",
-                  "text": "אֶפְשָׁר לַעֲזֹר לְךָ עִם הַשְּׂקִיּוֹת?"
+                  "text": "אֶפְשָׁר לַעֲזֹר לְךָ עִם הַשַּׂקִּיּוֹת?"
                 }
               ],
               "meanings": {
@@ -2276,6 +3030,206 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_meet_neighbour:yossi_who",
+              "key": "yossi_who",
+              "intentKey": "greet_hello",
+              "slotId": "yossi_who",
+              "speaker": "character",
+              "text": "היי! מחפשים מישהו?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "היי! מחפשים מישהו?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "hei! mekhapsim mishehu?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "הֵי! מְחַפְּשִׂים מִישֶׁהוּ?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! Looking for someone?",
+                  "note": "What residents ask a face they don't know. Mekhapsim (looking for) is plural with no 'you': it fits a man or a woman.",
+                  "literal": "hi! looking-for(pl) someone"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous cherchez quelqu'un ?",
+                  "note": "Ce que demandent les habitants à un visage inconnu. « Mekhapsim » (cherchant) est au pluriel, sans « tu » : la question convient à un homme comme à une femme.",
+                  "literal": "salut ! cherchant(pl) quelqu'un"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_meet_neighbour:yossi_haifa",
+              "key": "yossi_haifa",
+              "intentKey": "say_where_from",
+              "slotId": "yossi_haifa",
+              "speaker": "character",
+              "text": "אני? מחיפה, נולדתי פה. ומאיפה המבטא?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "אני? מחיפה, נולדתי פה. ומאיפה המבטא?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ani? me-kheifa, noladti po. u-me'eifo ha-mivta?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "אֲנִי? מֵחֵיפָה, נוֹלַדְתִּי פֹּה. וּמֵאֵיפֹה הַמִּבְטָא?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? From Haifa, born here. And where's the accent from?",
+                  "note": "Noladti (I was born) is the same for men and women. In Israel, asking about an accent is friendly curiosity, not rudeness.",
+                  "literal": "I? from-Haifa, I-was-born here. and-from-where the-accent"
+                },
+                "fr": {
+                  "meaning": "Moi ? De Haïfa, je suis né ici. Et cet accent, il vient d'où ?",
+                  "note": "« Noladti » (je suis né, née) ne change pas selon le genre. En Israël, demander d'où vient un accent est une curiosité amicale. Le ח de Haïfa se dit « kh ».",
+                  "literal": "moi ? de-Haïfa, je-suis-né ici. et-d'où l'accent"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_meet_neighbour:yossi_far",
+              "key": "yossi_far",
+              "intentKey": "react_to_origin",
+              "slotId": "yossi_far",
+              "speaker": "character",
+              "text": "מאנגליה? יופי! ואיך העברית?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "מאנגליה? יופי! ואיך העברית?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "me-anglia? yofi! ve-eikh ha-ivrit?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "מֵאַנְגְּלִיָּה? יֹפִי! וְאֵיךְ הָעִבְרִית?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "From England? Great! And how's the Hebrew going?",
+                  "note": "Yofi ('beauty') is an everyday 'great!'. Ve-eikh ha-ivrit? ('and how's the Hebrew?') asks with no 'you' at all.",
+                  "literal": "from-England? beauty! and-how the-Hebrew"
+                },
+                "fr": {
+                  "meaning": "D'Angleterre ? Super ! Et l'hébreu, ça va ?",
+                  "note": "« Yofi » (beauté) : un « super ! » de tous les jours. « Ve-eikh ha-ivrit ? » (et comment, l'hébreu ?) se passe de « tu ».",
+                  "literal": "d'Angleterre ? beauté ! et-comment l'hébreu"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_meet_neighbour:yossi_bags",
+              "key": "yossi_bags",
+              "intentKey": "express_feeling",
+              "slotId": "yossi_bags",
+              "speaker": "character",
+              "text": "קצת, ממש קצת. אוף, השקיות כבדות!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "קצת, ממש קצת. אוף, השקיות כבדות!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ktsat, mamash ktsat. uf, ha-sakiyot kvedot!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "קְצָת, מַמָּשׁ קְצָת. אוּף, הַשַּׂקִּיּוֹת כְּבֵדוֹת!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "A little, really just a little. Ugh, these bags are heavy!",
+                  "note": "Uf! is a sigh of effort. Sakiyot (bags) is a feminine plural, so kvedot. Your cue to offer a hand.",
+                  "literal": "a-little, really a-little. ugh, the-bags heavy"
+                },
+                "fr": {
+                  "meaning": "Un peu, vraiment un tout petit peu. Ouf, ces sacs sont lourds !",
+                  "note": "« Uf ! » : un soupir d'effort. « Sakiyot » (sacs) est féminin pluriel, d'où « kvedot ». C'est le moment de proposer votre aide.",
+                  "literal": "un-peu, vraiment un-peu. ouf, les-sacs lourdes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_meet_neighbour:yossi_coffee",
+              "key": "yossi_coffee",
+              "intentKey": "invite",
+              "slotId": "yossi_coffee",
+              "speaker": "character",
+              "text": "תודה! אני בקומה שלוש, הדלת תמיד פתוחה לקפה!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "תודה! אני בקומה שלוש, הדלת תמיד פתוחה לקפה!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "toda! ani ba-koma shalosh, ha-delet tamid ptukha le-kafe!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "תּוֹדָה! אֲנִי בַּקּוֹמָה שָׁלוֹשׁ, הַדֶּלֶת תָּמִיד פְּתוּחָה לְקָפֶה!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks! I'm on the third floor: the door's always open for coffee!",
+                  "note": "A warm invitation with no 'you' in it. Floors are counted with the plain number: koma shalosh, 'floor three'.",
+                  "literal": "thanks! I in-the-floor three, the-door always open for-coffee"
+                },
+                "fr": {
+                  "meaning": "Merci ! J'habite au troisième : la porte est toujours ouverte pour un café !",
+                  "note": "Une invitation chaleureuse, sans « tu ». Les étages se comptent avec le nombre simple : « koma shalosh », l'étage trois.",
+                  "literal": "merci ! je à-l'étage trois, la-porte toujours ouverte pour-café"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2291,9 +3245,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi in heavy traffic to reach the old town, and the talkative driver quotes a price without turning on the meter.",
-            "fr": "Vous hélez un taxi dans les embouteillages pour aller à la vieille ville, et le chauffeur bavard annonce un prix sans mettre le compteur."
+            "en": "Rush hour in Jerusalem, on the way to the Old City. Yossi, a talkative and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe à Jérusalem, en route vers la vieille ville. Yossi, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "yossi_price",
+            "meter",
+            "yossi_meter",
+            "yossi_here",
+            "stop",
+            "yossi_total",
+            "change",
+            "yossi_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2728,6 +3697,206 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_take_taxi:yossi_price",
+              "key": "yossi_price",
+              "intentKey": "state_price",
+              "slotId": "yossi_price",
+              "speaker": "character",
+              "text": "חמישים שקל, בלי מונה.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "חמישים שקל, בלי מונה."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "khamishim shekel, bli moneh."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "חֲמִשִּׁים שֶׁקֶל, בְּלִי מוֹנֶה."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fifty shekels, no meter.",
+                  "note": "Bli = without. A flat price with the meter off often costs more.",
+                  "literal": "fifty shekel, without meter"
+                },
+                "fr": {
+                  "meaning": "Cinquante shekels, sans compteur.",
+                  "note": "« Bli » = sans. Un prix fixe, compteur éteint, revient souvent plus cher.",
+                  "literal": "cinquante shekel, sans compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_take_taxi:yossi_meter",
+              "key": "yossi_meter",
+              "intentKey": "agree",
+              "slotId": "yossi_meter",
+              "speaker": "character",
+              "text": "טוב, טוב, אני מדליק את המונה.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "טוב, טוב, אני מדליק את המונה."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "tov, tov, ani madlik et ha-moneh."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "טוֹב, טוֹב, אֲנִי מַדְלִיק אֶת הַמּוֹנֶה."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm turning the meter on.",
+                  "note": "Tov, tov: 'fine, fine', a little reluctantly. Madlik: switching on (a light, a meter).",
+                  "literal": "good, good, I switching-on [et] the-meter"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je mets le compteur.",
+                  "note": "« Tov, tov » : « bon, bon », un peu à contrecœur. « Madlik » : allumer (une lampe, un compteur).",
+                  "literal": "bon, bon, je allumant [et] le-compteur"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_take_taxi:yossi_here",
+              "key": "yossi_here",
+              "intentKey": "ask_clarification",
+              "slotId": "yossi_here",
+              "speaker": "character",
+              "text": "הנה העיר העתיקה. איפה לעצור?",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "הנה העיר העתיקה. איפה לעצור?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "hine ha-ir ha-atika. eifo la'atsor?"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "הִנֵּה הָעִיר הָעַתִּיקָה. אֵיפֹה לַעֲצֹר?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the Old City. Where shall I stop?",
+                  "note": "Hine = here is. Eifo la'atsor? ('where to stop?'): an infinitive needs no 'you'.",
+                  "literal": "here the-city the-old. where to-stop"
+                },
+                "fr": {
+                  "meaning": "Voici la vieille ville. Je m'arrête où ?",
+                  "note": "« Hine » = voici. « Eifo la'atsor ? » (où s'arrêter ?) : l'infinitif se passe de « tu ».",
+                  "literal": "voici la-ville l'ancienne. où s'arrêter"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_take_taxi:yossi_total",
+              "key": "yossi_total",
+              "intentKey": "state_price",
+              "slotId": "yossi_total",
+              "speaker": "character",
+              "text": "ארבעים שקל, לפי המונה.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "ארבעים שקל, לפי המונה."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "arba'im shekel, lefi ha-moneh."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "אַרְבָּעִים שֶׁקֶל, לְפִי הַמּוֹנֶה."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Forty shekels, by the meter.",
+                  "note": "Ten less than his fifty: the meter paid off. Lefi = according to.",
+                  "literal": "forty shekel, according-to the-meter"
+                },
+                "fr": {
+                  "meaning": "Quarante shekels, au compteur.",
+                  "note": "Dix de moins que ses cinquante : le compteur valait la peine. « Lefi » = selon.",
+                  "literal": "quarante shekel, selon le-compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_take_taxi:yossi_change",
+              "key": "yossi_change",
+              "intentKey": "give_change",
+              "slotId": "yossi_change",
+              "speaker": "character",
+              "text": "יש, בטח. הנה העודף.",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "יש, בטח. הנה העודף."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yesh, betakh. hine ha-odef."
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "יֵשׁ, בֶּטַח. הִנֵּה הָעֹדֶף."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I do, sure. Here's your change.",
+                  "note": "Yesh ('there is') is how you say 'I have some'. Hine = here it is.",
+                  "literal": "there-is, surely. here the-change"
+                },
+                "fr": {
+                  "meaning": "Oui, bien sûr. Voici la monnaie.",
+                  "note": "« Yesh » (il y a) suffit pour dire « j'en ai ». « Hine » = voici.",
+                  "literal": "il-y-a, sûrement. voici la-monnaie"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2743,9 +3912,23 @@
             "fr": "Acheter une glace"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants a treat, but only two flavours are left.",
-            "fr": "Vous êtes devant un chariot de glaces à la sortie de l'école avec une enfant qui veut se faire plaisir, mais il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart in Tel Aviv. Little Noa wants a treat; only chocolate and vanilla are left, and she will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces, à Tel-Aviv. La petite Noa veut une glace ; il ne reste que chocolat et vanille, et elle va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "noa_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2905,13 +4088,13 @@
                 },
                 "fr": {
                   "meaning": "Chocolat, s'il te plaît !",
-                  "note": "Le kh de « bevakasha » se prononce k ; l'accent tombe sur la dernière syllabe.",
+                  "note": "L'accent tombe sur la dernière syllabe de « bevakasha » : bé-va-ka-CHA.",
                   "literal": null
                 }
               },
               "register": "casual",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say the kh in bevakasha as k; the stress is on the last syllable."
+              "pronunciationNote": "Stress the last syllable of bevakasha: be-va-ka-SHA."
             },
             {
               "id": "hebrew_ch1:hebrew_buy_ice_cream:scoop",
@@ -3307,6 +4490,46 @@
                   "meaning": "Pas cette fois, ma puce. Juste une boule.",
                   "note": "Formulation plus tendre pour une fille. Pour un garçon, on dit מתוק (matok).",
                   "literal": "pas cette-fois, douce. seulement boule une"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hebrew_ch1:hebrew_buy_ice_cream:noa_please",
+              "key": "noa_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "noa_please",
+              "speaker": "character",
+              "text": "נו, בבקשה! רק כדור קטן!",
+              "forms": [
+                {
+                  "script": "Hebr",
+                  "scheme": null,
+                  "text": "נו, בבקשה! רק כדור קטן!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "nu, bevakasha! rak kadur katan!"
+                },
+                {
+                  "script": "Hebr",
+                  "scheme": "niqqud",
+                  "text": "נוּ, בְּבַקָּשָׁה! רַק כַּדּוּר קָטָן!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, please! Just a little scoop!",
+                  "note": "Nu! is the impatient 'come on!' of every Israeli child. Katan (small) agrees with kadur (scoop).",
+                  "literal": "well, please! only ball small"
+                },
+                "fr": {
+                  "meaning": "Allez, s'il te plaît ! Juste une petite boule !",
+                  "note": "« Nu ! » : le « allez ! » impatient de tous les enfants israéliens. « Katan » (petit) s'accorde avec « kadur » (boule), masculin en hébreu.",
+                  "literal": "allez, s'il-te-plaît ! seulement boule petite"
                 }
               },
               "register": "casual",

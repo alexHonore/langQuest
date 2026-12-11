@@ -182,10 +182,6 @@
       "file": "assets/audio/lines/german-puck-4b6d7f8db38dfad0.mp3",
       "voice": "german-puck"
     },
-    "german_ch1:german_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/german-puck-8be312a2eb632f53.mp3",
-      "voice": "german-puck"
-    },
     "german_ch1:german_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/german-puck-4318bdbee30c13df.mp3",
       "voice": "german-puck"

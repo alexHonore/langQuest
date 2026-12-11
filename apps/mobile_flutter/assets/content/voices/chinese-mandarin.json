@@ -170,10 +170,6 @@
       "file": "assets/audio/lines/chinese-mandarin-puck-507670ca331cf92d.mp3",
       "voice": "chinese-mandarin-puck"
     },
-    "chinese_mandarin_ch1:chinese_mandarin_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/chinese-mandarin-puck-88e3357852b96296.mp3",
-      "voice": "chinese-mandarin-puck"
-    },
     "chinese_mandarin_ch1:chinese_mandarin_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/chinese-mandarin-puck-a51abe2fa8f0dfef.mp3",
       "voice": "chinese-mandarin-puck"

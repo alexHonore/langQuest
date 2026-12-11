@@ -190,10 +190,6 @@
       "file": "assets/audio/lines/greek-puck-2bb2242b242488dd.mp3",
       "voice": "greek-puck"
     },
-    "greek_ch1:greek_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/greek-puck-d52aa14e3e00f71f.mp3",
-      "voice": "greek-puck"
-    },
     "greek_ch1:greek_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/greek-puck-23ae228eb0775b1d.mp3",
       "voice": "greek-puck"

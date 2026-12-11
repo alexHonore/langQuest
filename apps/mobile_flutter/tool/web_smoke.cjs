@@ -118,12 +118,9 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   await expectButton('Record yourself');
   await tap('Start learning', { wait: 1500 });
   await tap('Enter the scene', { wait: 1200 });
-  await expectButton('Next');
-  ok('the first-run warm-up opens the first episode’s briefing, then the character’s first turn');
-
-  await tap('Next');
+  // The learner greets first ("صباح الخير"): the scene opens on their line, with the choice to say it or not.
   await expectButton('Continue without recording');
-  ok('the scene offers a choice on the learner’s first line');
+  ok('the first-run warm-up opens the first episode’s briefing, then the scene on the learner’s first line, with a choice');
 
   await tap('Record and compare', { wait: 1800 });
   await tap('Stop recording', { wait: 1200 });

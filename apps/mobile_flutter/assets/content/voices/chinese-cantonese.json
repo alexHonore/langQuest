@@ -186,10 +186,6 @@
       "file": "assets/audio/lines/chinese-cantonese-puck-d0050fbed11b6ab3.mp3",
       "voice": "chinese-cantonese-puck"
     },
-    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/chinese-cantonese-puck-d335cb9ccb1332e5.mp3",
-      "voice": "chinese-cantonese-puck"
-    },
     "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/chinese-cantonese-puck-e48ea1e51e2a3370.mp3",
       "voice": "chinese-cantonese-puck"

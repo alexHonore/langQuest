@@ -70,10 +70,6 @@
       "file": "assets/audio/lines/romanian-aoede-a4ca9ca421e92040.mp3",
       "voice": "romanian-aoede"
     },
-    "romanian_ch1:romanian_buy_ice_cream:just_one": {
-      "file": "assets/audio/lines/romanian-puck-647eb5433c48a40f.mp3",
-      "voice": "romanian-puck"
-    },
     "romanian_ch1:romanian_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/romanian-puck-95e38268742b8c3e.mp3",
       "voice": "romanian-puck"
@@ -180,14 +176,6 @@
     },
     "romanian_ch1:romanian_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/romanian-puck-ac1e38d52133861f.mp3",
-      "voice": "romanian-puck"
-    },
-    "romanian_ch1:romanian_greet_and_introduce:introduce_name_variant_10": {
-      "file": "assets/audio/lines/romanian-puck-55dff451e3a9f2a2.mp3",
-      "voice": "romanian-puck"
-    },
-    "romanian_ch1:romanian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/romanian-puck-cba6c3fa64645a3a.mp3",
       "voice": "romanian-puck"
     },
     "romanian_ch1:romanian_greet_and_introduce:nice_to_meet": {

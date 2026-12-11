@@ -182,10 +182,6 @@
       "file": "assets/audio/lines/korean-puck-cb6b7eeef3b91996.mp3",
       "voice": "korean-puck"
     },
-    "korean_ch1:korean_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/korean-puck-b233d13c55aabb91.mp3",
-      "voice": "korean-puck"
-    },
     "korean_ch1:korean_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/korean-puck-4d9dd2433742c527.mp3",
       "voice": "korean-puck"

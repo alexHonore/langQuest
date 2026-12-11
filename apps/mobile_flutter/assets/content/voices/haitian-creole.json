@@ -182,10 +182,6 @@
       "file": "assets/audio/lines/haitian-creole-puck-28c0f88f29da12cb.mp3",
       "voice": "haitian-creole-puck"
     },
-    "haitian_creole_ch1:haitian_creole_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/haitian-creole-puck-5e6545b11007a332.mp3",
-      "voice": "haitian-creole-puck"
-    },
     "haitian_creole_ch1:haitian_creole_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/haitian-creole-puck-879d5f8bbb4be3a1.mp3",
       "voice": "haitian-creole-puck"

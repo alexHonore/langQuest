@@ -22,7 +22,12 @@
       "generatedBy": "curriculum-seed/english@2026-10",
       "notes": [
         "US-neutral phrasing; GB regional option may prefer \"bill\" → \"the bill\" vs US \"check\" — reviewer to add variants.",
-        "French overlays use vouvoiement with strangers; Russian overlays use «вы»."
+        "French overlays use vouvoiement with strangers; Russian overlays use «вы».",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Taught from French and Russian: every new line has fr and ru meanings and notes, pronunciation tips inside both notes, pron null. Glosses only where the English idiom is worth seeing word by word (null elsewhere, as in the rest of chapter 1). French uses vous and Russian вы with all four characters; Maya's own French lines are feminine (enchantée, désolée).",
+        "Wordings to check first: Maya answering the learner's How are you? with «Oh, hi! Good morning! How are you doing?» (the American greeting ritual, explained in the notes; it is what lets the learner's own «And you?» get its answer), «I live upstairs», «Downtown it is!», «About forty-five bucks from downtown», «For a fifty? Sure, here you go.»",
+        "Prices to check: a coffee with milk at $3.50; a downtown ride at $15 on the meter, paid with a $50 bill; the airport at about $45 from downtown. The learner says bill and city centre; Sam answers with check and Ray with downtown, as the chapter's own notes advise.",
+        "ask_directions plays the existing variant dont_understand (Sorry, I don't understand.) between Dana's fast repeat and the learner's request to slow down."
       ],
       "characters": [
         {
@@ -75,9 +80,23 @@
             "ru": "Поздороваться и представиться"
           },
           "sceneNotes": {
-            "fr": "Le matin, devant l'immeuble, une voisine vous salue.",
-            "ru": "Утром у подъезда с вами здоровается соседка."
+            "fr": "Le matin, devant votre nouvel immeuble. Maya, une voisine décontractée, part au travail mais prend le temps de vous saluer : saluez-la, présentez-vous, dites au revoir.",
+            "ru": "Утро, у подъезда вашего нового дома. Майя, приветливая соседка, спешит на работу, но останавливается поздороваться: поздоровайтесь, представьтесь, попрощайтесь."
           },
+          "sceneOrder": [
+            "hello",
+            "how_are_you",
+            "maya_hi",
+            "fine_thanks",
+            "maya_good",
+            "my_name_is",
+            "whats_your_name",
+            "maya_name",
+            "nice_to_meet_you",
+            "maya_hurry",
+            "goodbye_good_day",
+            "maya_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -318,6 +337,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_greet_and_introduce:maya_hi",
+              "key": "maya_hi",
+              "intentKey": "greet_time_of_day",
+              "slotId": "maya_hi",
+              "speaker": "character",
+              "text": "Oh, hi! Good morning! How are you doing?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oh, hi! Good morning! How are you doing?"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Oh, bonjour ! Et vous, comment allez-vous ?",
+                  "note": "Aux États-Unis, on répond souvent à « How are you? » par la même question : c'est une salutation. « How are you doing? » en est une variante très courante. Soufflez le h de « hi » : « haï ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "О, здравствуйте! Доброе утро! А как у вас дела?",
+                  "note": "В США на How are you? часто отвечают тем же вопросом: это просто приветствие. How are you doing? — очень частый вариант. H в hi — лёгкий выдох, а не русское «х».",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_greet_and_introduce:maya_good",
+              "key": "maya_good",
+              "intentKey": "state_opinion",
+              "slotId": "maya_good",
+              "speaker": "character",
+              "text": "Pretty good, thanks! I don't think we've met yet.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Pretty good, thanks! I don't think we've met yet."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Plutôt bien, merci ! Je crois qu'on ne se connaît pas encore.",
+                  "note": "« Pretty good » : la réponse américaine type ; le t de « pretty » sonne presque comme un d : « pri-di ». « We've met » = we have met. C'est le moment de dire votre prénom.",
+                  "literal": "joliment bien, merci ! je ne-pense-pas nous-avons rencontré encore"
+                },
+                "ru": {
+                  "meaning": "Неплохо, спасибо! Кажется, мы ещё не знакомы.",
+                  "note": "Pretty good — типично американский ответ; t в pretty звучит почти как d: «приди». We've met = we have met. Теперь назовите своё имя.",
+                  "literal": "довольно хорошо, спасибо! я не-думаю мы-встречались ещё"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_greet_and_introduce:maya_name",
+              "key": "maya_name",
+              "intentKey": "say_where_from",
+              "slotId": "maya_name",
+              "speaker": "character",
+              "text": "I'm Maya. I live upstairs.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "I'm Maya. I live upstairs."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Moi, c'est Maya. J'habite au-dessus.",
+                  "note": "« I'm » + prénom : la façon la plus courante de se présenter. « Upstairs » = à l'étage au-dessus. « Live » a un i bref ; avec un i long, on entend « leave » (partir).",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Я Майя. Живу этажом выше.",
+                  "note": "I'm + имя — самый частый способ представиться. Upstairs — «наверху, этажом выше». I в live краткое: с долгим «ии» получится leave («уходить»).",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_greet_and_introduce:maya_hurry",
+              "key": "maya_hurry",
+              "intentKey": "apologise",
+              "slotId": "maya_hurry",
+              "speaker": "character",
+              "text": "Nice to meet you too! Sorry, I'm late for work.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nice to meet you too! Sorry, I'm late for work."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Moi aussi, enchantée ! Désolée, je suis en retard pour le travail.",
+                  "note": "« Nice to meet you too » : la réponse à votre « Nice to meet you ». « Late » (en retard) se dit « léït ». Le « oo » de « too » est long : « touu ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Мне тоже очень приятно! Извините, я опаздываю на работу.",
+                  "note": "Nice to meet you too — ответ на ваше Nice to meet you. Late («опаздывающий») звучит как «лейт»; I'm late for work — «опаздываю на работу».",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_greet_and_introduce:maya_bye",
+              "key": "maya_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "maya_bye",
+              "speaker": "character",
+              "text": "Thanks, you too! See you around!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Thanks, you too! See you around!"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Merci, vous aussi ! À bientôt !",
+                  "note": "« You too! » (vous aussi) renvoie le vœu. « See you around! » : à la prochaine, sans fixer de date. « Around » : accent sur « -round », « eu-RAOUND ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Спасибо, и вам! Ещё увидимся!",
+                  "note": "You too! («и вам тоже») возвращает пожелание. See you around! — «ещё увидимся», без конкретной даты. Ударение в around на второй слог: э-РАУНД.",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -333,9 +502,21 @@
             "ru": "Заказ в кафе"
           },
           "sceneNotes": {
-            "fr": "Un café de quartier, le barista pose une question sur la commande.",
-            "ru": "Районное кафе; бариста уточняет заказ."
+            "fr": "Un café de quartier, le matin. Sam, un barista rapide qui aime poser des questions, prend votre commande : demandez un café, dites comment vous le prenez, puis l'addition.",
+            "ru": "Утро в районном кафе. Сэм, шустрый бариста, который любит уточнять, принимает заказ: попросите кофе, скажите, как вы его пьёте, потом попросите счёт."
           },
+          "sceneOrder": [
+            "good_morning",
+            "sam_hi",
+            "could_i_have_coffee",
+            "milk_or_sugar",
+            "with_milk",
+            "sam_coffee",
+            "the_bill",
+            "sam_check",
+            "thank_you_very_much",
+            "sam_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -542,6 +723,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_cafe_order_drink:sam_hi",
+              "key": "sam_hi",
+              "intentKey": "welcome_someone",
+              "slotId": "sam_hi",
+              "speaker": "character",
+              "text": "Morning! What can I get you?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Morning! What can I get you?"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que je vous sers ?",
+                  "note": "« Morning! » : forme courte de « Good morning! ». « What can I get you? » : la question type au comptoir. À l'oral, « get you » se fond en « guétcha ».",
+                  "literal": "matin ! quoi puis je obtenir vous"
+                },
+                "ru": {
+                  "meaning": "Доброе утро! Что вам предложить?",
+                  "note": "Morning! — сокращение от Good morning! What can I get you? — обычный вопрос у стойки. В быстрой речи get you сливается в «гетча».",
+                  "literal": "утро! что могу я достать вам"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_cafe_order_drink:sam_coffee",
+              "key": "sam_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "sam_coffee",
+              "speaker": "character",
+              "text": "Here you go, one coffee with milk. Anything else?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Here you go, one coffee with milk. Anything else?"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Et voilà, un café au lait. Autre chose ?",
+                  "note": "« Here you go » : ce qu'on dit en tendant quelque chose. « Anything else? » = autre chose ? Le « th » de « anything » se souffle, langue entre les dents.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Вот, пожалуйста, кофе с молоком. Что-нибудь ещё?",
+                  "note": "Here you go — «вот, пожалуйста», когда что-то протягивают. Anything else? — «что-нибудь ещё?». Th в anything — кончик языка между зубами, без голоса.",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_cafe_order_drink:sam_check",
+              "key": "sam_check",
+              "intentKey": "state_price",
+              "slotId": "sam_check",
+              "speaker": "character",
+              "text": "Sure, here's your check. It's three fifty.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sure, here's your check. It's three fifty."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Bien sûr, voici l'addition. Ça fait trois dollars cinquante.",
+                  "note": "« Check » : l'addition en anglais américain (« bill » en Grande-Bretagne). « Three fifty » = 3,50 $ : on lit les dollars, puis les cents. « Three » : « th » soufflé, puis r.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Конечно, вот ваш счёт. С вас три доллара пятьдесят.",
+                  "note": "Check — «счёт» по-американски (в Британии — bill). Three fifty = 3,50 доллара: сначала доллары, потом центы. Th в three — язык между зубами, не «сри» и не «фри».",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_cafe_order_drink:sam_bye",
+              "key": "sam_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "sam_bye",
+              "speaker": "character",
+              "text": "You're welcome! Have a good one!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "You're welcome! Have a good one!"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Je vous en prie ! Bonne journée !",
+                  "note": "« You're welcome » : la réponse à un merci (rien à voir avec « bienvenue » ici). « Have a good one! » : « passez une bonne… », journée ou soirée, très américain.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Пожалуйста! Хорошего дня!",
+                  "note": "You're welcome — ответ на спасибо. Have a good one! — «всего хорошего», очень по-американски. W в welcome — губы трубочкой, не «в».",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -557,9 +858,24 @@
             "ru": "Спросить дорогу"
           },
           "sceneNotes": {
-            "fr": "Vous cherchez la gare ; la passante parle vite.",
-            "ru": "Вы ищете вокзал; прохожая говорит быстро."
+            "fr": "Vous cherchez la gare. Dana, une passante serviable, vous explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement.",
+            "ru": "Вы ищете вокзал. Дана, отзывчивая прохожая, объясняет дорогу слишком быстро: попросите её повторить, а потом говорить медленнее."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is_station",
+            "go_straight",
+            "turn_left",
+            "say_again",
+            "dana_again",
+            "dont_understand",
+            "more_slowly",
+            "dana_slowly",
+            "is_it_far",
+            "its_close",
+            "thanks_a_lot",
+            "dana_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -898,6 +1214,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_ask_directions:dana_again",
+              "key": "dana_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "dana_again",
+              "speaker": "character",
+              "text": "Straight ahead, left at the lights, you can't miss it!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Straight ahead, left at the lights, you can't miss it!"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Tout droit, à gauche aux feux, vous ne pouvez pas la rater !",
+                  "note": "Elle répète tout, aussi vite qu'avant. « You can't miss it! » (impossible de la rater) clôt souvent un itinéraire. « Can't » se dit « kènt » aux États-Unis.",
+                  "literal": "droit devant, gauche aux feux, vous ne-pouvez-pas manquer la"
+                },
+                "ru": {
+                  "meaning": "Прямо, у светофора налево, не промахнётесь!",
+                  "note": "Она повторяет всё так же быстро. You can't miss it! («не промахнётесь!») часто завершает объяснение дороги. Can't в США звучит как «кэнт».",
+                  "literal": "прямо вперёд, налево у огней, вы не-можете пропустить это"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_ask_directions:dana_slowly",
+              "key": "dana_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "dana_slowly",
+              "speaker": "character",
+              "text": "Sorry! First, go straight. Then turn left at the lights.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sorry! First, go straight. Then turn left at the lights."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Pardon ! D'abord, tout droit. Ensuite, à gauche aux feux.",
+                  "note": "« First » (d'abord) et « then » (ensuite) mettent les étapes dans l'ordre. « Then » : « th » sonore, langue entre les dents, comme un « z » zozoté.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Извините! Сначала прямо. Потом налево у светофора.",
+                  "note": "First («сначала») и then («потом») расставляют шаги по порядку. Th в then звонкое: язык между зубами, с голосом.",
+                  "literal": null
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_ask_directions:dana_bye",
+              "key": "dana_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "dana_bye",
+              "speaker": "character",
+              "text": "No problem! Have a nice trip!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "No problem! Have a nice trip!"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Pas de problème ! Bon voyage !",
+                  "note": "« No problem! » répond à un merci, comme « You're welcome ». « Trip » (voyage, trajet) a un i bref et un r américain, sans le rouler.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Не за что! Счастливого пути!",
+                  "note": "No problem! — ответ на спасибо, как и You're welcome. I в trip краткое, а r не раскатывается.",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -913,9 +1319,24 @@
             "ru": "Поездка на такси"
           },
           "sceneNotes": {
-            "fr": "Un taxi en ville ; vous allez au centre puis à l'aéroport.",
-            "ru": "Городское такси; вы едете в центр, затем в аэропорт."
+            "fr": "Un taxi en ville, direction le centre. Ray, un chauffeur bavard et pratique, vous y conduit : renseignez-vous aussi sur le prix pour l'aéroport, puis payez avec un gros billet.",
+            "ru": "Такси в городе, едем в центр. Рэй, разговорчивый и практичный водитель, везёт вас туда: узнайте заодно цену до аэропорта, потом расплатитесь крупной купюрой."
           },
+          "sceneOrder": [
+            "taxi",
+            "where_to",
+            "city_centre",
+            "use_meter",
+            "ray_meter",
+            "how_much_airport",
+            "ray_airport",
+            "ray_here",
+            "stop_here",
+            "ray_total",
+            "have_change",
+            "ray_change",
+            "thanks_bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1188,6 +1609,156 @@
                 }
               },
               "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_take_taxi:ray_meter",
+              "key": "ray_meter",
+              "intentKey": "agree",
+              "slotId": "ray_meter",
+              "speaker": "character",
+              "text": "Sure, it's already running. Downtown it is!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sure, it's already running. Downtown it is!"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Bien sûr, il tourne déjà. Va pour le centre-ville !",
+                  "note": "Aux États-Unis, le compteur tourne toujours. « Downtown » : le centre-ville, à l'américaine. « Downtown it is! » : « va pour le centre ! », la tournure pour confirmer un choix.",
+                  "literal": "sûr, il est déjà tournant. centre-ville ce est !"
+                },
+                "ru": {
+                  "meaning": "Конечно, он уже работает. Значит, в центр!",
+                  "note": "В США счётчик в такси работает всегда. Downtown — «центр города» по-американски. Downtown it is! — «значит, в центр!»: так подтверждают выбор.",
+                  "literal": "конечно, он уже работающий. центр это есть!"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_take_taxi:ray_airport",
+              "key": "ray_airport",
+              "intentKey": "state_price",
+              "slotId": "ray_airport",
+              "speaker": "character",
+              "text": "The airport? About forty-five bucks from downtown.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "The airport? About forty-five bucks from downtown."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "L'aéroport ? Environ quarante-cinq dollars depuis le centre.",
+                  "note": "« Bucks » : les dollars, en langage familier. « About » = environ. Le t de « forty » se dit presque comme un d : « for-di ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "До аэропорта? Около сорока пяти долларов из центра.",
+                  "note": "Bucks — разговорное «баксы», доллары. About — «около». T в forty звучит почти как d: «форди».",
+                  "literal": null
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_take_taxi:ray_here",
+              "key": "ray_here",
+              "intentKey": "ask_clarification",
+              "slotId": "ray_here",
+              "speaker": "character",
+              "text": "Here we are, downtown. Where should I stop?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Here we are, downtown. Where should I stop?"
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Nous y voilà, le centre-ville. Je m'arrête où ?",
+                  "note": "« Here we are » : nous y voilà. « Should I…? » (est-ce que je dois… ?) sert à proposer de faire quelque chose. Le l de « should » est muet : « choud ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Вот и центр. Где мне остановиться?",
+                  "note": "Here we are — «вот мы и приехали». Should I…? — «мне…?», когда предлагают что-то сделать. L в should не произносится: «шуд».",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_take_taxi:ray_total",
+              "key": "ray_total",
+              "intentKey": "state_price",
+              "slotId": "ray_total",
+              "speaker": "character",
+              "text": "OK, the meter says fifteen dollars.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "OK, the meter says fifteen dollars."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Bon, le compteur indique quinze dollars.",
+                  "note": "« The meter says » : le compteur indique (mot à mot « dit »). « Fifteen » (15) porte l'accent à la fin, fif-TIIN ; « fifty » (50) au début, FIF-ti.",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "Так, по счётчику пятнадцать долларов.",
+                  "note": "The meter says — «счётчик показывает» (дословно «говорит»). В fifteen (15) ударение в конце: фиф-ТИИН; в fifty (50) — в начале: ФИФ-ти.",
+                  "literal": null
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "en_ch1_arrival_city:en_take_taxi:ray_change",
+              "key": "ray_change",
+              "intentKey": "give_change",
+              "slotId": "ray_change",
+              "speaker": "character",
+              "text": "For a fifty? Sure, here you go.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "For a fifty? Sure, here you go."
+                }
+              ],
+              "meanings": {
+                "fr": {
+                  "meaning": "Pour un billet de cinquante ? Bien sûr, tenez.",
+                  "note": "Il voit votre billet de 50 dollars : « a fifty ». Pensez au pourboire, 15 à 20 % de la course. « Sure » se dit « chour ».",
+                  "literal": null
+                },
+                "ru": {
+                  "meaning": "С пятидесяти? Конечно, держите.",
+                  "note": "Он видит вашу купюру в 50 долларов: a fifty — «пятидесятка». Не забудьте чаевые: 15–20 % от суммы. Sure звучит примерно как «шур», с американским r.",
+                  "literal": null
+                }
+              },
+              "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
             }

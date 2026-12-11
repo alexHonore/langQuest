@@ -190,10 +190,6 @@
       "file": "assets/audio/lines/arabic-egyptian-aoede-331f4ffbe46c2076.mp3",
       "voice": "arabic-egyptian-aoede"
     },
-    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/arabic-egyptian-puck-a3703b4a79b7d3a4.mp3",
-      "voice": "arabic-egyptian-puck"
-    },
     "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/arabic-egyptian-puck-058d3c095262a2a0.mp3",
       "voice": "arabic-egyptian-puck"

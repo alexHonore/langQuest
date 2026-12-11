@@ -190,10 +190,6 @@
       "file": "assets/audio/lines/ukrainian-puck-3707dfa1e06f6ef4.mp3",
       "voice": "ukrainian-puck"
     },
-    "ukrainian_ch1:ukrainian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/ukrainian-puck-1bb979340e4ae033.mp3",
-      "voice": "ukrainian-puck"
-    },
     "ukrainian_ch1:ukrainian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/ukrainian-puck-46181e691089a24d.mp3",
       "voice": "ukrainian-puck"
@@ -289,10 +285,6 @@
     "ukrainian_ch1:ukrainian_meet_neighbour:thanks": {
       "file": "assets/audio/lines/ukrainian-puck-122ce2cf884baae6.mp3",
       "voice": "ukrainian-puck"
-    },
-    "ukrainian_ch1:ukrainian_meet_neighbour:welcome": {
-      "file": "assets/audio/lines/ukrainian-aoede-a9b1420c0f05a215.mp3",
-      "voice": "ukrainian-aoede"
     },
     "ukrainian_ch1:ukrainian_meet_neighbour:where_from_q": {
       "file": "assets/audio/lines/ukrainian-puck-3d7656b27dc83990.mp3",

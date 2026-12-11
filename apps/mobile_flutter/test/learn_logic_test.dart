@@ -170,17 +170,22 @@ void main() {
       expect(plans.length, (7 + 6 + 4) * 2 + 4 + 7 + 25 * 7 * 2 + 3 * (6 + 6 + 28 * 6 * 2));
     });
 
-    test('the Cairo starter lets French learners reply to two voiced character turns', () {
+    test('the Cairo starter lets French learners reply to Mona’s voiced turns', () {
       final plan = plans.firstWhere((p) => p.mission.key == 'arabic_egyptian_greet_and_introduce' && p.source == 'fr');
       expect(plan.characterName, 'Mona');
-      expect(plan.exchanges, hasLength(2));
-      for (final exchange in plan.exchanges) {
+      // One exchange per line of the learner's: five answer Mona, three start a turn (the meaning is the prompt).
+      expect(plan.exchanges, hasLength(8));
+      expect(plan.exchanges.first.cue, isNull, reason: 'the learner greets first');
+      final answers = plan.exchanges.where((x) => x.cue != null).toList();
+      expect(answers, hasLength(5));
+      for (final exchange in answers) {
         final cue = exchange.cue!;
         expect(cue.byLearner, isFalse);
         expect(plan.meaningOf(cue), isNotEmpty);
         expect(testBundle.voices.clipOf(cue.id), isNotNull);
       }
-      expect(plan.meaningOf(plan.exchanges.first.answer), 'Grâce à Dieu, ça va bien.');
+      // "Bonjour ! Qu'est-ce qui se passe, tu as l'air fatigué ?"
+      expect(plan.meaningOf(answers.first.answer), 'Grâce à Dieu, ça va bien.');
     });
 
     test('every plan has a scene with a line to shadow, cards, pairs and exchanges', () {

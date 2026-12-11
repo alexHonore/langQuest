@@ -85,7 +85,38 @@ export function chapterOneDialogueOf(track: CourseTrackId): ChapterOneDialogueIn
  * (`synthesize-bundle-audio`, a paid run the owner approves), so a course's conversations go live in the same change
  * as their recordings; until then the course keeps the chapter 1 it had.
  */
-export const LIVE_CONVERSATION_TRACKS: ReadonlySet<CourseTrackId> = new Set<CourseTrackId>([]);
+export const LIVE_CONVERSATION_TRACKS: ReadonlySet<CourseTrackId> = new Set<CourseTrackId>([
+  'arabic-eastern',
+  'arabic-egyptian',
+  'arabic-moroccan',
+  'arabic-msa',
+  'chinese-cantonese',
+  'chinese-mandarin',
+  'chinese-simplified',
+  'danish',
+  'english',
+  'french',
+  'german',
+  'greek',
+  'haitian-creole',
+  'hebrew',
+  'hindi',
+  'italian',
+  'japanese',
+  'kinyarwanda',
+  'korean',
+  'lingala',
+  'portuguese-brazilian',
+  'portuguese-european',
+  'romanian',
+  'russian',
+  'spanish-latin-american',
+  'spanish-spain',
+  'swahili',
+  'swedish',
+  'ukrainian',
+  'vietnamese',
+]);
 
 /** The overlay the apps get for [track]'s chapter 1: its overlay once the course is in [LIVE_CONVERSATION_TRACKS]. */
 export const liveChapterOneDialogueOf = (track: CourseTrackId): ChapterOneDialogueInput | undefined => (LIVE_CONVERSATION_TRACKS.has(track) ? chapterOneDialogueOf(track) : undefined);
