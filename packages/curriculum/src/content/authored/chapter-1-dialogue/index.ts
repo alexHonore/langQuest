@@ -17,6 +17,8 @@ import english from './english.json';
 import french from './french.json';
 import german from './german.json';
 import greek from './greek.json';
+import haitianCreole from './haitian-creole.json';
+import hebrew from './hebrew.json';
 import hindi from './hindi.json';
 import italian from './italian.json';
 import japanese from './japanese.json';
@@ -31,6 +33,7 @@ import spanishLatinAmerican from './spanish-latin-american.json';
 import spanishSpain from './spanish-spain.json';
 import swahili from './swahili.json';
 import swedish from './swedish.json';
+import ukrainian from './ukrainian.json';
 import vietnamese from './vietnamese.json';
 
 /** Every overlay, as written (Chinese Simplified shares Mandarin's chapter 1, and its overlay). */
@@ -61,6 +64,9 @@ export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [
   swahili,
   french,
   english,
+  hebrew,
+  ukrainian,
+  haitianCreole,
 ] as ChapterOneDialogueInput[];
 
 const SHARED: Partial<Record<CourseTrackId, CourseTrackId>> = { 'chinese-simplified': 'chinese-mandarin' };

@@ -1,0 +1,473 @@
+{
+  "track": "ukrainian",
+  "notes": [
+    "Four characters are called Оксана (the acquaintance, the waitress, the market vendor and the neighbour; chapter 2 knows the neighbour as pani Mariia's daughter). Consider renaming the first three.",
+    "Gender: the neighbour's welcome said «Радий вас бачити», a man's form; Oksana now says «Рада». New lines address the learner only with ви in the present or future (шукаєте, говорите, візьмете), never with a past tense or an adjective about the learner; Maksym uses no form that marks the learner's gender.",
+    "Wordings to check first: «Та вони ж солодкі, як мед!», «Ну гаразд, для вас п’ятдесят», «Прошу, ваша кава» (Lviv usage), «Ось і старе місто». The learner's «Можна здачу» uses здача; many prefer решта, which Oleh uses. Prices: 60 hryvnias for a coffee; a taxi quoted at 200 that costs 140 on the meter.",
+    "Fixed: Перепрошую is stressed on its third syllable; Дякую has дя, not ді; До побачення has one ч; the т of підвезти and the ки of скільки are not soft; Uvimkniť → Uvimknit; «Enchantée» → «Enchanté(e)». New lines follow the 2010 transliteration, as chapters 1 and 2 do."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street in Lviv. Oksana, who lives in the next building, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue à Lviv. Oksana, qui habite l'immeuble d'à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": ["oksana_morning", "greeting", "how_are_you", "oksana_fine", "fine", "oksana_not_met", "my_name", "your_name", "oksana_name", "nice_to_meet", "oksana_hurry", "goodbye", "oksana_bye"],
+      "lines": [
+        {
+          "key": "oksana_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "Ой, доброго ранку!",
+          "forms": { "translit-latn": "Oi, dobroho ranku!" },
+          "difficulty": 0.2,
+          "en": { "m": "Oh, good morning!", "n": "Доброго ранку is said until about ten or eleven. Ой! is a small 'oh!' of surprise.", "l": "oh, of-good morning" },
+          "fr": { "m": "Oh, bonjour !", "n": "« Доброго ранку » (bonjour, le matin) se dit jusque vers dix ou onze heures. « Ой ! » marque une petite surprise. Le г se prononce comme un « h » soufflé.", "l": "oh, du-bon matin" }
+        },
+        {
+          "key": "oksana_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "polite",
+          "text": "Чудово, дякую! А ви як?",
+          "forms": { "translit-latn": "Chudovo, diakuiu! A vy yak?" },
+          "difficulty": 0.3,
+          "en": { "m": "Great, thanks! And how are you?", "n": "Чудово: 'wonderful'. А ви як? ('and you, how?') sends the question back.", "l": "wonderfully, thanks! and you how" },
+          "fr": { "m": "Très bien, merci ! Et vous ?", "n": "« Чудово » : merveilleusement. « А ви як ? » (et vous, comment ?) vous renvoie la question. Le ч se dit « tch ».", "l": "merveilleusement, merci ! et vous comment" }
+        },
+        {
+          "key": "oksana_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "polite",
+          "text": "Здається, ми ще не знайомі.",
+          "forms": { "translit-latn": "Zdaietsia, my shche ne znaiomi." },
+          "difficulty": 0.4,
+          "en": { "m": "I don't think we've met yet.", "n": "Знайомі: 'acquainted', in the plural for the two of you. Your cue to say your name.", "l": "it-seems, we still not acquainted" },
+          "fr": { "m": "Je crois qu'on ne se connaît pas encore.", "n": "« Знайомі » : qui se connaissent, au pluriel (vous deux). C'est le moment de dire votre prénom.", "l": "il-semble, nous encore pas connus" }
+        },
+        {
+          "key": "oksana_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "polite",
+          "text": "Оксана. Я живу в сусідньому будинку.",
+          "forms": { "translit-latn": "Oksana. Ya zhyvu v susidnomu budynku." },
+          "difficulty": 0.4,
+          "en": { "m": "Oksana. I live in the next building.", "n": "Сусідній: 'next-door'; сусід is a neighbour. Будинок (building) becomes в будинку (in the building).", "l": "Oksana. I live in neighbouring building" },
+          "fr": { "m": "Oksana. J'habite l'immeuble d'à côté.", "n": "« Сусідній » : d'à côté ; « сусід », c'est le voisin. « Будинок » (immeuble) devient « в будинку » (dans l'immeuble).", "l": "Oksana. je vis dans voisin immeuble" }
+        },
+        {
+          "key": "oksana_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "Взаємно! Ой, вибачте, я поспішаю на роботу.",
+          "forms": { "translit-latn": "Vzaiemno! Oi, vybachte, ya pospishaiu na robotu." },
+          "difficulty": 0.45,
+          "en": { "m": "Likewise! Oh, sorry, I'm rushing to work.", "n": "Взаємно ('mutually') is the short reply to Дуже приємно. Поспішаю: I'm hurrying.", "l": "mutually! oh, excuse-me, I hurry to work" },
+          "fr": { "m": "Moi de même ! Oh, pardon, je file au travail.", "n": "« Взаємно » (réciproquement) : la réponse courte à « Дуже приємно ». « Поспішаю » : je me dépêche.", "l": "réciproquement ! oh, excusez, je me-dépêche au travail" }
+        },
+        {
+          "key": "oksana_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "До зустрічі! Гарного вам дня!",
+          "forms": { "translit-latn": "Do zustrichi! Harnoho vam dnia!" },
+          "difficulty": 0.35,
+          "en": { "m": "See you! Have a nice day!", "n": "До зустрічі: 'until we meet'. Гарного вам дня ('of a nice day to you') is a warm way to part.", "l": "until meeting! of-nice to-you day" },
+          "fr": { "m": "À bientôt ! Bonne journée !", "n": "« До зустрічі » : jusqu'à la prochaine rencontre. « Гарного вам дня » (une belle journée à vous) : une façon chaleureuse de se quitter.", "l": "jusqu'à rencontre ! de-belle à-vous journée" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Мене звати …",
+          "forms": { "translit-latn": "Mene zvaty …" },
+          "en": { "m": "My name is …", "n": "Say your own first name after звати. Word for word: 'me to call …'. The same for men and women.", "l": "me to-call …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « звати ». Mot à mot : « moi appeler … ». Identique pour un homme et pour une femme.", "l": "moi appeler …" }
+        },
+        "fine": {
+          "pron": "The дя in Дякую is soft: say 'dya'."
+        },
+        "nice_to_meet": {
+          "fr": { "m": "Enchanté(e) !", "n": "Identique pour un homme et pour une femme. Le « є » de приємно se prononce « yé ».", "l": "très agréable" }
+        },
+        "goodbye": {
+          "pron": "Ч is a clear 'ch'; the double н is held a little longer: do po-BA-chen-nia.",
+          "fr": { "m": "Au revoir !", "n": "Poli et adapté à toute situation. Le ч se prononce « tch » ; le double н est tenu un peu plus longtemps : do po-BA-tchèn-nia.", "l": "jusqu'à la revoyure" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Afternoon on a busy café terrace in Lviv. Oksana, a quick and cheerful waitress, takes your order: order a coffee, say how you take it, then ask for the bill.",
+        "fr": "L'après-midi, sur une terrasse animée de Lviv. Oksana, une serveuse rapide et souriante, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez l'addition."
+      },
+      "order": ["greeting", "oksana_hello", "order", "options", "choice", "oksana_coffee", "bill", "oksana_total", "thanks", "oksana_bye"],
+      "lines": [
+        {
+          "key": "oksana_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "Добрий день! Що будете пити?",
+          "forms": { "translit-latn": "Dobryi den! Shcho budete pyty?" },
+          "difficulty": 0.3,
+          "en": { "m": "Good afternoon! What would you like to drink?", "n": "Будете пити: 'will you drink', the waiter's usual question, in the polite ви form.", "l": "good day! what you-will drink" },
+          "fr": { "m": "Bonjour ! Qu'est-ce que vous prendrez à boire ?", "n": "« Будете пити » (vous boirez) : la question habituelle du serveur, au vouvoiement. « Що » se prononce « chtcho ».", "l": "bon jour ! quoi serez boire" }
+        },
+        {
+          "key": "oksana_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "polite",
+          "text": "Прошу, ваша кава. Ще щось бажаєте?",
+          "forms": { "translit-latn": "Proshu, vasha kava. Shche shchos bazhaiete?" },
+          "difficulty": 0.4,
+          "en": { "m": "Here's your coffee. Anything else?", "n": "Прошу ('I ask') is a common 'here you are', especially in Lviv. Бажаєте: 'you wish', a polite waiter's word.", "l": "I-ask, your coffee. more something you-wish" },
+          "fr": { "m": "Voici votre café. Vous désirez autre chose ?", "n": "« Прошу » (je prie) : un « voici » courant, surtout à Lviv. « Бажаєте » (vous désirez) : un mot de serveur poli. Le щ se dit « chtch ».", "l": "je-prie, votre café. encore quelque-chose désirez" }
+        },
+        {
+          "key": "oksana_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Звичайно. З вас шістдесят гривень.",
+          "forms": { "translit-latn": "Zvychaino. Z vas shistdesiat hryven." },
+          "difficulty": 0.4,
+          "en": { "m": "Of course. That's sixty hryvnias.", "n": "З вас ('from you') and the amount: how you hear what you owe.", "l": "of-course. from you sixty hryvnias" },
+          "fr": { "m": "Bien sûr. Ça fera soixante hryvnias.", "n": "« З вас » (de vous) suivi du montant : c'est ainsi qu'on annonce ce que vous devez.", "l": "bien-sûr. de vous soixante hryvnias" }
+        },
+        {
+          "key": "oksana_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "Будь ласка! Приходьте ще!",
+          "forms": { "translit-latn": "Bud laska! Prykhodte shche!" },
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Come again!", "n": "Будь ласка means both 'please' and 'you're welcome'. Ще: 'again, more'.", "l": "be kind! come more" },
+          "fr": { "m": "Je vous en prie ! Revenez nous voir !", "n": "« Будь ласка » veut dire à la fois « s'il vous plaît » et « je vous en prie ». « Ще » : encore.", "l": "sois bon ! venez encore" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall at a Lviv market. Oksana, a chatty seller who likes to tease, praises her peaches: ask the price, haggle a little, buy, and say no to her plums.",
+        "fr": "Un étal de fruits sur un marché de Lviv. Oksana, une vendeuse bavarde et taquine, vante ses pêches : demandez le prix, marchandez un peu, achetez, et refusez ses prunes."
+      },
+      "order": ["greeting", "oksana_hello", "how_much", "price", "expensive", "oksana_honey", "lower", "oksana_deal", "deal", "oksana_plums", "no_thanks", "oksana_bye"],
+      "lines": [
+        {
+          "key": "oksana_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "Доброго дня! Персики свіжі, щойно з саду!",
+          "forms": { "translit-latn": "Dobroho dnia! Persyky svizhi, shchoino z sadu!" },
+          "difficulty": 0.4,
+          "en": { "m": "Good afternoon! Fresh peaches, just picked!", "n": "Щойно: 'just now'. З саду: 'from the orchard' (сад is both a garden and an orchard).", "l": "of-good day! peaches fresh, just from orchard" },
+          "fr": { "m": "Bonjour ! Des pêches toutes fraîches, tout juste cueillies !", "n": "« Щойно » : à l'instant. « З саду » : du verger (« сад » désigne le jardin comme le verger).", "l": "du-bon jour ! pêches fraîches, à-l'instant du verger" }
+        },
+        {
+          "key": "oksana_honey",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Дорого? Та вони ж солодкі, як мед!",
+          "forms": { "translit-latn": "Doroho? Ta vony zh solodki, yak med!" },
+          "difficulty": 0.4,
+          "en": { "m": "Expensive? But they're as sweet as honey!", "n": "Та… ж adds emphasis: 'but, after all'. Як мед: 'like honey'.", "l": "expensive? but they after-all sweet, like honey" },
+          "fr": { "m": "Cher ? Mais elles sont sucrées comme le miel !", "n": "« Та… ж » insiste : « mais enfin ». « Як мед » : comme le miel.", "l": "cher ? mais elles donc sucrées, comme miel" }
+        },
+        {
+          "key": "oksana_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Ну гаразд, для вас п’ятдесят.",
+          "forms": { "translit-latn": "Nu harazd, dlia vas piatdesiat." },
+          "difficulty": 0.4,
+          "en": { "m": "Oh, all right: fifty, for you.", "n": "Ну гаразд: 'oh, all right', giving in with a smile. Гривень is left out: everyone knows.", "l": "well all-right, for you fifty" },
+          "fr": { "m": "Bon, d'accord : pour vous, cinquante.", "n": "« Ну гаразд » : « bon, d'accord », on cède avec le sourire. « Гривень » est sous-entendu.", "l": "bon d'accord, pour vous cinquante" }
+        },
+        {
+          "key": "oksana_plums",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "polite",
+          "text": "А може, ще й сливи візьмете?",
+          "forms": { "translit-latn": "A mozhe, shche y slyvy vizmete?" },
+          "difficulty": 0.45,
+          "en": { "m": "And maybe you'd like some plums too?", "n": "Може ('maybe') softens an offer. Сливи: plums. Візьмете: 'you will take'.", "l": "and maybe, also and plums you-will-take" },
+          "fr": { "m": "Et vous prendrez peut-être aussi des prunes ?", "n": "« Може » (peut-être) adoucit une proposition. « Сливи » : des prunes. « Візьмете » : vous prendrez.", "l": "et peut-être, encore et prunes prendrez" }
+        },
+        {
+          "key": "oksana_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Шкода! Приходьте завтра, будуть абрикоси!",
+          "forms": { "translit-latn": "Shkoda! Prykhodte zavtra, budut abrykosy!" },
+          "difficulty": 0.4,
+          "en": { "m": "Pity! Come back tomorrow, I'll have apricots!", "n": "Шкода: 'what a pity'. Будуть: 'there will be'.", "l": "pity! come tomorrow, will-be apricots" },
+          "fr": { "m": "Dommage ! Revenez demain, j'aurai des abricots !", "n": "« Шкода » : dommage. « Будуть » : il y aura.", "l": "dommage ! venez demain, seront abricots" }
+        }
+      ]
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the train station. Andrii, a helpful but brisk passer-by, explains the way far too fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Andriï, un passant serviable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "andrii_again", "slower", "andrii_slowly", "far", "near", "thanks", "andrii_bye"],
+      "lines": [
+        {
+          "key": "andrii_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Прямо до світлофора, потім ліворуч, і все!",
+          "forms": { "translit-latn": "Priamo do svitlofora, potim livoruch, i vse!" },
+          "difficulty": 0.5,
+          "en": { "m": "Straight to the lights, then left, and that's it!", "n": "He says it all again, just as fast. І все: 'and that's all'.", "l": "straight to traffic-light, then to-the-left, and all" },
+          "fr": { "m": "Tout droit jusqu'au feu, puis à gauche, et c'est tout !", "n": "Il répète tout, aussi vite qu'avant. « І все » : et c'est tout.", "l": "droit jusqu'à feu, ensuite à-gauche, et tout" }
+        },
+        {
+          "key": "andrii_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "Вибачте! Спочатку прямо, до світлофора. Потім ліворуч.",
+          "forms": { "translit-latn": "Vybachte! Spochatku priamo, do svitlofora. Potim livoruch." },
+          "difficulty": 0.45,
+          "en": { "m": "Sorry! First straight on, to the lights. Then left.", "n": "This time he takes it slowly. Спочатку: 'first'. Потім: 'then'.", "l": "excuse-me! first straight, to traffic-light. then to-the-left" },
+          "fr": { "m": "Pardon ! D'abord tout droit, jusqu'au feu. Ensuite, à gauche.", "n": "Cette fois, il parle lentement. « Спочатку » : d'abord ; « потім » : ensuite.", "l": "excusez ! d'abord droit, jusqu'à feu. ensuite à-gauche" }
+        },
+        {
+          "key": "andrii_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Немає за що! Щасти вам!",
+          "forms": { "translit-latn": "Nemaie za shcho! Shchasty vam!" },
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Good luck!", "n": "Немає за що ('there's nothing for which') is the everyday reply to thanks. Щасти вам: 'may luck be with you'.", "l": "there-isn't for what! may-it-go-well to-you" },
+          "fr": { "m": "De rien ! Bonne chance !", "n": "« Немає за що » (il n'y a pas de quoi) : la réponse courante à un merci. « Щасти вам » : que la chance soit avec vous. Le щ se dit « chtch ».", "l": "il-n'y-a-pas pour quoi ! chance à-vous" }
+        }
+      ],
+      "rewrite": {
+        "excuse_me": {
+          "pron": "Stress falls on the third syllable: pe-re-PRO-shu-yu."
+        }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Oksana, a warm, chatty neighbour born in Lviv, is carrying heavy shopping bags and wonders who you are.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Oksana, une voisine chaleureuse et bavarde, née à Lviv, porte de lourds sacs de courses et se demande qui vous êtes."
+      },
+      "order": ["oksana_who", "new_neighbour", "welcome", "where_from_q", "oksana_lviv", "from", "oksana_far", "little", "speak_lang", "oksana_bags", "offer_help", "oksana_tea", "thanks"],
+      "lines": [
+        {
+          "key": "oksana_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "polite",
+          "text": "Добрий день! Ви когось шукаєте?",
+          "forms": { "translit-latn": "Dobryi den! Vy kohos shukaiete?" },
+          "difficulty": 0.35,
+          "en": { "m": "Good afternoon! Are you looking for someone?", "n": "What residents ask a face they don't know. Шукаєте: the polite ви form, 'you are looking for'.", "l": "good day! you someone seek" },
+          "fr": { "m": "Bonjour ! Vous cherchez quelqu'un ?", "n": "Ce que demandent les habitants à un visage inconnu. « Шукаєте » : forme de politesse (ви), « vous cherchez ».", "l": "bon jour ! vous quelqu'un cherchez" }
+        },
+        {
+          "key": "oksana_lviv",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Я? Зі Львова, тут народилася. А ви звідки?",
+          "forms": { "translit-latn": "Ya? Zi Lvova, tut narodylasia. A vy zvidky?" },
+          "difficulty": 0.45,
+          "en": { "m": "Me? From Lviv, I was born here. And where are you from?", "n": "Народилася (I was born) is a woman's form; a man says народився. Львів becomes зі Львова.", "l": "I? from Lviv, here I-was-born. and you from-where" },
+          "fr": { "m": "Moi ? De Lviv, je suis née ici. Et vous, vous venez d'où ?", "n": "« Народилася » (je suis née) est la forme féminine ; un homme dit « народився ». « Львів » devient « зі Львова » : le і redevient о.", "l": "moi ? de Lviv, ici je-suis-née. et vous d'où" }
+        },
+        {
+          "key": "oksana_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "polite",
+          "text": "Ого, здалеку! А українською говорите?",
+          "forms": { "translit-latn": "Oho, zdaleku! A ukrainskoiu hovoryte?" },
+          "difficulty": 0.45,
+          "en": { "m": "Wow, from far away! And do you speak Ukrainian?", "n": "Ого! is a friendly 'wow!'. Здалеку: 'from afar'.", "l": "wow, from-afar! and in-Ukrainian you-speak" },
+          "fr": { "m": "Oh là là, de loin ! Et vous parlez ukrainien ?", "n": "« Ого ! » : un « oh là là ! » amical. « Здалеку » : de loin. Le г se dit comme un « h » soufflé : o-HO.", "l": "oh, de-loin ! et en-ukrainien parlez" }
+        },
+        {
+          "key": "oksana_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Ні, тільки українською. Ох, які важкі сумки!",
+          "forms": { "translit-latn": "Ni, tilky ukrainskoiu. Okh, yaki vazhki sumky!" },
+          "difficulty": 0.45,
+          "en": { "m": "No, only Ukrainian. Oh, these bags are so heavy!", "n": "Ох! is a sigh. Your cue to offer a hand.", "l": "no, only in-Ukrainian. oh, what heavy bags" },
+          "fr": { "m": "Non, seulement l'ukrainien. Ouf, ces sacs sont lourds !", "n": "« Ох ! » : un soupir. C'est le moment de proposer votre aide.", "l": "non, seulement en-ukrainien. oh, quels lourds sacs" }
+        },
+        {
+          "key": "oksana_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "polite",
+          "text": "Дякую! Заходьте ввечері на чай!",
+          "forms": { "translit-latn": "Diakuiu! Zakhodte vvecheri na chai!" },
+          "difficulty": 0.4,
+          "en": { "m": "Thank you! Drop in for tea this evening!", "n": "Заходьте: 'drop in', the usual way to invite a neighbour. На чай: 'for tea'.", "l": "thanks! drop-in in-the-evening for tea" },
+          "fr": { "m": "Merci ! Passez prendre le thé ce soir !", "n": "« Заходьте » (passez) : la façon habituelle d'inviter un voisin. « На чай » : pour le thé.", "l": "merci ! passez le-soir pour thé" }
+        }
+      ],
+      "rewrite": {
+        "welcome": {
+          "text": "Ласкаво просимо! Рада вас бачити.",
+          "forms": { "translit-latn": "Laskavo prosymo! Rada vas bachyty." },
+          "en": { "m": "Welcome! Nice to see you.", "n": "Oksana is a woman, so she says рада; a man says радий.", "l": "Kindly we-ask! Glad(f) you to-see" },
+          "fr": { "m": "Bienvenue ! Ravie de vous voir.", "n": "Oksana est une femme : elle dit « рада » ; un homme dirait « радий ».", "l": "Gentiment nous-invitons ! Contente vous voir" }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Lviv, on the way to the old town. Oleh, a talkative and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe à Lviv, en route vers la vieille ville. Oleh, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "oleh_price", "meter", "oleh_meter", "oleh_here", "stop", "oleh_total", "change", "oleh_change", "bye"],
+      "lines": [
+        {
+          "key": "oleh_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Двісті гривень, без лічильника.",
+          "forms": { "translit-latn": "Dvisti hryven, bez lichylnyka." },
+          "difficulty": 0.45,
+          "en": { "m": "Two hundred hryvnias, no meter.", "n": "Без ('without') takes the genitive: лічильник → без лічильника.", "l": "two-hundred hryvnias, without meter" },
+          "fr": { "m": "Deux cents hryvnias, sans compteur.", "n": "« Без » (sans) demande le génitif : лічильник → без лічильника.", "l": "deux-cents hryvnias, sans compteur" }
+        },
+        {
+          "key": "oleh_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Добре, добре, вмикаю.",
+          "forms": { "translit-latn": "Dobre, dobre, vmykaiu." },
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK, I'm turning it on.", "n": "Добре twice: giving in, a little reluctantly. Вмикати: to switch on.", "l": "good, good, I-switch-on" },
+          "fr": { "m": "Bon, bon, je l'allume.", "n": "« Добре » répété : on cède, un peu à contrecœur. « Вмикати » : allumer.", "l": "bien, bien, j'allume" }
+        },
+        {
+          "key": "oleh_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "polite",
+          "text": "Ось і старе місто. Де вас висадити?",
+          "forms": { "translit-latn": "Os i stare misto. De vas vysadyty?" },
+          "difficulty": 0.45,
+          "en": { "m": "Here's the old town. Where shall I drop you?", "n": "Ось і: 'here we are at'. Висадити: to let someone out of a car.", "l": "here and old town. where you to-drop-off" },
+          "fr": { "m": "Voilà la vieille ville. Je vous dépose où ?", "n": "« Ось і » : nous voici à. « Висадити » : faire descendre quelqu'un d'une voiture.", "l": "voici et vieille ville. où vous déposer" }
+        },
+        {
+          "key": "oleh_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "З вас сто сорок гривень.",
+          "forms": { "translit-latn": "Z vas sto sorok hryven." },
+          "difficulty": 0.4,
+          "en": { "m": "That's a hundred and forty hryvnias.", "n": "Less than his 200: the meter paid off.", "l": "from you hundred forty hryvnias" },
+          "fr": { "m": "Ça fera cent quarante hryvnias.", "n": "Moins que ses 200 : le compteur valait la peine.", "l": "de vous cent quarante hryvnias" }
+        },
+        {
+          "key": "oleh_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Так, звісно. Ось ваша решта.",
+          "forms": { "translit-latn": "Tak, zvisno. Os vasha reshta." },
+          "difficulty": 0.35,
+          "en": { "m": "Yes, of course. Here's your change.", "n": "Решта ('the rest') is the change you get back; you will also hear здача.", "l": "yes, of-course. here your rest" },
+          "fr": { "m": "Oui, bien sûr. Voici votre monnaie.", "n": "« Решта » (le reste) : la monnaie qu'on vous rend ; on entend aussi « здача ».", "l": "oui, bien-sûr. voici votre reste" }
+        }
+      ],
+      "rewrite": {
+        "hail": {
+          "pron": "The и of підвезти is a short, relaxed i, as in 'bit', and carries the stress: pid-vez-TY.",
+          "fr": { "m": "Vous êtes libre ? Pouvez-vous m'emmener ?", "n": "À dire à la vitre de la voiture avant de monter. Le и de « підвезти » est un « i » bref et relâché, et porte l'accent : pid-vez-TY.", "l": "Libre ? Pouvez-vous me conduire en voiture ?" }
+        },
+        "meter": {
+          "forms": { "translit-latn": "Uvimknit lichylnyk, bud laska." }
+        },
+        "fare": {
+          "pron": "In скільки the ль is soft, but the final ки is a plain ky: SKIL-ky.",
+          "fr": { "m": "Combien coûtera la course ?", "n": "À demander avant de partir. Dans « скільки », le « ль » est mouillé, mais la finale « ки » reste dure : SKIL-ky.", "l": "Combien sera coûter course ?" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Maksym wants a treat; only chocolate and vanilla are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Maksym veut une glace ; il ne reste que chocolat et vanille, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "maksym_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "maksym_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Ну будь ласка! Зовсім маленьку!",
+          "forms": { "translit-latn": "Nu bud laska! Zovsim malenku!" },
+          "difficulty": 0.35,
+          "en": { "m": "Oh, please! Just a tiny one!", "n": "Маленьку agrees with кульку (scoop), a feminine noun. Зовсім: 'really, quite'.", "l": "well please! quite little" },
+          "fr": { "m": "Oh, s'il te plaît ! Une toute petite !", "n": "« Маленьку » s'accorde avec « кульку » (boule), féminin comme en français. « Зовсім » : tout à fait.", "l": "allez s'il-te-plaît ! tout-à-fait petite" }
+        }
+      ]
+    }
+  ]
+}
