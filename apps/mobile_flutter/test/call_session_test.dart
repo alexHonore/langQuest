@@ -194,6 +194,11 @@ void main() {
     await down.start();
     expect((down.phase, down.failure), (CallPhase.failed, CallFailure.network));
 
+    // LangQuest's AI rests on the account until the 1st: not network trouble, and it says until when.
+    final resting = sessionWith(FakeConversationServer(restsUntil: '2027-01-01T00:00:00.000Z'));
+    await resting.start();
+    expect((resting.phase, resting.failure, resting.restsUntil), (CallPhase.failed, CallFailure.resting, DateTime.utc(2027)));
+
     final expired = sessionWith(FakeConversationServer(turns: [const ScriptedTurn(status: 412)]));
     await expired.start();
     await expired.sendText('Hola');

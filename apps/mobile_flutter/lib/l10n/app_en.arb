@@ -404,6 +404,8 @@
   },
   "reportAllClear": "Everything sounded clear: nothing to rework.",
   "reportCardTitle": "Your pronunciation",
+  "aiResting": "LangQuest’s AI is resting on your account until {date}. Everything else works as usual.",
+  "@aiResting": {"description": "Shown instead of a pronunciation report or a call once the account’s AI use this month reached the monthly cap. Never show an amount or a count.", "placeholders": {"date": {"type": "DateTime", "format": "MMMMd"}}},
   "reportFailed": "The report couldn’t be made just now. Your recordings are kept until you close the app.",
   "reportFirstTry": "First try: {band}",
   "@reportFirstTry": {"placeholders": {"band": {"type": "String"}}},

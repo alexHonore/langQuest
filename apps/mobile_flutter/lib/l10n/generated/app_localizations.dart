@@ -1052,6 +1052,12 @@ abstract class AppLocalizations {
   /// **'Your pronunciation'**
   String get reportCardTitle;
 
+  /// Shown instead of a pronunciation report or a call once the account’s AI use this month reached the monthly cap. Never show an amount or a count.
+  ///
+  /// In en, this message translates to:
+  /// **'LangQuest’s AI is resting on your account until {date}. Everything else works as usual.'**
+  String aiResting(DateTime date);
+
   /// No description provided for @reportFailed.
   ///
   /// In en, this message translates to:

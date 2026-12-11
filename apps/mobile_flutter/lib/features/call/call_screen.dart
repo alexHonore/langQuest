@@ -497,7 +497,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
               child: switch (phase) {
                 CallPhase.idle => _IntroView(topic: topic, course: course, onCall: course == null ? null : () => _call(topic, course)),
                 CallPhase.connecting => _RingingView(topic: topic),
-                CallPhase.failed => _FailedView(failure: session!.failure, onRetry: course == null ? null : () => _call(topic, course)),
+                CallPhase.failed => _FailedView(
+                  failure: session!.failure,
+                  restsUntil: session.restsUntil,
+                  onRetry: course == null ? null : () => _call(topic, course),
+                ),
                 CallPhase.ending => const _EndingView(),
                 CallPhase.ended => _SummaryView(
                   session: session!,
@@ -1055,18 +1059,23 @@ class _RingingView extends ConsumerWidget {
 }
 
 class _FailedView extends ConsumerWidget {
-  const _FailedView({required this.failure, required this.onRetry});
+  const _FailedView({required this.failure, required this.restsUntil, required this.onRetry});
 
   final CallFailure? failure;
+
+  /// With [CallFailure.resting]: when LangQuest's AI is back on this account (no amount or count is shown).
+  final DateTime? restsUntil;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     final l10n = context.l10n;
+    final restsUntil = this.restsUntil;
     final message = switch (failure) {
       CallFailure.unavailable => l10n.callFailedUnavailable,
       CallFailure.ended => l10n.callFailedEnded,
+      CallFailure.resting when restsUntil != null => l10n.aiResting(restsUntil.toLocal()),
       _ => l10n.callFailedNetwork,
     };
     return Padding(
@@ -1085,7 +1094,8 @@ class _FailedView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          if (failure != CallFailure.unavailable && onRetry != null) LearnPrimaryButton(label: l10n.callTryAgain, icon: LucideIcons.phone, onPressed: onRetry),
+          if (failure != CallFailure.unavailable && failure != CallFailure.resting && onRetry != null)
+            LearnPrimaryButton(label: l10n.callTryAgain, icon: LucideIcons.phone, onPressed: onRetry),
           TextButton(onPressed: () => context.popOrHome(), child: Text(l10n.missionBackToPath)),
         ],
       ),

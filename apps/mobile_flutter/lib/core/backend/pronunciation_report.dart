@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/app_state.dart';
 import '../services/learner_store.dart';
 import 'account.dart';
+import 'ai_rest.dart';
 import 'api_client.dart';
 import 'curriculum_ids.dart';
 import 'pronunciation_coach.dart';
@@ -295,6 +296,15 @@ class PronunciationReportUnavailable implements Exception {
   String toString() => 'PronunciationReportUnavailable($reason)';
 }
 
+/// LangQuest's AI rests on this account until [until] (see [AiRest]): no report can be made before then.
+class PronunciationReportResting implements Exception {
+  const PronunciationReportResting(this.until);
+  final DateTime until;
+
+  @override
+  String toString() => 'PronunciationReportResting($until)';
+}
+
 /// Makes a mission's report (or its redo's) from its kept takes.
 abstract class PronunciationReporter {
   Future<PronunciationReport> report({required String chapterKey, required String missionKey, required List<KeptTake> takes, bool redo = false});
@@ -337,6 +347,8 @@ class ApiPronunciationReporter implements PronunciationReporter {
       );
       return PronunciationReport.fromResponse(missionKey, data, (id) => phraseByServerId[id], _clock(), redo: redo);
     } on ApiException catch (e) {
+      final restsUntil = e.aiRestsUntil;
+      if (restsUntil != null) throw PronunciationReportResting(restsUntil);
       throw PronunciationReportUnavailable('${e.status} ${e.code}');
     }
   }
@@ -353,7 +365,13 @@ final pronunciationReporterProvider = Provider<PronunciationReporter?>((ref) {
 });
 
 /// A report being made, or one that could not be made (its takes are kept: it can be asked for again).
-enum ReportStatus { listening, failed }
+enum ReportStatus {
+  listening,
+  failed,
+
+  /// LangQuest's AI rests on this account ([aiRestProvider] says until when): asked for again once it is back.
+  resting,
+}
 
 /// The reports being made, by key ([reportKeyOf]). A report goes on being made when its screen closes, and is saved
 /// once made.
@@ -369,12 +387,20 @@ class ReportRequests extends Notifier<Map<String, ReportStatus>> {
     final reporter = ref.read(pronunciationReporterProvider);
     final takes = ref.read(missionTakesProvider.notifier).takesFor(key);
     if (reporter == null || takes.isEmpty || state[key] == ReportStatus.listening) return;
+    // Known to rest: the takes are not sent (several MB) only to be refused.
+    if (ref.read(aiRestProvider.notifier).restingAt(DateTime.now())) {
+      state = {...state, key: ReportStatus.resting};
+      return;
+    }
     state = {...state, key: ReportStatus.listening};
     try {
       final report = await reporter.report(chapterKey: chapterKey, missionKey: missionKey, takes: takes, redo: redo);
       ref.read(missionReportsProvider.notifier).save(report);
       ref.read(missionTakesProvider.notifier).forget(key, takes);
       state = {...state}..remove(key);
+    } on PronunciationReportResting catch (e) {
+      ref.read(aiRestProvider.notifier).restUntil(e.until);
+      state = {...state, key: ReportStatus.resting};
     } catch (_) {
       state = {...state, key: ReportStatus.failed};
     }

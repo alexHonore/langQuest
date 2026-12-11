@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:langquest_mobile/core/audio/wav.dart';
+import 'package:langquest_mobile/core/backend/ai_rest.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/curriculum_ids.dart';
 import 'package:langquest_mobile/core/backend/pronunciation_coach.dart';
@@ -178,6 +179,30 @@ void main() {
     });
   });
 
+  test('when LangQuest\'s AI rests on the account, the refusal says until when (any other refusal is "unavailable")', () async {
+    var details = <String, Object?>{'reason': 'ai_monthly_rest', 'resumesAt': '2027-01-01T00:00:00.000Z'};
+    final client = MockClient(
+      (request) async => http.Response(
+        jsonEncode({
+          'ok': false,
+          'error': {'code': 'rate_limited', 'message': 'x', 'details': details},
+        }),
+        429,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
+    final reporter = ApiPronunciationReporter(
+      api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: client),
+      course: course,
+    );
+    await expectLater(
+      reporter.report(chapterKey: chapter, missionKey: mission, takes: [take('hola')]),
+      throwsA(isA<PronunciationReportResting>().having((e) => e.until, 'until', DateTime.utc(2027))),
+    );
+    details = {'retryAfterSeconds': 30};
+    await expectLater(reporter.report(chapterKey: chapter, missionKey: mission, takes: [take('hola')]), throwsA(isA<PronunciationReportUnavailable>()));
+  });
+
   test('how a phrase sounded: no speech, and unknown statuses, are read safely', () {
     final silent = PronunciationFeedback.fromResponse({'score': null, 'band': 'no_speech', 'matchesTarget': false, 'words': []});
     expect((silent.score, silent.band), (null, PronunciationBand.noSpeech));
@@ -260,6 +285,36 @@ void main() {
 
       // Nothing kept: no call.
       await requests.request(chapterKey: chapter, missionKey: mission);
+      expect(reporter.calls, hasLength(2));
+    });
+
+    test('while LangQuest\'s AI rests, a report waits: its takes are kept, and none is sent until the AI is back', () async {
+      final until = DateTime.now().add(const Duration(days: 3));
+      final reporter = FakeReporter([
+        (missionKey, takes, redo) => throw PronunciationReportResting(until),
+        (missionKey, takes, redo) => reportOf(missionKey, takes),
+      ]);
+      final container = ProviderContainer(overrides: [...await testOverrides(), pronunciationReporterProvider.overrideWithValue(reporter)]);
+      addTearDown(container.dispose);
+      final takes = container.read(missionTakesProvider.notifier)..keep(mission, take('hola'));
+      final requests = container.read(reportRequestsProvider.notifier);
+
+      await requests.request(chapterKey: chapter, missionKey: mission);
+      expect(container.read(reportRequestsProvider)[mission], ReportStatus.resting);
+      expect(container.read(aiRestProvider), until);
+      expect(takes.takesFor(mission), hasLength(1), reason: 'kept for when the AI is back');
+
+      // Another mission's takes are not sent only to be refused.
+      takes.keep('m2', take('a'));
+      await requests.request(chapterKey: chapter, missionKey: 'm2');
+      expect(container.read(reportRequestsProvider)['m2'], ReportStatus.resting);
+      expect(reporter.calls, hasLength(1));
+
+      // The AI is back: asked again, the report is made.
+      container.read(aiRestProvider.notifier).restUntil(DateTime.now().subtract(const Duration(seconds: 1)));
+      await requests.request(chapterKey: chapter, missionKey: mission);
+      expect(container.read(missionReportsProvider)[mission], isNotNull);
+      expect(container.read(reportRequestsProvider)[mission], isNull);
       expect(reporter.calls, hasLength(2));
     });
 

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/backend/ai_rest.dart';
 import '../../core/backend/pronunciation_coach.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/layout/motion.dart';
@@ -27,6 +28,11 @@ String reportRoute(String missionKey, {bool redo = false}) => redo ? '/report/$m
 
 /// The route of a focused redo: the mission's Practise saying, with only [phraseIds] (those its report picked out).
 String reworkRoute(String missionKey, List<String> phraseIds) => Uri(path: '/speak/$missionKey', queryParameters: {'focus': phraseIds.join(',')}).toString();
+
+/// When a report waits for LangQuest's AI to be back ([ReportStatus.resting]): until when, while that is still ahead.
+/// Null otherwise, and once the AI is back: the report can then be asked for again.
+DateTime? _restingUntil(ReportStatus? status, DateTime? restsUntil) =>
+    status == ReportStatus.resting && restsUntil != null && DateTime.now().isBefore(restsUntil) ? restsUntil : null;
 
 /// The phrases of a focused redo, from its route's `focus` parameter.
 List<String> focusOf(Uri uri) => [
@@ -51,10 +57,13 @@ class MissionReportCard extends ConsumerWidget {
     final status = ref.watch(reportRequestsProvider.select((s) => s[missionKey]));
     final report = ref.watch(missionReportsProvider.select((s) => s[missionKey]));
     final takes = ref.watch(missionTakesProvider.select((s) => s[missionKey]?.length ?? 0));
+    final restingUntil = _restingUntil(status, ref.watch(aiRestProvider));
     final Widget content;
     if (status == ReportStatus.listening) {
       content = _Listening(count: takes);
-    } else if (status == ReportStatus.failed) {
+    } else if (restingUntil != null) {
+      content = _Resting(until: restingUntil);
+    } else if (status == ReportStatus.failed || status == ReportStatus.resting) {
       content = _Failed(
         onRetry: () => ref.read(reportRequestsProvider.notifier).request(chapterKey: chapterKey, missionKey: missionKey),
       );
@@ -127,7 +136,8 @@ class MissionReportCard extends ConsumerWidget {
 
 /// A mission's pronunciation report (or its last focused redo's), whole: the estimate for the mission, what went well,
 /// what to work on, then each phrase (its words, the tip, the reference voice), and the way to rework the phrases it
-/// picked out. While it is being made it says so; when it could not be made, it offers to ask again.
+/// picked out. While it is being made it says so; when it could not be made, it offers to ask again
+/// (while LangQuest's AI rests on the account, it says until when instead).
 class PronunciationReportScreen extends ConsumerWidget {
   const PronunciationReportScreen({super.key, required this.missionKey, this.redo = false});
 
@@ -145,6 +155,7 @@ class PronunciationReportScreen extends ConsumerWidget {
     final reports = ref.watch(missionReportsProvider);
     final report = reports[key];
     final takes = ref.watch(missionTakesProvider.select((s) => s[key]?.length ?? 0));
+    final restingUntil = _restingUntil(status, ref.watch(aiRestProvider));
     final rework = [
       for (final id in report?.phrasesToRework ?? const <String>[])
         if (plan.expressionOf(id) != null) id,
@@ -152,7 +163,8 @@ class PronunciationReportScreen extends ConsumerWidget {
 
     final Widget body = switch ((status, report)) {
       (ReportStatus.listening, _) => Center(child: _Listening(count: takes, large: true)),
-      (ReportStatus.failed, _) => Center(
+      (ReportStatus.resting, _) when restingUntil != null => Center(child: _Resting(until: restingUntil)),
+      (ReportStatus.failed || ReportStatus.resting, _) => Center(
         child: _Failed(
           onRetry: () => ref.read(reportRequestsProvider.notifier).request(chapterKey: plan.mission.chapterKey, missionKey: missionKey, redo: redo),
         ),
@@ -623,6 +635,35 @@ class _Listening extends StatelessWidget {
             l10n.reportListeningNote,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// LangQuest's AI rests on this account until [until]: the report waits for it, and nothing is offered to try again
+/// before then. No amount or count is shown.
+class _Resting extends StatelessWidget {
+  const _Resting({required this.until});
+
+  final DateTime until;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    return Padding(
+      key: const ValueKey('report-resting'),
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.moon, size: 22, color: colors.textMuted),
+          const SizedBox(height: 6),
+          Text(
+            context.l10n.aiResting(until.toLocal()),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary),
           ),
         ],
       ),

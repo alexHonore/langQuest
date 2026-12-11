@@ -591,6 +591,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportCardTitle => 'Votre prononciation';
 
   @override
+  String aiResting(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'L’IA de LangQuest se repose sur votre compte jusqu’au $dateString. Tout le reste fonctionne comme d’habitude.';
+  }
+
+  @override
   String get reportFailed => 'Le bilan n’a pas pu être fait pour l’instant. Vos enregistrements sont gardés jusqu’à la fermeture de l’app.';
 
   @override

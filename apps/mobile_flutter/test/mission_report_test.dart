@@ -3,17 +3,20 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:langquest_mobile/core/backend/ai_rest.dart';
 import 'package:langquest_mobile/core/backend/pronunciation_coach.dart';
 import 'package:langquest_mobile/core/backend/pronunciation_report.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/learn_logic.dart';
+import 'package:langquest_mobile/features/learn/pronunciation_report_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
@@ -159,5 +162,38 @@ void main() {
     // The mission's report stays as it was; the redo's is kept apart.
     expect(container.read(missionReportsProvider).keys, containsAll([missionKey, '$missionKey#redo']));
     semantics.dispose();
+  });
+
+  testWidgets('while LangQuest’s AI rests on the account, the report says until when, with nothing to retry until it is back', (t) async {
+    t.view.physicalSize = const Size(390 * 3, 844 * 3);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final mission = testBundle.mission(missionKey)!;
+    final plan = buildLearnPlan(mission: mission, track: testBundle.track('spanish-spain')!, source: 'en', character: testBundle.characterOf(mission));
+    // Midday UTC: the 1st wherever the test runs.
+    final reporter = FakeReporter([(key, takes, redo) => throw PronunciationReportResting(DateTime.utc(2100, 1, 1, 12))]);
+    await t.pumpWidget(
+      ProviderScope(overrides: [...await testOverrides(), pronunciationReporterProvider.overrideWithValue(reporter)], child: const LangQuestApp()),
+    );
+    final container = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    container.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('spanish-spain', 'en');
+    final said = plan.exchanges.first.answer;
+    container
+        .read(missionTakesProvider.notifier)
+        .keep(missionKey, KeptTake(phraseId: said.id, referenceId: said.id, wav: Uint8List(44), peakLevelDb: -12, at: DateTime.utc(2026, 12, 11)));
+    await container.read(reportRequestsProvider.notifier).request(chapterKey: mission.chapterKey, missionKey: missionKey);
+    container.read(appRouterProvider).go(reportRoute(missionKey));
+    await settle(t);
+
+    expect(find.text('LangQuest’s AI is resting on your account until January 1. Everything else works as usual.'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining(r'$'), findsNothing, reason: 'no amount, ever');
+
+    // Back: the report can be asked for again.
+    container.read(aiRestProvider.notifier).restUntil(DateTime.now().subtract(const Duration(seconds: 1)));
+    await settle(t);
+    expect(find.text('Try again'), findsOneWidget);
   });
 }

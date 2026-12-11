@@ -162,6 +162,7 @@
   "removeCourseTitle": "Retirer {course} ?",
   "reportAllClear": "Tout était clair : rien à retravailler.",
   "reportCardTitle": "Votre prononciation",
+  "aiResting": "L’IA de LangQuest se repose sur votre compte jusqu’au {date}. Tout le reste fonctionne comme d’habitude.",
   "reportFailed": "Le bilan n’a pas pu être fait pour l’instant. Vos enregistrements sont gardés jusqu’à la fermeture de l’app.",
   "reportFirstTry": "Premier essai : {band}",
   "reportListening": "{count, plural, =1{L’IA de LangQuest écoute votre enregistrement…} other{L’IA de LangQuest écoute vos {count} enregistrements…}}",

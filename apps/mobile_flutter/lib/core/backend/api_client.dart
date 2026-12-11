@@ -18,6 +18,13 @@ class ApiException implements Exception {
   /// Worth retrying later (network trouble, rate limit, server down) rather than a request the server refuses.
   bool get isTransient => status == 0 || status == 408 || status == 429 || status >= 500;
 
+  /// When LangQuest's AI rests on this account (its AI use this month reached the monthly cap: `rate_limited` with
+  /// `details.reason` `ai_monthly_rest`): when it is back, the 1st of next month. Null for any other error.
+  DateTime? get aiRestsUntil {
+    if (code != 'rate_limited' || details['reason'] != 'ai_monthly_rest') return null;
+    return DateTime.tryParse('${details['resumesAt']}');
+  }
+
   @override
   String toString() => 'ApiException($status $code: $message)';
 }

@@ -44,6 +44,7 @@ class FakeConversationServer {
   FakeConversationServer({
     this.turns = const [],
     this.startStatus,
+    this.restsUntil,
     this.gloss = 'Hi! I’m Pablo. What’s your name?',
     this.withAudio = true,
     this.evaluated = true,
@@ -52,6 +53,9 @@ class FakeConversationServer {
 
   final List<ScriptedTurn> turns;
   final int? startStatus;
+
+  /// LangQuest's AI rests on the account until then (ISO): a new call is refused, saying so.
+  final String? restsUntil;
   final String? gloss;
   final bool withAudio;
   final bool evaluated;
@@ -120,6 +124,7 @@ class FakeConversationServer {
     final ok = {'ok': true};
     if (key == 'POST /v1/ai/conversation/session') {
       if (startStatus != null) return _error(startStatus!, startStatus == 501 ? 'capability_unsupported' : 'internal');
+      if (restsUntil != null) return _error(429, 'rate_limited', {'reason': 'ai_monthly_rest', 'resumesAt': restsUntil});
       return _json({
         ...ok,
         'data': {
