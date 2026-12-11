@@ -102,7 +102,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
                         color: colors.surface,
                         borderRadius: BorderRadius.circular(26),
                         border: Border.all(color: colors.border),
-                        boxShadow: [BoxShadow(color: accent.primary.withValues(alpha: 0.12), blurRadius: 24, offset: const Offset(0, 8))],
+                        boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 16, offset: const Offset(0, 6))],
                       ),
                       // The phrase first, then what helps to make it one's own; a long card scrolls.
                       child: ClipRRect(

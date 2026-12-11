@@ -8,6 +8,7 @@ import '../../core/content/content_bundle.dart' show Course;
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
+import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../course_switcher/course_switcher_sheet.dart';
@@ -118,17 +119,8 @@ class _TopBar extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // The course's own colours, as on its cover.
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(11),
-                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [accent.lantern[0], accent.lantern[1]]),
-                      ),
-                      child: const Icon(LucideIcons.globe, size: 17, color: Colors.white),
-                    ),
+                    // The course's emblem, the one its row carries in the course picker.
+                    CourseGlyph(accent: accent, glyph: course.track.emblemGlyph, size: 32, fontFallback: fontFallbackFor(course.track)),
                     const SizedBox(width: 10),
                     Flexible(
                       child: Column(
