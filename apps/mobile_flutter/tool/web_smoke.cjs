@@ -104,7 +104,13 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   // Before it, Melo asks the learner's first name and how the course is written (Egyptian Arabic: its script, Latin
   // letters, or both with one first).
   await expectButton('Let’s go');
-  await page.getByRole('textbox', { name: 'Your first name' }).fill('Alex', { timeout: 15000 });
+  // Typed as a learner types: the field first, then the keys once Flutter's text input has the focus. (A value filled
+  // in at once can reach the page before Flutter listens to it, and be lost on a slow machine.)
+  await page.getByRole('textbox', { name: 'Your first name' }).click({ timeout: 15000 });
+  await page.waitForFunction(() => ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName), null, { timeout: 15000 });
+  await page.keyboard.type('Alex', { delay: 50 });
+  // The learner's own introduction appears under the field as they type: Cairo's «أنا اسمي …» with their name.
+  await page.getByText('أنا اسمي Alex', { exact: true }).first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(500);
   // The steps below read the course's script first (the labels of the practice pairs).
   const writing = page.getByRole('radio', { name: 'Both, Arabic script first', exact: true });
