@@ -13,6 +13,8 @@ import arabicMsa from './arabic-msa.json';
 import chineseCantonese from './chinese-cantonese.json';
 import chineseMandarin from './chinese-mandarin.json';
 import danish from './danish.json';
+import english from './english.json';
+import french from './french.json';
 import german from './german.json';
 import greek from './greek.json';
 import hindi from './hindi.json';
@@ -27,6 +29,7 @@ import romanian from './romanian.json';
 import russian from './russian.json';
 import spanishLatinAmerican from './spanish-latin-american.json';
 import spanishSpain from './spanish-spain.json';
+import swahili from './swahili.json';
 import swedish from './swedish.json';
 import vietnamese from './vietnamese.json';
 
@@ -55,6 +58,9 @@ export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [
   hindi,
   vietnamese,
   greek,
+  swahili,
+  french,
+  english,
 ] as ChapterOneDialogueInput[];
 
 const SHARED: Partial<Record<CourseTrackId, CourseTrackId>> = { 'chinese-simplified': 'chinese-mandarin' };
