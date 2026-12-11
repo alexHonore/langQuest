@@ -116,6 +116,9 @@ void main() {
         ..enroll('spanish-spain', 'en');
       container.read(appRouterProvider).go('/learn/$missionKey/scene');
       await settle(t, 1200);
+      // The episode's cold open, then into the scene.
+      await t.tap(find.text('Enter the scene'));
+      await settle(t);
       // Through the character's lines to the learner's first one.
       while (find.text('Continue without recording').evaluate().isEmpty) {
         await t.tap(find.text('Next').first);

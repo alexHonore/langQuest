@@ -145,6 +145,14 @@ void main() {
       await settle(t);
       await tapText(t, 'Start: Learn');
 
+      // The episode's cold open: the situation, who the learner meets, what they will be able to say.
+      expect(find.text('Who you’ll meet'), findsOneWidget);
+      expect(find.text('What you’ll be able to say'), findsOneWidget);
+      for (final x in plan.exchanges.take(3)) {
+        expect(find.text(plan.meaningOf(x.answer)), findsOneWidget);
+      }
+      await tapText(t, 'Enter the scene');
+
       // L1 scene: every line is shown with its meaning; the learner shadows their own lines.
       for (final (i, line) in plan.sceneLines.indexed) {
         expect(find.text(line.expression.text), findsOneWidget);
@@ -365,6 +373,9 @@ void main() {
     expect(find.text('Écouter'), findsNothing);
     expect(find.text('Dites-la à voix haute. Rien n’est noté ici.'), findsOneWidget, reason: 'no "listen" without a voice');
     await tapText(t, 'Commencer à apprendre');
+    // The episode's cold open, in French.
+    expect(find.text('Ce que vous saurez dire'), findsOneWidget);
+    await tapText(t, 'Entrer dans la scène');
 
     final salam = find.text('السلام عليكم');
     expect(salam, findsOneWidget);

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/audio/ambience.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
@@ -16,6 +17,8 @@ import '../../l10n/l10n.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import '../scenes/animated_scene.dart';
+import '../scenes/scene_ambience.dart';
+import 'episode_briefing.dart';
 import 'learn_content.dart';
 import 'learn_logic.dart';
 import 'learn_providers.dart';
@@ -48,27 +51,68 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
   /// The conversation so far, above the line being taught: it follows the newest line.
   final _thread = ScrollController();
 
+  /// The episode's cold open, before its first line (not when the scene is resumed).
+  bool _briefing = false;
+
+  /// The narrator has read the situation (in the cold open): the first line does not read it again.
+  bool _situationRead = false;
+
+  /// The sound of the place, under the scene (with sounds on).
+  late final AmbienceController _ambience;
+
   @override
   void initState() {
     super.initState();
     _speech = ref.read(speechServiceProvider);
+    _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     final plan = ref.read(learnPlanProvider(widget.missionKey));
     final saved = ref.read(appStateProvider).checkpoint(widget.missionKey, PathStop.learn);
     if (plan != null && saved != null && saved.activity == LessonActivity.scene) {
       final resumed = plan.sceneLines.indexWhere((line) => line.expression.id == saved.stepId);
       if (resumed >= 0) _index = resumed;
     }
+    _briefing = plan != null && plan.sceneLines.isNotEmpty && _index == 0 && saved == null && EpisodeBriefing.briefs(plan);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _speakCurrent();
+      if (!mounted) return;
+      if (plan != null && plan.sceneLines.isNotEmpty && ref.read(appStateProvider).learner.soundEffects) {
+        if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
+      }
+      if (_briefing) {
+        _readSituation();
+      } else {
+        _speakCurrent();
+      }
     });
     if (_index > 0) _followThread();
   }
 
   @override
   void dispose() {
+    _ambience.stop();
     _speech.stop();
     _thread.dispose();
     super.dispose();
+  }
+
+  /// The cold open: the narrator reads the situation, once.
+  Future<void> _readSituation() async {
+    final plan = ref.read(learnPlanProvider(widget.missionKey));
+    final note = plan?.mission.sceneNoteIn(plan.source);
+    if (note == null) return;
+    final token = ++_utterance;
+    await narrationReady(ref);
+    if (!mounted || token != _utterance || !_briefing) return;
+    final read = readAloudFor(ref);
+    if (read == null) return;
+    _situationRead = true;
+    await read.narrator.say(note);
+  }
+
+  /// Into the scene: its first line.
+  void _enter() {
+    ref.read(narratorProvider)?.stop();
+    setState(() => _briefing = false);
+    _speakCurrent();
   }
 
   /// Brings the line being taught into view (after the frame that added it).
@@ -94,7 +138,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     if (!mounted || token != _utterance) return;
     final read = readAloudFor(ref);
     if (read != null) {
-      final note = _index == 0 ? plan.mission.sceneNoteIn(plan.source) : null;
+      final note = _index == 0 && !_situationRead ? plan.mission.sceneNoteIn(plan.source) : null;
       if (note != null) await read.narrator.say(note);
       if (!mounted || token != _utterance) return;
       if (plan.sceneLines[_index].byLearner) await read.narrator.say(read.words.sceneYourLine);
@@ -146,6 +190,50 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     final note = plan.noteOf(line.expression);
     final quiet = appState.progress.quietMissions.contains(widget.missionKey);
     final waiting = learnerTurn && !quiet && speakingRequired(ref) && !_saidLine;
+    final title = l10n.sceneTitle(plan.mission.titleIn(plan.source) ?? '');
+
+    if (_briefing) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              LearnTopBar(title: title, step: 1, total: plan.sceneLines.length, onClose: () => context.popOrHome()),
+              Expanded(child: EpisodeBriefing(plan: plan)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: LearnPrimaryButton(label: l10n.briefingEnter, icon: LucideIcons.chevronRight, onPressed: _enter),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // The learner's line: the microphone waits in the dock, under the conversation.
+    final microphone = learnerTurn && !quiet
+        ? RecordTake(
+            key: ValueKey('take-$index'),
+            centered: true,
+            onRecordStart: () => setState(() => _saidLine = false),
+            voiceLocale: plan.voiceLocale,
+            check: SpeechTarget(expressionId: line.expression.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+            onTake: (_) => setState(() => _saidLine = true),
+            onContinueWithoutRecording: waiting
+                ? () {
+                    ref.read(appStateProvider.notifier).setMissionQuiet(widget.missionKey, true);
+                    _next(plan);
+                  }
+                : null,
+          )
+        : null;
+    final onward = waiting
+        ? null
+        : LearnPrimaryButton(
+            label: learnerTurn && !quiet ? l10n.sceneISaidIt : (isLast ? l10n.sceneLearnPhrases : l10n.next),
+            icon: LucideIcons.chevronRight,
+            onPressed: () => _next(plan),
+          );
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -153,7 +241,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
         child: Column(
           children: [
             LearnTopBar(
-              title: l10n.sceneTitle(plan.mission.titleIn(plan.source) ?? ''),
+              title: title,
               step: index + 1,
               total: plan.sceneLines.length,
               onClose: () => context.popOrHome(),
@@ -265,25 +353,9 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                           ],
                           const SizedBox(height: 10),
                           ListenButtons(text: line.expression.text, expressionId: line.expression.id, locale: plan.voiceLocale, compact: true),
-                          if (learnerTurn) ...[
+                          if (learnerTurn && quiet) ...[
                             const SizedBox(height: 20),
-                            if (quiet)
-                              ResumeRecordingButton(missionKey: widget.missionKey)
-                            else
-                              RecordTake(
-                                key: ValueKey('take-$index'),
-                                centered: true,
-                                onRecordStart: () => setState(() => _saidLine = false),
-                                voiceLocale: plan.voiceLocale,
-                                check: SpeechTarget(expressionId: line.expression.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
-                                onTake: (_) => setState(() => _saidLine = true),
-                                onContinueWithoutRecording: waiting
-                                    ? () {
-                                        ref.read(appStateProvider.notifier).setMissionQuiet(widget.missionKey, true);
-                                        _next(plan);
-                                      }
-                                    : null,
-                              ),
+                            ResumeRecordingButton(missionKey: widget.missionKey),
                           ],
                         ],
                       ),
@@ -296,14 +368,10 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                 ),
               ),
             ),
-            if (!waiting)
+            if (microphone != null || onward != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: LearnPrimaryButton(
-                  label: learnerTurn && !quiet ? l10n.sceneISaidIt : (isLast ? l10n.sceneLearnPhrases : l10n.next),
-                  icon: LucideIcons.chevronRight,
-                  onPressed: () => _next(plan),
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ConversationDock(children: [?microphone, ?onward]),
               ),
           ],
         ),

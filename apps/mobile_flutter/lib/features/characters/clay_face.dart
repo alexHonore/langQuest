@@ -13,8 +13,37 @@ import 'clay_painter.dart';
 ///
 /// Under reduced motion it is a still portrait: a tap or a spoken line changes the face, and nothing moves.
 /// Decorative: whoever shows it says who it is.
+/// How a character takes what the learner just said.
+enum ClayReaction {
+  /// Understood, or the right reply: a nod and a smile.
+  pleased,
+
+  /// Did not catch it, or not the reply that fits: a puzzled look.
+  puzzled;
+
+  ClayPose get pose => switch (this) {
+    pleased => ClayPose.pleased,
+    puzzled => ClayPose.puzzled,
+  };
+}
+
+/// A reaction for a face to play once: a new [id] plays it again.
+@immutable
+class ClayCue {
+  const ClayCue(this.reaction, this.id);
+
+  final ClayReaction reaction;
+  final int id;
+
+  @override
+  bool operator ==(Object other) => other is ClayCue && other.reaction == reaction && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(reaction, id);
+}
+
 class ClayFace extends StatefulWidget {
-  const ClayFace({super.key, required this.look, required this.size, this.speaking = false, this.idle = true});
+  const ClayFace({super.key, required this.look, required this.size, this.speaking = false, this.idle = true, this.cue});
 
   final ClayLook look;
   final double size;
@@ -24,6 +53,9 @@ class ClayFace extends StatefulWidget {
 
   /// Breathes and sways when left alone. Off for a face among many (a list): it still blinks and answers a touch.
   final bool idle;
+
+  /// A reaction to play (each new cue once): how the character takes the learner's reply.
+  final ClayCue? cue;
 
   /// At or under this size a face is drawn with flat values and dot eyes: gradients and lashes do not read there.
   static const flatUnder = 40.0;
@@ -55,6 +87,9 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
 
   /// Under reduced motion a tap changes the face for a moment.
   var _stillReaction = false;
+
+  /// The pose of the reaction playing: a tap's, or the one [ClayFace.cue] asked for.
+  ClayPose _reactingPose = _reactions.first;
   bool? _still;
 
   static const _reactions = [ClayPose.grin, ClayPose.winking, ClayPose.surprised];
@@ -90,6 +125,7 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(ClayFace old) {
     super.didUpdateWidget(old);
+    if (widget.cue case final cue? when cue != old.cue) _playReaction(cue.reaction.pose);
     if (_still != false) return;
     if (old.idle != widget.idle) _startIdle();
     if (old.speaking != widget.speaking) _syncVoice();
@@ -155,10 +191,16 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
 
   void _handleTap() {
     HapticFeedback.selectionClick();
+    if (_still == false && _react.isAnimating) _reaction = (_reaction + 1) % _reactions.length;
+    _playReaction(_reactions[_reaction], then: () => _reaction = (_reaction + 1) % _reactions.length);
+  }
+
+  /// Plays [pose] once: in, held, out; under reduced motion, the face changes for a moment.
+  void _playReaction(ClayPose pose, {VoidCallback? then}) {
+    _reactingPose = pose;
     if (_still == false) {
-      if (_react.isAnimating) _reaction = (_reaction + 1) % _reactions.length;
       _react.forward(from: 0).whenComplete(() {
-        if (mounted) _reaction = (_reaction + 1) % _reactions.length;
+        if (mounted) then?.call();
       });
     } else {
       _stillTimer?.cancel();
@@ -167,7 +209,7 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
         if (mounted) {
           setState(() {
             _stillReaction = false;
-            _reaction = (_reaction + 1) % _reactions.length;
+            then?.call();
           });
         }
       });
@@ -184,7 +226,7 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
 
   ClayPose get _pose {
     if (_still ?? true) {
-      if (_stillReaction) return _reactions[_reaction];
+      if (_stillReaction) return _reactingPose;
       return widget.speaking ? const ClayPose(smile: 0.3, open: 0.4, browLeft: 0.8, browRight: 0.8) : ClayPose.neutral;
     }
     final breath = Curves.easeInOut.transform(_breath.value);
@@ -204,7 +246,7 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
     if (t > 0 && t < 1) {
       // In quickly, held, then out.
       final amount = t < 0.14 ? Curves.easeOutBack.transform(t / 0.14) : (t > 0.8 ? 1 - Curves.easeIn.transform((t - 0.8) / 0.2) : 1.0);
-      final target = _reactions[_reaction].copyWith(
+      final target = _reactingPose.copyWith(
         gaze: _look,
         waveSwing: math.sin(t * math.pi * 7) * 13,
         lift: pose.lift + math.sin((t / 0.3).clamp(0.0, 1.0) * math.pi) * 3,

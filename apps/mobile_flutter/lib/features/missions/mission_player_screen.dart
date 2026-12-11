@@ -16,6 +16,7 @@ import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
 import '../call/call_screen.dart';
+import '../characters/clay_face.dart';
 import '../games/game_pool.dart';
 import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
@@ -93,6 +94,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
 
   /// The sound of the place, under the conversation (with sounds on).
   late final AmbienceController _ambience;
+
+  /// How the character takes the learner's latest reply (a nod, or a puzzled look).
+  ClayCue? _cue;
+  int _cues = 0;
+  ClayCue _reaction(bool pleased) => ClayCue(pleased ? ClayReaction.pleased : ClayReaction.puzzled, ++_cues);
 
   @override
   void initState() {
@@ -225,6 +231,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       _selected = index;
       _firstTry.putIfAbsent(exchange.answer.id, () => correct);
       _answered = correct;
+      _cue = _reaction(correct);
     });
     _followThread();
     final heard = _sound(correct ? Sfx.correct : Sfx.wrong);
@@ -282,12 +289,16 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
         _answeredByVoice = true;
         _selected = exchange.answerIndex;
         _verdict = verdict;
+        _cue = _reaction(true);
       });
       _followThread();
       _sayAfter(_sound(Sfx.correct), exchange.answer);
     } else if (verdict.kind == SpeechVerdictKind.notUnderstood) {
       _spoken.putIfAbsent(exchange.answer.id, () => false);
-      setState(() => _verdict = verdict);
+      setState(() {
+        _verdict = verdict;
+        _cue = _reaction(false);
+      });
     }
   }
 
@@ -295,7 +306,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     if (verdict.kind == SpeechVerdictKind.understood || verdict.kind == SpeechVerdictKind.notUnderstood) {
       _spoken.putIfAbsent(exchange.answer.id, () => verdict.understood);
     }
-    setState(() => _verdict = verdict);
+    setState(() {
+      _verdict = verdict;
+      if (verdict.kind == SpeechVerdictKind.understood || verdict.kind == SpeechVerdictKind.notUnderstood) _cue = _reaction(verdict.understood);
+    });
   }
 
   void _complete(MissionLearnPlan plan) {
@@ -325,6 +339,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final colors = appState.colors;
     final l10n = context.l10n;
     final sceneId = sceneIdForMission(plan.mission);
+    final stage = (MediaQuery.sizeOf(context).height * 0.19).clamp(96.0, 168.0);
     final segments = plan.exchanges.length + 1;
     final current = switch (_phase) {
       _Phase.exchange => _exchange,
@@ -344,23 +359,29 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               fraction: current / segments,
               onClose: () => context.popOrHome(),
             ),
-            // The place of the conversation, with who the learner is talking to.
+            // The stage: the place of the conversation, with who the learner is talking to, who reacts to each reply.
             if (_phase == _Phase.exchange)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: AnimatedSceneWidget(
                   sceneId: sceneId,
                   title: sceneTitle(l10n, sceneId),
-                  height: (MediaQuery.sizeOf(context).height * 0.13).clamp(84.0, 116.0),
+                  height: stage,
                   showTimeToggle: false,
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 16, top: 4, bottom: 4),
-                      // The name under the face grows with the text size; in a short strip both shrink to fit.
+                      padding: const EdgeInsetsDirectional.only(end: 20, top: 6, bottom: 6),
+                      // The name under the face grows with the text size; in a short stage both shrink to fit.
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: CharacterBadge(name: plan.characterName, speaking: _speaking && !_answered, size: 52, look: plan.characterLook),
+                        child: CharacterBadge(
+                          name: plan.characterName,
+                          speaking: _speaking && !_answered,
+                          size: (stage * 0.6).clamp(52.0, 96.0),
+                          look: plan.characterLook,
+                          cue: _cue,
+                        ),
                       ),
                     ),
                   ),
@@ -466,6 +487,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
           );
 
     final List<Widget> turn;
+    // The microphone, in the dock under the conversation: it stays in place while the lines above scroll.
+    Widget? microphone;
     if (_answered) {
       // Say it: the reply, now the learner's own line in the thread, with its meaning and the voice to copy.
       turn = [
@@ -487,8 +510,13 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: colors.border),
+          ),
           child: Column(
             children: [
               TargetText(expression: exchange.answer, track: plan.track, fontSize: 30, textAlign: TextAlign.center),
@@ -500,36 +528,39 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               ),
               const SizedBox(height: 12),
               ListenButtons(text: exchange.answer.text, expressionId: exchange.answer.id, locale: plan.voiceLocale),
-              const SizedBox(height: 10),
-              // Said out loud and understood already: what was heard; otherwise, say it now.
-              if (_answeredByVoice && _verdict?.heard != null)
+              // Said out loud and understood already: what was heard. Recording paused for this mission: the way back.
+              if (_answeredByVoice && _verdict?.heard != null) ...[
+                const SizedBox(height: 10),
                 Text(
                   l10n.verdictHeard(_verdict!.heard!),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13.5, color: colors.textSecondary),
-                )
-              else if (quiet)
-                ResumeRecordingButton(missionKey: widget.missionKey)
-              else if (!_answeredByVoice)
-                RecordTake(
-                  key: ValueKey('take-$_exchange'),
-                  onRecordStart: () => setState(() => _saidLine = false),
-                  voiceLocale: plan.voiceLocale,
-                  centered: true,
-                  check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
-                  onVerdict: (verdict) => _onVerdict(exchange, verdict),
-                  onTake: (_) => setState(() => _saidLine = true),
-                  onContinueWithoutRecording: waitingForTake
-                      ? () {
-                          ref.read(appStateProvider.notifier).setMissionQuiet(widget.missionKey, true);
-                          _nextExchange(plan);
-                        }
-                      : null,
                 ),
+              ] else if (quiet) ...[
+                const SizedBox(height: 10),
+                ResumeRecordingButton(missionKey: widget.missionKey),
+              ],
             ],
           ),
         ).withMotion(context, (a) => a.fadeIn(duration: 220.ms).slideX(begin: 0.08, end: 0, duration: 260.ms, curve: Curves.easeOutCubic)),
       ];
+      if (!_answeredByVoice && !quiet) {
+        microphone = RecordTake(
+          key: ValueKey('take-$_exchange'),
+          onRecordStart: () => setState(() => _saidLine = false),
+          voiceLocale: plan.voiceLocale,
+          centered: true,
+          check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+          onVerdict: (verdict) => _onVerdict(exchange, verdict),
+          onTake: (_) => setState(() => _saidLine = true),
+          onContinueWithoutRecording: waitingForTake
+              ? () {
+                  ref.read(appStateProvider.notifier).setMissionQuiet(widget.missionKey, true);
+                  _nextExchange(plan);
+                }
+              : null,
+        );
+      }
     } else {
       turn = [
         if (cue != null) ...[
@@ -537,42 +568,6 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
           Text(l10n.missionWhatDoYouAnswer, style: displayStyle(size: 17, color: colors.textPrimary, bold: false)),
           const SizedBox(height: 6),
         ],
-        // With a server that checks speech: answer out loud first, the options are the fallback.
-        if (canAnswerOutLoud)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(LucideIcons.mic, size: 16, color: accent.primaryText),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        l10n.missionAnswerOutLoud,
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: accent.primaryText),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.missionAnswerOutLoudHint,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary),
-                ),
-                const SizedBox(height: 10),
-                RecordTake(
-                  key: ValueKey('answer-$_exchange'),
-                  voiceLocale: plan.voiceLocale,
-                  centered: true,
-                  check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
-                  onVerdict: (verdict) => _onSpokenAnswer(exchange, verdict),
-                ),
-              ],
-            ),
-          ),
         // The replies to choose from (tests reach them by this key: the thread above may hold the same words).
         Column(
           key: const ValueKey('replies'),
@@ -593,7 +588,50 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             child: Text(l10n.missionWrong, style: TextStyle(fontSize: 13.5, color: colors.error)).withMotion(context, (a) => a.fadeIn(duration: 200.ms)),
           ),
       ];
+      // With a server that checks speech: answer out loud first, the options above are the fallback.
+      if (canAnswerOutLoud) {
+        microphone = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(LucideIcons.mic, size: 16, color: accent.primaryText),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    l10n.missionAnswerOutLoud,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: accent.primaryText),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.missionAnswerOutLoudHint,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12.5, height: 1.35, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            RecordTake(
+              key: ValueKey('answer-$_exchange'),
+              voiceLocale: plan.voiceLocale,
+              centered: true,
+              check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+              onVerdict: (verdict) => _onSpokenAnswer(exchange, verdict),
+            ),
+          ],
+        );
+      }
     }
+
+    final onward = _answered && !waitingForTake
+        ? LearnPrimaryButton(
+            label: _answeredByVoice || quiet ? l10n.next : l10n.sceneISaidIt,
+            icon: _answeredByVoice || quiet ? LucideIcons.chevronRight : LucideIcons.check,
+            onPressed: () => _nextExchange(plan),
+          )
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -605,15 +643,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...thread, prompt, ...turn]),
           ),
         ),
-        if (_answered && !waitingForTake)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: LearnPrimaryButton(
-              label: _answeredByVoice || quiet ? l10n.next : l10n.sceneISaidIt,
-              icon: _answeredByVoice || quiet ? LucideIcons.chevronRight : LucideIcons.check,
-              onPressed: () => _nextExchange(plan),
-            ),
-          ),
+        if (microphone != null || onward != null) ConversationDock(children: [?microphone, ?onward]),
       ],
     );
   }

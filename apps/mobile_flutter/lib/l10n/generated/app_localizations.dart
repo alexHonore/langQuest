@@ -2555,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @missionAnswerOutLoudHint.
   ///
   /// In en, this message translates to:
-  /// **'Say your reply: LangQuest checks it. Or choose it below.'**
+  /// **'Say your reply: LangQuest checks it. Or choose it above.'**
   String get missionAnswerOutLoudHint;
 
   /// No description provided for @missionAnsweredOutLoud.
@@ -3979,6 +3979,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The passcode will be needed again. A new test account starts then; what you learned stays on this device.'**
   String get testerLockBody;
+
+  /// Before an episode: the heading over the character the learner is about to meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Who you’ll meet'**
+  String get briefingMeet;
+
+  /// Before an episode: the heading over the replies the learner will be able to say by its end.
+  ///
+  /// In en, this message translates to:
+  /// **'What you’ll be able to say'**
+  String get briefingYouWillSay;
+
+  /// Before an episode: the button that starts its first line.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the scene'**
+  String get briefingEnter;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -1442,7 +1442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get missionAnswerOutLoud => 'Answer out loud';
 
   @override
-  String get missionAnswerOutLoudHint => 'Say your reply: LangQuest checks it. Or choose it below.';
+  String get missionAnswerOutLoudHint => 'Say your reply: LangQuest checks it. Or choose it above.';
 
   @override
   String get missionAnsweredOutLoud => 'Answered out loud';
@@ -2308,4 +2308,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testerLockBody => 'The passcode will be needed again. A new test account starts then; what you learned stays on this device.';
+
+  @override
+  String get briefingMeet => 'Who you’ll meet';
+
+  @override
+  String get briefingYouWillSay => 'What you’ll be able to say';
+
+  @override
+  String get briefingEnter => 'Enter the scene';
 }

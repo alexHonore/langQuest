@@ -143,7 +143,7 @@ void main() {
   group('the mission screen', () {
     const missionKey = 'es_greet_and_introduce';
 
-    Future<List<FakeLoop>> openMission(WidgetTester t, {bool sounds = true}) async {
+    Future<List<FakeLoop>> openMission(WidgetTester t, {bool sounds = true, String route = '/mission/$missionKey'}) async {
       t.view.physicalSize = const Size(390 * 3, 844 * 3);
       t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
@@ -168,7 +168,7 @@ void main() {
       notifier.enroll('spanish-spain', 'en');
       notifier.completeStop(missionKey, PathStop.learn);
       notifier.completeStop(missionKey, PathStop.practise);
-      container.read(appRouterProvider).go('/mission/$missionKey');
+      container.read(appRouterProvider).go(route);
       await settle(t, 1500);
       return loops;
     }
@@ -183,6 +183,16 @@ void main() {
       container.read(appRouterProvider).go('/');
       await settle(t);
       expect(loops.single.disposed, isTrue);
+    });
+
+    testWidgets('the Learn scene plays its place from the cold open on', (t) async {
+      final place = ambienceOf(sceneIdForMission(testBundle.mission(missionKey)!))!;
+      final loops = await openMission(t, route: '/learn/$missionKey/scene');
+      expect(find.text('Enter the scene'), findsOneWidget);
+      expect(loops.single.asset, place.asset);
+      await t.tap(find.text('Enter the scene'));
+      await settle(t);
+      expect(loops.single.disposed, isFalse, reason: 'the same place goes on into the scene');
     });
 
     testWidgets('plays none with sounds off', (t) async {

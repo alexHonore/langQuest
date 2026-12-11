@@ -407,6 +407,9 @@ class CharacterBadge extends ConsumerWidget {
   /// touch.
   final bool idle;
 
+  /// How the character takes the learner's reply (each new cue plays once).
+  final ClayCue? cue;
+
   const CharacterBadge({
     super.key,
     required this.name,
@@ -416,6 +419,7 @@ class CharacterBadge extends ConsumerWidget {
     this.look,
     this.learner = false,
     this.idle = true,
+    this.cue,
   });
 
   @override
@@ -427,7 +431,7 @@ class CharacterBadge extends ConsumerWidget {
     final Widget inside;
     if (look != null) {
       inside = ClipOval(
-        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle),
+        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle, cue: cue),
       );
     } else if (learner) {
       inside = Icon(LucideIcons.user, size: size * 0.5, color: Colors.white);
@@ -623,6 +627,35 @@ class MissionUnavailable extends ConsumerWidget {
                 LearnPrimaryButton(label: context.l10n.backHome, onPressed: () => context.go('/')),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The foot of a conversation: the microphone and the way on, always in the same place while the lines above scroll.
+/// It scrolls itself only when the text is very large.
+class ConversationDock extends ConsumerWidget {
+  const ConversationDock({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 10, bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, child) in children.indexed) ...[if (i > 0) const SizedBox(height: 10), child],
+            ],
           ),
         ),
       ),
