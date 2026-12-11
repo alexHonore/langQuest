@@ -33,6 +33,8 @@ Future<void> tapText(WidgetTester t, String text) async {
   final f = find.text(text);
   expect(f, findsWidgets, reason: 'no "$text" on screen');
   await t.ensureVisible(f.first);
+  // ensureVisible jumps without laying out: pump so the tap lands where the widget now is.
+  await t.pump();
   await t.tap(f.first);
   await settle(t);
 }
@@ -66,6 +68,9 @@ void main() {
     await tapText(t, 'Choose a course');
     expect(find.text('What do you want to learn?'), findsOneWidget);
     expect(find.text('Arabic (Moroccan)'), findsOneWidget);
+    // Explanations start in the interface's language (English here); the selector moves to French-taught courses.
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'English')).selected, isTrue);
+    await tapText(t, 'French');
     expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'French')).selected, isTrue);
     await t.enterText(find.byType(TextField), 'espagne');
     await settle(t);
@@ -90,12 +95,14 @@ void main() {
     await settle(t);
     expect(find.text('from French'), findsOneWidget);
     expect(find.text('Start: Learn'), findsOneWidget);
-    // Only tabs backed by something real: no Audio, no Speak.
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Missions'), findsOneWidget);
-    expect(find.text('Progress'), findsOneWidget);
-    expect(find.text('Audio'), findsNothing);
-    expect(find.text('Speak'), findsNothing);
+    // Screen readers (and the web build's semantics) find the hero's button as a button of its own, not merged into the card.
+    expect(find.bySemanticsLabel('Start: Learn'), findsOneWidget);
+    // Only tabs backed by something real: no Listen, no Speak.
+    expect(find.bySemanticsLabel('Learn'), findsOneWidget);
+    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    expect(find.bySemanticsLabel('Progress'), findsOneWidget);
+    expect(find.bySemanticsLabel('Listen'), findsNothing);
+    expect(find.bySemanticsLabel('Speak'), findsNothing);
   });
 
   for (final textScale in [1.0, 2.0]) {
@@ -288,7 +295,7 @@ void main() {
     await settle(t);
     containerOf(t).read(appStateProvider.notifier).enroll('japanese', 'en');
     await settle(t);
-    await tapText(t, 'Missions');
+    await tapText(t, 'Your pathway');
     // Each chapter says it is a draft.
     expect(find.textContaining('AI-drafted chapter'), findsWidgets);
     // The pathway: how far the chapter is, and the next mission with the stop to take.
@@ -299,6 +306,7 @@ void main() {
     expect(containerOf(t).read(appRouterProvider).state.matchedLocation, '/missions', reason: 'the locked node did not open');
     // The next mission opens directly at its first activity.
     await t.scrollUntilVisible(find.text('Greet and introduce yourself'), -200, scrollable: find.byType(Scrollable).first);
+    await t.pump();
     await tapText(t, 'Greet and introduce yourself');
     expect(find.text('Learn · Greet and introduce yourself'), findsOneWidget);
   });

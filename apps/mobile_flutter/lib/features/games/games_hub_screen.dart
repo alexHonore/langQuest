@@ -63,17 +63,12 @@ class GamesHubScreen extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned(
-          top: -160,
-          left: -140,
-          child: LanternBloom(color: colors.amber.withValues(alpha: appState.isDark ? 0.22 : 0.12), size: 420),
-        ),
         SafeArea(
           bottom: false,
           child: games.isEmpty
               ? const _NothingToPlay()
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                   children: [
                     Semantics(
                       header: true,
@@ -153,16 +148,7 @@ class _GameCard extends ConsumerWidget {
               child: Row(
                 children: [
                   // The game's lantern.
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tint.withValues(alpha: 0.16),
-                      boxShadow: [BoxShadow(color: tint.withValues(alpha: 0.28), blurRadius: 18)],
-                    ),
-                    child: Icon(look.icon, size: 27, color: tint),
-                  ),
+                  IconBadge(icon: look.icon, color: tint, size: 56),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -216,7 +202,7 @@ class _NothingToPlay extends ConsumerWidget {
     final mission = course?.missions.where((m) => !appState.stopsDone(m.key).contains(PathStop.learn)).firstOrNull ?? course?.missions.firstOrNull;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 110),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

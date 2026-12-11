@@ -11,6 +11,7 @@ import '../../core/content/content_bundle.dart' show Course;
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/accents.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
@@ -235,8 +236,8 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
                 color: matched ? colors.successSoft : (wrong ? colors.errorSoft : (isPhrase ? accent.primarySoft : colors.elevated)),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: matched ? colors.success.withValues(alpha: 0.6) : (wrong ? colors.error : (isPhrase ? accent.primary : colors.borderStrong)),
-                  width: 1.5,
+                  color: matched ? colors.successFill : (wrong ? colors.errorFill : (isPhrase ? accent.primary : colors.borderStrong)),
+                  width: 2,
                 ),
               ),
               // Wrap within the card first; shrink only when the wrapped text is still too tall.
@@ -270,13 +271,21 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
           : Container(
               key: ValueKey('down-$index'),
               alignment: Alignment.center,
+              // The back of a card: brand purple on a darker edge, like every button to press.
+              margin: const EdgeInsets.only(bottom: 4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [colors.surfaceMuted, colors.surface]),
-                border: Border.all(color: colors.border),
+                color: accent.primary,
+                boxShadow: [BoxShadow(color: CourseAccent.edgeOf(accent.primary), offset: const Offset(0, 4))],
               ),
-              // The three lantern hues, scattered over the board (decorative: they say nothing about the cards).
-              child: Icon(LucideIcons.lampCeiling, size: 26, color: accent.lantern[(index + index ~/ 3) % accent.lantern.length].withValues(alpha: 0.8)),
+              // A lantern in one of the course's three hues, on a pale disc (decorative: it says nothing about the card).
+              child: Container(
+                width: 46,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.94)),
+                child: Icon(LucideIcons.lampCeiling, size: 25, color: CourseAccent.againstWhite(accent.lantern[(index + index ~/ 3) % accent.lantern.length])),
+              ),
             );
       return Semantics(
         button: true,

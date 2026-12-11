@@ -9,8 +9,12 @@ import '../../core/backend/narrator.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/colors.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_face.dart';
+import '../characters/clay_look.dart';
 import '../scenes/scene_models.dart';
 import 'learn_logic.dart';
 
@@ -103,7 +107,7 @@ class TargetText extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final align = textAlign == TextAlign.center ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final reading = expression.reading;
     final romanization = expression.romanization;
@@ -180,14 +184,14 @@ class NativeTilePrompt extends ConsumerWidget {
   }
 }
 
-/// Top bar of every learn screen: close, title and progress — one segment per step of a short screen (the lines of
-/// a scene, the cards), or one bar that fills up ([fraction], 0–1) for a long session.
+/// Top bar of every learn screen: close, the mission's name, and one rounded bar that fills up as the screen's work
+/// is done — by step ([step] of [total]) or by [fraction] (0–1) for a long session — with the count at its end.
 class LearnTopBar extends ConsumerWidget {
   final String title;
   final int step;
   final int total;
 
-  /// The share of the screen's work done: the bar is then continuous instead of one segment per step.
+  /// The share of the screen's work done (else [step] of [total]).
   final double? fraction;
   final VoidCallback onClose;
 
@@ -195,81 +199,49 @@ class LearnTopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
-    final fraction = this.fraction;
+    final colors = LangQuestColors.of(context);
+    final value = fraction ?? (total == 0 ? 0.0 : (step / total));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(6, 4, 16, 6),
       child: Row(
         children: [
           IconButton(
-            icon: Icon(LucideIcons.x, color: colors.textSecondary),
+            icon: Icon(LucideIcons.x, color: colors.textMuted, size: 24),
             tooltip: context.l10n.close,
             onPressed: onClose,
           ),
+          const SizedBox(width: 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.textSecondary),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textMuted),
                 ),
                 const SizedBox(height: 6),
                 Semantics(
                   label: context.l10n.stepOf(step, total),
-                  child: fraction != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: SizedBox(
-                            height: 8,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ColoredBox(color: colors.surfaceMuted),
-                                TweenAnimationBuilder<double>(
-                                  tween: Tween(end: fraction.clamp(0.0, 1.0)),
-                                  duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 350),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (context, value, _) => FractionallySizedBox(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    widthFactor: value,
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(4),
-                                        gradient: LinearGradient(colors: [accent.primary, accent.lantern[1]]),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : Row(
-                          children: List.generate(total, (i) {
-                            final done = i < step - 1;
-                            final current = i == step - 1;
-                            return Expanded(
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                height: 6,
-                                margin: const EdgeInsets.symmetric(horizontal: 2),
-                                decoration: BoxDecoration(
-                                  color: done ? colors.success : (current ? accent.primary : colors.surfaceMuted),
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
+                  child: ProgressPill(value: value, color: colors.successFill, height: 12),
                 ),
               ],
             ),
           ),
+          if (fraction == null && total > 0) ...[
+            const SizedBox(width: 12),
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 18),
+                child: Text(
+                  '$step/$total',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textMuted),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -333,7 +305,7 @@ class ReadAloudButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(narrationAvailableProvider).asData?.value != true) return const SizedBox.shrink();
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     return IconButton(
       icon: Icon(LucideIcons.audioLines, size: 18, color: colors.textSecondary),
       tooltip: context.l10n.readAloud,
@@ -370,7 +342,7 @@ class AudioChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
+    final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
     final ink = foreground ?? accent.primaryText;
     // Its own node: next to a phrase's meaning, the chip would otherwise merge with that text into one button.
     return Semantics(
@@ -382,20 +354,20 @@ class AudioChip extends ConsumerWidget {
       child: Opacity(
         opacity: onTap == null ? 0.55 : 1,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 36),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 6 : 9),
-            decoration: BoxDecoration(color: background ?? accent.primarySoft, borderRadius: BorderRadius.circular(20)),
+            constraints: BoxConstraints(minHeight: compact ? 36 : 42),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 6 : 10),
+            decoration: BoxDecoration(color: background ?? accent.primarySoft, borderRadius: BorderRadius.circular(14)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: ink),
-                const SizedBox(width: 6),
+                Icon(icon, size: 17, color: ink),
+                const SizedBox(width: 7),
                 Text(
                   label,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink),
                 ),
               ],
             ),
@@ -415,12 +387,46 @@ class CharacterBadge extends ConsumerWidget {
   /// Show the name tag under the circle (off when the name is already written next to it).
   final bool showName;
 
-  const CharacterBadge({super.key, required this.name, required this.speaking, this.size = 64, this.showName = true});
+  /// The character's face. Without one (a server character with no portrait yet) their initial stands in.
+  final ClayLook? look;
+
+  /// The badge stands for the learner (their turn to speak): a plain figure in the app's colour, never a face.
+  final bool learner;
+
+  /// The face breathes and sways when left alone. Off for a badge among many (a list): it still blinks and answers a
+  /// touch.
+  final bool idle;
+
+  const CharacterBadge({
+    super.key,
+    required this.name,
+    required this.speaking,
+    this.size = 64,
+    this.showName = true,
+    this.look,
+    this.learner = false,
+    this.idle = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
-    final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
+    final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
+    final colors = LangQuestColors.of(context);
+    final look = learner ? null : this.look;
+    final edge = (speaking ? 4.0 : 3.0) * (size < 40 ? 0.7 : 1);
+    final Widget inside;
+    if (look != null) {
+      inside = ClipOval(
+        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle),
+      );
+    } else if (learner) {
+      inside = Icon(LucideIcons.user, size: size * 0.5, color: Colors.white);
+    } else {
+      inside = Text(
+        name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase(),
+        style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: const Color(0xFF7A3E00)),
+      );
+    }
     return Semantics(
       label: speaking ? context.l10n.speakingSemantics(name) : name,
       excludeSemantics: true,
@@ -433,15 +439,19 @@ class CharacterBadge extends ConsumerWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFFF7EFE6),
-              border: Border.all(color: speaking ? accent.primary : Colors.white, width: speaking ? 4 : 3),
-              boxShadow: speaking ? [BoxShadow(color: accent.primary.withValues(alpha: 0.55), blurRadius: 18, spreadRadius: 2)] : null,
+              gradient: learner
+                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8E7FF2), LangQuestColors.brandPrimary])
+                  : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7C7), Color(0xFFFFC98A)]),
+              border: Border.all(color: speaking ? accent.primary : Colors.white, width: edge),
+              boxShadow: [
+                if (speaking)
+                  BoxShadow(color: accent.primary.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 2)
+                else
+                  BoxShadow(color: colors.shadow, blurRadius: 8, offset: const Offset(0, 2)),
+              ],
             ),
             alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: const Color(0xFF3A2A22)),
-            ),
+            child: inside,
           ).withMotion(
             context,
             // A gentle pulse while the character speaks.
@@ -451,7 +461,7 @@ class CharacterBadge extends ConsumerWidget {
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: const Color(0xB30B0913), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: LangQuestColors.brandInk.withValues(alpha: 0.78), borderRadius: BorderRadius.circular(8)),
               child: Text(
                 name,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
@@ -474,6 +484,7 @@ class LineBubble extends ConsumerWidget {
     required this.meaning,
     required this.byLearner,
     this.speakerName = '',
+    this.speakerLook,
     this.faded = false,
     this.speaking = false,
     this.fontSize = 18,
@@ -487,9 +498,12 @@ class LineBubble extends ConsumerWidget {
 
   /// The character's name, written above their line.
   final String speakerName;
+
+  /// The character's face, beside their line.
+  final ClayLook? speakerLook;
   final bool faded;
 
-  /// The character is saying this line now (their initial glows).
+  /// The character is saying this line now (their face glows, their mouth moves).
   final bool speaking;
   final double fontSize;
 
@@ -499,8 +513,8 @@ class LineBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = LangQuestColors.of(context);
+    final accent = appState.accentFor(dark: Theme.of(context).brightness == Brightness.dark);
     const corner = Radius.circular(20);
     const tail = Radius.circular(6);
     final bubble = Container(
@@ -513,7 +527,8 @@ class LineBubble extends ConsumerWidget {
           bottomStart: byLearner ? corner : tail,
           bottomEnd: byLearner ? tail : corner,
         ),
-        border: Border.all(color: byLearner ? accent.primary.withValues(alpha: 0.55) : colors.border),
+        border: Border.all(color: byLearner ? accent.primary.withValues(alpha: 0.35) : colors.border),
+        boxShadow: faded ? null : [BoxShadow(color: colors.shadow, blurRadius: 10, offset: const Offset(0, 3))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,7 +559,7 @@ class LineBubble extends ConsumerWidget {
             if (byLearner)
               const SizedBox(width: 44)
             else ...[
-              CharacterBadge(name: speakerName, speaking: speaking, size: 34, showName: false),
+              CharacterBadge(name: speakerName, speaking: speaking, size: 36, showName: false, look: speakerLook, idle: false),
               const SizedBox(width: 8),
             ],
             Flexible(child: bubble),
@@ -556,40 +571,19 @@ class LineBubble extends ConsumerWidget {
   }
 }
 
-/// The one primary action at the bottom of a learn screen.
-class LearnPrimaryButton extends ConsumerWidget {
+/// The one primary action at the bottom of a learn screen: the tactile brand button.
+class LearnPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
 
-  const LearnPrimaryButton({super.key, required this.label, required this.onPressed, this.icon});
+  /// Another fill than the brand purple (green to continue after a right answer).
+  final Color? color;
+
+  const LearnPrimaryButton({super.key, required this.label, required this.onPressed, this.icon, this.color});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: accent.primary,
-          foregroundColor: accent.onPrimary,
-          disabledForegroundColor: accent.onPrimary.withValues(alpha: 0.6),
-          disabledBackgroundColor: accent.primary.withValues(alpha: 0.35),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        ),
-        onPressed: onPressed,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            if (icon != null) ...[const SizedBox(width: 8), Icon(icon, size: 18)],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TactileButton(label: label, onPressed: onPressed, icon: icon, color: color);
 }
 
 /// Shown instead of a learn screen when its mission is not in the active course (stale link, course switched).
@@ -598,7 +592,7 @@ class MissionUnavailable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(

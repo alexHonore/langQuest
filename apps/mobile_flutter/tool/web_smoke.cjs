@@ -90,6 +90,9 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
 
   await tap('Feminine');
   await tap('Choose a course', { exact: false });
+  // Explanations start in the interface's language (English in this browser); this run follows a French-taught course.
+  await page.getByRole('checkbox', { name: 'French', exact: true }).click({ timeout: 15000 });
+  await page.waitForTimeout(700);
   await scrollTo('Arabic (Egyptian)');
   expectCourseFiles([], 'the course list');
   await tap('Arabic (Egyptian)', { exact: false });

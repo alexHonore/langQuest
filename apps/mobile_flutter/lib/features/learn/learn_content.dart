@@ -14,6 +14,7 @@
 library;
 
 import '../../core/content/content_models.dart';
+import '../characters/clay_look.dart';
 import 'learn_logic.dart';
 
 /// Strip a literal gloss ("(lit. …)", "(litt. …)") and a trailing usage clause (" — said to …") from a meaning,
@@ -159,6 +160,9 @@ class MissionLearnPlan {
 
   String? get voiceLocale => track.voiceLocale;
   String get characterName => character?.name ?? '';
+
+  /// The character's face: who the learner is talking to, as a portrait.
+  ClayLook? get characterLook => character == null ? null : lookOf(character!, trackId: track.id);
 
   /// The phrases of the pairs game, in teaching order: one per distinct meaning, so any of them can be asked for by
   /// its meaning without a second right answer.

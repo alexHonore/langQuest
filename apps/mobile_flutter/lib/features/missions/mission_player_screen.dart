@@ -309,8 +309,12 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 16),
-                      child: CharacterBadge(name: plan.characterName, speaking: _speaking && !_answered, size: 46),
+                      padding: const EdgeInsetsDirectional.only(end: 16, top: 4, bottom: 4),
+                      // The name under the face grows with the text size; in a short strip both shrink to fit.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CharacterBadge(name: plan.characterName, speaking: _speaking && !_answered, size: 52, look: plan.characterLook),
+                      ),
                     ),
                   ),
                 ),
@@ -365,6 +369,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             meaning: plan.meaningOf(said),
             byLearner: false,
             speakerName: plan.characterName,
+            speakerLook: plan.characterLook,
             faded: true,
             fontSize: 16,
           ),
@@ -380,6 +385,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             meaning: plan.meaningOf(cue),
             byLearner: false,
             speakerName: l10n.missionCue(plan.characterName),
+            speakerLook: plan.characterLook,
             speaking: _speaking && !_answered,
             fontSize: 19,
             footer: Row(

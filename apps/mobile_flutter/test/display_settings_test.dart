@@ -25,6 +25,10 @@ Map<String, Object> stored(LearnerState learner) => {LearnerStore.key: jsonEncod
 /// The learner state as the app holds it.
 LearnerState learnerOf(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first)).read(appStateProvider).learner;
 
+/// Melo as he is painted this frame.
+MeloPainter meloOf(WidgetTester tester) =>
+    tester.widget<CustomPaint>(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is MeloPainter)).painter! as MeloPainter;
+
 void main() {
   test('display choices are saved, and older saved states get the defaults', () {
     const learner = LearnerState(darkMode: false, followDeviceTheme: true, textScale: 1.3, reduceMotion: true, mascot: false);
@@ -67,6 +71,41 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Melo answers a touch: his eyes follow the finger, a press squashes him, a tap makes him hop and grin', (tester) async {
+    await tester.pumpWidget(await testApp());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect([meloOf(tester).lift, meloOf(tester).joy, meloOf(tester).squash], [0, 0, 0]);
+
+    final finger = await tester.startGesture(tester.getTopLeft(find.byType(MeloWidget)) + const Offset(6, 6));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 130));
+    expect(meloOf(tester).squash, greaterThan(0.3));
+    for (final gaze in [meloOf(tester).leftGaze, meloOf(tester).rightGaze]) {
+      expect([gaze.dx, gaze.dy], everyElement(lessThan(-0.3)), reason: 'both eyes look up and to the left, at the finger');
+    }
+
+    await finger.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(meloOf(tester).lift, greaterThan(0.5), reason: 'in the air');
+    expect(meloOf(tester).joy, 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect([meloOf(tester).lift, meloOf(tester).joy], [0, 0], reason: 'back on the ground, his usual self');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('under reduced motion a tap changes Melo\'s face and moves nothing', (tester) async {
+    await tester.pumpWidget(await testApp(prefs: stored(const LearnerState(reduceMotion: true))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MeloWidget));
+    await tester.pump();
+    expect([meloOf(tester).joy, meloOf(tester).lift, meloOf(tester).squash], [1, 0, 0]);
+    expect(meloOf(tester).leftGaze, Offset.zero);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pump(const Duration(milliseconds: 1300));
+    expect(meloOf(tester).joy, 0);
   });
 
   testWidgets('the mascot can be hidden', (tester) async {

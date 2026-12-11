@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,11 @@ import '../../core/content/content_models.dart';
 import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
+import '../../core/theme/accents.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/colors.dart';
+import '../../core/theme/glass.dart';
+import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
@@ -138,33 +144,20 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position]) : null;
     final checkable = ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
 
+    final verdict = _verdict;
+    final melo = !_revealed ? MeloState.curious : (verdict != null && !verdict.understood ? MeloState.thinking : MeloState.happy);
+
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 16, 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: Icon(LucideIcons.x, color: colors.textSecondary),
-                    tooltip: l10n.close,
-                    onPressed: () => context.popOrHome(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.reviewTitle,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                    ),
-                  ),
-                  if (remaining > 0)
-                    Text(
-                      l10n.reviewLeft(remaining),
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textMuted),
-                    ),
-                ],
-              ),
+            LearnTopBar(
+              title: remaining > 0 ? '${l10n.reviewTitle} · ${l10n.reviewLeft(remaining)}' : l10n.reviewTitle,
+              step: _position,
+              total: _queue.length,
+              fraction: _queue.isEmpty ? 1.0 : _position / _queue.length,
+              onClose: () => context.popOrHome(),
             ),
             Expanded(
               child: current == null || course == null
@@ -174,131 +167,140 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const SizedBox(height: 12),
                           Expanded(
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
-                              child: Padding(
+                              child: SingleChildScrollView(
                                 key: ValueKey('${_queue[_position]}-$_revealed'),
-                                padding: const EdgeInsets.all(22),
-                                child: Center(
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                l10n.reviewHowDoYouSay,
-                                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: colors.textMuted),
-                                              ),
-                                            ),
-                                            if (!_revealed) ReadAloudButton(onPressed: () => _announce(asked: true)),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          current.plan.promptMeaningOf(current.expression),
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: colors.textPrimary),
-                                        ),
-                                        const SizedBox(height: 20),
-                                        if (!_revealed) ...[
-                                          Text(
-                                            checkable ? l10n.reviewSayItChecked : l10n.reviewSayThenShow,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(fontSize: 14, color: colors.textSecondary),
+                                padding: const EdgeInsets.only(top: 12, bottom: 12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Center(
+                                      child: MeloWidget(state: melo, courseTrackId: appState.activeTrackId, size: 72),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    // The flashcard: the meaning to say, then (revealed) the phrase in the course's language.
+                                    SurfaceCard(
+                                      lift: 2,
+                                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(child: Text(l10n.reviewHowDoYouSay.toUpperCase(), style: eyebrowStyle(colors.accentText))),
+                                              if (!_revealed) ReadAloudButton(onPressed: () => _announce(asked: true)),
+                                            ],
                                           ),
-                                          if (checkable) ...[
-                                            const SizedBox(height: 14),
-                                            RecordTake(
-                                              key: ValueKey('review-take-${_queue[_position]}'),
-                                              voiceLocale: course.track.voiceLocale,
-                                              centered: true,
-                                              check: _targetOf(current.expression.id),
-                                              onVerdict: _onVerdict,
-                                            ),
-                                          ],
-                                        ] else ...[
-                                          if (_verdict case final verdict?)
-                                            Padding(
-                                              padding: const EdgeInsets.only(bottom: 12),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(
-                                                    verdict.understood ? LucideIcons.circleCheck : LucideIcons.circleAlert,
-                                                    size: 18,
-                                                    color: verdict.understood ? colors.success : colors.warning,
-                                                  ),
-                                                  const SizedBox(width: 6),
-                                                  Flexible(
-                                                    child: Text(
-                                                      verdict.heard == null
-                                                          ? (verdict.understood ? l10n.verdictUnderstood : l10n.verdictNotQuite)
-                                                          : '${verdict.understood ? l10n.verdictUnderstood : l10n.verdictNotQuite} · ${l10n.verdictHeard(verdict.heard!)}',
-                                                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.textSecondary),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          Divider(color: colors.border),
-                                          const SizedBox(height: 14),
-                                          TargetText(expression: current.expression, track: course.track, fontSize: 28, textAlign: TextAlign.center),
-                                          const SizedBox(height: 14),
-                                          ListenButtons(text: current.expression.text, expressionId: current.expression.id, locale: course.track.voiceLocale),
-                                          if (current.plan.noteOf(current.expression) case final note?) ...[
+                                          const SizedBox(height: 8),
+                                          Text(current.plan.promptMeaningOf(current.expression), style: displayStyle(size: 25, color: colors.textPrimary)),
+                                          if (!_revealed) ...[
                                             const SizedBox(height: 14),
                                             Text(
-                                              note,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary),
+                                              checkable ? l10n.reviewSayItChecked : l10n.reviewSayThenShow,
+                                              style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary),
                                             ),
+                                            if (checkable) ...[
+                                              const SizedBox(height: 16),
+                                              RecordTake(
+                                                key: ValueKey('review-take-${_queue[_position]}'),
+                                                voiceLocale: course.track.voiceLocale,
+                                                centered: true,
+                                                check: _targetOf(current.expression.id),
+                                                onVerdict: _onVerdict,
+                                              ),
+                                            ],
+                                          ] else ...[
+                                            const SizedBox(height: 16),
+                                            Divider(color: colors.border, height: 1),
+                                            const SizedBox(height: 16),
+                                            if (verdict != null)
+                                              Container(
+                                                margin: const EdgeInsets.only(bottom: 14),
+                                                padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                                                decoration: BoxDecoration(
+                                                  color: verdict.understood ? colors.successSoft : colors.warningSoft,
+                                                  borderRadius: BorderRadius.circular(12),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      verdict.understood ? LucideIcons.circleCheck : LucideIcons.circleAlert,
+                                                      size: 18,
+                                                      color: verdict.understood ? colors.success : colors.warning,
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child: Text(
+                                                        verdict.heard == null
+                                                            ? (verdict.understood ? l10n.verdictUnderstood : l10n.verdictNotQuite)
+                                                            : '${verdict.understood ? l10n.verdictUnderstood : l10n.verdictNotQuite} · ${l10n.verdictHeard(verdict.heard!)}',
+                                                        style: TextStyle(
+                                                          fontSize: 13.5,
+                                                          fontWeight: FontWeight.w600,
+                                                          color: verdict.understood ? colors.success : colors.warning,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            TargetText(expression: current.expression, track: course.track, fontSize: 28),
+                                            const SizedBox(height: 14),
+                                            ListenButtons(text: current.expression.text, expressionId: current.expression.id, locale: course.track.voiceLocale),
+                                            if (current.plan.noteOf(current.expression) case final note?) ...[
+                                              const SizedBox(height: 14),
+                                              Container(
+                                                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                                                decoration: BoxDecoration(color: colors.surfaceMuted, borderRadius: BorderRadius.circular(14)),
+                                                child: Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Padding(
+                                                      padding: const EdgeInsets.only(top: 1),
+                                                      child: Icon(LucideIcons.lightbulb, size: 16, color: colors.textMuted),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child: Text(note, style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary)),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
                                           ],
                                         ],
-                                      ],
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           if (!_revealed)
                             LearnPrimaryButton(label: l10n.reviewShowAnswer, icon: LucideIcons.eye, onPressed: _reveal)
                           else
                             Row(
                               children: [
-                                for (final (rating, label, color) in [
-                                  (ReviewRating.again, l10n.reviewAgain, colors.error),
-                                  (ReviewRating.hard, l10n.reviewHard, colors.warning),
-                                  (ReviewRating.good, l10n.reviewGood, colors.success),
-                                  (ReviewRating.easy, l10n.reviewEasy, colors.info),
+                                for (final (rating, label, fill, ink) in [
+                                  (ReviewRating.again, l10n.reviewAgain, colors.errorFill, colors.error),
+                                  (ReviewRating.hard, l10n.reviewHard, colors.amber, colors.amberText),
+                                  (ReviewRating.good, l10n.reviewGood, colors.successFill, colors.success),
+                                  (ReviewRating.easy, l10n.reviewEasy, colors.cyan, colors.cyanText),
                                 ])
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4),
                                       // The rating the server's verdict suggests is filled; the learner still chooses.
-                                      child: Semantics(
-                                        label: rating == _suggested ? '$label, ${l10n.reviewSuggested}' : null,
-                                        child: OutlinedButton(
-                                          style: OutlinedButton.styleFrom(
-                                            minimumSize: const Size(0, 52),
-                                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                                            foregroundColor: rating == _suggested ? colors.background : color,
-                                            backgroundColor: rating == _suggested ? color : null,
-                                            side: BorderSide(color: color, width: 1.5),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                          ),
-                                          onPressed: () => _rate(rating),
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                                          ),
-                                        ),
+                                      child: _RateButton(
+                                        label: label,
+                                        semanticsLabel: rating == _suggested ? '$label, ${l10n.reviewSuggested}' : label,
+                                        fill: fill,
+                                        ink: ink,
+                                        suggested: rating == _suggested,
+                                        onTap: () => _rate(rating),
                                       ),
                                     ),
                                   ),
@@ -331,11 +333,82 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             Text(
               hasCards ? l10n.reviewAllDone : l10n.reviewEmpty,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.textPrimary),
+              style: displayStyle(size: 22, color: colors.textPrimary),
             ),
             const SizedBox(height: 28),
             LearnPrimaryButton(label: l10n.backHome, icon: LucideIcons.house, onPressed: () => context.go('/')),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A rating: a tactile button in its colour, white with a coloured edge, or filled when the server's verdict suggests it.
+class _RateButton extends StatefulWidget {
+  const _RateButton({required this.label, required this.semanticsLabel, required this.fill, required this.ink, required this.suggested, required this.onTap});
+
+  final String label;
+  final String semanticsLabel;
+  final Color fill;
+  final Color ink;
+  final bool suggested;
+  final VoidCallback onTap;
+
+  @override
+  State<_RateButton> createState() => _RateButtonState();
+}
+
+class _RateButtonState extends State<_RateButton> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    const depth = 4.0;
+    final face = widget.suggested ? widget.fill : colors.surface;
+    final ink = widget.suggested ? CourseAccent.readableOn(widget.fill) : widget.ink;
+    final edge = widget.suggested ? CourseAccent.edgeOf(widget.fill) : widget.fill.withValues(alpha: 0.6);
+    final down = _down && !context.reduceMotion;
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.semanticsLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _set(true),
+        onTapCancel: () => _set(false),
+        onTapUp: (_) => _set(false),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          widget.onTap();
+        },
+        child: SizedBox(
+          height: 56,
+          child: AnimatedContainer(
+            duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 100),
+            margin: EdgeInsets.only(top: down ? depth - 1 : 0, bottom: down ? 1 : depth),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: face,
+              borderRadius: BorderRadius.circular(Radii.control),
+              border: Border.all(color: widget.suggested ? face : widget.fill, width: 2),
+              boxShadow: [BoxShadow(color: edge, offset: Offset(0, down ? 1 : depth))],
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                widget.label,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: ink),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -35,13 +35,17 @@ void main() {
     expect(failures, isEmpty);
   });
 
-  testWidgets('the selected language on the first screen is not white on cyan', (tester) async {
+  testWidgets('the selected language on the first screen reads clearly on its fill', (tester) async {
+    final accent = CourseAccent.forTrack(null, isDark: true);
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(LangQuestColors.dark, CourseAccent.forTrack(null), isDark: true),
+        theme: buildAppTheme(LangQuestColors.dark, accent, isDark: true),
         home: Scaffold(
           body: SegmentedButton<String>(
-            segments: const [ButtonSegment(value: 'en', label: Text('English')), ButtonSegment(value: 'fr', label: Text('Français'))],
+            segments: const [
+              ButtonSegment(value: 'en', label: Text('English')),
+              ButtonSegment(value: 'fr', label: Text('Français')),
+            ],
             selected: const {'en'},
             showSelectedIcon: false,
             onSelectionChanged: (_) {},
@@ -51,6 +55,6 @@ void main() {
     );
     final label = tester.widget<RichText>(find.descendant(of: find.text('English'), matching: find.byType(RichText)));
     final labelColor = label.text.style!.color!;
-    expect(CourseAccent.contrast(labelColor, LangQuestColors.dark.lantern[1]), greaterThanOrEqualTo(4.5));
+    expect(CourseAccent.contrast(labelColor, accent.primarySoft), greaterThanOrEqualTo(4.5));
   });
 }

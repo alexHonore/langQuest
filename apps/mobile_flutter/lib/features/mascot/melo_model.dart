@@ -1,14 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum MeloState {
-  companion,
-  curious,
-  welcome,
-  happy,
-  celebrate,
-  thinking,
-  error,
-}
+enum MeloState { companion, curious, welcome, happy, celebrate, thinking, error }
 
 class MeloTint {
   final Color body;
@@ -17,63 +9,45 @@ class MeloTint {
   final Color crest;
   final Color cheek;
 
-  const MeloTint({
-    required this.body,
-    required this.bodyShade,
-    required this.belly,
-    required this.crest,
-    required this.cheek,
-  });
+  const MeloTint({required this.body, required this.bodyShade, required this.belly, required this.crest, required this.cheek});
 
-  static MeloTint forCourseAndState(String? trackId, MeloState state) {
-    // Base chameleon emerald green
-    Color body = const Color(0xFF38D39F);
-    Color bodyShade = const Color(0xFF24A277);
-    Color belly = const Color(0xFF8CF2CB);
-    Color crest = const Color(0xFFFFB547); // Saffron crest
-    Color cheek = const Color(0xFFFF7CBB);
-
-    switch (state) {
-      case MeloState.curious:
-        body = const Color(0xFF3EE1E8);
-        bodyShade = const Color(0xFF1CB7BD);
-        belly = const Color(0xFFA2F6F9);
-        break;
-      case MeloState.happy:
-      case MeloState.celebrate:
-        body = const Color(0xFFFFD15C);
-        bodyShade = const Color(0xFFE5A91E);
-        belly = const Color(0xFFFFF2B2);
-        crest = const Color(0xFFFF4FA3);
-        break;
-      case MeloState.welcome:
-        body = const Color(0xFFFF7CBB);
-        bodyShade = const Color(0xFFD6448D);
-        belly = const Color(0xFFFFBEDE);
-        crest = const Color(0xFF3EE1E8);
-        break;
-      case MeloState.thinking:
-        body = const Color(0xFFB197FC);
-        bodyShade = const Color(0xFF845EF7);
-        belly = const Color(0xFFE5DBFF);
-        crest = const Color(0xFF5FE9EF);
-        break;
-      case MeloState.error:
-        body = const Color(0xFFFF8A96);
-        bodyShade = const Color(0xFFD94857);
-        belly = const Color(0xFFFFCCD2);
-        crest = const Color(0xFFFFC46A);
-        break;
-      case MeloState.companion:
-        break;
-    }
-
-    return MeloTint(
-      body: body,
-      bodyShade: bodyShade,
-      belly: belly,
-      crest: crest,
-      cheek: cheek,
-    );
-  }
+  /// Melo's expression system: a green chameleon who welcomes and keeps company, turns blue when curious, lilac while
+  /// thinking, warm orange to encourage (a mistake is never red) and purple to celebrate.
+  static MeloTint forCourseAndState(String? trackId, MeloState state) => switch (state) {
+    MeloState.companion || MeloState.welcome => const MeloTint(
+      body: Color(0xFF6DCB86),
+      bodyShade: Color(0xFF3E9A63),
+      belly: Color(0xFFDFF2B8),
+      crest: Color(0xFFFFAC45),
+      cheek: Color(0xFFFF9AA2),
+    ),
+    MeloState.curious => const MeloTint(
+      body: Color(0xFF5CC3DC),
+      bodyShade: Color(0xFF2F93AE),
+      belly: Color(0xFFD4F2F8),
+      crest: Color(0xFFFFAC45),
+      cheek: Color(0xFFFF9AA2),
+    ),
+    MeloState.thinking => const MeloTint(
+      body: Color(0xFFB6ABF5),
+      bodyShade: Color(0xFF8576E0),
+      belly: Color(0xFFEEEAFF),
+      crest: Color(0xFF44BBD4),
+      cheek: Color(0xFFFF9AA2),
+    ),
+    MeloState.happy || MeloState.error => const MeloTint(
+      body: Color(0xFFFFB65C),
+      bodyShade: Color(0xFFE08A2A),
+      belly: Color(0xFFFFE9C7),
+      crest: Color(0xFF6654E8),
+      cheek: Color(0xFFFF8A80),
+    ),
+    MeloState.celebrate => const MeloTint(
+      body: Color(0xFF9C8CF2),
+      bodyShade: Color(0xFF6E5CD8),
+      belly: Color(0xFFE7E2FF),
+      crest: Color(0xFFFFAC45),
+      cheek: Color(0xFFFF9AA2),
+    ),
+  };
 }

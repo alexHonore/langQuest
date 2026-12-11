@@ -195,8 +195,11 @@ class LearnerState {
   /// Interface language chosen in settings (`en` | `fr`); null follows the device.
   final String? uiLanguage;
 
-  /// Night Market is dark-first (approved U2); light is opt-in.
+  /// Light is the default (the 2026-12 redesign); dark is opt-in, and calls are always dark.
   final bool darkMode;
+
+  /// Stored theme choices older than this were the old dark-first default, not a choice: they are read as light.
+  static const themeVersion = 2;
 
   /// Follow the device's light/dark setting ([darkMode] then mirrors it).
   final bool followDeviceTheme;
@@ -225,7 +228,7 @@ class LearnerState {
 
   const LearnerState({
     this.uiLanguage,
-    this.darkMode = true,
+    this.darkMode = false,
     this.followDeviceTheme = false,
     this.textScale = 1,
     this.reduceMotion = false,
@@ -301,6 +304,7 @@ class LearnerState {
     'v': schemaVersion,
     'uiLanguage': uiLanguage,
     'darkMode': darkMode,
+    'themeV': themeVersion,
     'followDeviceTheme': followDeviceTheme,
     'textScale': textScale,
     'reduceMotion': reduceMotion,
@@ -328,7 +332,8 @@ class LearnerState {
     final active = raw['activeCourseId'];
     return LearnerState(
       uiLanguage: ui is String ? ui : null,
-      darkMode: raw['darkMode'] is bool ? raw['darkMode'] as bool : true,
+      // Before the redesign, every learner was stored as dark (the default then): they start in light once.
+      darkMode: raw['themeV'] == themeVersion && raw['darkMode'] is bool ? raw['darkMode'] as bool : false,
       followDeviceTheme: raw['followDeviceTheme'] == true,
       textScale: nearestTextScale((raw['textScale'] as num?)?.toDouble() ?? 1),
       reduceMotion: raw['reduceMotion'] == true,

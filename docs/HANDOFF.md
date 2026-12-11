@@ -219,7 +219,7 @@ Libraries have no build step. Each package exports its TS source and is consumed
 
 ## 7. Design system
 
-The approved direction (2026-10-19) is **M3 Melo** chameleon, **C2** clay cast and **U2 "Night Market"** (dark first, glass cards, per-course lantern glow, calm text density). Screens read only `useTheme()`, so a swap is a token or art edit. The full guide is `docs/design/design-system.md` (§8 is the swap table).
+The approved direction (2026-10-19) is **M3 Melo** chameleon, **C2** clay cast and **U2 "Night Market"** (dark first, glass cards, per-course lantern glow, calm text density). The Flutter learner app moved on from U2 in 2026-12 (owner direction after the product assessment): one brand purple on a light surface, dark only for calls and by choice, five tabs, and Melo, the places and the lesson characters drawn in code so they move and answer a touch; the Expo app and `packages/ui` still carry U2. Screens read only `useTheme()`, so a swap is a token or art edit. The full guide is `docs/design/design-system.md` (§8 is the swap table).
 
 | Change | Edit |
 |---|---|
@@ -232,6 +232,7 @@ The approved direction (2026-10-19) is **M3 Melo** chameleon, **C2** clay cast a
 | Type | `packages/ui/src/tokens/typography.ts` |
 | Cast, roles, scenes, covers | `packages/ui/src/art/characters/{roster/*,situations.ts}`, `packages/curriculum/src/missions/casting.ts`, `src/art/**` |
 | Mobile wiring | `apps/mobile/src/components/{Melo,CourseAccentScope}.tsx` |
+| Flutter learner app (its own look since 2026-12) | `apps/mobile_flutter/lib/core/theme/` (one brand purple, light by default, tactile controls), art drawn in code: `lib/features/{mascot,scenes,characters}/` — see the app's `README.md` › *Look and artwork* |
 | Admin (CSS variables, defaults to **light**) | `apps/admin/src/lib/visual/theme.ts` -> `app/globals.css` |
 
 To regenerate art:

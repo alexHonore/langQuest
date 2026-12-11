@@ -14,6 +14,7 @@ import '../../core/backend/speech_check.dart';
 import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/glass.dart';
 import '../../core/services/learner_store.dart';
 import '../../core/content/content_bundle.dart' show Course;
 import '../../core/content/content_models.dart';
@@ -161,7 +162,7 @@ class AudioLibraryScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
         children: [
           Semantics(
             header: true,
@@ -265,16 +266,7 @@ class _MixTile extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tint.withValues(alpha: 0.16),
-                      boxShadow: [BoxShadow(color: tint.withValues(alpha: 0.25), blurRadius: 16)],
-                    ),
-                    child: Icon(icon, size: 24, color: tint),
-                  ),
+                  IconBadge(icon: icon, color: tint, size: 52),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

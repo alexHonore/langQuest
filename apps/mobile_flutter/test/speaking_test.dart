@@ -12,6 +12,7 @@ import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/backend/server_voice.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
+import 'package:langquest_mobile/core/theme/glass.dart';
 import 'package:langquest_mobile/features/call/call_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
@@ -34,7 +35,7 @@ Future<void> tapLabel(WidgetTester t, String label) async {
   await settle(t);
 }
 
-FilledButton saidIt(WidgetTester t) => t.widget<FilledButton>(find.ancestor(of: find.text('I said it'), matching: find.byType(FilledButton)));
+TactileButton saidIt(WidgetTester t) => t.widget<TactileButton>(find.ancestor(of: find.text('I said it'), matching: find.byType(TactileButton)));
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);

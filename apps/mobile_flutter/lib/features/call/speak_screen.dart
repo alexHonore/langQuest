@@ -9,6 +9,7 @@ import '../../core/layout/motion.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_look.dart';
 import '../learn/learn_widgets.dart';
 import 'call_history.dart';
 import 'call_portrait.dart';
@@ -33,7 +34,7 @@ class SpeakScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Semantics(
             header: true,
@@ -172,7 +173,7 @@ class _SignUpToCall extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           Semantics(
             header: true,
@@ -225,7 +226,14 @@ class _SignUpToCall extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
                     children: [
-                      CharacterBadge(name: p.name, speaking: false, size: 44, showName: false),
+                      CharacterBadge(
+                        name: p.name,
+                        speaking: false,
+                        size: 48,
+                        showName: false,
+                        look: course == null ? null : lookOf(p, trackId: course.track.id),
+                        idle: false,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

@@ -138,7 +138,11 @@ class MissionPathScreen extends ConsumerWidget {
                       title: sceneTitle(l10n, sceneId),
                       height: (MediaQuery.sizeOf(context).height * 0.2).clamp(120.0, 180.0),
                       showTimeToggle: false,
-                      child: plan.characterName.isEmpty ? null : Center(child: CharacterBadge(name: plan.characterName, speaking: false, size: 60)),
+                      child: plan.characterName.isEmpty
+                          ? null
+                          : Center(
+                              child: CharacterBadge(name: plan.characterName, speaking: false, size: 64, look: plan.characterLook),
+                            ),
                     ),
                     const SizedBox(height: 18),
                     for (var i = 0; i < stops.length; i++)
@@ -287,14 +291,10 @@ class _StopTile extends ConsumerWidget {
                   Container(
                     width: nodeSize,
                     height: nodeSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: done ? colors.success : (isNext ? accent.primary : colors.surfaceMuted),
-                      boxShadow: isNext ? [BoxShadow(color: accent.primary.withValues(alpha: 0.5), blurRadius: 14)] : null,
-                    ),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: done ? colors.successFill : (isNext ? accent.primary : colors.surfaceMuted)),
                     alignment: Alignment.center,
                     child: done
-                        ? Icon(LucideIcons.check, size: 20, color: colors.background)
+                        ? const Icon(LucideIcons.check, size: 20, color: Colors.white)
                         : Icon(icon, size: 18, color: isNext ? accent.onPrimary : colors.textMuted),
                   ),
                   const SizedBox(width: 12),

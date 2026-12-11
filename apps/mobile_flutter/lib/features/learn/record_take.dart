@@ -16,6 +16,7 @@ import '../../core/layout/motion.dart';
 import '../../core/platform/browser_kind.dart';
 import '../../core/platform/recorder.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/colors.dart';
 import '../../core/services/speaking_stats.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
@@ -344,7 +345,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
   @override
   Widget build(BuildContext context) {
     if (ref.watch(takeRecorderFactoryProvider) == null) return const SizedBox.shrink();
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final l10n = context.l10n;
     final voice = ref.watch(lineVoiceNowProvider(widget.voiceLocale));
     final expressionId = widget.check?.expressionId;
@@ -366,7 +367,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         : hasVoice && widget.onContinueWithoutRecording != null
         ? l10n.recordAndCompare
         : l10n.recordYourself;
-    final accent = ref.watch(appStateProvider.select((s) => s.accent));
+    final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
     final action = _state == _Take.starting
         ? null
         : recording
@@ -572,7 +573,7 @@ class SpeakingHint extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final l10n = context.l10n;
     return Semantics(
       container: true,
@@ -619,8 +620,8 @@ class _MicHelpState extends ConsumerState<MicHelp> {
   @override
   Widget build(BuildContext context) {
     final appState = ref.watch(appStateProvider);
-    final colors = appState.colors;
-    final accent = appState.accent;
+    final colors = LangQuestColors.of(context);
+    final accent = appState.accentFor(dark: Theme.of(context).brightness == Brightness.dark);
     final l10n = context.l10n;
     final steps = switch (ref.watch(browserKindProvider)) {
       BrowserKind.iosSafari => [l10n.micHelpIos],
@@ -710,7 +711,7 @@ class _Checking extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: centered ? MainAxisAlignment.center : MainAxisAlignment.start,
@@ -736,7 +737,7 @@ class PronunciationPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final l10n = context.l10n;
     if (feedback.band == PronunciationBand.noSpeech) {
       return Text(l10n.pronunciationNoSpeech, style: TextStyle(fontSize: 13, color: colors.textMuted));
@@ -902,7 +903,7 @@ class _VerdictPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    final colors = LangQuestColors.of(context);
     final l10n = context.l10n;
     final (IconData icon, Color tone, Color soft, String title, String? body) = switch (verdict.kind) {
       SpeechVerdictKind.understood => (LucideIcons.circleCheck, colors.success, colors.successSoft, l10n.verdictUnderstood, null),

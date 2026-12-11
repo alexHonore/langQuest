@@ -314,8 +314,8 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Audio'), findsOneWidget, reason: 'the course\'s lines are recorded by AI voices');
-    await t.tap(find.text('Audio'));
+    expect(find.text('Listen'), findsOneWidget, reason: 'the course\'s lines are recorded by AI voices');
+    await t.tap(find.text('Listen'));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -412,6 +412,6 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Audio'), findsNothing);
+    expect(find.text('Listen'), findsNothing);
   });
 }

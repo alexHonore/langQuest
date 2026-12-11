@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/accents.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
@@ -22,7 +23,11 @@ class CatalogScreen extends ConsumerStatefulWidget {
 }
 
 class _CatalogScreenState extends ConsumerState<CatalogScreen> {
-  String _source = preferredInstructionLanguage;
+  // Explanations start in the language the interface is in: an English reader is not handed a French course.
+  late String _source = () {
+    final ui = ref.read(appStateProvider).uiLanguage;
+    return supportedInstructionLanguages.contains(ui) ? ui : preferredInstructionLanguage;
+  }();
   String _query = '';
 
   @override
@@ -180,18 +185,7 @@ class _TrackRow extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: accent.primarySoft, borderRadius: BorderRadius.circular(12)),
-                      child: ExcludeSemantics(
-                        child: Text(
-                          (track.nativeName.isEmpty ? name : track.nativeName).characters.first,
-                          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: accent.primaryText, fontFamilyFallback: fontFallbackFor(track)),
-                        ),
-                      ),
-                    ),
+                    CourseGlyph(accent: accent, glyph: track.emblemGlyph, size: 44, fontFallback: fontFallbackFor(track)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

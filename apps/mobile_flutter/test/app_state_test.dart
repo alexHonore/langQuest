@@ -62,7 +62,7 @@ void main() {
       expect(partial.progressOf('japanese|en').stopsDone('m'), {PathStop.learn});
       expect(partial.progressOf('japanese|en').cards, isEmpty);
       expect(partial.xpByDay, {'2026-11-09': 3});
-      expect(partial.darkMode, isTrue);
+      expect(partial.darkMode, isFalse, reason: 'light is the default look');
     });
 
     test('streak counts consecutive active days ending today or yesterday', () {

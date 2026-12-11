@@ -604,9 +604,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       final selected = pairs.selected?.key == c.key;
       final isPhrase = c.side == PairSide.phrase;
       final border = matched
-          ? colors.success.withValues(alpha: 0.55)
+          ? colors.successFill
           : wrong
-          ? colors.error
+          ? colors.errorFill
           : selected
           ? accent.primary
           : colors.border;
@@ -636,11 +636,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                   duration: const Duration(milliseconds: 180),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  margin: EdgeInsets.only(bottom: matched ? 0 : 3, top: matched ? 3 : 0),
                   decoration: BoxDecoration(
                     color: fill,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: border, width: selected || wrong ? 2 : 1),
-                    boxShadow: selected ? [BoxShadow(color: accent.primary.withValues(alpha: 0.35), blurRadius: 14)] : null,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: border, width: 2),
+                    // A matched pair has been pressed in: no edge left.
+                    boxShadow: matched ? null : [BoxShadow(color: border, offset: const Offset(0, 3))],
                   ),
                   // Wrap within the card first; shrink only when the wrapped text is still too tall.
                   child: LayoutBuilder(

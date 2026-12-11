@@ -54,6 +54,13 @@ class AppState {
   String? get activeTrackId => activeCourse?.track.id;
   CourseAccent get accent => CourseAccent.forTrack(activeCourse?.track, isDark: isDark);
 
+  /// Calls are immersive: always the dark palette, whatever the app's look.
+  LangQuestColors get callColors => LangQuestColors.dark;
+  CourseAccent get callAccent => accentFor(dark: true);
+
+  /// The course accent for a light or dark surface (shared widgets follow the theme they sit in: dark inside a call).
+  CourseAccent accentFor({required bool dark}) => CourseAccent.forTrack(activeCourse?.track, isDark: dark);
+
   CourseProgress get progress {
     final course = activeCourse;
     return course == null ? const CourseProgress() : learner.progressOf(course.id);

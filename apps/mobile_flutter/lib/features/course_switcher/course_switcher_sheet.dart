@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/services/app_state.dart';
 import '../../core/theme/accents.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 
@@ -86,15 +87,10 @@ class CourseSwitcherSheet extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(color: accent.primary, shape: BoxShape.circle),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  String.fromCharCode(name.runes.first),
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: accent.onPrimary),
-                                ),
+                              CourseGlyph(
+                                accent: accent,
+                                glyph: track?.emblemGlyph ?? String.fromCharCode(name.runes.first),
+                                fontFallback: track == null ? null : fontFallbackFor(track),
                               ),
                               const SizedBox(width: 14),
                               Expanded(
