@@ -10,32 +10,30 @@ import '../services/app_state.dart';
 import 'take_recorder.dart';
 
 /// A sound of the interface (`assets/sounds/ui/`: CC0 sounds by Kenney, see `LICENSE.md` there). Bundled with the app,
-/// apart from `assets/audio/` (the course clips, published to the content bucket).
+/// apart from `assets/audio/` (the course clips, published to the content bucket). Each file is already set about
+/// 8 dB under the voices: a level set in code would not hold everywhere (iOS ignores an audio element's volume).
 enum Sfx {
   /// A card or a tile picked.
-  flip('flip', 0.45),
+  flip('flip'),
 
   /// An answer that is right.
-  correct('correct', 0.4),
+  correct('correct'),
 
   /// An answer that is not (soft: a nudge, never a buzzer).
-  wrong('wrong', 0.32),
+  wrong('wrong'),
 
   /// Two cards that belong together.
-  match('match', 0.45),
+  match('match'),
 
   /// Points earned.
-  reward('reward', 0.4),
+  reward('reward'),
 
   /// A mission, a practice or a game finished.
-  complete('complete', 0.5);
+  complete('complete');
 
-  const Sfx(this.file, this.volume);
+  const Sfx(this.file);
 
   final String file;
-
-  /// Played at this share of full volume: the sounds stay under the voices.
-  final double volume;
 
   /// The asset's key (`assets/sounds/ui/correct.mp3`).
   String get asset => 'assets/sounds/ui/$file.mp3';
@@ -49,8 +47,7 @@ class SoundEffects {
   /// The learner's setting.
   final bool enabled;
 
-  /// Plays an asset at a volume; null where this build plays no sound (the tests, the platforms without an audio
-  /// element).
+  /// Plays an asset; null where this build plays no sound (the tests, the platforms without an audio element).
   final SfxPlayer? player;
 
   final bool haptics;
@@ -62,7 +59,7 @@ class SoundEffects {
     if (haptics) _tap(sfx);
     final player = this.player;
     if (!enabled || player == null) return false;
-    player(sfx.asset, sfx.volume);
+    player(sfx.asset);
     return true;
   }
 

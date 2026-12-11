@@ -88,7 +88,7 @@ Future<ProviderContainer> openApp(
           soundEffectsProvider.overrideWith(
             (ref) => SoundEffects(
               enabled: ref.watch(appStateProvider.select((s) => s.learner.soundEffects)),
-              player: (asset, _) => sounds.add(asset.split('/').last.replaceAll('.mp3', '')),
+              player: (asset) => sounds.add(asset.split('/').last.replaceAll('.mp3', '')),
               haptics: false,
             ),
           ),

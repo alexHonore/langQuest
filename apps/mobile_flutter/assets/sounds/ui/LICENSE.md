@@ -3,7 +3,8 @@
 Short sounds the app plays when the learner flips a card, answers, matches a pair or finishes a mission
 (`lib/core/audio/sound_effects.dart`). All are by Kenney (www.kenney.nl), released under Creative Commons Zero
 (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/): free for any use, no attribution required. Credit is
-given here anyway. Downloaded from OpenGameArt.org, converted to mono MP3 and loudness-matched (ffmpeg loudnorm).
+given here anyway. Downloaded from OpenGameArt.org, converted to mono MP3, loudness-matched (ffmpeg loudnorm), then lowered to peak
+around −12 dBFS, about 8 dB under the course voices.
 
 | File | Source pack | Original file |
 | --- | --- | --- |

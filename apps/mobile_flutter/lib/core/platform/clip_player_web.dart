@@ -50,6 +50,9 @@ class _WebClipPlayer implements ClipPlayer {
       ..preservesPitch = true;
     _audio = audio;
     _done = done;
+    // Counted until it ends or is stopped (`done` completes exactly once).
+    voicesPlaying.value++;
+    unawaited(done.future.whenComplete(() => voicesPlaying.value--));
     void finish() {
       _meter?.cancel();
       _meter = null;

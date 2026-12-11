@@ -479,7 +479,7 @@
   "readAloudSetting": "Lire les exercices à voix haute",
   "readAloudSettingBody": "À chaque exercice : son contexte et sa question dans votre langue, lus par une voix IA naturelle, puis la phrase avec la voix du cours.",
   "soundEffectsSetting": "Effets sonores",
-  "soundEffectsSettingBody": "De courts sons quand vous répondez, associez des cartes ou finissez une mission. Jamais pendant un enregistrement.",
+  "soundEffectsSettingBody": "De courts sons quand vous répondez, associez des cartes ou finissez une mission, et le bruit discret du lieu pendant une conversation. Jamais pendant un enregistrement.",
   "realExamplesButton": "Exemples réels",
   "realExamplesButtonSemantics": "Exemples réels de cette phrase, tirés de Tatoeba",
   "realExamplesTitle": "Exemples réels",

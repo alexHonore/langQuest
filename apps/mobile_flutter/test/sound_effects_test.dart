@@ -15,20 +15,19 @@ import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'support.dart';
 
 void main() {
-  test('every interface sound is bundled, credited, and quieter than full volume', () {
+  test('every interface sound is bundled and credited', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('- assets/sounds/ui/'));
     final credits = File('assets/sounds/ui/LICENSE.md').readAsStringSync();
     for (final sfx in Sfx.values) {
       expect(File(sfx.asset).existsSync(), isTrue, reason: sfx.asset);
       expect(credits, contains('${sfx.file}.mp3'), reason: 'credited: ${sfx.file}');
-      expect(sfx.volume, inExclusiveRange(0, 1));
     }
   });
 
   test('a sound is heard when the learner has sounds on, never while a take is being recorded', () {
     final played = <String>[];
-    void player(String asset, double volume) => played.add(asset);
+    void player(String asset) => played.add(asset);
     expect(SoundEffects(enabled: true, player: player, haptics: false).play(Sfx.correct), isTrue);
     expect(played, ['assets/sounds/ui/correct.mp3']);
 

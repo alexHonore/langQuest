@@ -1667,7 +1667,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundEffectsSetting => 'Sound effects';
 
   @override
-  String get soundEffectsSettingBody => 'Short sounds when you answer, match cards or finish a mission. Never while you record.';
+  String get soundEffectsSettingBody =>
+      'Short sounds when you answer, match cards or finish a mission, and the quiet sound of the place during a conversation. Never while you record.';
 
   @override
   String get realExamplesButton => 'Real examples';

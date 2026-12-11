@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/audio/ambience.dart';
 import '../../core/audio/sound_effects.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/backend/pronunciation_report.dart';
@@ -34,6 +35,7 @@ import '../learn/record_take.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import '../scenes/animated_scene.dart';
+import '../scenes/scene_ambience.dart';
 
 enum _Phase { exchange, recap, completed }
 
@@ -89,10 +91,14 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   /// A reply to be said once the sound before it has played.
   Timer? _sayLater;
 
+  /// The sound of the place, under the conversation (with sounds on).
+  late final AmbienceController _ambience;
+
   @override
   void initState() {
     super.initState();
     _speech = ref.read(speechServiceProvider);
+    _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     final appState = ref.read(appStateProvider);
     _wasCompleted = appState.progress.isMissionCompleted(widget.missionKey);
     final plan = ref.read(learnPlanProvider(widget.missionKey));
@@ -102,6 +108,9 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       if (!mounted) return;
       ref.read(appStateProvider.notifier).missionOpened(widget.missionKey);
       if (plan != null && plan.exchanges.isNotEmpty) _saveCheckpoint(plan);
+      if (plan != null && plan.exchanges.isNotEmpty && _phase != _Phase.completed && ref.read(appStateProvider).learner.soundEffects) {
+        if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
+      }
       if (_phase == _Phase.exchange) _introduce();
     });
     if (_exchange > 0) _followThread();
@@ -126,6 +135,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   @override
   void dispose() {
     _sayLater?.cancel();
+    _ambience.stop();
     _speech.stop();
     _thread.dispose();
     super.dispose();
@@ -290,6 +300,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
 
   void _complete(MissionLearnPlan plan) {
     _sayLater?.cancel();
+    _ambience.stop();
     _sound(Sfx.complete);
     final before = ref.read(appStateProvider).progress.cards.length;
     ref.read(appStateProvider.notifier).completeMission(widget.missionKey, {
