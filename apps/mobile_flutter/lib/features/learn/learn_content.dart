@@ -168,6 +168,14 @@ class MissionLearnPlan {
   /// its meaning without a second right answer.
   List<Expression> get pairPhrases => [for (final round in pairRounds) ...round];
 
+  /// The mission's line [id] (a phrase, a reply or a line of its scene), or null when the mission has none.
+  Expression? expressionOf(String id) {
+    for (final e in [...phrases, for (final x in exchanges) x.answer, for (final l in sceneLines) l.expression]) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
   /// Meaning of [e] in the course's instruction language (the exporter guarantees one per source language).
   String meaningOf(Expression e) => e.meaningIn(source)?.meaning ?? '';
   String shortMeaningOf(Expression e) => shortMeaning(meaningOf(e));

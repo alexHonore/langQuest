@@ -585,6 +585,87 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get reportAllClear => 'Tout était clair : rien à retravailler.';
+
+  @override
+  String get reportCardTitle => 'Votre prononciation';
+
+  @override
+  String get reportFailed => 'Le bilan n’a pas pu être fait pour l’instant. Vos enregistrements sont gardés jusqu’à la fermeture de l’app.';
+
+  @override
+  String reportFirstTry(String band) {
+    return 'Premier essai : $band';
+  }
+
+  @override
+  String reportListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'L’IA de LangQuest écoute vos $count enregistrements…',
+      one: 'L’IA de LangQuest écoute votre enregistrement…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportListeningNote => 'Elle écoute une seule fois, toute la mission. Vous pouvez continuer : le bilan vous attendra dans la mission.';
+
+  @override
+  String get reportNoSpeech => 'Rien entendu';
+
+  @override
+  String get reportNone => 'Pas encore de bilan pour cette mission. Dites ses répliques à voix haute : une IA les écoutera à la fin.';
+
+  @override
+  String get reportNote =>
+      'Une IA a écouté vos enregistrements ensemble, une seule fois, à la fin. Ses notes sont des estimations, pas des mesures, et elles ne comptent pas dans votre progression.';
+
+  @override
+  String reportPhraseSemantics(String phrase, String band) {
+    return '$phrase : $band';
+  }
+
+  @override
+  String get reportPhrases => 'Phrase par phrase';
+
+  @override
+  String reportPractise(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Retravailler ces $count phrases', one: 'Retravailler cette phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String get reportRedoIntro => 'Les phrases relevées par votre bilan. Écoutez, puis redites chacune.';
+
+  @override
+  String reportRedoSayingTitle(String mission) {
+    return 'Retravailler · $mission';
+  }
+
+  @override
+  String get reportRedoTitle => 'Votre deuxième essai';
+
+  @override
+  String get reportRetry => 'Réessayer';
+
+  @override
+  String get reportSee => 'Voir mon bilan';
+
+  @override
+  String get reportSeeResult => 'Voir le résultat';
+
+  @override
+  String get reportTitle => 'Bilan de prononciation';
+
+  @override
+  String get reportToWork => 'À travailler';
+
+  @override
+  String get reportWentWell => 'Ce qui va bien';
+
+  @override
   String get removeCourseBody => 'Sa progression et ses révisions sur cet appareil sont supprimées. Vos autres cours ne sont pas touchés.';
 
   @override
@@ -1463,15 +1544,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get callMicBlocked => 'Le micro est bloqué : vous pouvez écrire vos réponses. Autorisez-le pour parler.';
 
   @override
-  String get pronunciationButton => 'Prononciation (IA)';
-
-  @override
-  String get pronunciationButtonSemantics => 'Obtenir l’avis de l’IA sur votre prononciation';
-
-  @override
-  String get pronunciationListening => 'L’IA de LangQuest écoute votre enregistrement…';
-
-  @override
   String pronunciationScore(int score) {
     return '$score/100';
   }
@@ -1515,9 +1587,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pronunciationNote => 'Une estimation de l’IA qui a écouté votre enregistrement, pas une mesure. Elle ne compte pas dans votre progression.';
-
-  @override
-  String get pronunciationFailed => 'Impossible d’obtenir l’avis sur la prononciation cette fois-ci.';
 
   @override
   String get readAloud => 'Lire à voix haute';

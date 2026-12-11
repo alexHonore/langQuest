@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
 import '../../core/backend/narrator.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/layout/motion.dart';
@@ -209,6 +210,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                                                 centered: true,
                                                 check: _targetOf(current.expression.id),
                                                 onVerdict: _onVerdict,
+                                                // Review mixes missions: its takes belong to no mission's report.
+                                                report: TakeReport.none,
                                               ),
                                             ],
                                           ] else ...[

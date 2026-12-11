@@ -19,6 +19,7 @@ import '../features/learn/cards_screen.dart';
 import '../features/learn/mission_path_screen.dart';
 import '../features/learn/practice_screen.dart';
 import '../features/learn/practise_saying_screen.dart';
+import '../features/learn/pronunciation_report_screen.dart';
 import '../features/learn/scene_lesson_screen.dart';
 import '../features/missions/mission_player_screen.dart';
 import '../features/missions/missions_screen.dart';
@@ -107,7 +108,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // A mission's Play stop: a round of a mini-game with the mission's own phrases.
       page('/learn/:id/play', (s) => MissionPlayScreen(missionKey: s.pathParameters['id']!)),
       page('/mission/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!)),
-      page('/speak/:id', (s) => PractiseSayingScreen(missionKey: s.pathParameters['id']!)),
+      page('/speak/:id', (s) => PractiseSayingScreen(missionKey: s.pathParameters['id']!, focus: focusOf(s.uri))),
+      // A mission's pronunciation report (one AI listen at the end of the mission), or its focused redo's.
+      page('/report/:id', (s) => PronunciationReportScreen(missionKey: s.pathParameters['id']!, redo: s.uri.queryParameters['redo'] == '1')),
       page('/call/:id', (s) => CallScreen(missionKey: s.pathParameters['id']!)),
       page('/talk/:character', (s) => CallScreen(characterId: s.pathParameters['character']!)),
       page('/calls/:id', (s) => CallRecordScreen(recordId: s.pathParameters['id']!)),

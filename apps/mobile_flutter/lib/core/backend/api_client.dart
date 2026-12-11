@@ -148,24 +148,29 @@ class LangQuestApi {
     }, aiTimeout),
   );
 
-  /// `POST /v1/speech/pronunciation-feedback` — AI pronunciation feedback: a listening model's estimate of how the take
-  /// (WAV, base64) of [expressionId] (a server id) sounds. Never an acoustic score; not counted as mastery.
-  Future<Map<String, Object?>> pronunciationFeedback({
+  /// `POST /v1/speech/pronunciation-report` — a mission's AI pronunciation report: every take (WAV, base64) of its
+  /// phrases ([takes], server ids) listened to in one model call. Never an acoustic score; not counted as mastery.
+  Future<Map<String, Object?>> pronunciationReport({
     required String enrollmentId,
     required String targetVarietyId,
-    required String expressionId,
-    required String wavBase64,
+    String? missionId,
+    required List<({String expressionId, String wavBase64, double? peakLevelDb})> takes,
     required String clientRequestId,
-    double? peakLevelDb,
   }) async => _object(
-    await _send('POST', '/v1/speech/pronunciation-feedback', {
+    await _send('POST', '/v1/speech/pronunciation-report', {
       'enrollmentId': enrollmentId,
       'targetVarietyId': targetVarietyId,
-      'expressionId': expressionId,
-      'audio': {'source': 'inline', 'base64': wavBase64, 'encoding': 'wav', 'sampleRateHz': 16000},
-      'recording': {'peakLevelDb': peakLevelDb},
+      'missionId': ?missionId,
+      'takes': [
+        for (final take in takes)
+          {
+            'expressionId': take.expressionId,
+            'audio': {'source': 'inline', 'base64': take.wavBase64, 'encoding': 'wav', 'sampleRateHz': 16000},
+            'recording': {'peakLevelDb': take.peakLevelDb},
+          },
+      ],
       'clientRequestId': clientRequestId,
-    }, aiTimeout),
+    }, reportTimeout),
   );
 
   /// `POST /v1/speech/synthesize` — the server's synthetic voice for an approved line of the enrollment's variety
@@ -274,6 +279,9 @@ class LangQuestApi {
   /// The AI routes (speech recognition, the character, synthesis) answer in a few seconds, at worst in the server's
   /// own budget; the other routes in well under a second.
   static const aiTimeout = Duration(seconds: 45);
+
+  /// A mission's report listens to all its takes in one call: longer than one take.
+  static const reportTimeout = Duration(seconds: 70);
 
   Future<Object?> _send(String method, String path, [Map<String, Object?>? body, Duration timeout = const Duration(seconds: 20)]) async {
     final token = await accessToken();

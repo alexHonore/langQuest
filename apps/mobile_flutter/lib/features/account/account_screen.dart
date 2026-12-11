@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
 import '../../core/backend/account.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speaking_stats.dart';
@@ -196,9 +197,12 @@ class AccountScreen extends ConsumerWidget {
               label: Text(l10n.resetAll),
               onPressed: () async {
                 if (await _confirm(context, title: l10n.resetAllTitle, body: l10n.resetAllBody, confirm: l10n.resetConfirm)) {
-                  // Everything this device keeps about the learning: progress, what was said out loud, lessons heard, calls.
+                  // Everything this device keeps about the learning: progress, what was said out loud (and the reports on
+                  // it), lessons heard, calls.
                   notifier.resetAll();
                   ref.read(speakingStatsProvider.notifier).clear();
+                  ref.read(missionTakesProvider.notifier).clear();
+                  ref.read(missionReportsProvider.notifier).clear();
                   ref.read(audioListenedProvider.notifier).clear();
                   ref.read(callHistoryProvider.notifier).clear();
                   ref.read(gameStatsProvider.notifier).clear();

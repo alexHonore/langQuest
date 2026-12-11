@@ -1040,6 +1040,132 @@ abstract class AppLocalizations {
   /// **'Remove {course}?'**
   String removeCourseTitle(String course);
 
+  /// No description provided for @reportAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything sounded clear: nothing to rework.'**
+  String get reportAllClear;
+
+  /// No description provided for @reportCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pronunciation'**
+  String get reportCardTitle;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report couldn’t be made just now. Your recordings are kept until you close the app.'**
+  String get reportFailed;
+
+  /// No description provided for @reportFirstTry.
+  ///
+  /// In en, this message translates to:
+  /// **'First try: {band}'**
+  String reportFirstTry(String band);
+
+  /// No description provided for @reportListening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{LangQuest’s AI is listening to your recording…} other{LangQuest’s AI is listening to your {count} recordings…}}'**
+  String reportListening(int count);
+
+  /// No description provided for @reportListeningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It listens once, to the whole mission. You can carry on: the report will wait for you on the mission.'**
+  String get reportListeningNote;
+
+  /// No description provided for @reportNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing heard'**
+  String get reportNoSpeech;
+
+  /// No description provided for @reportNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No report for this mission yet. Say its lines out loud, and an AI will listen to them at the end.'**
+  String get reportNone;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An AI listened to your recordings together, once, at the end. Its scores are estimates, not measurements, and they aren’t counted in your progress.'**
+  String get reportNote;
+
+  /// No description provided for @reportPhraseSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase}: {band}'**
+  String reportPhraseSemantics(String phrase, String band);
+
+  /// No description provided for @reportPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase by phrase'**
+  String get reportPhrases;
+
+  /// No description provided for @reportPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Rework this phrase} other{Rework these {count} phrases}}'**
+  String reportPractise(int count);
+
+  /// No description provided for @reportRedoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The phrases your report picked out. Listen, then say each one again.'**
+  String get reportRedoIntro;
+
+  /// No description provided for @reportRedoSayingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rework · {mission}'**
+  String reportRedoSayingTitle(String mission);
+
+  /// No description provided for @reportRedoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your second try'**
+  String get reportRedoTitle;
+
+  /// No description provided for @reportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get reportRetry;
+
+  /// No description provided for @reportSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See my report'**
+  String get reportSee;
+
+  /// No description provided for @reportSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get reportSeeResult;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation report'**
+  String get reportTitle;
+
+  /// No description provided for @reportToWork.
+  ///
+  /// In en, this message translates to:
+  /// **'To work on'**
+  String get reportToWork;
+
+  /// No description provided for @reportWentWell.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well'**
+  String get reportWentWell;
+
   /// No description provided for @removeCourseBody.
   ///
   /// In en, this message translates to:
@@ -2624,24 +2750,6 @@ abstract class AppLocalizations {
   /// **'The microphone is blocked, so you can write your answers. Allow it to speak.'**
   String get callMicBlocked;
 
-  /// No description provided for @pronunciationButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Pronunciation (AI)'**
-  String get pronunciationButton;
-
-  /// No description provided for @pronunciationButtonSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Get AI feedback on your pronunciation'**
-  String get pronunciationButtonSemantics;
-
-  /// No description provided for @pronunciationListening.
-  ///
-  /// In en, this message translates to:
-  /// **'LangQuest’s AI is listening to your take…'**
-  String get pronunciationListening;
-
   /// No description provided for @pronunciationScore.
   ///
   /// In en, this message translates to:
@@ -2719,12 +2827,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An AI’s estimate from listening to your take, not a measurement. It isn’t counted in your progress.'**
   String get pronunciationNote;
-
-  /// No description provided for @pronunciationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn’t get pronunciation feedback this time.'**
-  String get pronunciationFailed;
 
   /// No description provided for @readAloud.
   ///

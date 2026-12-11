@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_animate/flutter_animate.dart';
@@ -7,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
 import '../../core/backend/narrator.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
@@ -25,6 +28,7 @@ import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
+import '../learn/pronunciation_report_screen.dart';
 import '../learn/record_take.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
@@ -74,6 +78,9 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   late final SpeechService _speech;
   late final bool _wasCompleted;
   int _newReviewCards = 0;
+
+  /// The mission's takes went to its pronunciation report on completing it (one AI listen for the whole mission).
+  bool _reportAsked = false;
 
   /// The conversation's thread: it follows the latest line.
   final _thread = ScrollController();
@@ -264,8 +271,13 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     ref.read(appStateProvider.notifier).completeMission(widget.missionKey, {
       for (final x in plan.exchanges) x.answer.id: (_firstTry[x.answer.id] ?? true) && (_spoken[x.answer.id] ?? true) ? ReviewRating.good : ReviewRating.hard,
     });
+    // The pronunciation report: every take of the mission (its scene and its replies), listened to once, now.
+    final hasTakes = ref.read(missionTakesProvider.notifier).takesFor(reportKeyOf(widget.missionKey)).isNotEmpty;
+    final reportAsked = hasTakes && ref.read(pronunciationReporterProvider) != null;
+    if (reportAsked) unawaited(ref.read(reportRequestsProvider.notifier).request(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey));
     setState(() {
       _newReviewCards = ref.read(appStateProvider).progress.cards.length - before;
+      _reportAsked = reportAsked;
       _phase = _Phase.completed;
     });
   }
@@ -708,6 +720,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
                 ],
               ),
             ],
+            if (_reportAsked) ...[const SizedBox(height: 18), MissionReportCard(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey)],
             const SizedBox(height: 28),
             if (next != null && next.key != widget.missionKey)
               Padding(

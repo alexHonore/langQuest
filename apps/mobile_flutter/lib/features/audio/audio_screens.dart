@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/backend/narrator.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/layout/celebration.dart';
@@ -903,7 +904,7 @@ class _NowPlaying extends ConsumerWidget {
                   key: ValueKey('turn-${speak!.index}'),
                   voiceLocale: track.voiceLocale,
                   centered: true,
-                  autoFeedback: false,
+                  report: TakeReport.none,
                   check: origin == null ? null : SpeechTarget(expressionId: line.id, chapterKey: origin!.mission.chapterKey, missionKey: origin!.mission.key),
                   onTake: speak!.onTake,
                 ),
