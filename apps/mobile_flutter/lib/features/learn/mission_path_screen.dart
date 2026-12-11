@@ -287,14 +287,10 @@ class _StopTile extends ConsumerWidget {
                   Container(
                     width: nodeSize,
                     height: nodeSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: done ? colors.success : (isNext ? accent.primary : colors.surfaceMuted),
-                      boxShadow: isNext ? [BoxShadow(color: accent.primary.withValues(alpha: 0.5), blurRadius: 14)] : null,
-                    ),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: done ? colors.successFill : (isNext ? accent.primary : colors.surfaceMuted)),
                     alignment: Alignment.center,
                     child: done
-                        ? Icon(LucideIcons.check, size: 20, color: colors.background)
+                        ? const Icon(LucideIcons.check, size: 20, color: Colors.white)
                         : Icon(icon, size: 18, color: isNext ? accent.onPrimary : colors.textMuted),
                   ),
                   const SizedBox(width: 12),

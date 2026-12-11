@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/services/app_state.dart';
+import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_logic.dart';
@@ -147,16 +148,7 @@ class _GameCard extends ConsumerWidget {
               child: Row(
                 children: [
                   // The game's lantern.
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tint.withValues(alpha: 0.16),
-                      boxShadow: [BoxShadow(color: tint.withValues(alpha: 0.28), blurRadius: 18)],
-                    ),
-                    child: Icon(look.icon, size: 27, color: tint),
-                  ),
+                  IconBadge(icon: look.icon, color: tint, size: 56),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

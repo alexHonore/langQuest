@@ -432,14 +432,6 @@ class CourseGlyph extends StatelessWidget {
   final double size;
   final List<String>? fontFallback;
 
-  static Color _forWhite(Color fill) {
-    var hsl = HSLColor.fromColor(fill);
-    while (CourseAccent.contrast(Colors.white, hsl.toColor()) < 3.0 && hsl.lightness > 0.05) {
-      hsl = hsl.withLightness(hsl.lightness - 0.03);
-    }
-    return hsl.toColor();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -448,7 +440,11 @@ class CourseGlyph extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.3),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_forWhite(accent.lantern[0]), _forWhite(accent.lantern[1])]),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [CourseAccent.againstWhite(accent.lantern[0]), CourseAccent.againstWhite(accent.lantern[1])],
+        ),
       ),
       child: ExcludeSemantics(
         child: Text(

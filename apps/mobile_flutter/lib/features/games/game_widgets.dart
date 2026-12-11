@@ -148,14 +148,14 @@ class GameIntro extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 96,
-                      height: 96,
+                      width: 104,
+                      height: 104,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: tint.withValues(alpha: 0.16),
-                        boxShadow: [BoxShadow(color: tint.withValues(alpha: 0.35), blurRadius: 34)],
+                        color: tint.withValues(alpha: appState.isDark ? 0.20 : 0.13),
+                        border: Border.all(color: tint.withValues(alpha: 0.28), width: 2),
                       ),
-                      child: Icon(look.icon, size: 42, color: tint),
+                      child: Icon(look.icon, size: 46, color: tint),
                     ),
                     const SizedBox(height: 20),
                     Text(

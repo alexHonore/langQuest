@@ -60,6 +60,16 @@ class CourseAccent {
     return color;
   }
 
+  /// [color], darkened until it and white reach [ratio] against each other: a course hue that carries a white glyph,
+  /// or that is drawn on white (3:1, the contrast asked of graphics).
+  static Color againstWhite(Color color, {double ratio = 3}) {
+    var hsl = HSLColor.fromColor(color);
+    while (contrast(Colors.white, hsl.toColor()) < ratio && hsl.lightness > 0.05) {
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+    }
+    return hsl.toColor();
+  }
+
   /// The accent of [track]. Actions, selection and progress are always the brand purple, whatever the course, so
   /// every screen reads as one product; the course's own hues ([lantern], from its cover recipe) only tint artwork:
   /// its cover, scene lanterns, a decorative gradient. With no course yet (the first run), the lanterns are the brand's.
