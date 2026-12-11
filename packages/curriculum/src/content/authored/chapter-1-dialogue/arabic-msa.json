@@ -1,0 +1,435 @@
+{
+  "track": "arabic-msa",
+  "notes": [
+    "Six of the seven characters are called Khalid (acquaintance, waiter, vendor, passer-by, neighbour, driver): consider renaming some. Jordan has no regular passenger trains (see chapter 2): the station of mission 4 could be Amman's old Hejaz Railway station.",
+    "Learner's gender unknown: new lines use forms that stay the same for a man or a woman (we-forms, kayfa al-hal, the polite plural lakum, pausal min fadlik) or no 'you' at all; only wa anta (neighbour) is read masculine as in chapter 1, with wa anti in the notes. Existing lines still address a man: يا جاري (neighbour), تريد (driver), عليك أن تمشي, تنعطف (passer-by).",
+    "Wordings to check first: كيف الحال؟, لكننا لم نتعارف بعد, ماذا نقدّم لكم؟, هذا واجبنا, تفاح من الشوبك, لا بأس, وجه جديد في البناية, العداد معطّل اليوم!, ها هو يعمل الآن; prices in Jordanian dinars (coffee 2, apples 2 then 1.5 a kilo, taxi quoted 5, 3 on the meter, paid with a 5-dinar note).",
+    "New lines follow chapter 2's transliteration (3 for ع, an apostrophe for hamza, pausal endings). Fixes: meter and the ice-cream welcome had lost their ع (al-3addad, 3afwan, 3ala); how_much's tip called the ع of si'r a pause; speak_lang's tip ('q-less ending') and form (injliziyya) were garbled."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, on a street in Amman. Khalid, a kind neighbour in a hurry, stops to say hello: greet him, ask how he is, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans une rue d'Amman. Khalid, un voisin aimable mais pressé, s'arrête pour vous saluer : saluez-le, prenez de ses nouvelles, présentez-vous, dites au revoir."
+      },
+      "order": ["greeting", "khalid_morning", "fine", "how_are_you", "khalid_fine", "my_name", "your_name", "khalid_name", "nice_to_meet", "khalid_honour", "goodbye", "khalid_bye"],
+      "lines": [
+        {
+          "key": "khalid_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "صباح النور! كيف الحال؟",
+          "forms": { "translit-latn": "sabah an-nur! kayfa al-hal?" },
+          "difficulty": 0.3,
+          "en": { "m": "Good morning! How are things?", "n": "Sabah an-nur ('morning of light') is the reply to sabah al-khayr. Kayfa al-hal? 'how are things?', suits a man or a woman alike.", "l": "morning of-the-light! how the-state" },
+          "fr": { "m": "Bonjour ! Comment ça va ?", "n": "« Sabah an-nur » (matin de lumière) répond à « sabah al-khayr ». « Kayfa al-hal ? » (comment vont les choses ?) convient à un homme comme à une femme.", "l": "matin de-la-lumière ! comment l'état" }
+        },
+        {
+          "key": "khalid_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "polite",
+          "text": "بخير، والحمد لله! لكننا لم نتعارف بعد.",
+          "forms": { "translit-latn": "bi-khayr, wa-l-hamdu lillah! lakinnana lam nata3araf ba3d." },
+          "difficulty": 0.4,
+          "en": { "m": "Fine, thank God! But we haven't met yet.", "n": "Lam + verb = did not: lam nata3araf, we have not got to know each other. Your cue to give your name.", "l": "in-good, and-the-praise to-God! but-we not we-got-acquainted yet" },
+          "fr": { "m": "Bien, Dieu merci ! Mais on ne se connaît pas encore.", "n": "« Lam » + verbe nie le passé : « lam nata3araf », nous n'avons pas fait connaissance. C'est le moment de dire votre prénom. Le 3 (ع) se forme au fond de la gorge.", "l": "en-bien, et-la-louange à-Dieu ! mais-nous ne nous-sommes-connus encore" }
+        },
+        {
+          "key": "khalid_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "polite",
+          "text": "اسمي خالد. أسكن في البناية المجاورة.",
+          "forms": { "translit-latn": "ismi khalid. askun fi al-binaya al-mujawira." },
+          "difficulty": 0.4,
+          "en": { "m": "My name is Khalid. I live in the building next door.", "n": "Askun: I live (somewhere). Al-mujawira: the one next door, from the same root as jar, neighbour.", "l": "name-my Khalid. I-live in the-building the-neighbouring" },
+          "fr": { "m": "Je m'appelle Khalid. J'habite l'immeuble d'à côté.", "n": "« Askun » : j'habite. « Al-mujawira » : celle d'à côté, de la même racine que « jar » (voisin). Le kh se prononce comme la jota espagnole.", "l": "nom-mon Khalid. j'habite dans l'immeuble le-voisin" }
+        },
+        {
+          "key": "khalid_honour",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "الشرف لي! آسف، يجب أن أذهب الآن.",
+          "forms": { "translit-latn": "ash-sharaf li! asif, yajib an adhhaba al-an." },
+          "difficulty": 0.4,
+          "en": { "m": "The honour is mine! Sorry, I have to go now.", "n": "Ash-sharaf li ('the honour is mine') answers tasharrafna. Yajib an + verb: must, have to.", "l": "the-honour to-me! sorry, it-is-necessary that I-go now" },
+          "fr": { "m": "Tout l'honneur est pour moi ! Désolé, je dois partir maintenant.", "n": "« Ash-sharaf li » (l'honneur est pour moi) répond à « tasharrafna ». « Yajib an » + verbe : il faut. Le dh se prononce comme le th anglais de « this ».", "l": "l'honneur à-moi ! désolé, il-faut que je-parte maintenant" }
+        },
+        {
+          "key": "khalid_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "في أمان الله! يوماً سعيداً!",
+          "forms": { "translit-latn": "fi aman allah! yawman sa3idan!" },
+          "difficulty": 0.35,
+          "en": { "m": "Take care! Have a nice day!", "n": "Fi aman allah ('in God's safekeeping') is a warm reply to ma3a as-salama. Yawman sa3idan: (have) a happy day.", "l": "in safekeeping-of God! day happy" },
+          "fr": { "m": "Que Dieu vous garde ! Bonne journée !", "n": "« Fi aman allah » (sous la garde de Dieu) répond chaleureusement à « ma3a as-salama ». « Yawman sa3idan » : (passez) une bonne journée.", "l": "dans garde-de Dieu ! jour heureux" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "اسمي …",
+          "forms": { "translit-latn": "ismi …" },
+          "en": { "m": "My name is …", "n": "Say your own first name after ismi (my name): the ending -i means 'my'.", "l": "name-my …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « ismi » (mon nom) : la terminaison -i veut dire « mon ».", "l": "nom-mon …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A busy café terrace in Amman. Khalid, a quick and cheerful waiter, takes your order: ask for a coffee, say how you take it, then ask for the bill.",
+        "fr": "Une terrasse de café animée, à Amman. Khalid, un serveur rapide et souriant, prend votre commande : demandez un café, dites comment vous le prenez, puis l'addition."
+      },
+      "order": ["greeting", "waiter_hello", "order", "options", "choice", "waiter_coffee", "bill", "waiter_total", "thanks", "waiter_bye"],
+      "lines": [
+        {
+          "key": "waiter_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "أهلاً وسهلاً! ماذا نقدّم لكم؟",
+          "forms": { "translit-latn": "ahlan wa sahlan! madha nuqaddim lakum?" },
+          "difficulty": 0.35,
+          "en": { "m": "Welcome! What can we get you?", "n": "Lakum, 'to you', is plural: a polite way to address one customer, man or woman alike.", "l": "family and-ease! what we-offer to-you(pl)" },
+          "fr": { "m": "Bienvenue ! Que puis-je vous servir ?", "n": "« Lakum » (à vous) est un pluriel de politesse : il convient à un seul client, homme ou femme. Le q de nuqaddim se dit tout au fond de la gorge.", "l": "famille et-aisance ! quoi nous-offrons à-vous" }
+        },
+        {
+          "key": "waiter_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "ها هي القهوة! أي شيء آخر؟",
+          "forms": { "translit-latn": "ha hiya al-qahwa! ayy shay' akhar?" },
+          "difficulty": 0.35,
+          "en": { "m": "Here's the coffee! Anything else?", "n": "Ha hiya: here it is, for a feminine word like qahwa (coffee); ha huwa for a masculine one.", "l": "here she the-coffee! any thing other" },
+          "fr": { "m": "Voici le café ! Autre chose ?", "n": "« Ha hiya » : la voici, pour un mot féminin comme qahwa (café) ; « ha huwa » pour un mot masculin.", "l": "voici elle le-café ! quelque chose autre" }
+        },
+        {
+          "key": "waiter_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "الحساب ديناران.",
+          "forms": { "translit-latn": "al-hisab dinaran." },
+          "difficulty": 0.35,
+          "en": { "m": "The bill is two dinars.", "n": "Dinaran: two dinars. The dual ends in -an here, but in -ayn after bi- (bidinarayn).", "l": "the-bill two-dinars" },
+          "fr": { "m": "L'addition fait deux dinars.", "n": "« Dinaran » : deux dinars. Le duel finit en -an ici, mais en -ayn après « bi- » (bidinarayn).", "l": "l'addition deux-dinars" }
+        },
+        {
+          "key": "waiter_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "العفو! هذا واجبنا.",
+          "forms": { "translit-latn": "al-3afw! hadha wajibuna." },
+          "difficulty": 0.35,
+          "en": { "m": "You're welcome! It's our pleasure.", "n": "Hadha wajibuna, 'this is our duty', is a common, modest answer to thanks.", "l": "the-pardon! this duty-our" },
+          "fr": { "m": "Je vous en prie ! C'est la moindre des choses.", "n": "« Hadha wajibuna » (c'est notre devoir) : une réponse modeste et courante à un merci. Le 3 de al-3afw se forme au fond de la gorge.", "l": "le-pardon ! ceci devoir-notre" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall in an Amman market. Khalid, a chatty and generous vendor, sells apples and oranges by the kilo: ask the price, haggle a little, buy, then say no to more.",
+        "fr": "Un étal de fruits dans un marché d'Amman. Khalid, marchand bavard et généreux, vend pommes et oranges au kilo : demandez le prix, marchandez, achetez, puis refusez la suite."
+      },
+      "order": ["greeting", "vendor_options", "how_much", "price", "expensive", "vendor_reason", "lower", "vendor_deal", "deal", "vendor_gift", "no_thanks"],
+      "lines": [
+        {
+          "key": "vendor_options",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "أهلاً! تفاح أم برتقال؟ كله طازج اليوم!",
+          "forms": { "translit-latn": "ahlan! tuffah am burtuqal? kulluhu tazaj al-yawm!" },
+          "difficulty": 0.35,
+          "en": { "m": "Hello! Apples or oranges? It's all fresh today!", "n": "Am means 'or' in a question offering a choice. Kulluhu: all of it.", "l": "hello! apples or oranges? all-of-it fresh the-day" },
+          "fr": { "m": "Bonjour ! Pommes ou oranges ? Tout est frais aujourd'hui !", "n": "« Am » veut dire « ou » dans une question qui propose un choix. « Kulluhu » : tout (cela).", "l": "bonjour ! pommes ou oranges ? tout-de-lui frais le-jour" }
+        },
+        {
+          "key": "vendor_reason",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "غالٍ؟ هذا تفاح من الشوبك، الأفضل في الأردن!",
+          "forms": { "translit-latn": "ghali? hadha tuffah min ash-shawbak, al-afdal fi al-urdun!" },
+          "difficulty": 0.45,
+          "en": { "m": "Expensive? These are apples from Shobak, the best in Jordan!", "n": "Shobak, a highland town in southern Jordan, is famous for its apples. Al-afdal: the best.", "l": "expensive? this apples from the-Shobak, the-best in the-Jordan" },
+          "fr": { "m": "Cher ? Ce sont des pommes de Shobak, les meilleures de Jordanie !", "n": "Shobak, une petite ville des hauts plateaux du sud de la Jordanie, est réputée pour ses pommes. « Al-afdal » : le meilleur.", "l": "cher ? ceci pommes de le-Shobak, le-meilleur en la-Jordanie" }
+        },
+        {
+          "key": "vendor_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "لا بأس، الكيلو بدينار ونصف.",
+          "forms": { "translit-latn": "la ba's, al-kilu bidinar wa nisf." },
+          "difficulty": 0.4,
+          "en": { "m": "All right, a kilo for a dinar and a half.", "n": "La ba's ('no harm') means 'all right, fine'. Nisf: half.", "l": "no harm, the-kilo for-dinar and-half" },
+          "fr": { "m": "Bon, d'accord : le kilo à un dinar et demi.", "n": "« La ba's » (pas de mal) veut dire « d'accord, ça va ». « Nisf » : la moitié. Le ' de ba's est un petit coup de glotte.", "l": "pas de-mal, le-kilo pour-dinar et-moitié" }
+        },
+        {
+          "key": "vendor_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "ممتاز! وهذه برتقالة هدية. وكيلو برتقال أيضاً؟",
+          "forms": { "translit-latn": "mumtaz! wa hadhihi burtuqala hadiyya. wa kilu burtuqal aydan?" },
+          "difficulty": 0.45,
+          "en": { "m": "Great! And here's an orange as a gift. A kilo of oranges too?", "n": "Burtuqala: one orange; burtuqal: oranges in general. Hadiyya: a gift.", "l": "excellent! and-this orange gift. and-kilo oranges also" },
+          "fr": { "m": "Parfait ! Et voici une orange en cadeau. Un kilo d'oranges aussi ?", "n": "« Burtuqala » : une orange ; « burtuqal » : les oranges en général. « Hadiyya » : un cadeau.", "l": "excellent ! et-celle-ci orange cadeau. et-kilo oranges aussi" }
+        }
+      ],
+      "rewrite": {
+        "how_much": {
+          "pron": "The ' in si'r stands for ع (ayn), a tight sound squeezed deep in the throat.",
+          "fr": { "m": "Combien coûte un kilo de pommes, s'il vous plaît ?", "n": "Remplacez التفاح par البرتقال (les oranges) ou الموز (les bananes). Le ' de si'r note le ع (ayn), un son serré du fond de la gorge.", "l": "combien prix kilo-de les-pommes, de ta faveur" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the train station in Amman. Khalid, a helpful passer-by in a hurry, talks very fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare d'Amman. Khalid, un passant serviable et pressé, parle très vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "khalid_again", "slower", "khalid_slowly", "far", "near", "thanks", "khalid_bye"],
+      "lines": [
+        {
+          "key": "khalid_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "إلى الأمام مباشرةً، ثم يساراً عند الإشارة!",
+          "forms": { "translit-latn": "ila al-amam mubasharatan, thumma yasaran 3inda al-ishara!" },
+          "difficulty": 0.45,
+          "en": { "m": "Straight ahead, then left at the lights!", "n": "He repeats it, just as fast. Yasaran: to the left; yaminan: to the right.", "l": "to the-front directly, then left at the-signal" },
+          "fr": { "m": "Tout droit, puis à gauche au feu !", "n": "Il répète, toujours aussi vite. « Yasaran » : à gauche ; « yaminan » : à droite.", "l": "vers l'avant directement, puis gauche au le-signal" }
+        },
+        {
+          "key": "khalid_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "آسف! أولاً إلى الأمام، ثم إلى اليسار.",
+          "forms": { "translit-latn": "asif! awwalan ila al-amam, thumma ila al-yasar." },
+          "difficulty": 0.4,
+          "en": { "m": "Sorry! First straight ahead, then to the left.", "n": "Asif (sorry) is masculine; a woman says asifa. Awwalan: first; thumma: then.", "l": "sorry! first to the-front, then to the-left" },
+          "fr": { "m": "Pardon ! D'abord tout droit, ensuite à gauche.", "n": "« Asif » (désolé) est au masculin ; une femme dit asifa. « Awwalan » : d'abord ; « thumma » : ensuite. Le th se dit comme le th anglais de « think ».", "l": "désolé ! d'abord vers l'avant, puis vers la-gauche" }
+        },
+        {
+          "key": "khalid_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "العفو! بالتوفيق، مع السلامة!",
+          "forms": { "translit-latn": "al-3afw! bit-tawfiq, ma3a as-salama!" },
+          "difficulty": 0.35,
+          "en": { "m": "You're welcome! Good luck, goodbye!", "n": "Bit-tawfiq ('with success') wishes someone luck with what they are doing.", "l": "the-pardon! with-the-success, with the-safety" },
+          "fr": { "m": "De rien ! Bonne chance, au revoir !", "n": "« Bit-tawfiq » (avec réussite) souhaite bonne chance pour ce qu'on entreprend.", "l": "le-pardon ! avec-la-réussite, avec la-sécurité" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building in Amman. Khalid, a warm older neighbour, is carrying heavy shopping bags and wants to know all about you.",
+        "fr": "Dans l'escalier de votre nouvel immeuble, à Amman. Khalid, un voisin âgé et chaleureux, porte de lourds sacs de courses et veut tout savoir de vous."
+      },
+      "order": ["khalid_hello", "new_neighbour", "welcome", "where_from_q", "khalid_from", "from", "khalid_far", "little", "speak_lang", "khalid_bags", "offer_help", "khalid_tea", "thanks"],
+      "lines": [
+        {
+          "key": "khalid_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "مساء الخير! وجه جديد في البناية!",
+          "forms": { "translit-latn": "masa' al-khayr! wajh jadid fi al-binaya!" },
+          "difficulty": 0.35,
+          "en": { "m": "Good evening! A new face in the building!", "n": "Masa' al-khayr: good evening; the reply is masa' an-nur. Wajh: face.", "l": "evening of-the-good! face new in the-building" },
+          "fr": { "m": "Bonsoir ! Un nouveau visage dans l'immeuble !", "n": "« Masa' al-khayr » : bonsoir ; on répond « masa' an-nur ». « Wajh » : visage. Le kh se prononce comme la jota espagnole.", "l": "soir du-bien ! visage nouveau dans l'immeuble" }
+        },
+        {
+          "key": "khalid_from",
+          "slot": "+",
+          "by": "character",
+          "intent": "introduce_name",
+          "register": "polite",
+          "text": "أنا خالد، من عمّان. وأنت؟",
+          "forms": { "translit-latn": "ana khalid, min 3amman. wa anta?" },
+          "difficulty": 0.35,
+          "en": { "m": "I'm Khalid, from Amman. And you?", "n": "Wa anta? 'and you?', to a man; to a woman: wa anti, written the same.", "l": "I Khalid, from Amman. and-you" },
+          "fr": { "m": "Moi, c'est Khalid, d'Amman. Et vous ?", "n": "« Wa anta ? » (et toi ?) se dit à un homme ; à une femme : « wa anti », écrit pareil. Le 3 de 3amman se forme au fond de la gorge.", "l": "moi Khalid, de Amman. et-toi" }
+        },
+        {
+          "key": "khalid_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "ما شاء الله، من بلد بعيد! والعربية؟",
+          "forms": { "translit-latn": "ma sha'a allah, min balad ba3id! wa al-3arabiyya?" },
+          "difficulty": 0.4,
+          "en": { "m": "My, from a faraway country! And Arabic?", "n": "Ma sha'a allah ('what God has willed') expresses admiration. Wa al-3arabiyya? asks about your Arabic without saying 'you'.", "l": "what willed God, from country far! and-the-Arabic" },
+          "fr": { "m": "Ma parole, d'un pays lointain ! Et l'arabe ?", "n": "« Ma sha'a allah » (ce que Dieu a voulu) exprime l'admiration. « Wa al-3arabiyya ? » (et l'arabe ?) : une façon courte de demander si vous parlez arabe.", "l": "ce-que voulu Dieu, de pays lointain ! et-l'arabe" }
+        },
+        {
+          "key": "khalid_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "قليلاً جداً! آه، هذه الأكياس ثقيلة!",
+          "forms": { "translit-latn": "qalilan jiddan! ah, hadhihi al-akyas thaqila!" },
+          "difficulty": 0.4,
+          "en": { "m": "Very little! Oof, these bags are heavy!", "n": "Hadhihi (this, these) goes with feminine nouns and with plurals of things: hadhihi al-akyas. Your cue to offer help.", "l": "little very! ah, these the-bags heavy" },
+          "fr": { "m": "Très peu ! Ouf, ces sacs sont lourds !", "n": "« Hadhihi » (cette, ces) va avec les noms féminins et les pluriels de choses : « hadhihi al-akyas ». Le th de thaqila se dit comme le th anglais de « think ».", "l": "peu très ! ah, ces les-sacs lourde" }
+        },
+        {
+          "key": "khalid_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "نعم، من فضلك! وبعدها نشرب الشاي معاً؟",
+          "forms": { "translit-latn": "na3am, min fadlik! wa ba3daha nashrab ash-shay ma3an?" },
+          "difficulty": 0.45,
+          "en": { "m": "Yes, please! And afterwards, shall we have tea together?", "n": "Nashrab: we drink. A question with 'we' makes a friendly invitation. Ma3an: together.", "l": "yes, from favour-your! and-after-it we-drink the-tea together" },
+          "fr": { "m": "Oui, s'il vous plaît ! Et après, on prend un thé ensemble ?", "n": "« Nashrab » : nous buvons ; une question avec « nous » fait une invitation amicale. « Ma3an » : ensemble.", "l": "oui, de faveur-ta ! et-après-cela nous-buvons le-thé ensemble" }
+        }
+      ],
+      "rewrite": {
+        "speak_lang": {
+          "forms": { "translit-latn": "hal tatakallam al-injiliziyya?" },
+          "pron": "In the ending -iyya, hold the doubled y."
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Amman, on the way to the old town. Khalid, a talkative and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe à Amman, en route vers la vieille ville. Khalid, chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "driver_price", "meter", "driver_meter", "driver_here", "stop", "driver_total", "change", "driver_change", "bye"],
+      "lines": [
+        {
+          "key": "driver_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "خمسة دنانير. العداد معطّل اليوم!",
+          "forms": { "translit-latn": "khamsat dananir. al-3addad mu3attal al-yawm!" },
+          "difficulty": 0.45,
+          "en": { "m": "Five dinars. The meter's broken today!", "n": "From three to ten, the counted noun is plural: khamsat dananir. Mu3attal: out of order.", "l": "five dinars. the-meter broken the-day" },
+          "fr": { "m": "Cinq dinars. Le compteur est en panne aujourd'hui !", "n": "De trois à dix, le nom compté est au pluriel : « khamsat dananir ». « Mu3attal » : en panne.", "l": "cinq dinars. le-compteur en-panne le-jour" }
+        },
+        {
+          "key": "driver_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "حسناً، حسناً! ها هو يعمل الآن.",
+          "forms": { "translit-latn": "hasanan, hasanan! ha huwa ya3mal al-an." },
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK! There, it's working now.", "n": "So the 'broken' meter works after all. Ya3mal: it works.", "l": "well, well! here it works now" },
+          "fr": { "m": "Bon, bon ! Voilà, il marche maintenant.", "n": "Le compteur « en panne » marche donc très bien. « Ya3mal » : il fonctionne.", "l": "bien, bien ! voici il fonctionne maintenant" }
+        },
+        {
+          "key": "driver_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "وصلنا إلى المدينة القديمة. أين أتوقف؟",
+          "forms": { "translit-latn": "wasalna ila al-madina al-qadima. ayna atawaqqaf?" },
+          "difficulty": 0.4,
+          "en": { "m": "We've reached the old town. Where shall I stop?", "n": "Atawaqqaf: I stop, the same verb as your tatawaqqafa (you stop).", "l": "we-arrived to the-city the-old. where I-stop" },
+          "fr": { "m": "Nous voilà dans la vieille ville. Je m'arrête où ?", "n": "« Atawaqqaf » : je m'arrête, le même verbe que votre « tatawaqqafa » (vous vous arrêtez). Doublez le q, prononcé au fond de la gorge.", "l": "nous-sommes-arrivés à la-ville la-vieille. où je-m'arrête" }
+        },
+        {
+          "key": "driver_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "طبعاً. الأجرة ثلاثة دنانير.",
+          "forms": { "translit-latn": "tab3an. al-ujra thalathat dananir." },
+          "difficulty": 0.4,
+          "en": { "m": "Of course. The fare is three dinars.", "n": "Two dinars less than his first price: the meter was worth it.", "l": "naturally. the-fare three dinars" },
+          "fr": { "m": "Bien sûr. La course fait trois dinars.", "n": "Deux dinars de moins que son premier prix : le compteur valait la peine. Le th de thalathat se dit comme le th anglais de « think ».", "l": "naturellement. le-tarif trois dinars" }
+        },
+        {
+          "key": "driver_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "ها هو الباقي، ديناران.",
+          "forms": { "translit-latn": "ha huwa al-baqi, dinaran." },
+          "difficulty": 0.35,
+          "en": { "m": "Here's your change, two dinars.", "n": "Al-baqi, 'the rest', is the word for change. Ha huwa: here it is.", "l": "here it the-remainder, two-dinars" },
+          "fr": { "m": "Voici votre monnaie : deux dinars.", "n": "« Al-baqi » (le reste) désigne la monnaie. « Ha huwa » : le voici.", "l": "voici lui le-reste, deux-dinars" }
+        }
+      ],
+      "rewrite": {
+        "meter": {
+          "forms": { "translit-latn": "hal yumkinuka tashghil al-3addad, min fadlik?" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Youssef wants a treat; only chocolate and vanilla are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Youssef veut une glace ; il ne reste que chocolat et vanille, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "youssef_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "youssef_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "من فضلك، من فضلك! كرة صغيرة فقط!",
+          "forms": { "translit-latn": "min fadlik, min fadlik! kura saghira faqat!" },
+          "difficulty": 0.35,
+          "en": { "m": "Please, please! Just a small scoop!", "n": "Saghira (small) is feminine to agree with kura (scoop).", "l": "from favour-your, from favour-your! scoop small only" },
+          "fr": { "m": "S'il vous plaît, s'il vous plaît ! Juste une petite boule !", "n": "« Saghira » (petite) est au féminin pour s'accorder avec « kura » (boule). Le gh se prononce comme le r de « Paris ».", "l": "de ta faveur, de ta faveur ! boule petite seulement" }
+        }
+      ],
+      "rewrite": {
+        "welcome": {
+          "forms": { "translit-latn": "3afwan, la shukra 3ala wajib." }
+        }
+      }
+    }
+  ]
+}

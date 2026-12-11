@@ -1,0 +1,479 @@
+{
+  "track": "portuguese-brazilian",
+  "notes": [
+    "Four characters are called Marcos: the acquaintance of mission 1, the fruit seller, the passer-by and the taxi driver (the only one from Salvador). Consider renaming some.",
+    "Wordings to check first: «Acho que a gente ainda não se conhece», «Desculpa, tô atrasado pro trabalho», «Caro? Uai, é manga ubá, docinha!» (Minas colour), «Quarenta reais, sem taxímetro. Fechado?», «Uma bolinha pequenininha, pode?»; the prices (10 reais for a large coffee, mangoes from 8 to 7 reais a kilo, a taxi quoted at 40 that costs 30 on the meter).",
+    "Gender: new lines never agree with the learner. The slot lines «Oi, eu sou o novo vizinho» and «Seja bem-vindo ao prédio!» stay masculine (feminine in their notes); «Eu sou a Sam» became «Eu sou …», the article o/a now explained in its note. The taxi learner lines mix você (hail) and o senhor (change).",
+    "Pronunciation fixes: French tips gave an open è for the closed e of você and meu, a closed é for the open e of sete and levo, and an open o for troco (closed); the -de of tarde is dji, never tchi (en and fr); the self-contradicting tip on nome rewritten. Marlene invites for a cafezinho, not tea: the note of meet_neighbour/thanks now says 'invitation'."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street. Marcos, who lives in the next building, is late for work but stops to say hello: greet him, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue. Marcos, qui habite l'immeuble d'à côté, est en retard au travail mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
+      },
+      "order": ["marcos_morning", "greeting", "how_are_you", "marcos_fine", "fine", "marcos_not_met", "my_name", "your_name", "marcos_name", "nice_to_meet", "marcos_hurry", "goodbye", "marcos_bye"],
+      "lines": [
+        {
+          "key": "marcos_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "Opa, bom dia! Que dia bonito, né?",
+          "forms": {},
+          "difficulty": 0.25,
+          "en": { "m": "Hey, good morning! Lovely day, isn't it?", "n": "Opa! is a cheerful 'hey!'. Né? (short for não é?, 'isn't it?') asks you to agree.", "l": "hey, good day! what day pretty, isn't-it?" },
+          "fr": { "m": "Tiens, bonjour ! Quelle belle journée, hein ?", "n": "« Opa ! » : un « tiens ! » joyeux pour saluer. « Né? » (de « não é? », n'est-ce pas ?) invite à approuver ; il se dit « nè », avec un e ouvert.", "l": "eh, bon jour ! quel jour joli, n'est-ce-pas ?" }
+        },
+        {
+          "key": "marcos_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Tudo ótimo, obrigado! E você?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Great, thanks! And you?", "n": "Tudo ótimo ('all great') is a cheerful answer to Tudo bem?. E você? sends the question back.", "l": "all great, obliged! and you?" },
+          "fr": { "m": "Super, merci ! Et vous ?", "n": "« Tudo ótimo » (tout super) : une réponse enjouée à « Tudo bem? ». « E você? » vous renvoie la question.", "l": "tout super, obligé ! et vous ?" }
+        },
+        {
+          "key": "marcos_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Acho que a gente ainda não se conhece.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "I don't think we've met yet.", "n": "A gente ('the people') is the everyday 'we', with the he/she form of the verb. Your cue to say your name.", "l": "I-think that the people still not each-other knows" },
+          "fr": { "m": "Je crois qu'on ne se connaît pas encore.", "n": "« A gente » (les gens) : le « on » de tous les jours, avec le verbe à la 3e personne, comme en français. C'est le moment de dire votre prénom.", "l": "je-crois que les gens encore ne se connaît" }
+        },
+        {
+          "key": "marcos_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Marcos. Eu moro no prédio aqui do lado.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Marcos. I live in the building next door.", "n": "Moro: 'I live' (morar). Prédio: a building, a block of flats. Aqui do lado: 'right next door'.", "l": "Marcos. I live in-the building here of-the side" },
+          "fr": { "m": "Marcos. J'habite dans l'immeuble d'à côté.", "n": "« Moro » : j'habite (verbe « morar »). « Prédio » : l'immeuble. « Aqui do lado » : juste à côté.", "l": "Marcos. je habite dans-l' immeuble ici du côté" }
+        },
+        {
+          "key": "marcos_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "O prazer é meu! Desculpa, tô atrasado pro trabalho.",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "The pleasure's mine! Sorry, I'm late for work.", "n": "O prazer é meu is the reply to Prazer. Tô and pro are the spoken forms of estou and para o. A woman would say atrasada.", "l": "the pleasure is mine! sorry, I-am late for-the work" },
+          "fr": { "m": "Tout le plaisir est pour moi ! Pardon, je suis en retard au travail.", "n": "« O prazer é meu » répond à « Prazer ». « Tô » et « pro » sont les formes parlées de « estou » et « para o ». Une femme dirait « atrasada ».", "l": "le plaisir est mien ! pardon, je-suis en-retard pour-le travail" }
+        },
+        {
+          "key": "marcos_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "Obrigado, igualmente! Até mais!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Thanks, you too! See you!", "n": "Igualmente ('equally') is the usual reply to a good wish. Até mais: 'see you later'.", "l": "obliged, equally! until more!" },
+          "fr": { "m": "Merci, vous aussi ! À plus tard !", "n": "« Igualmente » (également) : la réponse habituelle à un souhait. « Até mais » : à plus tard.", "l": "obligé, également ! jusqu'à plus !" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Meu nome é …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "Say your own first name after é. Word for word: 'my name is …'.", "l": "my name is …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « é » (est). Mot à mot : « mon nom est … ». « Meu » se dit en une syllabe, avec un é fermé : « méou ».", "l": "mon nom est …" }
+        },
+        "introduce_name_variant_10": {
+          "text": "Eu sou …",
+          "forms": {},
+          "en": { "m": "I'm …", "n": "Say your own first name. In casual speech many Brazilians put o (for a man) or a (for a woman) before it: Eu sou o Pedro, Eu sou a Ana.", "l": "I am …" },
+          "fr": { "m": "Moi, c'est …", "n": "Dites votre prénom. À l'oral, beaucoup de Brésiliens mettent un article devant : « o » pour un homme, « a » pour une femme (Eu sou o Pedro, Eu sou a Ana).", "l": "je suis …" }
+        },
+        "how_are_you": {
+          "fr": { "m": "Comment allez-vous ? / Tout va bien pour vous ?", "n": "Très courant ; on répond généralement « Tudo bem » ou « Tudo ótimo ». « Você » se dit « vo-SÉ » : l'accent circonflexe marque un é fermé.", "l": "tout bien avec vous" }
+        },
+        "your_name": { "pron": "Nome: the o is slightly nasal and the final e sounds like ee: NOH-mee." }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Afternoon on a busy café terrace. Camila, a quick and cheerful waitress, takes your order: order a coffee, choose the size, then ask for the bill.",
+        "fr": "L'après-midi, sur une terrasse de café animée. Camila, une serveuse rapide et souriante, prend votre commande : commandez un café, choisissez la taille, puis demandez l'addition."
+      },
+      "order": ["greeting", "camila_hello", "order", "options", "choice", "camila_coffee", "bill", "camila_total", "thanks", "camila_bye"],
+      "lines": [
+        {
+          "key": "camila_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "Tudo bem, obrigada! O que vai querer?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Fine, thanks! What can I get you?", "n": "Camila says obrigada because she is a woman. O que vai querer? ('what are you going to want?') is how staff take an order.", "l": "all well, obliged! the what goes to-want?" },
+          "fr": { "m": "Très bien, merci ! Qu'est-ce que je vous sers ?", "n": "Camila dit « obrigada » parce que c'est une femme. « O que vai querer? » (qu'est-ce que vous allez vouloir ?) : la question habituelle pour prendre une commande.", "l": "tout bien, obligée ! le quoi va vouloir ?" }
+        },
+        {
+          "key": "camila_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "Aqui está o seu café! Mais alguma coisa?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Here's your coffee! Anything else?", "n": "Aqui está: 'here is, here you are'. Mais alguma coisa? is asked in every café and shop.", "l": "here is the your coffee! more some thing?" },
+          "fr": { "m": "Voici votre café ! Autre chose ?", "n": "« Aqui está » : voici, voilà. « Mais alguma coisa? » (encore quelque chose ?) : la question de tous les cafés et magasins.", "l": "ici est le votre café ! plus quelque chose ?" }
+        },
+        {
+          "key": "camila_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Claro! São dez reais.",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "Reais: the r sounds like h, heh-ICE.",
+          "en": { "m": "Sure! That's ten reais.", "n": "The real, plural reais, is Brazil's currency. São (they are), because ten reais is plural.", "l": "clear! they-are ten reais" },
+          "fr": { "m": "Bien sûr ! Ça fait dix reais.", "n": "Le real (pluriel reais) est la monnaie du Brésil ; son r se prononce comme un h soufflé : « hé-aïss ». « São » (sont) : dix reais, c'est un pluriel.", "l": "clair ! sont dix reais" }
+        },
+        {
+          "key": "camila_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "De nada! Volte sempre!",
+          "forms": {},
+          "difficulty": 0.25,
+          "en": { "m": "You're welcome! Come back anytime!", "n": "De nada ('of nothing') answers obrigado. Volte sempre ('always come back') is how Brazilian cafés and shops say goodbye.", "l": "of nothing! come-back always!" },
+          "fr": { "m": "De rien ! Revenez quand vous voulez !", "n": "« De nada » répond à « obrigado ». « Volte sempre » (revenez toujours) : l'au revoir des cafés et des commerces brésiliens.", "l": "de rien ! revenez toujours !" }
+        }
+      ],
+      "rewrite": {
+        "greeting": {
+          "pron": "In most of Brazil the final -de of tarde sounds like 'jee' (TAR-jee); in some regions it stays 'dee'.",
+          "fr": { "m": "Bonjour ! Comment allez-vous ?", "n": "Remplacez par « Bom dia » (le matin) ou « Boa noite » (le soir) selon le moment. Dans la plupart du Brésil, le -de final de « tarde » se dit « dji » (TAR-dji) ; dans certaines régions, il reste « di ».", "l": "bon après-midi / tout bien" }
+        }
+      }
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "An afternoon street market. Marcos, a chatty and generous fruit seller, is praising his mangoes: ask the price, haggle a little, buy, and say no to his pineapple.",
+        "fr": "Un marché de rue, l'après-midi. Marcos, un marchand de fruits bavard et généreux, vante ses mangues : demandez le prix, marchandez un peu, achetez, et refusez son ananas."
+      },
+      "order": ["greeting", "marcos_hello", "how_much", "price", "expensive", "marcos_uba", "lower", "marcos_deal", "deal", "marcos_more", "no_thanks", "marcos_gift"],
+      "lines": [
+        {
+          "key": "marcos_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "Tudo bom! Olha essas mangas, que beleza!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "All good! Look at these mangoes, lovely!", "n": "Tudo bom is another way to say tudo bem. Olha (look) is how sellers catch your eye. Que beleza!: 'how lovely!'.", "l": "all good! look these mangoes, what beauty!" },
+          "fr": { "m": "Très bien ! Regardez-moi ces mangues, une merveille !", "n": "« Tudo bom » : variante de « tudo bem ». « Olha » (regarde) : le mot des marchands pour attirer l'œil. « Que beleza! » : quelle beauté !", "l": "tout bon ! regarde ces mangues, quelle beauté !" }
+        },
+        {
+          "key": "marcos_uba",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Caro? Uai, é manga ubá, docinha!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Uai sounds like English 'why'.",
+          "en": { "m": "Expensive? Well, they're Ubá mangoes, so sweet!", "n": "Uai is Minas Gerais's famous 'well!'. Ubá mangoes, named after a town in Minas, are small and very sweet. Docinha: doce (sweet) made small and fond.", "l": "expensive? well, it-is mango ubá, little-sweet!" },
+          "fr": { "m": "Cher ? Ben, c'est de la mangue ubá, toute sucrée !", "n": "« Uai » (dites « ouaï ») : l'interjection fétiche du Minas Gerais, comme « ben ! ». La manga ubá, du nom d'une ville du Minas, est petite et très sucrée. « Docinha » : « doce » (sucré) en diminutif.", "l": "cher ? ben, c'est mangue ubá, petite-sucrée !" }
+        },
+        {
+          "key": "marcos_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Ah, pra você eu faço por sete!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Oh, for you I'll do it for seven!", "n": "He says yes by repeating your verb: Faz? Faço! (Do you? I do!). Pra is the spoken form of para.", "l": "ah, for you I do for seven!" },
+          "fr": { "m": "Allez, pour vous, je vous le fais à sept !", "n": "Il dit oui en reprenant votre verbe : « Faz? — Faço! » (vous faites ? — je fais !). « Pra » est la forme parlée de « para ».", "l": "ah, pour vous je fais pour sept !" }
+        },
+        {
+          "key": "marcos_more",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "Leva um abacaxi também? Tá fresquinho!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Taking a pineapple too? It's nice and fresh!", "n": "Leva? ('are you taking?') is how sellers offer more. Fresquinho: fresco (fresh) made small and fond, 'nice and fresh'.", "l": "you-take a pineapple also? is little-fresh!" },
+          "fr": { "m": "Vous prenez aussi un ananas ? Il est tout frais !", "n": "« Leva? » (vous emportez ?) : la façon des marchands de proposer autre chose. « Fresquinho » : « fresco » (frais) en diminutif, « tout frais ». L'ananas se dit « abacaxi » au Brésil.", "l": "emporte un ananas aussi ? est petit-frais !" }
+        },
+        {
+          "key": "marcos_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "Então leva uma mexerica de presente! Boa tarde!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Then take a tangerine as a gift! Good afternoon!", "n": "Leva (take) is the everyday command form, used with você. Mexerica is the Minas word for a tangerine; de presente: 'as a gift'.", "l": "then take a tangerine of present! good afternoon!" },
+          "fr": { "m": "Alors prenez une mandarine en cadeau ! Bon après-midi !", "n": "« Leva » (prends) : l'impératif courant au Brésil, même avec « você ». « Mexerica » : la mandarine, dans le Minas. « De presente » : en cadeau.", "l": "alors emporte une mandarine de cadeau ! bon après-midi !" }
+        }
+      ],
+      "rewrite": {
+        "lower": {
+          "fr": { "m": "Vous pouvez me le faire à sept ?", "n": "Une façon très courante et légère de marchander au marché. Prononciation : « sete » se dit « SÈ-tchi », avec un è ouvert ; le e final sonne « i ».", "l": "Vous faites pour sept ?" }
+        },
+        "deal": {
+          "pron": "Levo has an open e, as in 'bed': LEH-voo.",
+          "fr": { "m": "D'accord, je le prends.", "n": "« Tá » est la forme parlée courante de « está ». Prononciation : « levo » se dit « LÈ-vou », avec un è ouvert.", "l": "Est bon, je prends." }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the train station. Marcos, a friendly passer-by who talks far too fast, explains the way: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Marcos, un passant sympathique qui parle beaucoup trop vite, vous explique le chemin : demandez-lui de répéter, puis de ralentir."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "marcos_again", "slower", "marcos_slowly", "far", "near", "thanks", "marcos_bye"],
+      "lines": [
+        {
+          "key": "marcos_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "É só seguir reto e virar à esquerda no semáforo!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Just keep straight on and turn left at the traffic light!", "n": "He says it all again, just as fast. É só + verb: 'you just have to'. In São Paulo a traffic light is also called o farol.", "l": "it-is only to-follow straight and to-turn to-the left at-the traffic-light" },
+          "fr": { "m": "Il suffit d'aller tout droit et de tourner à gauche au feu !", "n": "Il répète tout, aussi vite qu'avant. « É só » + infinitif : « il suffit de ». À São Paulo, on dit aussi « farol » pour le feu.", "l": "c'est seulement suivre droit et tourner à-la gauche au feu" }
+        },
+        {
+          "key": "marcos_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "Claro! Primeiro, reto. Depois, à esquerda no semáforo.",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Semáforo is stressed on MA: seh-MAH-foh-roo.",
+          "en": { "m": "Of course! First, straight on. Then left at the traffic light.", "n": "This time he takes it slowly. Primeiro: 'first'. Depois: 'then, afterwards'.", "l": "clear! first, straight. after, to-the left at-the traffic-light" },
+          "fr": { "m": "Bien sûr ! D'abord, tout droit. Ensuite, à gauche au feu.", "n": "Cette fois, il parle lentement. « Primeiro » : d'abord ; « depois » : ensuite. « Semáforo » est accentué sur « má » : sé-MA-fo-rou.", "l": "clair ! premier, droit. après, à-la gauche au feu" }
+        },
+        {
+          "key": "marcos_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Imagina! Boa viagem!",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "Viagem ends in a nasal sound: vee-AH-zhayng.",
+          "en": { "m": "Don't mention it! Have a good trip!", "n": "Imagina! ('imagine!') is a warm Brazilian 'don't mention it'. Viagem: a trip, a journey.", "l": "imagine! good trip!" },
+          "fr": { "m": "Je vous en prie ! Bon voyage !", "n": "« Imagina! » (imagine !) : une façon chaleureuse de dire « de rien ». « Viagem » : le voyage ; g comme le j de « jour », et -em final nasal.", "l": "imagine ! bon voyage !" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building in Belo Horizonte. Marlene, a warm, chatty neighbour, comes up with heavy shopping bags: introduce yourself, chat a little and offer to help.",
+        "fr": "L'escalier de votre nouvel immeuble, à Belo Horizonte. Marlene, une voisine chaleureuse et bavarde, monte avec de lourds sacs : présentez-vous, bavardez un peu, proposez votre aide."
+      },
+      "order": ["marlene_who", "new_neighbour", "welcome", "where_from_q", "marlene_from", "from", "marlene_far", "little", "speak_lang", "marlene_bags", "offer_help", "marlene_coffee", "thanks"],
+      "lines": [
+        {
+          "key": "marlene_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "polite",
+          "text": "Boa tarde! Está procurando alguém?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Good afternoon! Are you looking for someone?", "n": "What residents ask a face they don't know. Procurar: to look for.", "l": "good afternoon! are looking-for someone?" },
+          "fr": { "m": "Bonjour ! Vous cherchez quelqu'un ?", "n": "Ce que demandent les habitants à un visage inconnu. Faux ami : « procurar » veut dire chercher, pas « procurer ».", "l": "bon après-midi ! êtes cherchant quelqu'un ?" }
+        },
+        {
+          "key": "marlene_from",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Eu sou daqui, de Belo Horizonte. E você?",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Horizonte: the final -te sounds like 'chee', oh-ree-ZON-chee.",
+          "en": { "m": "I'm from right here, Belo Horizonte. And you?", "n": "Daqui = de + aqui, 'from here'. Locals call their city BH, said beh-ah-GAH.", "l": "I am from-here, of Belo Horizonte. and you?" },
+          "fr": { "m": "Moi, je suis d'ici, de Belo Horizonte. Et vous ?", "n": "« Daqui » = de + aqui, d'ici. Les habitants appellent leur ville « BH », prononcé « bé-a-ga ». Le -te final de « Horizonte » se dit « tchi ».", "l": "je suis d'ici, de Belo Horizonte. et vous ?" }
+        },
+        {
+          "key": "marlene_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "Nossa, que longe! E você fala português?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Wow, that's far! And do you speak Portuguese?", "n": "Nossa! (from Nossa Senhora, 'Our Lady') is Brazil's everyday 'wow!'. Que longe!: 'how far!'.", "l": "our-lady, what far! and you speak Portuguese?" },
+          "fr": { "m": "Oh là là, c'est loin ! Et vous parlez portugais ?", "n": "« Nossa ! » (de « Nossa Senhora », Notre-Dame) : le « oh là là » brésilien. « Que longe! » : que c'est loin !", "l": "notre-dame, que loin ! et vous parlez portugais ?" }
+        },
+        {
+          "key": "marlene_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Não, só português! Ai, que sacolas pesadas!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "No, only Portuguese! Oof, these bags are heavy!", "n": "Ai! is a sigh of effort. Que + noun + adjective: 'what heavy bags!'. Your cue to offer a hand.", "l": "no, only Portuguese! ai, what bags heavy!" },
+          "fr": { "m": "Non, seulement le portugais ! Ouf, ces sacs sont lourds !", "n": "« Ai ! » : un soupir d'effort. « Que sacolas pesadas! » : quels sacs lourds ! C'est le moment de proposer votre aide.", "l": "non, seulement portugais ! aïe, quels sacs lourds !" }
+        },
+        {
+          "key": "marlene_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Obrigada! Aparece lá em casa pra um cafezinho!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Thank you! Come round to my place for a coffee!", "n": "Aparece lá em casa ('show up at home') is a warm invitation. A cafezinho is a small black coffee; in Minas it comes with pão de queijo.", "l": "obliged! appear there in house for a little-coffee!" },
+          "fr": { "m": "Merci ! Passez donc prendre un petit café chez moi !", "n": "« Aparece lá em casa » (apparais à la maison) : une invitation chaleureuse. Dans le Minas, le cafezinho, petit café noir, se sert avec du pão de queijo. Marlene dit « obrigada » : c'est une femme.", "l": "obligée ! apparais là en maison pour un petit-café !" }
+        }
+      ],
+      "rewrite": {
+        "thanks": {
+          "en": { "m": "Thank you so much for the invitation!", "n": "A woman would say 'obrigada'. Your answer to the neighbour's invitation.", "l": "Very thankful for-the invitation" },
+          "fr": { "m": "Merci beaucoup pour l'invitation !", "n": "Une femme dirait « obrigada ». Votre réponse à l'invitation de la voisine.", "l": "Très reconnaissant pour l'invitation" }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Afternoon traffic in Salvador. Marcos, a chatty and slightly pushy driver, is taking you to the old town and names a price with the meter off: ask him to turn it on.",
+        "fr": "Circulation de l'après-midi à Salvador. Marcos, un chauffeur bavard et un peu insistant, vous emmène dans la vieille ville et annonce un prix sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "marcos_price", "meter", "marcos_meter", "marcos_here", "stop", "marcos_total", "change", "marcos_change", "bye"],
+      "lines": [
+        {
+          "key": "marcos_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Quarenta reais, sem taxímetro. Fechado?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Forty reais, no meter. Deal?", "n": "Fechado? ('closed?') means 'deal?'. Sem: 'without'. A flat fare with the meter off: time to ask for the meter.", "l": "forty reais, without taximeter. closed?" },
+          "fr": { "m": "Quarante reais, sans compteur. Marché conclu ?", "n": "« Fechado? » (fermé ?) veut dire « marché conclu ? ». « Sem » : sans. Un forfait sans compteur : c'est le moment de demander le taxímetro.", "l": "quarante reais, sans taximètre. fermé ?" }
+        },
+        {
+          "key": "marcos_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Tá bom, tá bom, eu ligo.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK, I'll turn it on.", "n": "Tá bom twice: he gives in, a little reluctantly. Ligar: to switch on (and to phone).", "l": "is good, is good, I switch-on" },
+          "fr": { "m": "Bon, bon, je l'allume.", "n": "« Tá bom » répété : il cède, un peu à contrecœur. « Ligar » : allumer (et aussi téléphoner).", "l": "est bon, est bon, j'allume" }
+        },
+        {
+          "key": "marcos_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "Chegamos ao Pelourinho! Onde eu paro?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Here we are at the Pelourinho! Where shall I stop?", "n": "The Pelourinho is Salvador's colourful old town. Chegamos: 'we've arrived'. Parar: to stop.", "l": "we-arrived at-the Pelourinho! where I stop?" },
+          "fr": { "m": "Nous voilà au Pelourinho ! Je m'arrête où ?", "n": "Le Pelourinho est la vieille ville colorée de Salvador. « Chegamos » : nous sommes arrivés. « Parar » : s'arrêter.", "l": "sommes-arrivés au Pelourinho ! où je m'arrête ?" }
+        },
+        {
+          "key": "marcos_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Deu trinta reais.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "That comes to thirty reais.", "n": "Deu ('it gave') is how Brazilians say what something came to. Ten less than his forty: the meter paid off.", "l": "it-gave thirty reais" },
+          "fr": { "m": "Ça fait trente reais.", "n": "« Deu » (ça a donné) : la façon brésilienne d'annoncer un total. Dix de moins que ses quarante : le compteur valait la peine.", "l": "a-donné trente reais" }
+        },
+        {
+          "key": "marcos_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Tenho, sim. Aqui está o troco: vinte reais.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Yes, I do. Here's your change: twenty reais.", "n": "To say yes, Brazilians repeat the verb: Tem? Tenho, sim. O troco: the change.", "l": "I-have, yes. here is the change: twenty reais" },
+          "fr": { "m": "Oui. Voici votre monnaie : vingt reais.", "n": "Pour dire oui, on reprend le verbe : « Tem? — Tenho, sim. » « O troco » : la monnaie qu'on vous rend.", "l": "j'ai, oui. ici est la monnaie : vingt reais" }
+        }
+      ],
+      "rewrite": {
+        "change": {
+          "pron": "Troco has a closed o, and the final o sounds like oo: TROH-koo.",
+          "fr": { "m": "Vous avez la monnaie de cinquante ?", "n": "Pour une conductrice, dites « a senhora ». Remplacez « cinquenta » par le billet que vous tendez. Dans « troco », le premier o est fermé, comme dans « trop » ; le o final se dit « ou ».", "l": "Le monsieur a de la monnaie pour cinquante ?" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Pedro wants a treat; only chocolate and strawberry are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Pedro veut une glace ; il ne reste que chocolat et fraise, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "pedro_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "pedro_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Ah, por favor! Uma bolinha pequenininha, pode?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Oh, please! Just a teeny little scoop, can I?", "n": "Bolinha is bola (scoop) made small; pequenininha is pequena (small) made extra small. Pode? ('can?') asks for a yes.", "l": "ah, please! a little-ball tiny-little, can?" },
+          "fr": { "m": "Oh, s'il te plaît ! Une toute petite boule, je peux ?", "n": "« Bolinha » : « bola » (boule) en diminutif ; « pequenininha » : « pequena » (petite) rendue toute petite. « Pode? » (ça se peut ?) : je peux ?", "l": "ah, s'il-te-plaît ! une petite-boule toute-petite, peut ?" }
+        }
+      ]
+    }
+  ]
+}

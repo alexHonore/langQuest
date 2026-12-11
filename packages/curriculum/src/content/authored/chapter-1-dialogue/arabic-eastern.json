@@ -1,0 +1,478 @@
+{
+  "track": "arabic-eastern",
+  "notes": [
+    "Two characters are called Abu Khaled (the fruit seller and the taxi driver) and two Omar (the waiter and the child); the passer-by is Khaled. Umm Samer, the neighbour of mission 5, reads as the mother of Samer (mission 1): fine if intended, otherwise rename one.",
+    "Learner's gender unknown: new lines avoid it where Damascene can (first person, 'we', ya jama3a, bti7ki and btiji, the same for both); where 'you' must show (bjiblak, biddak, bshufak, w inte) it is written alike for both and read masculine as in chapter 1, with the feminine in the notes. Existing lines still address a man: كمّل, دور (Khaled), وين رايح؟ (driver), نورت البناية (Umm Samer).",
+    "Wordings to check first: شو الأخبار؟ then مبارح كنت تعبان شوي, هي القهوة السادة!, وما منختلف!, مشمش بلدي من الغوطة, وهي حبتين هدية!, يا ريت! وبعدين بتجي لعنا عفنجان قهوة؟, هي شغّلتو!, وين وقّف؟; prices in redenominated lira as in chapter 2 (coffee 50, apricots 30 then 25 a kilo, taxi quoted 300, 150 on the meter).",
+    "Fixes to existing lines: deal and its variant wrote ba5ud (tip garbled), now bakhod, with ittafa2na; price read w-hayda for وهي, now w-hiyye; excuse_me lost its ع (now 3afwan); stop's tip gave waffif, now wa22ef in form and tip; okay's bta5od is now btakhod; welcome's wala w is now walaw; the garbled en notes of slower and speak_lang are rewritten."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your street in Damascus. Samer, a polite neighbour from the next building, is on his way to work: greet him, ask how he is, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre rue à Damas. Samer, un voisin poli de l'immeuble d'à côté, part au travail : saluez-le, prenez de ses nouvelles, présentez-vous, dites au revoir."
+      },
+      "order": ["greeting", "samer_morning", "fine", "samer_tired", "how_are_you", "samer_better", "my_name", "your_name", "samer_name", "nice_to_meet", "samer_hurry", "goodbye", "samer_bye"],
+      "lines": [
+        {
+          "key": "samer_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "صباح النور! شو الأخبار؟",
+          "forms": { "translit-latn": "sabah en-nur! shu el-akhbar?" },
+          "difficulty": 0.3,
+          "en": { "m": "Good morning! What's new?", "n": "Sabah en-nur ('morning of light') is the reply to sabah el-khair. Shu el-akhbar? ('what's the news?') asks how things are.", "l": "morning of-the-light! what the-news" },
+          "fr": { "m": "Bonjour ! Quoi de neuf ?", "n": "« Sabah en-nur » (matin de lumière) répond à « sabah el-khair ». « Shu el-akhbar ? » (quelles nouvelles ?) demande comment ça va. « kh » se prononce comme la jota espagnole.", "l": "matin de-la-lumière ! quoi les-nouvelles" }
+        },
+        {
+          "key": "samer_tired",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_not_great",
+          "register": "neutral",
+          "text": "والله، مبارح كنت تعبان شوي.",
+          "forms": { "translit-latn": "wallah, mbare7 kent ta3ban shway." },
+          "difficulty": 0.4,
+          "en": { "m": "Honestly, yesterday I was a bit unwell.", "n": "Wallah ('by God') just means 'honestly'. Ta3ban: tired or unwell; a woman says ta3bane. Mbare7: yesterday.", "l": "by-God, yesterday I-was tired a-little" },
+          "fr": { "m": "Franchement, hier, j'étais un peu patraque.", "n": "« Wallah » (par Dieu) veut juste dire « franchement ». « Ta3ban » : fatigué ou souffrant ; une femme dit ta3bane. « Mbare7 » : hier.", "l": "par-Dieu, hier j'étais fatigué un-peu" }
+        },
+        {
+          "key": "samer_better",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "أحسن، الحمد لله! بس نحنا لسا ما تعرفنا.",
+          "forms": { "translit-latn": "a7san, el-7amdulillah! bas ne7na lissa ma t3arrafna." },
+          "difficulty": 0.4,
+          "en": { "m": "Better, thank God! But we haven't met yet.", "n": "Lissa ma + verb = not yet. Your cue to say your name.", "l": "better, the-praise to-God! but we still not we-got-acquainted" },
+          "fr": { "m": "Mieux, Dieu merci ! Mais on ne se connaît pas encore.", "n": "« Lissa ma » + verbe = pas encore. C'est le moment de dire votre prénom. Le 7 (ح) est un h soufflé, du fond de la gorge.", "l": "mieux, la-louange à-Dieu ! mais nous encore ne nous-sommes-connus" }
+        },
+        {
+          "key": "samer_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "polite",
+          "text": "سامر. ساكن بالبناية اللي هونيك.",
+          "forms": { "translit-latn": "Samer. saken bil-binaye elli honik." },
+          "difficulty": 0.4,
+          "en": { "m": "Samer. I live in the building over there.", "n": "Saken (living) is masculine; a woman says sakne. Honik: over there; hon: here.", "l": "Samer. living in-the-building that over-there" },
+          "fr": { "m": "Samer. J'habite l'immeuble, là-bas.", "n": "« Saken » (habitant) est au masculin ; une femme dit sakne. « Honik » : là-bas ; « hon » : ici.", "l": "Samer. habitant dans-l'immeuble qui là-bas" }
+        },
+        {
+          "key": "samer_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "الشرف إلي! بعتذر، لازم روح عالشغل.",
+          "forms": { "translit-latn": "esh-sharaf ili! ba3tezer, lazem rou7 3ash-shughl." },
+          "difficulty": 0.45,
+          "en": { "m": "The honour is mine! Sorry, I have to get to work.", "n": "Esh-sharaf ili ('the honour is mine') answers tsharrafna. Lazem + verb: have to.", "l": "the-honour to-me! I-apologise, necessary I-go to-the-work" },
+          "fr": { "m": "Tout l'honneur est pour moi ! Désolé, je dois filer au travail.", "n": "« Esh-sharaf ili » (l'honneur est pour moi) répond à « tsharrafna ». « Lazem » + verbe : il faut. Le 3 (ع) se forme tout au fond de la gorge.", "l": "l'honneur à-moi ! je-m'excuse, il-faut j'aille au-travail" }
+        },
+        {
+          "key": "samer_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "يسلمو! وإنت كمان.",
+          "forms": { "translit-latn": "yislamo! w inte kaman." },
+          "difficulty": 0.3,
+          "en": { "m": "Thanks! You too.", "n": "Yislamo is a warm 'thanks'. W inte kaman: and you too (w inti to a woman, written the same).", "l": "may-they-be-safe! and-you also" },
+          "fr": { "m": "Merci ! Vous aussi.", "n": "« Yislamo » : un merci chaleureux. « W inte kaman » : et toi aussi (w inti à une femme, écrit pareil).", "l": "qu'elles-soient-sauves ! et-toi aussi" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "اسمي …",
+          "forms": { "translit-latn": "ismi …" },
+          "en": { "m": "My name is …", "n": "Say your own first name after ismi (my name): the ending -i means 'my'.", "l": "name-my …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « ismi » (mon nom) : la terminaison -i veut dire « mon ».", "l": "nom-mon …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A busy café terrace in Damascus. Omar, a quick and cheerful waiter, takes your order: ask for a coffee, say how you take it, then ask for the bill.",
+        "fr": "Une terrasse de café animée, à Damas. Omar, un serveur rapide et jovial, prend votre commande : demandez un café, dites comment vous le prenez, puis l'addition."
+      },
+      "order": ["greeting", "omar_hello", "order", "options", "choice", "omar_coffee", "bill", "omar_total", "thanks", "omar_bye"],
+      "lines": [
+        {
+          "key": "omar_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "وعليكم السلام، أهلا وسهلا! شو بجيبلك؟",
+          "forms": { "translit-latn": "w 3aleikum es-salam, ahla w sahla! shu bjiblak?" },
+          "difficulty": 0.35,
+          "en": { "m": "And peace be upon you, welcome! What can I get you?", "n": "W 3aleikum es-salam is the reply to es-salamu 3aleikum. Bjiblak: I bring you (bjiblik to a woman, written the same).", "l": "and on-you the-peace, family and-ease! what I-bring-you" },
+          "fr": { "m": "Et sur vous la paix, bienvenue ! Qu'est-ce que je vous sers ?", "n": "« W 3aleikum es-salam » répond à « es-salamu 3aleikum ». « Bjiblak » : je t'apporte (bjiblik à une femme, écrit pareil).", "l": "et sur-vous la-paix, famille et-aise ! quoi j'apporte-à-toi" }
+        },
+        {
+          "key": "omar_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "هي القهوة السادة! في شي تاني؟",
+          "forms": { "translit-latn": "hay el-ahwe es-sade! fi shi tani?" },
+          "difficulty": 0.35,
+          "en": { "m": "Here's your plain coffee! Anything else?", "n": "Sade: plain, with no sugar. Hay: here is, before a feminine word like ahwe. Fi shi tani? 'Is there anything else?'", "l": "here the-coffee the-plain! there-is thing other" },
+          "fr": { "m": "Voilà le café sans sucre ! Autre chose ?", "n": "« Sade » : nature, sans sucre. « Hay » : voici, devant un mot féminin comme ahwe. « Fi shi tani ? » : il y a autre chose ?", "l": "voici le-café le-nature ! il-y-a chose autre" }
+        },
+        {
+          "key": "omar_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "خمسين ليرة، وصحتين!",
+          "forms": { "translit-latn": "khamsin lira, w sa7tein!" },
+          "difficulty": 0.3,
+          "en": { "m": "Fifty lira, and enjoy!", "n": "Sa7tein ('two healths') is the Levantine 'enjoy!', said over food and drink.", "l": "fifty lira, and-two-healths" },
+          "fr": { "m": "Cinquante livres, et régalez-vous !", "n": "« Sa7tein » (deux santés) : le « bon appétit » du Levant, pour un plat comme pour une boisson. Le 7 est un h soufflé.", "l": "cinquante livre, et-deux-santés" }
+        },
+        {
+          "key": "omar_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "ولو، على راسي!",
+          "forms": { "translit-latn": "walaw, 3ala rasi!" },
+          "difficulty": 0.3,
+          "en": { "m": "Don't mention it, my pleasure!", "n": "Walaw ('even so!') is the Levantine 'don't mention it'. 3ala rasi, 'on my head': gladly.", "l": "even-if, on head-my" },
+          "fr": { "m": "Je vous en prie, avec plaisir !", "n": "« Walaw » (voyons !) : le « de rien » du Levant. « 3ala rasi » (sur ma tête) : avec grand plaisir.", "l": "même-si, sur tête-ma" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall in a Damascus market. Abu Khaled, a chatty and generous vendor, praises his apricots: ask the price, haggle a little, buy, and say no to his cherries.",
+        "fr": "Un étal de fruits dans un marché de Damas. Abou Khaled, marchand bavard et généreux, vante ses abricots : demandez le prix, marchandez un peu, achetez, puis refusez ses cerises."
+      },
+      "order": ["abukhaled_morning", "greeting", "abukhaled_fine", "how_much", "price", "expensive", "abukhaled_ghouta", "lower", "abukhaled_deal", "deal", "abukhaled_gift", "no_thanks"],
+      "lines": [
+        {
+          "key": "abukhaled_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "صباح الخير يا جماعة!",
+          "forms": { "translit-latn": "sabah el-khair ya jama3a!" },
+          "difficulty": 0.3,
+          "en": { "m": "Good morning, everyone!", "n": "Ya jama3a ('O group') is how a vendor calls out to everyone passing by.", "l": "morning of-the-good O group" },
+          "fr": { "m": "Bonjour tout le monde !", "n": "« Ya jama3a » (ô groupe) : l'appel du marchand à tous les passants. Le 3 (ع) se forme tout au fond de la gorge.", "l": "matin du-bien ô groupe" }
+        },
+        {
+          "key": "abukhaled_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "الحمد لله! المشمش اليوم متل العسل.",
+          "forms": { "translit-latn": "el-7amdulillah! el-mishmish el-yom metl el-3asal." },
+          "difficulty": 0.35,
+          "en": { "m": "Fine, thank God! The apricots are like honey today.", "n": "Mishmish: apricots, the pride of Damascus in early summer. Metl: like.", "l": "the-praise to-God! the-apricots the-day like the-honey" },
+          "fr": { "m": "Bien, Dieu merci ! Aujourd'hui, les abricots sont du miel.", "n": "« Mishmish » : les abricots, la fierté de Damas au début de l'été. « Metl » : comme.", "l": "la-louange à-Dieu ! les-abricots le-jour comme le-miel" }
+        },
+        {
+          "key": "abukhaled_ghouta",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "غالي؟ هاد مشمش بلدي من الغوطة!",
+          "forms": { "translit-latn": "ghali? had mishmish baladi min el-ghouta!" },
+          "difficulty": 0.45,
+          "en": { "m": "Expensive? These are local apricots from the Ghouta!", "n": "The Ghouta, the belt of orchards around Damascus, is famous for its apricots. Baladi: local, home-grown.", "l": "expensive? this apricots local from the-Ghouta" },
+          "fr": { "m": "Cher ? Ce sont des abricots du pays, de la Ghouta !", "n": "La Ghouta, la ceinture de vergers autour de Damas, est célèbre pour ses abricots. « Baladi » : du pays. « gh » se prononce comme le r de « Paris ».", "l": "cher ? ceci abricots du-pays de la-Ghouta" }
+        },
+        {
+          "key": "abukhaled_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "ماشي، بخمسة وعشرين، وما منختلف!",
+          "forms": { "translit-latn": "mashi, bi-khamse w 3ishrin, w ma mnekhtilef!" },
+          "difficulty": 0.45,
+          "en": { "m": "All right, twenty-five, let's not argue!", "n": "Ma mnekhtilef, 'we won't disagree', closes a bargain with a smile. Mn- means 'we'.", "l": "okay, for-five and-twenty, and not we-disagree" },
+          "fr": { "m": "Bon, va pour vingt-cinq, on ne va pas se disputer !", "n": "« Ma mnekhtilef » (on ne va pas se fâcher) conclut un marchandage avec le sourire. Le préfixe mn- veut dire « nous ».", "l": "d'accord, pour-cinq et-vingt, et ne nous-disputons" }
+        },
+        {
+          "key": "abukhaled_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "وهي حبتين هدية! بدك كرز كمان؟",
+          "forms": { "translit-latn": "w hay 7abbtein hdiyye! biddak karaz kaman?" },
+          "difficulty": 0.45,
+          "en": { "m": "And here are two extra, on the house! Would you like cherries too?", "n": "Hdiyye: a gift. Biddak? 'do you want?' (biddik to a woman, written the same). Karaz: cherries.", "l": "and-here two-pieces gift! you-want cherries also" },
+          "fr": { "m": "Et voilà deux abricots en cadeau ! Vous voulez aussi des cerises ?", "n": "« Hdiyye » : un cadeau. « Biddak ? » : tu veux ? (biddik à une femme, écrit pareil). « Karaz » : des cerises.", "l": "et-voici deux-pièces cadeau ! tu-veux cerises aussi" }
+        }
+      ],
+      "rewrite": {
+        "price": {
+          "forms": { "translit-latn": "el-kilo bitlatin lira, w-hiyye tazeh ktir!" }
+        },
+        "deal": {
+          "forms": { "translit-latn": "tamam, ittafa2na. bakhod kilo." },
+          "pron": "kh is a rasping sound from the back of the throat, like Scottish 'loch': bakhod.",
+          "fr": { "m": "D'accord, marché conclu. Je prends un kilo.", "n": "Le vendeur ajoute ensuite un petit extra gratuit. Vous pouvez répondre يعطيك العافية ou شكراً كتير. Le kh de bakhod se prononce comme la jota espagnole.", "l": "d'accord, nous-nous-sommes-entendus. je-prends kilo" }
+        },
+        "offer_lower_price_variant_9": {
+          "forms": { "translit-latn": "bi-khamseh w-3ishrin w-bakhod kiloyn?" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station. Khaled, a helpful passer-by who talks very fast, explains the way: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Khaled, un passant serviable qui parle très vite, vous explique le chemin : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "khaled_again", "slower", "khaled_slowly", "far", "near", "thanks", "khaled_bye"],
+      "lines": [
+        {
+          "key": "khaled_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "دغري دغري، وبعدين يمين، سهلة!",
+          "forms": { "translit-latn": "dughri dughri, w ba3dein yamin, sahle!" },
+          "difficulty": 0.45,
+          "en": { "m": "Straight, straight on, then right, easy!", "n": "He says it all again, just as fast. Sahle: easy.", "l": "straight straight, and-then right, easy" },
+          "fr": { "m": "Tout droit, tout droit, puis à droite, facile !", "n": "Il répète tout, aussi vite qu'avant. « Sahle » : facile.", "l": "droit droit, et-ensuite droite, facile" }
+        },
+        {
+          "key": "khaled_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "آسف! أول شي دغري، وبعدين يمين.",
+          "forms": { "translit-latn": "asef! awwal shi dughri, w ba3dein yamin." },
+          "difficulty": 0.4,
+          "en": { "m": "Sorry! First straight on, then right.", "n": "Asef (sorry) is masculine; a woman says asfe. Awwal shi: first of all.", "l": "sorry! first thing straight, and-then right" },
+          "fr": { "m": "Pardon ! D'abord tout droit, ensuite à droite.", "n": "« Asef » (désolé) est au masculin ; une femme dit asfe. « Awwal shi » : d'abord.", "l": "désolé ! première chose droit, et-ensuite droite" }
+        },
+        {
+          "key": "khaled_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "العفو! يلا، أنا مستعجل. سلام!",
+          "forms": { "translit-latn": "el-3afu! yalla, ana mesta3jel. salam!" },
+          "difficulty": 0.35,
+          "en": { "m": "You're welcome! Right, I'm in a hurry. Bye!", "n": "Mesta3jel (in a hurry) is masculine; a woman says mesta3jle. Yalla: come on, right.", "l": "the-pardon! come-on, I hurrying. peace" },
+          "fr": { "m": "De rien ! Allez, je suis pressé. Salut !", "n": "« Mesta3jel » (pressé) est au masculin ; une femme dit mesta3jle. « Yalla » : allez !", "l": "le-pardon ! allez, moi pressé. paix" }
+        }
+      ],
+      "rewrite": {
+        "excuse_me": {
+          "forms": { "translit-latn": "3afwan, law sama7t!" }
+        },
+        "slower": {
+          "en": { "m": "Slowly, please, you speak fast.", "n": "Shway shway ('little by little') means slowly. Bti7ki (you speak) is the same to a man or a woman.", "l": "little little please, you-speak fast" }
+        }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Umm Samer, a warm older neighbour, is carrying heavy shopping bags and wants to know all about you.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Oum Samer, une voisine âgée et chaleureuse, porte de lourds sacs de courses et veut tout savoir de vous."
+      },
+      "order": ["ummsamer_hello", "new_neighbour", "welcome", "where_from_q", "ummsamer_from", "from", "ummsamer_far", "little", "speak_lang", "ummsamer_bags", "offer_help", "ummsamer_coffee", "thanks"],
+      "lines": [
+        {
+          "key": "ummsamer_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "مرحبا! أول مرة بشوفك هون.",
+          "forms": { "translit-latn": "marhaba! awwal marra bshufak hon." },
+          "difficulty": 0.35,
+          "en": { "m": "Hello! First time I've seen you here.", "n": "Bshufak: I see you (bshufik to a woman, written the same). Hon: here.", "l": "hello! first time I-see-you here" },
+          "fr": { "m": "Bonjour ! C'est la première fois que je vous vois ici.", "n": "« Bshufak » : je te vois (bshufik à une femme, écrit pareil). « Hon » : ici.", "l": "bonjour ! première fois je-te-vois ici" }
+        },
+        {
+          "key": "ummsamer_from",
+          "slot": "+",
+          "by": "character",
+          "intent": "introduce_name",
+          "register": "polite",
+          "text": "أنا أم سامر، من الشام. وإنت؟",
+          "forms": { "translit-latn": "ana Umm Samer, min esh-Sham. w inte?" },
+          "difficulty": 0.4,
+          "en": { "m": "I'm Umm Samer, from Damascus. And you?", "n": "Umm Samer, 'Samer's mother': women are often called after their eldest son. Esh-Sham: Damascus. W inte? (w inti to a woman, written the same).", "l": "I mother-of Samer, from the-Sham. and-you" },
+          "fr": { "m": "Moi, c'est Oum Samer, de Damas. Et vous ?", "n": "« Oum Samer » (la mère de Samer) : on appelle souvent une femme du nom de son fils aîné. « Esh-Sham » : Damas. « W inte ? » (w inti à une femme, écrit pareil).", "l": "moi mère-de Samer, de le-Sham. et-toi" }
+        },
+        {
+          "key": "ummsamer_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "ما شاء الله، من بعيد! وبتحكي عربي؟",
+          "forms": { "translit-latn": "ma sha allah, min b3id! w bti7ki 3arabi?" },
+          "difficulty": 0.4,
+          "en": { "m": "Goodness, from far away! And do you speak Arabic?", "n": "Ma sha allah ('what God has willed') marks admiration. Bti7ki, 'you speak', is the same for a man or a woman.", "l": "what willed God, from far! and-you-speak Arabic" },
+          "fr": { "m": "Ma parole, de si loin ! Et vous parlez arabe ?", "n": "« Ma sha allah » (ce que Dieu a voulu) marque l'admiration. « Bti7ki » (tu parles) est le même pour un homme et pour une femme.", "l": "ce-que voulu Dieu, de loin ! et-tu-parles arabe" }
+        },
+        {
+          "key": "ummsamer_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "لا والله، بس عربي! آخ، هالأكياس تقيلة!",
+          "forms": { "translit-latn": "la wallah, bas 3arabi! akh, hal-akyas t2ile!" },
+          "difficulty": 0.4,
+          "en": { "m": "No, honestly, only Arabic! Oof, these bags are heavy!", "n": "Hal- = this, these: hal-akyas, these bags. Akh! is a sigh of effort. Your cue to offer a hand.", "l": "no by-God, only Arabic! oof, these-bags heavy" },
+          "fr": { "m": "Non, vraiment, que l'arabe ! Aïe, ces sacs sont lourds !", "n": "« Hal- » = ce, ces : hal-akyas, ces sacs. « Akh ! » : un soupir d'effort. C'est le moment de proposer votre aide.", "l": "non par-Dieu, seulement arabe ! aïe, ces-sacs lourds" }
+        },
+        {
+          "key": "ummsamer_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "يا ريت! وبعدين بتجي لعنا عفنجان قهوة؟",
+          "forms": { "translit-latn": "ya reit! w ba3dein btiji la-3anna 3a-finjan ahwe?" },
+          "difficulty": 0.45,
+          "en": { "m": "Oh yes, please! And then, will you come over for a coffee?", "n": "Ya reit ('if only!') gladly accepts an offer. Btiji, 'you come', is the same for a man or a woman. La-3anna: to our place.", "l": "O wish! and-then you-come to-at-us on-cup coffee" },
+          "fr": { "m": "Volontiers ! Et ensuite, vous venez prendre un café chez nous ?", "n": "« Ya reit » (si seulement !) accepte une offre avec plaisir. « Btiji » (tu viens) est le même pour un homme et pour une femme. « La-3anna » : chez nous.", "l": "ô souhait ! et-ensuite tu-viens à-chez-nous pour-tasse café" }
+        }
+      ],
+      "rewrite": {
+        "speak_lang": {
+          "en": { "m": "Do you speak English?", "n": "Bti7ki (you speak) is the same to a man or a woman. Said with a smile, it is polite enough.", "l": "you-speak English" }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Damascus, on the way to the old town. Abu Khaled, a talkative and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe à Damas, en route vers la vieille ville. Abou Khaled, chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "abukhaled_price", "meter", "abukhaled_meter", "abukhaled_here", "stop", "abukhaled_total", "change", "abukhaled_change", "bye"],
+      "lines": [
+        {
+          "key": "abukhaled_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "تلتمية ليرة، بلا عداد.",
+          "forms": { "translit-latn": "tlatmiyye lira, bala 3addad." },
+          "difficulty": 0.45,
+          "en": { "m": "Three hundred lira, no meter.", "n": "Bala: without, as in bala sukkar. Tlatmiyye: three hundred.", "l": "three-hundred lira, without meter" },
+          "fr": { "m": "Trois cents livres, sans compteur.", "n": "« Bala » : sans, comme dans « bala sukkar ». « Tlatmiyye » : trois cents.", "l": "trois-cents livre, sans compteur" }
+        },
+        {
+          "key": "abukhaled_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "ماشي، ماشي، هي شغّلتو!",
+          "forms": { "translit-latn": "mashi, mashi, hay shaghghalto!" },
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK, there, it's on!", "n": "Shaghghalto: I've turned it on, the verb of tshaghghel el-3addad. Hay: there, look.", "l": "okay, okay, here I-switched-it-on" },
+          "fr": { "m": "Bon, bon, voilà, il est allumé !", "n": "« Shaghghalto » : je l'ai mis en marche, le verbe de « tshaghghel el-3addad ». « Hay » : voilà.", "l": "d'accord, d'accord, voici je-l'ai-allumé" }
+        },
+        {
+          "key": "abukhaled_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "هي البلد القديمة. وين وقّف؟",
+          "forms": { "translit-latn": "hay el-balad el-adime. wein wa22ef?" },
+          "difficulty": 0.4,
+          "en": { "m": "Here's the old town. Where shall I stop?", "n": "Wa22ef here means 'shall I stop?': the same word you use to say 'stop'. In Damascus its ق is a glottal stop.", "l": "here the-town the-old. where I-stop" },
+          "fr": { "m": "Voilà la vieille ville. Je m'arrête où ?", "n": "Ici, « wa22ef » veut dire « je m'arrête » : le même mot que pour dire « arrêtez-vous ». À Damas, son ق se dit en coup de glotte.", "l": "voici la-ville la-vieille. où je-m'arrête" }
+        },
+        {
+          "key": "abukhaled_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "العداد بيقول مية وخمسين.",
+          "forms": { "translit-latn": "el-3addad bi2ul miyye w khamsin." },
+          "difficulty": 0.4,
+          "en": { "m": "The meter says a hundred and fifty.", "n": "Half his first price: the meter paid off.", "l": "the-meter it-says hundred and-fifty" },
+          "fr": { "m": "Le compteur indique cent cinquante.", "n": "La moitié de son premier prix : le compteur valait la peine.", "l": "le-compteur il-dit cent et-cinquante" }
+        },
+        {
+          "key": "abukhaled_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "إي معي. هي الفراطة.",
+          "forms": { "translit-latn": "eh ma3i. hay el-farata." },
+          "difficulty": 0.35,
+          "en": { "m": "Yes, I do. Here's your change.", "n": "Ma3i, 'with me', means 'I have (on me)'. Eh: the everyday Syrian yes.", "l": "yes with-me. here the-change" },
+          "fr": { "m": "Oui, j'en ai. Voilà votre monnaie.", "n": "« Ma3i » (avec moi) : j'en ai sur moi. « Eh » : le « oui » de tous les jours en Syrie.", "l": "oui avec-moi. voici la-monnaie" }
+        }
+      ],
+      "rewrite": {
+        "stop": {
+          "forms": { "translit-latn": "wa22ef hon law sama7t." },
+          "pron": "Hold the doubled 2: in Damascus ق is a glottal stop, wa22ef.",
+          "fr": { "m": "Arrêtez-vous ici, s'il vous plaît.", "n": "لو سمحت adoucit la phrase : c'est une demande polie, pas un ordre sec. À Damas, le ق doublé devient un coup de glotte appuyé : wa22ef.", "l": "arrête ici si tu permets" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Omar wants a treat; only vanilla and chocolate are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Omar veut une glace ; il ne reste que vanille et chocolat, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "omar_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "omar_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "مشان الله! سكوب زغير بس!",
+          "forms": { "translit-latn": "mishan allah! skoop zghir bas!" },
+          "difficulty": 0.35,
+          "en": { "m": "Pleeease! Just a tiny scoop!", "n": "Mishan allah ('for God's sake') is the plea of every Levantine child. Zghir: small.", "l": "for God! scoop small only" },
+          "fr": { "m": "S'il te plaît, s'il te plaît ! Juste une toute petite boule !", "n": "« Mishan allah » (pour l'amour de Dieu) : la supplique de tous les enfants du Levant. « Zghir » : petit.", "l": "pour Dieu ! boule petite seulement" }
+        }
+      ],
+      "rewrite": {
+        "okay": {
+          "forms": { "translit-latn": "mashi, bukra btakhod skoop tani." }
+        },
+        "welcome": {
+          "forms": { "translit-latn": "walaw habibi, bil-hana!" }
+        }
+      }
+    }
+  ]
+}

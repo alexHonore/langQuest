@@ -1,0 +1,475 @@
+{
+  "track": "romanian",
+  "notes": [
+    "Three characters are called Andrei (the neighbour of mission 1, the waiter, the passer-by) and two are called Maria (the fruit seller and the girl of mission 7). Consider renaming some.",
+    "Wordings to check first: «Ce să fac? Dumneavoastră ce mai faceți?» (a shrug, so that the learner's own «Dumneavoastră?» follows naturally), «Sunt din grădina mea, fără chimicale!», «Hai, fie!», «Vă duc cu cincizeci de lei, fără aparat», «Treci diseară pe la mine la un ceai!», «Of, bine. Dar pot s-o țin eu?». Prices: a coffee at 10 lei, apples from 8 to 7 lei a kilo, a Bucharest taxi quoted 50 lei that costs 20 on the meter.",
+    "Gender: no new line agrees with the learner or calls them domnule/doamnă. Strangers get the polite plural; Elena keeps the tu of her slot line «Bine ai venit», and the girl says te rog. The slot line «Sunt noul dumneavoastră vecin» stays masculine (the feminine is in its note).",
+    "Fixes: just_one called the girl Maria «dragule», a boy's vocative, as a chapter note feared: now «dragă» (fr «ma chérie»), which needs a new recording. The pron of excuse_me gave «țî» for «ți»; «Vechi» was taught as two syllables (veki, véki), now one; the glosses of how_much gave cât as 'how'/'comment', now 'how-much'/'combien'."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street in Cluj. Andrei, who lives in the next block, is late for work but stops to say hello: greet him, introduce yourself, say goodbye.",
+        "fr": "Le matin, dans votre nouvelle rue à Cluj. Andrei, qui habite l'immeuble voisin, est en retard au travail mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
+      },
+      "order": ["andrei_morning", "greeting", "how_are_you", "andrei_dodge", "fine", "andrei_not_met", "my_name", "your_name", "andrei_name", "nice_to_meet", "andrei_hurry", "goodbye", "andrei_bye"],
+      "lines": [
+        {
+          "key": "andrei_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "Bună dimineața! Ce zi frumoasă!",
+          "forms": {},
+          "difficulty": 0.25,
+          "pron": "oa in frumoasă glides like 'wa': froo-MWAH-suh.",
+          "en": { "m": "Good morning! What a lovely day!", "n": "Ce + noun + adjective makes an exclamation: ce zi frumoasă!, 'what a lovely day!'. The adjective follows the noun.", "l": "good morning! what day beautiful" },
+          "fr": { "m": "Bonjour ! Quelle belle journée !", "n": "« Ce » + nom + adjectif fait une exclamation : ce zi frumoasă!, quelle belle journée ! L'adjectif suit le nom. Dans « frumoasă », oa se dit « wa » : frou-MWA-seu.", "l": "bonne matinée ! quelle journée belle" }
+        },
+        {
+          "key": "andrei_dodge",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_how_are_you",
+          "register": "polite",
+          "text": "Ce să fac? Dumneavoastră ce mai faceți?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Oh, same as ever! And how are you?", "n": "Ce să fac? ('what should I do?') is a stock, half-joking reply to Ce mai faceți?: a shrug. Then he turns the question back to you.", "l": "what that I-do? you(polite) what more do-you(polite)" },
+          "fr": { "m": "Oh, comme toujours ! Et vous, comment allez-vous ?", "n": "« Ce să fac? » (que voulez-vous que je fasse ?) : la réponse toute faite, mi-plaisante, à « Ce mai faceți? », un haussement d'épaules. Puis il vous renvoie la question. « Să » se prononce comme « se ».", "l": "quoi que je-fasse ? vous (politesse) quoi de plus faites-vous" }
+        },
+        {
+          "key": "andrei_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Bine, mersi! Încă nu ne cunoaștem, nu?",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "In cunoaștem, oa glides like 'wa' and ș is 'sh': koo-NWAHSH-tem.",
+          "en": { "m": "Fine, thanks! We haven't met yet, have we?", "n": "Mersi, from French merci, is the casual everyday thanks. Încă nu = not yet. A final nu? asks you to agree. Your cue to say your name.", "l": "well, thanks! still not each-other we-know, no" },
+          "fr": { "m": "Bien, merci ! On ne se connaît pas encore, non ?", "n": "« Mersi » vient du français : le merci familier de tous les jours. « Încă nu » = pas encore. Le « nu? » final demande votre accord, comme « non ? ». À vous de dire votre prénom.", "l": "bien, merci ! encore ne nous connaissons, non" }
+        },
+        {
+          "key": "andrei_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Andrei. Locuiesc în blocul de alături.",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "locuiesc: loh-koo-YESK.",
+          "en": { "m": "Andrei. I live in the block next door.", "n": "A bloc is a block of flats, where most townspeople live. Locuiesc = I live. De alături = next door.", "l": "Andrei. I-live in the-block from beside" },
+          "fr": { "m": "Andrei. J'habite dans l'immeuble d'à côté.", "n": "Un « bloc » : un immeuble d'habitation, là où vivent la plupart des citadins. « De alături » = d'à côté. « Locuiesc » (j'habite) se prononce lo-kou-YESK.", "l": "Andrei. j'habite dans le-bloc d'à-côté" }
+        },
+        {
+          "key": "andrei_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "Și mie! Scuzați-mă, am întârziat la serviciu.",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Likewise! Excuse me, I'm late for work.", "n": "Și mie! ('to me too') answers Îmi pare bine!. Am întârziat, 'I'm late', is a past tense: 'I have become late'. Serviciu: work, your job.", "l": "and to-me! excuse-me, I-have been-late at work" },
+          "fr": { "m": "Moi de même ! Excusez-moi, je suis en retard au travail.", "n": "« Și mie! » (à moi aussi) répond à « Îmi pare bine! ». « Am întârziat » (je suis en retard) est un passé composé : « j'ai tardé ». « Și » se prononce « chi ».", "l": "et à-moi ! excusez-moi, ai tardé au service" }
+        },
+        {
+          "key": "andrei_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "Mulțumesc, la fel! Pe curând!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Thanks, same to you! See you soon!", "n": "La fel ('the same') sends a wish back. Pe curând: 'see you soon'.", "l": "thank-you, the same! on soon" },
+          "fr": { "m": "Merci, vous aussi ! À bientôt !", "n": "« La fel » (pareil) renvoie un souhait, comme « vous aussi ». « Pe curând » = à bientôt ; le â se prononce comme le î.", "l": "merci, pareil ! à bientôt" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Mă numesc …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "Say your own first name after numesc, from a se numi, 'to be called'. Mă = myself.", "l": "myself I-call …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « numesc » (du verbe « a se numi », s'appeler). Le ă de « mă » se prononce comme le « e » de « le ».", "l": "me je-nomme …" }
+        },
+        "introduce_name_variant_10": {
+          "text": "Mă cheamă …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "The most common everyday way to give your name, word for word 'me they-call …'. Say your first name after cheamă.", "l": "me they-call …" },
+          "fr": { "m": "Je m'appelle …", "n": "La façon la plus courante de dire son nom au quotidien, mot à mot « on m'appelle … ». Dites votre prénom après « cheamă » (KIA-meu).", "l": "me on appelle …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Afternoon on a busy café terrace in Cluj. Andrei, a quick and cheerful waiter, takes your order: order a coffee, say how you take it, then ask for the bill.",
+        "fr": "L'après-midi, sur une terrasse animée de Cluj. Andrei, un serveur rapide et souriant, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez l'addition."
+      },
+      "order": ["greeting", "andrei_hello", "order", "options", "choice", "andrei_coffee", "bill", "andrei_total", "thanks", "andrei_bye"],
+      "lines": [
+        {
+          "key": "andrei_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "Bună ziua! Ce vă aduc?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Good afternoon! What can I get you?", "n": "Ce vă aduc? ('what to-you I-bring?') is how waiters take an order. Vă: the polite 'to you'.", "l": "good day! what to-you I-bring" },
+          "fr": { "m": "Bonjour ! Qu'est-ce que je vous sers ?", "n": "« Ce vă aduc? » (qu'est-ce que je vous apporte ?) : la question du serveur qui prend la commande. « Vă » (vous) se place avant le verbe, comme en français.", "l": "bonne journée ! quoi vous j'apporte" }
+        },
+        {
+          "key": "andrei_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "polite",
+          "text": "Poftiți cafeaua! Mai doriți ceva?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Here's your coffee! Anything else?", "n": "Poftiți is said when handing something over: 'here you are'. Mai doriți ceva? ('more you-wish something?'): 'anything else?'.", "l": "here-you-are the-coffee! more you-wish something" },
+          "fr": { "m": "Voici votre café ! Vous désirez autre chose ?", "n": "« Poftiți » : la formule pour tendre quelque chose, « voici ». « Mai doriți ceva? » = vous désirez autre chose ? « Doriți » se prononce do-RITS.", "l": "voici le-café ! encore désirez quelque-chose" }
+        },
+        {
+          "key": "andrei_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Imediat! Face zece lei.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Right away! That's ten lei.", "n": "Face ('it makes') gives a total. The currency is the leu: one leu, two lei.", "l": "immediately! it-makes ten lei" },
+          "fr": { "m": "Tout de suite ! Ça fait dix lei.", "n": "« Face » (ça fait) annonce un total, comme en français. La monnaie : un leu, des lei. « Zece » (dix) se prononce « zé-tché ».", "l": "immédiatement ! fait dix lei" }
+        },
+        {
+          "key": "andrei_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "Cu plăcere! Vă mai așteptăm!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Do come again!", "n": "Cu plăcere ('with pleasure') answers thanks. Vă mai așteptăm! ('we wait for you again'): what staff say as you leave.", "l": "with pleasure! you again we-wait" },
+          "fr": { "m": "Avec plaisir ! Au plaisir de vous revoir !", "n": "« Cu plăcere » (avec plaisir) répond à un merci. « Vă mai așteptăm! » (on vous attend encore) : la formule du personnel quand vous partez. Le ș se prononce « ch ».", "l": "avec plaisir ! vous encore attendons" }
+        }
+      ],
+      "rewrite": {}
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "The fruit market in Cluj. Maria, a chatty and generous seller, is praising her apples: ask the price, haggle a little, buy a kilo, and say no to her pears.",
+        "fr": "Au marché de Cluj. Maria, une marchande bavarde et généreuse, vante ses pommes : demandez le prix, marchandez un peu, achetez-en un kilo et refusez ses poires."
+      },
+      "order": ["greeting", "maria_hello", "how_much", "price", "expensive", "maria_reason", "lower", "maria_deal", "deal", "maria_more", "no_thanks", "maria_gift"],
+      "lines": [
+        {
+          "key": "maria_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "Bună ziua! Poftiți, mere proaspete de la țară!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "In proaspete, oa glides like 'wa': PRWAHS-peh-teh.",
+          "en": { "m": "Hello! Come and see, fresh apples from the country!", "n": "Poftiți invites you to come closer or help yourself. De la țară ('from the countryside'): the best praise for market produce.", "l": "good day! please, apples fresh from the country" },
+          "fr": { "m": "Bonjour ! Approchez, des pommes fraîches de la campagne !", "n": "« Poftiți » invite à approcher ou à se servir. « De la țară » (de la campagne) : le plus bel éloge pour des produits du marché. « Țară » se prononce « TSA-reu ».", "l": "bonne journée ! je-vous-en-prie, pommes fraîches de la campagne" }
+        },
+        {
+          "key": "maria_reason",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Scump? Sunt din grădina mea, fără chimicale!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "ch is 'k': kee-mee-KAH-leh.",
+          "en": { "m": "Expensive? They're from my own garden, no chemicals!", "n": "Sunt means 'I am' but also 'they are'. The possessive follows the noun, which takes 'the': grădina mea, 'the-garden my'.", "l": "expensive? they-are from the-garden my, without chemicals" },
+          "fr": { "m": "Cher ? Elles viennent de mon jardin, sans produits chimiques !", "n": "« Sunt » veut dire « je suis » mais aussi « elles sont ». Le possessif suit le nom, qui prend l'article : grădina mea, « le-jardin mon ». « Chimicale » se dit ki-mi-KA-lé.", "l": "cher ? sont de le-jardin mon, sans chimiques" }
+        },
+        {
+          "key": "maria_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "polite",
+          "text": "Hai, fie! Pentru dumneavoastră, șapte lei.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Oh, go on then! Seven lei, for you.", "n": "Hai, fie! ('come on, so be it!') is how a seller gives in with a smile. Pentru dumneavoastră: 'for you', polite.", "l": "come-on, be-it! for you(polite), seven lei" },
+          "fr": { "m": "Allez, d'accord ! Pour vous, sept lei.", "n": "« Hai, fie! » (allez, soit !) : la marchande cède avec le sourire. « Pentru dumneavoastră » = pour vous. « Fie » se prononce « fi-é », en deux syllabes.", "l": "allez, soit ! pour vous, sept lei" }
+        },
+        {
+          "key": "maria_more",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "polite",
+          "text": "Nu luați și niște pere? Sunt dulci ca mierea!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Won't you take some pears too? They're as sweet as honey!", "n": "A question with nu ('don't you take?') makes a friendly offer. Și = also; niște = some.", "l": "not you-take also some pears? they-are sweet like the-honey" },
+          "fr": { "m": "Vous ne prenez pas aussi des poires ? Douces comme le miel !", "n": "La question à la forme négative (nu luați?, vous ne prenez pas ?) rend l'offre plus aimable. « Și » = aussi ; « niște » = des. « Mierea » (le miel) se prononce « MIÉ-ria ».", "l": "ne prenez aussi quelques poires ? sont douces comme le-miel" }
+        },
+        {
+          "key": "maria_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "Atunci vă dau o pară cadou! O zi bună!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Then have a pear, as a present! Have a good day!", "n": "Cadou (present) goes after the noun: o pară cadou, 'a pear as a gift'. Vă dau: 'I give you'.", "l": "then to-you I-give a pear present! a day good" },
+          "fr": { "m": "Alors je vous offre une poire ! Bonne journée !", "n": "« Cadou » (cadeau) se place après le nom : o pară cadou, une poire en cadeau. « Vă dau » = je vous donne. « Pară » se prononce « PA-reu ».", "l": "alors vous je-donne une poire cadeau ! une journée bonne" }
+        }
+      ],
+      "rewrite": {
+        "how_much": {
+          "en": { "m": "How much are the apples, please?", "n": "Swap \"merele\" for another fruit, such as \"căpșunile\" (strawberries) or \"perele\" (pears).", "l": "how-much costs the apples, you please" },
+          "fr": { "m": "Combien coûtent les pommes, s'il vous plaît ?", "n": "Remplacez « merele » par un autre fruit, comme « căpșunile » (les fraises) ou « perele » (les poires). Le â de « Cât » ressemble au ă de « Bună », mais plus profond, au fond de la bouche.", "l": "combien coûte les pommes, vous plaît" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "A street in central Cluj. You ask Andrei, a friendly passer-by, the way to the train station, but he talks far too fast: ask him to repeat, then to slow down.",
+        "fr": "Une rue du centre de Cluj. Vous demandez le chemin de la gare à Andrei, un passant aimable, mais il parle bien trop vite : faites-le répéter, puis ralentir."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "andrei_again", "slower", "andrei_slowly", "far", "near", "thanks", "andrei_bye"],
+      "lines": [
+        {
+          "key": "andrei_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Drept înainte, apoi la stânga, la semafor!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Straight on, then left, at the traffic lights!", "n": "Just as fast as before! Semafor: the traffic lights. La stânga = to the left; la dreapta = to the right.", "l": "straight forward, then at left, at traffic-light" },
+          "fr": { "m": "Tout droit, puis à gauche, au feu !", "n": "Toujours aussi vite ! « Semafor » = le feu de circulation. « La stânga » = à gauche ; « la dreapta » = à droite.", "l": "droit devant, puis à gauche, au feu" }
+        },
+        {
+          "key": "andrei_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Sigur. Întâi, drept înainte. Apoi, la stânga.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Of course. First, straight on. Then, left.", "n": "Întâi = first; apoi = then: the two words for giving steps in order.", "l": "sure. first, straight forward. then, at left" },
+          "fr": { "m": "Bien sûr. D'abord, tout droit. Ensuite, à gauche.", "n": "« Întâi » (d'abord) et « apoi » (ensuite) : les deux mots pour donner des étapes dans l'ordre. Dans « întâi », î et â notent le même son, une voyelle centrale.", "l": "sûr. d'abord, droit devant. puis, à gauche" }
+        },
+        {
+          "key": "andrei_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "N-aveți pentru ce! Drum bun!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Don't mention it! Have a good trip!", "n": "N-aveți pentru ce ('you have nothing to thank for') is a polite reply to thanks. Drum bun! ('good road') is said to anyone setting off.", "l": "not-you-have for what! road good" },
+          "fr": { "m": "Il n'y a pas de quoi ! Bon voyage !", "n": "« N-aveți pentru ce » (vous n'avez pas de quoi) : une réponse polie à un merci. « Drum bun! » (bonne route) se dit à quiconque part en voyage.", "l": "n'avez pour quoi ! route bonne" }
+        }
+      ],
+      "rewrite": {
+        "excuse_me": { "pron": "Say ț like 'ts' in 'cats': skoo-ZAH-tsee-muh." }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "On the stairs of your new block in Cluj, you meet Elena, a warm and chatty neighbour, carrying heavy shopping bags: introduce yourself and offer to help.",
+        "fr": "Dans l'escalier de votre nouvel immeuble à Cluj, vous croisez Elena, une voisine chaleureuse et bavarde, chargée de lourds sacs : présentez-vous et proposez votre aide."
+      },
+      "order": ["elena_who", "new_neighbour", "welcome", "where_from_q", "elena_from", "from", "elena_far", "little", "speak_lang", "elena_bags", "offer_help", "elena_tea", "thanks"],
+      "lines": [
+        {
+          "key": "elena_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "polite",
+          "text": "Bună ziua! Căutați pe cineva?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Hello! Are you looking for someone?", "n": "A căuta = to look for. Pe goes before a person who is the object: căutați pe cineva?", "l": "good day! you-seek (pe) someone" },
+          "fr": { "m": "Bonjour ! Vous cherchez quelqu'un ?", "n": "« A căuta » = chercher. « Pe » se place devant une personne complément d'objet : căutați pe cineva? « Căutați » se prononce keu-ou-TATS.", "l": "bonne journée ! cherchez (pe) quelqu'un" }
+        },
+        {
+          "key": "elena_from",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "casual",
+          "text": "Eu sunt de aici, din Cluj. Dar tu?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "I'm from here, from Cluj. And you?", "n": "De aici = from here. With dar tu? ('and you?') she keeps the friendly tu; you can stay polite.", "l": "I am from here, from Cluj. but you" },
+          "fr": { "m": "Moi, je suis d'ici, de Cluj. Et toi ?", "n": "« De aici » = d'ici. Avec « dar tu? » (et toi ?), elle vous tutoie ; vous pouvez garder le vouvoiement. « Aici » se prononce « a-ITCH ».", "l": "je suis d'ici, de Cluj. mais toi" }
+        },
+        {
+          "key": "elena_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "casual",
+          "text": "Ce departe! Și vorbești română?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "That's so far! And do you speak Romanian?", "n": "Ce departe!: 'how far!'. Vorbești is the tu form; to a stranger: vorbiți.", "l": "how far! and you-speak Romanian" },
+          "fr": { "m": "C'est loin ! Et tu parles roumain ?", "n": "« Ce departe! » = que c'est loin ! « Vorbești » (tu parles) se prononce vor-BECHT ; au vouvoiement : vorbiți.", "l": "que loin ! et tu-parles roumain" }
+        },
+        {
+          "key": "elena_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "casual",
+          "text": "Nu, doar română! Vai, ce grele sunt sacoșele!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "No, only Romanian! Oh dear, these bags are so heavy!", "n": "Vai! is a cry of 'oh dear!'. Ce + adjective: 'how heavy (they are)!'. Sacoșele: the shopping bags.", "l": "no, only Romanian! oh, how heavy are the-bags" },
+          "fr": { "m": "Non, seulement le roumain ! Oh là là, que ces sacs sont lourds !", "n": "« Vai! » : « oh là là ! ». « Ce » + adjectif fait une exclamation : ce grele sunt, qu'ils sont lourds ! « Sacoșele » (les sacs) se prononce sa-KO-ché-lé.", "l": "non, seulement roumain ! aïe, que lourds sont les-sacs" }
+        },
+        {
+          "key": "elena_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "casual",
+          "text": "Ce drăguț! Treci diseară pe la mine la un ceai!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "How kind! Come round to mine for tea tonight!", "n": "Ce drăguț! ('how sweet!') thanks someone for a kind gesture. Treci pe la mine: 'drop by my place'. Diseară = this evening.", "l": "how sweet! pass this-evening by at me at a tea" },
+          "fr": { "m": "C'est gentil ! Passe prendre un thé chez moi ce soir !", "n": "« Ce drăguț! » (comme c'est gentil !) remercie d'une attention. « Treci pe la mine » = passe chez moi. « Diseară » (ce soir) se prononce di-SIA-reu.", "l": "que gentil ! passe ce-soir par chez moi à un thé" }
+        }
+      ],
+      "rewrite": {}
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "In Bucharest, you hail a taxi to the Old Town. Mihai, a chatty and slightly pushy driver, names a price without the meter: insist on the meter, then pay.",
+        "fr": "À Bucarest, vous hélez un taxi pour le Centrul Vechi. Mihai, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : exigez le compteur, puis payez."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "mihai_price", "meter", "mihai_meter", "mihai_here", "stop", "mihai_total", "change", "mihai_change", "bye"],
+      "lines": [
+        {
+          "key": "mihai_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Vă duc cu cincizeci de lei, fără aparat.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "cincizeci: chin-chee-ZECH.",
+          "en": { "m": "I'll take you for fifty lei, no meter.", "n": "Vă duc cu ('I take you with'): how he names his price. Aparat ('device') is the everyday word for the taxi meter.", "l": "you I-take with fifty of lei, without device" },
+          "fr": { "m": "Je vous emmène pour cinquante lei, sans compteur.", "n": "« Vă duc cu » (je vous emmène pour) : le chauffeur fixe son prix. « Aparat » (appareil) désigne le compteur. « Cincizeci » se prononce « tchin-tchi-ZÈTCH ».", "l": "vous j'emmène avec cinquante de lei, sans appareil" }
+        },
+        {
+          "key": "mihai_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Bine, bine, îl pornesc.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "All right, all right, I'll switch it on.", "n": "Îl ('it') stands for aparatul, masculine in the singular: îl pornesc, 'I start it'. Bine, bine: a grudging 'OK, OK'.", "l": "well, well, it I-start" },
+          "fr": { "m": "Bon, bon, je le mets en marche.", "n": "« Îl » (le) reprend « aparatul », masculin au singulier : îl pornesc, je le mets en marche. « Bine, bine » : un « d'accord » un peu contrarié.", "l": "bien, bien, le je-démarre" }
+        },
+        {
+          "key": "mihai_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "Am ajuns în Centrul Vechi! Unde opresc?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Here we are, the Old Town! Where shall I stop?", "n": "Am ajuns: 'we have arrived', and also 'I have arrived': same form. Unde opresc? asks where you want to get out.", "l": "we-have arrived in centre-the old! where I-stop" },
+          "fr": { "m": "Nous voilà au Centrul Vechi ! Où est-ce que je m'arrête ?", "n": "« Am ajuns » = nous sommes arrivés, ou je suis arrivé : même forme. « Unde opresc? » (où je m'arrête ?) vous demande où descendre. Le j se prononce comme en français.", "l": "avons arrivé dans centre-le vieux ! où j'arrête" }
+        },
+        {
+          "key": "mihai_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Douăzeci de lei, vă rog.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Twenty lei, please.", "n": "Less than half his first price: that's why you ask for the meter. From 20 up, de goes between the number and the noun.", "l": "twenty of lei, you please" },
+          "fr": { "m": "Vingt lei, s'il vous plaît.", "n": "Moins de la moitié de son premier prix : voilà pourquoi on demande le compteur. À partir de 20, on met « de » entre le nombre et le nom : douăzeci de lei.", "l": "vingt de lei, vous prie" }
+        },
+        {
+          "key": "mihai_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "polite",
+          "text": "Sigur! Poftiți restul: treizeci de lei.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Of course! Here's your change: thirty lei.", "n": "Restul ('the rest') is your change: you paid with a 50-lei note, so you get 30 back.", "l": "sure! here-you-are the-rest: thirty of lei" },
+          "fr": { "m": "Bien sûr ! Voici votre monnaie : trente lei.", "n": "« Restul » (le reste) = la monnaie : vous avez payé avec un billet de 50 lei, il vous rend 30. « Treizeci » se prononce « treï-ZÈTCH ».", "l": "sûr ! voici le-reste : trente de lei" }
+        }
+      ],
+      "rewrite": {
+        "destination": {
+          "pron": "Vechi is one syllable, VEK: the final i is barely heard.",
+          "fr": { "m": "Au Centrul Vechi, s'il vous plaît.", "n": "Centrul Vechi est la vieille ville de Bucarest ; dans une autre ville, utilisez le nom local. « Vechi » ne fait qu'une syllabe, « vék » : le i final s'entend à peine.", "l": "à le-centre vieux, vous prie" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "You take Maria, a cheerful little girl with a sweet tooth, to the ice-cream cart outside the school. Only two flavours are left, and one scoop is enough.",
+        "fr": "Vous emmenez Maria, une petite fille gaie et gourmande, au chariot de glaces devant l'école. Il ne reste que deux parfums, et une boule suffit."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "maria_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "maria_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Of, bine. Dar pot s-o țin eu?",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "țin: ț is 'ts': TSEEN.",
+          "en": { "m": "Oh, all right. But can I hold it myself?", "n": "Of! is a sigh. S-o is să + o ('it', the ice cream) run together, as people say it. Eu at the end means 'me myself'.", "l": "oh, well. but I-can that-it I-hold I" },
+          "fr": { "m": "Bon, d'accord. Mais je peux la tenir toute seule ?", "n": "« Of! » : un soupir. « S-o » = să + o (la, c'est-à-dire la glace), contractés comme à l'oral. « Eu » à la fin insiste : moi-même. « Țin » se prononce « tsine ».", "l": "oh, bien. mais je-peux que-la je-tienne moi" }
+        }
+      ],
+      "rewrite": {
+        "just_one": {
+          "text": "Nu, azi doar una, dragă.",
+          "forms": {},
+          "en": { "m": "No, just one today, dear.", "n": "A kind no. Dragă ('dear') suits a girl or a boy; to a boy you will also hear dragule.", "l": "No, today only one, dear" },
+          "fr": { "m": "Non, aujourd'hui une seule, ma chérie.", "n": "Un refus plein de gentillesse. « Dragă » convient à une fille comme à un garçon ; à un garçon, on dit aussi « dragule ». Azi se prononce « azz », avec un i final très bref.", "l": "Non, aujourd'hui seulement une, chère" }
+        }
+      }
+    }
+  ]
+}
