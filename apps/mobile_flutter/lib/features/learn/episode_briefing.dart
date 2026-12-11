@@ -17,9 +17,12 @@ import 'learn_widgets.dart';
 /// to meet and what they will be able to say by the end. The narrator reads the situation (where narration is on);
 /// the place's sound comes in under it.
 class EpisodeBriefing extends ConsumerWidget {
-  const EpisodeBriefing({super.key, required this.plan});
+  const EpisodeBriefing({super.key, required this.plan, this.titleAction});
 
   final MissionLearnPlan plan;
+
+  /// A small control after the place's name on the stage (the place's sound button).
+  final Widget? titleAction;
 
   /// An episode is briefed when there is something to say: a situation, or someone to meet.
   static bool briefs(MissionLearnPlan plan) => plan.mission.sceneNoteIn(plan.source) != null || plan.characterName.isNotEmpty;
@@ -58,6 +61,7 @@ class EpisodeBriefing extends ConsumerWidget {
             title: sceneTitle(l10n, sceneId),
             height: height,
             showTimeToggle: false,
+            titleAction: titleAction,
             child: plan.characterName.isEmpty
                 ? null
                 : Align(
@@ -68,7 +72,10 @@ class EpisodeBriefing extends ConsumerWidget {
                         fit: BoxFit.scaleDown,
                         // The character walks in.
                         child: CharacterBadge(name: plan.characterName, speaking: false, size: (height * 0.46).clamp(56.0, 96.0), look: plan.characterLook)
-                            .withMotion(context, (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic)),
+                            .withMotion(
+                              context,
+                              (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic),
+                            ),
                       ),
                     ),
                   ),
@@ -111,7 +118,10 @@ class EpisodeBriefing extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(plan.characterName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.textPrimary)),
+                      Text(
+                        plan.characterName,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.textPrimary),
+                      ),
                       if (role.isNotEmpty) Text(role, style: TextStyle(fontSize: 13.5, color: colors.textSecondary)),
                     ],
                   ),
@@ -131,7 +141,10 @@ class EpisodeBriefing extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(color: accent.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(999)),
-                    child: Text(reply, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: accent.primaryText)),
+                    child: Text(
+                      reply,
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: accent.primaryText),
+                    ),
                   ).withMotion(context, (a) => a.fadeIn(delay: (120 * i).ms, duration: 260.ms).scaleXY(begin: 0.9, end: 1, duration: 260.ms)),
               ],
             ),

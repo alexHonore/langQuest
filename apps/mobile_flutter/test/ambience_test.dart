@@ -13,6 +13,7 @@ import 'package:langquest_mobile/core/audio/ambience_loop.dart';
 import 'package:langquest_mobile/core/audio/clip_player.dart';
 import 'package:langquest_mobile/core/audio/take_recorder.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
+import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/features/learn/learn_logic.dart';
 import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/scenes/scene_ambience.dart';
@@ -122,6 +123,17 @@ void main() {
     });
   });
 
+  test('the sound of the place is its own setting; one saved before it follows Sound effects', () {
+    expect(const LearnerState().placeSounds, isTrue);
+    // A learner's state as it was saved before the setting existed.
+    final before = const LearnerState().toJson()..remove('placeSounds');
+    expect(LearnerState.fromJson({...before, 'soundEffects': false}).placeSounds, isFalse, reason: 'a learner who had silenced the app');
+    expect(LearnerState.fromJson({...before, 'soundEffects': true}).placeSounds, isTrue);
+    expect(LearnerState.fromJson({...before, 'soundEffects': false, 'placeSounds': true}).placeSounds, isTrue);
+    final quietPlace = LearnerState.fromJson(const LearnerState(placeSounds: false).toJson());
+    expect((quietPlace.placeSounds, quietPlace.soundEffects), (false, true));
+  });
+
   test('every place but the quiet ones has its sound, bundled and credited', () {
     final quiet = {SceneId.office, SceneId.clinic};
     for (final id in SceneId.values) {
@@ -143,7 +155,12 @@ void main() {
   group('the mission screen', () {
     const missionKey = 'es_greet_and_introduce';
 
-    Future<List<FakeLoop>> openMission(WidgetTester t, {bool sounds = true, String route = '/mission/$missionKey'}) async {
+    Future<List<FakeLoop>> openMission(
+      WidgetTester t, {
+      bool placeSounds = true,
+      bool soundEffects = true,
+      String route = '/mission/$missionKey',
+    }) async {
       t.view.physicalSize = const Size(390 * 3, 844 * 3);
       t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
@@ -164,7 +181,8 @@ void main() {
       final container = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
       final notifier = container.read(appStateProvider.notifier)
         ..setReduceMotion(true)
-        ..setSoundEffects(sounds);
+        ..setSoundEffects(soundEffects)
+        ..setPlaceSounds(placeSounds);
       notifier.enroll('spanish-spain', 'en');
       notifier.completeStop(missionKey, PathStop.learn);
       notifier.completeStop(missionKey, PathStop.practise);
@@ -195,9 +213,43 @@ void main() {
       expect(loops.single.disposed, isFalse, reason: 'the same place goes on into the scene');
     });
 
-    testWidgets('plays none with sounds off', (t) async {
-      final loops = await openMission(t, sounds: false);
+    testWidgets('plays none with the sound of the place off', (t) async {
+      final loops = await openMission(t, placeSounds: false);
       expect(loops, isEmpty);
+      expect(find.byTooltip('Turn on the sound of the place'), findsOneWidget, reason: 'the stage offers it back');
+    });
+
+    testWidgets('Sound effects off leave the place to its own setting', (t) async {
+      final loops = await openMission(t, soundEffects: false);
+      expect(loops, hasLength(1));
+    });
+
+    testWidgets("the button after the place's name turns its sound off and on, and the choice holds", (t) async {
+      final loops = await openMission(t);
+      final container = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+      await t.tap(find.byTooltip('Turn off the sound of the place'));
+      await settle(t, 300);
+      expect(loops.single.disposed, isTrue);
+      expect(container.read(appStateProvider).learner.placeSounds, isFalse);
+
+      await t.tap(find.byTooltip('Turn on the sound of the place'));
+      await settle(t, 300);
+      expect(loops, hasLength(2));
+      expect(loops.last.disposed, isFalse);
+      expect(container.read(appStateProvider).learner.placeSounds, isTrue);
+      expect(find.bySemanticsLabel('Sound of the place'), findsOneWidget);
+    });
+
+    testWidgets('the briefing offers the same button, and the scene keeps the choice', (t) async {
+      final loops = await openMission(t, route: '/learn/$missionKey/scene');
+      expect(find.text('Enter the scene'), findsOneWidget);
+      await t.tap(find.byTooltip('Turn off the sound of the place'));
+      await settle(t, 300);
+      expect(loops.single.disposed, isTrue);
+      await t.tap(find.text('Enter the scene'));
+      await settle(t);
+      expect(loops, hasLength(1), reason: 'the scene stays quiet');
+      expect(find.byTooltip('Turn on the sound of the place'), findsOneWidget);
     });
   });
 }

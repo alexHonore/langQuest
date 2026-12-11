@@ -164,6 +164,13 @@ class DisplaySettings extends ConsumerWidget {
           value: learner.soundEffects,
           onChanged: notifier.setSoundEffects,
         ),
+        toggle(
+          icon: LucideIcons.volume1,
+          label: l10n.placeSoundsSetting,
+          body: l10n.placeSoundsSettingBody,
+          value: learner.placeSounds,
+          onChanged: notifier.setPlaceSounds,
+        ),
       ],
     );
   }

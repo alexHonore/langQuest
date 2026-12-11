@@ -74,7 +74,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     _briefing = plan != null && plan.sceneLines.isNotEmpty && _index == 0 && saved == null && EpisodeBriefing.briefs(plan);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (plan != null && plan.sceneLines.isNotEmpty && ref.read(appStateProvider).learner.soundEffects) {
+      if (plan != null && plan.sceneLines.isNotEmpty && ref.read(appStateProvider).learner.placeSounds) {
         if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
       }
       if (_briefing) {
@@ -106,6 +106,16 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     if (read == null) return;
     _situationRead = true;
     await read.narrator.say(note);
+  }
+
+  /// The scene's sound button: the learner's setting, heard (or silenced) at once.
+  void _setPlaceSounds(MissionLearnPlan plan, bool on) {
+    ref.read(appStateProvider.notifier).setPlaceSounds(on);
+    if (!on) {
+      _ambience.stop();
+    } else if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) {
+      _ambience.play(place);
+    }
   }
 
   /// Into the scene: its first line.
@@ -192,6 +202,9 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     final waiting = learnerTurn && !quiet && speakingRequired(ref) && !_saidLine;
     final title = l10n.sceneTitle(plan.mission.titleIn(plan.source) ?? '');
 
+    // The place's sound button, after its name on the stage (none where the place has no sound).
+    final placeSound = ambienceOf(sceneId) == null ? null : PlaceSoundButton(on: appState.learner.placeSounds, onChanged: (on) => _setPlaceSounds(plan, on));
+
     if (_briefing) {
       return Scaffold(
         backgroundColor: colors.background,
@@ -199,7 +212,9 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
           child: Column(
             children: [
               LearnTopBar(title: title, step: 1, total: plan.sceneLines.length, onClose: () => context.popOrHome()),
-              Expanded(child: EpisodeBriefing(plan: plan)),
+              Expanded(
+                child: EpisodeBriefing(plan: plan, titleAction: placeSound),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: LearnPrimaryButton(label: l10n.briefingEnter, icon: LucideIcons.chevronRight, onPressed: _enter),
@@ -240,12 +255,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            LearnTopBar(
-              title: title,
-              step: index + 1,
-              total: plan.sceneLines.length,
-              onClose: () => context.popOrHome(),
-            ),
+            LearnTopBar(title: title, step: index + 1, total: plan.sceneLines.length, onClose: () => context.popOrHome()),
             // The place, with who is speaking: the character, or the learner.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -258,6 +268,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                     title: sceneTitle(l10n, sceneId),
                     height: height,
                     showTimeToggle: false,
+                    titleAction: placeSound,
                     child: Stack(
                       children: [
                         Center(
@@ -353,10 +364,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                           ],
                           const SizedBox(height: 10),
                           ListenButtons(text: line.expression.text, expressionId: line.expression.id, locale: plan.voiceLocale, compact: true),
-                          if (learnerTurn && quiet) ...[
-                            const SizedBox(height: 20),
-                            ResumeRecordingButton(missionKey: widget.missionKey),
-                          ],
+                          if (learnerTurn && quiet) ...[const SizedBox(height: 20), ResumeRecordingButton(missionKey: widget.missionKey)],
                         ],
                       ),
                       // Each line arrives from its speaker's side, as in a conversation.

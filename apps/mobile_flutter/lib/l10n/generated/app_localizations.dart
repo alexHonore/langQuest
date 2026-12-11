@@ -2957,8 +2957,32 @@ abstract class AppLocalizations {
   /// No description provided for @soundEffectsSettingBody.
   ///
   /// In en, this message translates to:
-  /// **'Short sounds when you answer, match cards or finish a mission, and the quiet sound of the place during a conversation. Never while you record.'**
+  /// **'Short sounds when you answer, match cards or finish a mission. Never while you record.'**
   String get soundEffectsSettingBody;
+
+  /// No description provided for @placeSoundsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound of the place'**
+  String get placeSoundsSetting;
+
+  /// No description provided for @placeSoundsSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The quiet sound of each place during a conversation: a café, a street, a station. Softer while someone speaks, and never while you record.'**
+  String get placeSoundsSettingBody;
+
+  /// No description provided for @placeSoundsMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the sound of the place'**
+  String get placeSoundsMute;
+
+  /// No description provided for @placeSoundsUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the sound of the place'**
+  String get placeSoundsUnmute;
 
   /// No description provided for @realExamplesButton.
   ///

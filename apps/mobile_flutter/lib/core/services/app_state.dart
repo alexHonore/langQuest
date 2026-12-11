@@ -113,11 +113,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
       (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage),
     );
     final learner = ref.read(learnerStoreProvider).load();
-    return AppState(
-      content: _contentFor(ref.read(contentBundleProvider), learner),
-      learner: learner,
-      deviceLanguage: ref.watch(deviceLanguageProvider),
-    );
+    return AppState(content: _contentFor(ref.read(contentBundleProvider), learner), learner: learner, deviceLanguage: ref.watch(deviceLanguageProvider));
   }
 
   DateTime get _now => ref.read(clockProvider)();
@@ -154,6 +150,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void setTextScale(double scale) => _update(state.learner.copyWith(textScale: nearestTextScale(scale)));
   void setReduceMotion(bool reduce) => _update(state.learner.copyWith(reduceMotion: reduce));
   void setMascot(bool shown) => _update(state.learner.copyWith(mascot: shown));
+
   /// Write the course [trackId] as [display] says.
   void setScriptDisplay(String trackId, ScriptDisplay display) => _update(state.learner.copyWith(scripts: {...state.learner.scripts, trackId: display}));
 
@@ -162,6 +159,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void setSpeakerForm(SpeakerForm form) => _update(state.learner.copyWith(speakerForm: form));
   void setReadAloud(bool on) => _update(state.learner.copyWith(readAloud: on));
   void setSoundEffects(bool on) => _update(state.learner.copyWith(soundEffects: on));
+  void setPlaceSounds(bool on) => _update(state.learner.copyWith(placeSounds: on));
 
   /// Enroll in (track, source) — only when the bundle has content for that pair — and make it the active course. Its
   /// chapters are read now if they were not yet (the course screen reads them before offering to start); until then
@@ -340,6 +338,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
         mascot: l.mascot,
         readAloud: l.readAloud,
         soundEffects: l.soundEffects,
+        placeSounds: l.placeSounds,
         speakerForm: l.speakerForm,
         firstName: l.firstName,
         scripts: l.scripts,

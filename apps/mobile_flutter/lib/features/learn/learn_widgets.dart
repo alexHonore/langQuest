@@ -116,7 +116,13 @@ class TargetText extends ConsumerWidget {
     final latinLeads = romanization != null && script.latinLeads;
     final showsNative = romanization == null || script.showsNative;
     final showsLatin = romanization != null && script.showsLatin;
-    final lead = TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, height: 1.3, color: color ?? colors.textPrimary, fontFamilyFallback: fontFallbackFor(track));
+    final lead = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w700,
+      height: 1.3,
+      color: color ?? colors.textPrimary,
+      fontFamilyFallback: fontFallbackFor(track),
+    );
     final under = (fontSize * 0.68).clamp(12.0, double.infinity);
 
     Widget native({required bool leads}) => Semantics(
@@ -634,6 +640,52 @@ class MissionUnavailable extends ConsumerWidget {
   }
 }
 
+/// The scene's sound button, in a corner of the stage: turns the quiet sound of the place on or off. The choice is the
+/// learner's setting (Settings › Sound of the place), so it holds for the next scenes too.
+class PlaceSoundButton extends StatelessWidget {
+  const PlaceSoundButton({super.key, required this.on, required this.onChanged});
+
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The stage follows the theme: daylight in the light theme, evening in the dark one, as the scene's name does.
+    final evening = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: l10n.placeSoundsSetting,
+      onTap: () => onChanged(!on),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: on ? l10n.placeSoundsMute : l10n.placeSoundsUnmute,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(!on),
+          // A finger-sized target around a small round button.
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: evening ? const Color(0xCC19172A) : const Color(0xE6FFFFFF),
+                  shape: BoxShape.circle,
+                  boxShadow: evening ? null : const [BoxShadow(color: Color(0x1F1B1640), blurRadius: 8, offset: Offset(0, 2))],
+                ),
+                child: Icon(on ? LucideIcons.volume2 : LucideIcons.volumeX, size: 15, color: evening ? Colors.white : const Color(0xFF2E2A4A)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The foot of a conversation: the microphone and the way on, always in the same place while the lines above scroll.
 /// It scrolls itself only when the text is very large.
 class ConversationDock extends ConsumerWidget {
@@ -645,7 +697,9 @@ class ConversationDock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ref.watch(appStateProvider.select((s) => s.colors));
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.border))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
         child: SingleChildScrollView(

@@ -1692,8 +1692,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get soundEffectsSetting => 'Effets sonores';
 
   @override
-  String get soundEffectsSettingBody =>
-      'De courts sons quand vous répondez, associez des cartes ou finissez une mission, et le bruit discret du lieu pendant une conversation. Jamais pendant un enregistrement.';
+  String get soundEffectsSettingBody => 'De courts sons quand vous répondez, associez des cartes ou finissez une mission. Jamais pendant un enregistrement.';
+
+  @override
+  String get placeSoundsSetting => 'Ambiance sonore';
+
+  @override
+  String get placeSoundsSettingBody =>
+      'Le bruit discret de chaque lieu pendant une conversation : un café, une rue, une gare. Plus doux quand quelqu’un parle, et jamais pendant un enregistrement.';
+
+  @override
+  String get placeSoundsMute => 'Couper l’ambiance sonore';
+
+  @override
+  String get placeSoundsUnmute => 'Remettre l’ambiance sonore';
 
   @override
   String get realExamplesButton => 'Exemples réels';

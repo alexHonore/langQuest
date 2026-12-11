@@ -114,12 +114,22 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       if (!mounted) return;
       ref.read(appStateProvider.notifier).missionOpened(widget.missionKey);
       if (plan != null && plan.exchanges.isNotEmpty) _saveCheckpoint(plan);
-      if (plan != null && plan.exchanges.isNotEmpty && _phase != _Phase.completed && ref.read(appStateProvider).learner.soundEffects) {
+      if (plan != null && plan.exchanges.isNotEmpty && _phase != _Phase.completed && ref.read(appStateProvider).learner.placeSounds) {
         if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
       }
       if (_phase == _Phase.exchange) _introduce();
     });
     if (_exchange > 0) _followThread();
+  }
+
+  /// The scene's sound button: the learner's setting, heard (or silenced) at once.
+  void _setPlaceSounds(MissionLearnPlan plan, bool on) {
+    ref.read(appStateProvider.notifier).setPlaceSounds(on);
+    if (!on) {
+      _ambience.stop();
+    } else if (_phase != _Phase.completed) {
+      if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
+    }
   }
 
   void _resume(MissionLearnPlan plan, LessonCheckpoint saved) {
@@ -340,6 +350,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final l10n = context.l10n;
     final sceneId = sceneIdForMission(plan.mission);
     final stage = (MediaQuery.sizeOf(context).height * 0.19).clamp(96.0, 168.0);
+    final placeSounds = ref.watch(appStateProvider.select((s) => s.learner.placeSounds));
     final segments = plan.exchanges.length + 1;
     final current = switch (_phase) {
       _Phase.exchange => _exchange,
@@ -368,6 +379,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
                   title: sceneTitle(l10n, sceneId),
                   height: stage,
                   showTimeToggle: false,
+                  titleAction: ambienceOf(sceneId) == null ? null : PlaceSoundButton(on: placeSounds, onChanged: (on) => _setPlaceSounds(plan, on)),
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: Padding(
