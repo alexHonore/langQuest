@@ -558,7 +558,9 @@ class ClayRig {
         _fill(
           to,
           svgPath(
-            'M${x - r - 3},${t + 14} C${x - r - 6},${y + 30} ${x - r - 2},${y + 46} ${x - r + 2},${y + 48} H${x + r - 2} '
+            // Two lengths over the shoulders: between them the neck and the collar stay in view.
+            'M${x - r - 3},${t + 14} C${x - r - 6},${y + 30} ${x - r - 2},${y + 46} ${x - r + 2},${y + 48} H${x - 10} Q${x - 8},${y + 34} ${x - 8.5},${y + 16} '
+            'H${x + 8.5} Q${x + 8},${y + 34} ${x + 10},${y + 48} H${x + r - 2} '
             'C${x + r + 2},${y + 46} ${x + r + 6},${y + 30} ${x + r + 3},${t + 14} Q$x,${t - 6} ${x - r - 3},${t + 14}Z',
           ),
           _hairClay,
