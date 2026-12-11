@@ -4,6 +4,10 @@ import 'content_models.dart';
 /// The blank a course leaves in a line for the learner to complete.
 final _blank = RegExp(r'…|\.\.\.');
 
+/// A blank written against the word before it, or after it ("Je suis… / Je m'appelle…").
+final _gluedBefore = RegExp(r'(?<=[\p{L}\p{N}])(?=…|\.\.\.)', unicode: true);
+final _gluedAfter = RegExp(r'(?<=…|\.\.\.)(?=[\p{L}\p{N}])', unicode: true);
+
 /// Whether [e] is a line in which the learner says their own name, with a blank for it ("Me llamo …", "smiti …",
 /// "私は…です"). Another blank ("Soy de …") is not a name, and neither is an example name ("Меня зовут Анна.").
 bool leavesNameBlank(Expression e) => e.byLearner && e.intentKey == 'introduce_name' && _blank.hasMatch(e.text);
@@ -13,15 +17,18 @@ bool leavesNameBlank(Expression e) => e.byLearner && e.intentKey == 'introduce_n
 /// course's line; it is [Expression.personal].
 Expression withNameIn(Expression line, String name) {
   String fill(String text) => text.replaceAll(_blank, name);
+  // A meaning is in a language written with spaces: the name stands apart from the words around it. (The line itself
+  // keeps its own spacing: Japanese has none, 私はAlexです.)
+  String fillMeaning(String text) => fill(text.replaceAll(_gluedBefore, ' ').replaceAll(_gluedAfter, ' '));
   return line.withWording(
     text: fill(line.text),
     forms: [for (final f in line.forms) ExpressionForm(script: f.script, scheme: f.scheme, text: fill(f.text))],
     meanings: {
       for (final entry in line.meanings.entries)
         entry.key: Meaning(
-          meaning: fill(entry.value.meaning),
+          meaning: fillMeaning(entry.value.meaning),
           note: entry.value.note,
-          literal: entry.value.literal == null ? null : fill(entry.value.literal!),
+          literal: entry.value.literal == null ? null : fillMeaning(entry.value.literal!),
         ),
     },
     personal: true,

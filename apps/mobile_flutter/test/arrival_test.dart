@@ -68,6 +68,16 @@ void main() {
       expect(identical(named.mission('russian_greet_and_introduce'), testBundle.mission('russian_greet_and_introduce')), isTrue);
     });
 
+    test('Japanese: no space in the line; in its meaning the name stands apart from the words around it', () {
+      final named = withLearnerName(testBundle, 'Alex');
+      final line = named.mission('ja_greet_and_introduce')!.expressions.singleWhere((e) => e.personal);
+      expect(line.text, '私はAlexです');
+      expect(line.meaningIn('en')!.meaning, 'I am Alex');
+      // Written « Je suis… / Je m'appelle… » (its narration is recorded that way): never « Je suisAlex ».
+      expect(line.meaningIn('fr')!.meaning, "Je suis Alex / Je m'appelle Alex");
+      expect(line.meaningIn('fr')!.literal, 'Moi (wa) Alex suis.');
+    });
+
     test('Darija: the name goes into the script and into its Latin letters', () {
       final named = withLearnerName(testBundle, 'Alex');
       final line = named.mission('ary_greet_and_introduce')!.expressions.singleWhere((e) => e.personal);
