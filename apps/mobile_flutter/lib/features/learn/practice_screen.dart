@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/audio/sound_effects.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
@@ -45,6 +46,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   late final SpeechService _speech;
   Timer? _wrongTimer;
 
+  /// A phrase to be said once the sound before it has played.
+  Timer? _sayLater;
+
   // The current step's own state, cleared when the session moves on.
   PairsState? _pairs;
 
@@ -75,6 +79,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   @override
   void dispose() {
     _wrongTimer?.cancel();
+    _sayLater?.cancel();
     _speech.stop();
     _typed.dispose();
     super.dispose();
@@ -98,6 +103,21 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     if (voice != null && voice.canSay(expressionId: e.id)) await voice.say(text: e.text, expressionId: e.id);
   }
 
+  /// Plays [sfx] when the learner has sounds on (`SoundEffects`); whether it is heard.
+  bool _sound(Sfx sfx) => ref.read(soundEffectsProvider).play(sfx);
+
+  /// Says [e] once a sound that was [heard] has played (the two never overlap); at once otherwise.
+  void _sayAfter(bool heard, MissionLearnPlan plan, Expression e) {
+    _sayLater?.cancel();
+    if (!heard) {
+      _say(plan, e);
+      return;
+    }
+    _sayLater = Timer(SoundEffects.pauseAfter, () {
+      if (mounted) _say(plan, e);
+    });
+  }
+
   /// A step became the current one: what is asked by ear is said.
   void _enter(MissionLearnPlan plan) {
     final progress = _progress;
@@ -107,20 +127,23 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     if (step is BuildStep && step.byEar) _say(plan, step.tiles.expression);
   }
 
-  /// The answer to the current question: recorded (the first one counts), shown in the panel, and the phrase is said.
+  /// The answer to the current question: recorded (the first one counts), shown in the panel and heard, and the
+  /// phrase is said.
   void _answer(MissionLearnPlan plan, bool correct) {
     final progress = _progress!;
     setState(() {
       _result = correct;
       _progress = progress.answered(correct);
     });
+    final heard = _sound(correct ? Sfx.correct : Sfx.wrong);
     final subject = progress.current.subject;
-    if (subject != null) _say(plan, subject);
+    if (subject != null) _sayAfter(heard, plan, subject);
   }
 
   void _continue(MissionLearnPlan plan) {
     _speech.stop();
     _wrongTimer?.cancel();
+    _sayLater?.cancel();
     final next = _progress!.next();
     setState(() {
       _progress = next;
@@ -136,6 +159,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       }
     });
     if (next.finished) {
+      _sound(Sfx.complete);
       ref.read(appStateProvider.notifier).completeStop(widget.missionKey, PathStop.practise);
     } else {
       ref.read(appStateProvider.notifier).saveCheckpoint(widget.missionKey, next.checkpoint);
@@ -145,12 +169,21 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   void _tapPair(MissionLearnPlan plan, PairsCard card) {
     final pairs = _pairs!;
+    final next = pairs.tap(card);
+    // A pair found or missed is heard; a meaning picked clicks (a phrase picked is said instead).
+    final cue = next.wrongKeys.isNotEmpty
+        ? Sfx.wrong
+        : next.matched.length > pairs.matched.length
+            ? Sfx.match
+            : card.side == PairSide.meaning && !identical(next, pairs)
+                ? Sfx.flip
+                : null;
+    final heard = cue != null && _sound(cue);
     if (card.side == PairSide.phrase) {
       // Hearing the phrase while matching is part of the learning, not a hint penalty.
       final phrase = plan.pairPhrases.where((e) => e.id == card.pairId).firstOrNull;
-      if (phrase != null) _say(plan, phrase);
+      if (phrase != null) _sayAfter(heard, plan, phrase);
     }
-    final next = pairs.tap(card);
     setState(() => _pairs = next);
     if (next.wrongKeys.isNotEmpty) {
       _wrongTimer?.cancel();
@@ -169,7 +202,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       _progress = _progress!.answered(solved, again: false);
       if (solved) _result = true;
     });
-    if (solved) _say(plan, step.tiles.expression);
+    final heard = _sound(solved ? Sfx.correct : Sfx.wrong);
+    if (solved) _sayAfter(heard, plan, step.tiles.expression);
   }
 
   void _checkTyped(MissionLearnPlan plan, TypeStep step, {bool giveUp = false}) {

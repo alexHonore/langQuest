@@ -1664,6 +1664,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course\'s voice.';
 
   @override
+  String get soundEffectsSetting => 'Sound effects';
+
+  @override
+  String get soundEffectsSettingBody => 'Short sounds when you answer, match cards or finish a mission. Never while you record.';
+
+  @override
   String get realExamplesButton => 'Real examples';
 
   @override

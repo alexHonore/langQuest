@@ -1005,6 +1005,8 @@
   "readAloud": "Read aloud",
   "readAloudSetting": "Read exercises aloud",
   "readAloudSettingBody": "As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course's voice.",
+  "soundEffectsSetting": "Sound effects",
+  "soundEffectsSettingBody": "Short sounds when you answer, match cards or finish a mission. Never while you record.",
   "realExamplesButton": "Real examples",
   "realExamplesButtonSemantics": "Real examples of this phrase, from Tatoeba",
   "realExamplesTitle": "Real examples",

@@ -161,6 +161,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void setFirstName(String name) => _update(state.learner.copyWith(firstName: cleanFirstName(name)));
   void setSpeakerForm(SpeakerForm form) => _update(state.learner.copyWith(speakerForm: form));
   void setReadAloud(bool on) => _update(state.learner.copyWith(readAloud: on));
+  void setSoundEffects(bool on) => _update(state.learner.copyWith(soundEffects: on));
 
   /// Enroll in (track, source) — only when the bundle has content for that pair — and make it the active course. Its
   /// chapters are read now if they were not yet (the course screen reads them before offering to start); until then
@@ -338,6 +339,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
         reduceMotion: l.reduceMotion,
         mascot: l.mascot,
         readAloud: l.readAloud,
+        soundEffects: l.soundEffects,
         speakerForm: l.speakerForm,
         firstName: l.firstName,
         scripts: l.scripts,

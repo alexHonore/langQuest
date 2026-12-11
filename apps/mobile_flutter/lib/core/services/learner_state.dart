@@ -217,6 +217,10 @@ class LearnerState {
   /// phrase in the course's voice.
   final bool readAloud;
 
+  /// Short interface sounds: a card flipped, an answer right or wrong, a pair matched, a mission finished
+  /// (`core/audio/sound_effects.dart`). Never while the learner is recording.
+  final bool soundEffects;
+
   /// The learner's first name, as they wrote it: Melo greets them with it, and it fills the lines a course leaves for
   /// them to complete ("Me llamo …"). Null until given. Kept on this device only.
   final String? firstName;
@@ -240,6 +244,7 @@ class LearnerState {
     this.reduceMotion = false,
     this.mascot = true,
     this.readAloud = true,
+    this.soundEffects = true,
     this.firstName,
     this.scripts = const {},
     this.speakerForm = SpeakerForm.course,
@@ -280,6 +285,7 @@ class LearnerState {
     bool? reduceMotion,
     bool? mascot,
     bool? readAloud,
+    bool? soundEffects,
     Object? firstName = _keep,
     Map<String, ScriptDisplay>? scripts,
     SpeakerForm? speakerForm,
@@ -296,6 +302,7 @@ class LearnerState {
     reduceMotion: reduceMotion ?? this.reduceMotion,
     mascot: mascot ?? this.mascot,
     readAloud: readAloud ?? this.readAloud,
+    soundEffects: soundEffects ?? this.soundEffects,
     firstName: identical(firstName, _keep) ? this.firstName : firstName as String?,
     scripts: scripts ?? this.scripts,
     speakerForm: speakerForm ?? this.speakerForm,
@@ -325,6 +332,7 @@ class LearnerState {
     'reduceMotion': reduceMotion,
     'mascot': mascot,
     'readAloud': readAloud,
+    'soundEffects': soundEffects,
     'firstName': firstName,
     'scripts': {for (final e in scripts.entries) e.key: e.value.name},
     'speakerForm': speakerForm.name,
@@ -367,6 +375,7 @@ class LearnerState {
       reduceMotion: raw['reduceMotion'] == true,
       mascot: raw['mascot'] != false,
       readAloud: raw['readAloud'] != false,
+      soundEffects: raw['soundEffects'] != false,
       firstName: name is String ? cleanFirstName(name) : null,
       scripts: scripts,
       speakerForm: SpeakerForm.values.where((form) => form.name == raw['speakerForm']).firstOrNull ?? SpeakerForm.course,

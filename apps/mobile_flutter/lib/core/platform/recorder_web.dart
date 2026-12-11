@@ -49,6 +49,9 @@ class _WebTakeRecorder implements TakeRecorder {
   bool _measured = false;
   bool _disposed = false;
 
+  /// Whether this recorder is counted in [recordingsInProgress].
+  bool _counted = false;
+
   @override
   Stream<double> get levels => _levels.stream;
 
@@ -92,6 +95,10 @@ class _WebTakeRecorder implements TakeRecorder {
       recorder.start();
       _recorder = recorder;
       _stopped = stopped;
+      if (!_counted) {
+        _counted = true;
+        recordingsInProgress.value++;
+      }
       _peak = 0;
       _measured = false;
       _clock
@@ -153,6 +160,10 @@ class _WebTakeRecorder implements TakeRecorder {
 
   /// Stops the microphone (the browser's recording indicator goes off) and the level analyser.
   void _release() {
+    if (_counted) {
+      _counted = false;
+      recordingsInProgress.value--;
+    }
     _meter?.cancel();
     _meter = null;
     final stream = _stream;

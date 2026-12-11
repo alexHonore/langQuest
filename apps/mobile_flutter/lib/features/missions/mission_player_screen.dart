@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/audio/sound_effects.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
@@ -85,6 +86,9 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   /// The conversation's thread: it follows the latest line.
   final _thread = ScrollController();
 
+  /// A reply to be said once the sound before it has played.
+  Timer? _sayLater;
+
   @override
   void initState() {
     super.initState();
@@ -121,6 +125,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
 
   @override
   void dispose() {
+    _sayLater?.cancel();
     _speech.stop();
     _thread.dispose();
     super.dispose();
@@ -188,6 +193,21 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     if (cue != null) await _say(cue, token: token);
   }
 
+  /// Plays [sfx] when the learner has sounds on (`SoundEffects`); whether it is heard.
+  bool _sound(Sfx sfx) => ref.read(soundEffectsProvider).play(sfx);
+
+  /// Says [line] once a sound that was [heard] has played (the two never overlap); at once otherwise.
+  void _sayAfter(bool heard, Expression line) {
+    _sayLater?.cancel();
+    if (!heard) {
+      _say(line);
+      return;
+    }
+    _sayLater = Timer(SoundEffects.pauseAfter, () {
+      if (mounted) _say(line);
+    });
+  }
+
   void _choose(MissionExchange exchange, int index) {
     if (_answered) return;
     final correct = index == exchange.answerIndex;
@@ -197,11 +217,13 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       _answered = correct;
     });
     _followThread();
-    if (correct) _say(exchange.answer);
+    final heard = _sound(correct ? Sfx.correct : Sfx.wrong);
+    if (correct) _sayAfter(heard, exchange.answer);
   }
 
   void _nextExchange(MissionLearnPlan plan) {
     _utterance++;
+    _sayLater?.cancel();
     _speech.stop();
     _saidLine = false;
     setState(() {
@@ -252,7 +274,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
         _verdict = verdict;
       });
       _followThread();
-      _say(exchange.answer);
+      _sayAfter(_sound(Sfx.correct), exchange.answer);
     } else if (verdict.kind == SpeechVerdictKind.notUnderstood) {
       _spoken.putIfAbsent(exchange.answer.id, () => false);
       setState(() => _verdict = verdict);
@@ -267,6 +289,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   }
 
   void _complete(MissionLearnPlan plan) {
+    _sayLater?.cancel();
+    _sound(Sfx.complete);
     final before = ref.read(appStateProvider).progress.cards.length;
     ref.read(appStateProvider.notifier).completeMission(widget.missionKey, {
       for (final x in plan.exchanges) x.answer.id: (_firstTry[x.answer.id] ?? true) && (_spoken[x.answer.id] ?? true) ? ReviewRating.good : ReviewRating.hard,

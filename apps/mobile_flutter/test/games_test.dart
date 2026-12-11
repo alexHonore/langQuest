@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:langquest_mobile/core/audio/sound_effects.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
@@ -71,6 +72,7 @@ Future<ProviderContainer> openApp(
   SpeechService? device,
   FakeClipPlayer? clips,
   TestClock? clock,
+  List<String>? sounds,
 }) async {
   t.view.physicalSize = const Size(390 * 3, 844 * 3);
   t.view.devicePixelRatio = 3;
@@ -81,6 +83,15 @@ Future<ProviderContainer> openApp(
         ...await testOverrides(clock: clock),
         if (device != null) speechServiceProvider.overrideWithValue(device),
         if (clips != null) clipPlayerFactoryProvider.overrideWithValue(() => clips),
+        // The interface sounds heard, by file name ('match', 'complete'…), as the learner's setting allows.
+        if (sounds != null)
+          soundEffectsProvider.overrideWith(
+            (ref) => SoundEffects(
+              enabled: ref.watch(appStateProvider.select((s) => s.learner.soundEffects)),
+              player: (asset, _) => sounds.add(asset.split('/').last.replaceAll('.mp3', '')),
+              haptics: false,
+            ),
+          ),
       ],
       child: const LangQuestApp(),
     ),
@@ -532,6 +543,50 @@ void main() {
       expect(find.text('+5 XP'), findsNothing);
       await tapText(t, 'Back to the games');
       expect(find.text('Your record: 6 moves'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Lantern pairs are heard: a meaning turned clicks, a miss is soft, a pair found chimes, the end rings; not when sounds are off', (t) async {
+      final sounds = <String>[];
+      final container = await openApp(t, route: '/play/memory', sounds: sounds);
+      final pool = container.read(gamePoolProvider);
+      const seed = '$courseId/memory/0';
+      final board = MemoryState.start([for (final p in seededShuffle(pool, seed).take(6)) p.item], seed);
+      Future<void> turn(int index) async {
+        final card = find.bySemanticsLabel('Lantern ${index + 1}, not turned');
+        await t.ensureVisible(card);
+        await t.tap(card);
+        await t.pump(const Duration(milliseconds: 100));
+      }
+
+      int indexOf(String id, MemorySide side) => board.cards.indexWhere((c) => c.pairId == id && c.side == side);
+      final ids = {for (final c in board.cards) c.pairId}.toList();
+      final semantics = t.ensureSemantics();
+      await turn(indexOf(ids[0], MemorySide.meaning));
+      expect(sounds, ['flip']);
+      await turn(indexOf(ids[1], MemorySide.phrase));
+      expect(sounds, ['flip', 'wrong'], reason: 'the phrase turned is said; the miss is heard');
+      await t.pump(const Duration(milliseconds: 1200));
+      await turn(indexOf(ids[0], MemorySide.phrase));
+      expect(sounds, ['flip', 'wrong'], reason: 'a phrase turned first is only said');
+      await turn(indexOf(ids[0], MemorySide.meaning));
+      expect(sounds.last, 'match');
+      for (final id in ids.skip(1)) {
+        await turn(indexOf(id, MemorySide.phrase));
+        await turn(indexOf(id, MemorySide.meaning));
+      }
+      await settle(t);
+      expect(sounds.where((s) => s == 'match'), hasLength(5), reason: 'the last pair leaves the round\'s end to be heard');
+      expect(sounds.last, 'complete');
+
+      // Sounds off (Settings › Display): silence.
+      container.read(appStateProvider.notifier).setSoundEffects(false);
+      sounds.clear();
+      await tapText(t, 'Play again');
+      const second = '$courseId/memory/1';
+      final next = MemoryState.start([for (final p in seededShuffle(pool, second).take(6)) p.item], second);
+      await turn(next.cards.indexWhere((c) => c.side == MemorySide.meaning));
+      expect(sounds, isEmpty);
       semantics.dispose();
     });
 

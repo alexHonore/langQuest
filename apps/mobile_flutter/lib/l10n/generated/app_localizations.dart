@@ -2948,6 +2948,18 @@ abstract class AppLocalizations {
   /// **'As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course\'s voice.'**
   String get readAloudSettingBody;
 
+  /// No description provided for @soundEffectsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get soundEffectsSetting;
+
+  /// No description provided for @soundEffectsSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sounds when you answer, match cards or finish a mission. Never while you record.'**
+  String get soundEffectsSettingBody;
+
   /// No description provided for @realExamplesButton.
   ///
   /// In en, this message translates to:
