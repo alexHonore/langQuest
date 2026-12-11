@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/colors.dart';
@@ -12,6 +14,9 @@ import 'melo_painter.dart';
 
 /// Melo, the mascot: shown unless the learner turned it off (Settings › Display; it never carries information of its
 /// own), and still under reduced motion.
+///
+/// He is alive to the touch: his eyes follow a finger or the mouse, he squashes under a press, and a tap makes him
+/// crouch, hop and grin.
 class MeloWidget extends ConsumerWidget {
   final MeloState state;
   final String? courseTrackId;
@@ -19,14 +24,7 @@ class MeloWidget extends ConsumerWidget {
   final double size;
   final VoidCallback? onTap;
 
-  const MeloWidget({
-    super.key,
-    this.state = MeloState.companion,
-    this.courseTrackId,
-    this.speech,
-    this.size = 96.0,
-    this.onTap,
-  });
+  const MeloWidget({super.key, this.state = MeloState.companion, this.courseTrackId, this.speech, this.size = 96.0, this.onTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,50 +47,38 @@ class _MeloAnimated extends StatefulWidget {
 }
 
 class _MeloAnimatedState extends State<_MeloAnimated> with TickerProviderStateMixin {
-  late final AnimationController _breathController;
-  late final AnimationController _blinkController;
-  late final AnimationController _tailController;
-  late final AnimationController _jumpController;
+  // What never stops: breathing, the tail, and whatever the mood repeats (a waving arm, twinkles, thought bubbles).
+  late final _breath = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800));
+  late final _tail = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
+  late final _loop = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  // What happens now and then, or under a finger.
+  late final _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
+  late final _gaze = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: 1);
+  late final _press = AnimationController(vsync: this, duration: const Duration(milliseconds: 130));
+  late final _hop = AnimationController(vsync: this, duration: const Duration(milliseconds: 720));
+  late final _joy = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300));
+  late final _motion = Listenable.merge([_breath, _tail, _loop, _blink, _gaze, _press, _hop, _joy]);
 
   Timer? _blinkTimer;
-  Timer? _eyeWanderTimer;
+  Timer? _wanderTimer;
+  Timer? _stillJoyTimer;
+  final _random = math.Random();
 
-  Offset _leftGaze = Offset.zero;
-  Offset _rightGaze = Offset.zero;
-  final math.Random _random = math.Random();
+  // Each eye glides from where it looked to where it looks now.
+  var _leftFrom = Offset.zero, _leftTo = Offset.zero;
+  var _rightFrom = Offset.zero, _rightTo = Offset.zero;
 
-  @override
-  void initState() {
-    super.initState();
+  /// The eyes are on a finger or the mouse, so they do not wander.
+  var _following = false;
 
-    // 1. Smooth rhythmic breathing (2.8s period)
-    _breathController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2800),
-    );
-
-    // 2. Quick eyelid blink (180ms)
-    _blinkController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 180),
-    );
-
-    // 3. Gentle tail sway (2.2s period)
-    _tailController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    );
-
-    // 4. Tap reaction jump
-    _jumpController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
-
-  }
+  /// Under reduced motion a tap still earns a smile: a change of face, not a movement.
+  var _stillJoy = false;
 
   /// Reduced motion (the device's setting or the learner's): Melo stands still, eyes ahead, mid-breath.
   bool? _still;
+
+  Offset get _left => Offset.lerp(_leftFrom, _leftTo, Curves.easeOutCubic.transform(_gaze.value))!;
+  Offset get _right => Offset.lerp(_rightFrom, _rightTo, Curves.easeOutCubic.transform(_gaze.value))!;
 
   @override
   void didChangeDependencies() {
@@ -101,143 +87,195 @@ class _MeloAnimatedState extends State<_MeloAnimated> with TickerProviderStateMi
     if (still == _still) return;
     _still = still;
     _blinkTimer?.cancel();
-    _eyeWanderTimer?.cancel();
+    _wanderTimer?.cancel();
     if (still) {
-      _breathController.value = 0.5;
-      _tailController.value = 0.5;
-      _blinkController.value = 0;
-      _leftGaze = Offset.zero;
-      _rightGaze = Offset.zero;
+      for (final c in [_hop, _press, _joy, _blink]) {
+        c.value = 0;
+      }
+      _breath.value = 0.5;
+      _tail.value = 0.5;
+      _loop.value = 0.25;
+      _following = false;
+      _lookAt(Offset.zero, Offset.zero, glide: false);
     } else {
-      _breathController.repeat(reverse: true);
-      _tailController.repeat(reverse: true);
+      _breath.repeat(reverse: true);
+      _tail.repeat(reverse: true);
+      _loop.repeat();
       _scheduleNextBlink();
-      _startEyeWander();
+      // A chameleon's eyes move on their own: mostly together, now and then each its own way, often back to you.
+      _wanderTimer = Timer.periodic(const Duration(milliseconds: 1700), (_) {
+        if (!mounted || _following) return;
+        final roll = _random.nextDouble();
+        if (roll < 0.35) {
+          _lookAt(Offset.zero, Offset.zero);
+        } else if (roll < 0.8) {
+          final at = _randomGaze();
+          _lookAt(at, at);
+        } else {
+          _lookAt(_randomGaze(), _randomGaze());
+        }
+      });
+    }
+  }
+
+  Offset _randomGaze() => Offset((_random.nextDouble() * 2 - 1) * 0.8, (_random.nextDouble() * 2 - 1) * 0.6);
+
+  void _lookAt(Offset left, Offset right, {bool glide = true}) {
+    _leftFrom = glide ? _left : left;
+    _rightFrom = glide ? _right : right;
+    _leftTo = left;
+    _rightTo = right;
+    if (glide) {
+      _gaze.forward(from: 0);
+    } else {
+      _gaze.value = 1;
+      if (mounted) setState(() {});
     }
   }
 
   void _scheduleNextBlink() {
-    final nextMs = 2500 + _random.nextInt(3500);
-    _blinkTimer = Timer(Duration(milliseconds: nextMs), () {
+    _blinkTimer = Timer(Duration(milliseconds: 2500 + _random.nextInt(3500)), () {
       if (!mounted) return;
-      _blinkController.forward().then((_) {
-        if (mounted) _blinkController.reverse();
+      _blink.forward().then((_) {
+        if (mounted) _blink.reverse();
       });
       _scheduleNextBlink();
     });
   }
 
-  void _startEyeWander() {
-    // Chameleons can move their eyes independently!
-    _eyeWanderTimer = Timer.periodic(const Duration(milliseconds: 1600), (_) {
-      if (!mounted) return;
-      setState(() {
-        _leftGaze = Offset(
-          (_random.nextDouble() * 2.0 - 1.0) * 0.75,
-          (_random.nextDouble() * 2.0 - 1.0) * 0.6,
-        );
-        _rightGaze = Offset(
-          (_random.nextDouble() * 2.0 - 1.0) * 0.75,
-          (_random.nextDouble() * 2.0 - 1.0) * 0.6,
-        );
-      });
-    });
+  /// Both eyes turn to a point given in this widget's own coordinates.
+  void _follow(Offset local) {
+    if (_still ?? true) return;
+    _following = true;
+    final p = local * (120 / widget.size);
+    Offset toward(Offset eye) {
+      final d = (p - eye) / 30;
+      return d.distance > 1 ? d / d.distance : d;
+    }
+
+    _lookAt(toward(const Offset(39.5, 50)), toward(const Offset(80.5, 50)), glide: false);
   }
 
-  @override
-  void dispose() {
-    _blinkTimer?.cancel();
-    _eyeWanderTimer?.cancel();
-    _breathController.dispose();
-    _blinkController.dispose();
-    _tailController.dispose();
-    _jumpController.dispose();
-    super.dispose();
+  void _letGo() {
+    if (_press.value > 0) _press.reverse();
+    if (!_following) return;
+    _following = false;
+    if (_still == false) _lookAt(Offset.zero, Offset.zero);
   }
 
   void _handleTap() {
     HapticFeedback.lightImpact();
-    if (_still != true) {
-      _jumpController.forward().then((_) {
-        if (mounted) _jumpController.reverse();
+    if (_still == false) {
+      _hop.forward(from: 0);
+      _joy.forward(from: 0);
+    } else {
+      _stillJoyTimer?.cancel();
+      setState(() => _stillJoy = true);
+      _stillJoyTimer = Timer(const Duration(milliseconds: 1200), () {
+        if (mounted) setState(() => _stillJoy = false);
       });
     }
     widget.onTap?.call();
   }
 
+  /// A hop, from crouch to settle: how far off the ground he is, how squashed, and how far his tongue is out.
+  ({double lift, double squash, double tongue}) get _hopPose {
+    final t = _hop.value;
+    if (t <= 0 || t >= 1) return (lift: 0, squash: 0, tongue: 0);
+    const crouch = 0.18, land = 0.64;
+    if (t < crouch) return (lift: 0, squash: Curves.easeOut.transform(t / crouch) * 0.7, tongue: 0);
+    if (t < land) {
+      // In the air he stretches; he meets the ground squashed again.
+      final arc = math.sin((t - crouch) / (land - crouch) * math.pi);
+      return (lift: arc, squash: 0.7 - 1.15 * arc, tongue: arc);
+    }
+    final settle = (t - land) / (1 - land);
+    return (lift: 0, squash: 0.7 * (1 - settle) * (1 - settle) * math.cos(settle * 1.5 * math.pi), tongue: 0);
+  }
+
+  @override
+  void dispose() {
+    _blinkTimer?.cancel();
+    _wanderTimer?.cancel();
+    _stillJoyTimer?.cancel();
+    for (final c in [_breath, _tail, _loop, _blink, _gaze, _press, _hop, _joy]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tint = MeloTint.forCourseAndState(widget.courseTrackId, widget.state);
+    final still = _still ?? true;
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([
-        _breathController,
-        _blinkController,
-        _tailController,
-        _jumpController,
-      ]),
-      builder: (context, child) {
-        final double jumpY = -math.sin(_jumpController.value * math.pi) * 14.0;
-        final double tongueFlick = math.sin(_jumpController.value * math.pi);
-
-        // Decorative unless the caller gives Melo something to do: no unnamed "button" for screen readers.
-        Widget melo = Transform.translate(
-          offset: Offset(0, jumpY),
+    // Decorative unless the caller gives Melo something to do: no unnamed "button" for screen readers. A raw pointer
+    // listener (not a drag recogniser) lets his eyes follow a finger without taking the scroll from the page.
+    final melo = RepaintBoundary(
+      child: MouseRegion(
+        onHover: (e) => _follow(e.localPosition),
+        onExit: (_) => _letGo(),
+        child: Listener(
+          onPointerDown: (e) {
+            if (!still) _press.forward();
+            _follow(e.localPosition);
+          },
+          onPointerMove: (e) => _follow(e.localPosition),
+          onPointerUp: (_) => _letGo(),
+          onPointerCancel: (_) => _letGo(),
           child: GestureDetector(
             excludeFromSemantics: widget.onTap == null,
             onTap: _handleTap,
-            child: CustomPaint(
-              size: Size(widget.size, widget.size),
-              painter: MeloPainter(
-                state: widget.state,
-                tint: tint,
-                breath: _breathController.value,
-                blink: _blinkController.value,
-                tailWag: (_tailController.value * 2.0 - 1.0),
-                leftGaze: _leftGaze,
-                rightGaze: _rightGaze,
-                tongueFlick: tongueFlick,
-              ),
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (context, _) {
+                final hop = _hopPose;
+                final joyful = _stillJoy || (_joy.value > 0 && _joy.value < 1);
+                return CustomPaint(
+                  size: Size.square(widget.size),
+                  painter: MeloPainter(
+                    state: widget.state,
+                    tint: tint,
+                    breath: _breath.value,
+                    blink: _blink.value,
+                    tailWag: _tail.value * 2 - 1,
+                    leftGaze: _left,
+                    rightGaze: _right,
+                    tongueFlick: hop.tongue,
+                    squash: (hop.squash + _press.value * 0.5).clamp(-0.6, 1.0),
+                    lift: hop.lift,
+                    joy: joyful ? 1 : 0,
+                    loop: _loop.value,
+                  ),
+                );
+              },
             ),
           ),
-        );
+        ),
+      ),
+    );
 
-        if (widget.speech == null || widget.speech!.isEmpty) {
-          return melo;
-        }
+    final speech = widget.speech;
+    if (speech == null || speech.isEmpty) return melo;
 
-        // With Speech Bubble
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            melo,
-            const SizedBox(width: 12),
-            Expanded(
-              child: GlassContainer(
-                level: GlassLevel.level2,
-                radius: 18,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                customGlow: tint.crest.withValues(alpha: 0.35),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.speech!,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                          color: (Theme.of(context).brightness == Brightness.dark ? LangQuestColors.dark : LangQuestColors.light).textPrimary,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        melo,
+        const SizedBox(width: 12),
+        Expanded(
+          child: GlassContainer(
+            level: GlassLevel.level2,
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            customGlow: tint.crest.withValues(alpha: 0.35),
+            child: Text(
+              speech,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: LangQuestColors.of(context).textPrimary, height: 1.35),
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }
