@@ -407,6 +407,14 @@ class CourseTrackInfo {
   /// Right-to-left native script (Arabic, Hebrew).
   bool get rtl => primaryScript == 'Arab' || primaryScript == 'Hebr';
 
+  /// The letter on this course's emblem: the first letter of the language's own name. Arabic's first letter (alif) is
+  /// a bare stroke that reads as a Latin "I" on a badge, so its emblem carries ʿayn, the letter the script is known by.
+  String get emblemGlyph {
+    if (primaryScript == 'Arab') return 'ع';
+    final own = nativeName.isEmpty ? (names['en'] ?? id) : nativeName;
+    return String.fromCharCode(own.runes.first).toUpperCase();
+  }
+
   /// Whether tiles and drills should use the Latin romanization (non-Latin primary script with a transliteration).
   bool get usesRomanization => primaryScript != 'Latn';
 }

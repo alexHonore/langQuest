@@ -68,6 +68,9 @@ void main() {
     await tapText(t, 'Choose a course');
     expect(find.text('What do you want to learn?'), findsOneWidget);
     expect(find.text('Arabic (Moroccan)'), findsOneWidget);
+    // Explanations start in the interface's language (English here); the selector moves to French-taught courses.
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'English')).selected, isTrue);
+    await tapText(t, 'French');
     expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'French')).selected, isTrue);
     await t.enterText(find.byType(TextField), 'espagne');
     await settle(t);

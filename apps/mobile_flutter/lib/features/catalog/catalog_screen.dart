@@ -23,7 +23,11 @@ class CatalogScreen extends ConsumerStatefulWidget {
 }
 
 class _CatalogScreenState extends ConsumerState<CatalogScreen> {
-  String _source = preferredInstructionLanguage;
+  // Explanations start in the language the interface is in: an English reader is not handed a French course.
+  late String _source = () {
+    final ui = ref.read(appStateProvider).uiLanguage;
+    return supportedInstructionLanguages.contains(ui) ? ui : preferredInstructionLanguage;
+  }();
   String _query = '';
 
   @override
@@ -181,12 +185,7 @@ class _TrackRow extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    CourseGlyph(
-                      accent: accent,
-                      glyph: (track.nativeName.isEmpty ? name : track.nativeName).characters.first,
-                      size: 44,
-                      fontFallback: fontFallbackFor(track),
-                    ),
+                    CourseGlyph(accent: accent, glyph: track.emblemGlyph, size: 44, fontFallback: fontFallbackFor(track)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

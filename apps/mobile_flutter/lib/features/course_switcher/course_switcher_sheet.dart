@@ -87,7 +87,11 @@ class CourseSwitcherSheet extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              CourseGlyph(accent: accent, glyph: String.fromCharCode(name.runes.first)),
+                              CourseGlyph(
+                                accent: accent,
+                                glyph: track?.emblemGlyph ?? String.fromCharCode(name.runes.first),
+                                fontFallback: track == null ? null : fontFallbackFor(track),
+                              ),
                               const SizedBox(width: 14),
                               Expanded(
                                 child: Column(

@@ -117,7 +117,10 @@ class DisplaySettings extends ConsumerWidget {
           ),
         ),
         toggle(icon: LucideIcons.languages, label: l10n.latinOnlySetting, body: l10n.latinOnlyHelp, value: learner.latinOnly, onChanged: notifier.setLatinOnly),
-        const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: SpeakerFormPicker()),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: SurfaceCard(padding: EdgeInsets.fromLTRB(14, 14, 14, 12), child: SpeakerFormPicker()),
+        ),
         toggle(
           icon: LucideIcons.pause,
           label: l10n.reduceMotion,

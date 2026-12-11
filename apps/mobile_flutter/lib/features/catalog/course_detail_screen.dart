@@ -13,6 +13,7 @@ import '../../core/services/app_state.dart';
 import '../../core/theme/accents.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
+import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
@@ -102,40 +103,42 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                       ),
                     ],
                   ),
+                  // The course's emblem and both of its names: the same badge the catalog row carried.
                   Container(
-                    height: 120,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [accent.primary, accent.lantern[1], accent.lantern[2]],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    alignment: Alignment.bottomLeft,
                     padding: const EdgeInsets.all(18),
-                    child: Text(
-                      track.nativeName,
-                      textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: CourseAccent.readableOn(accent.primary),
-                        fontFamilyFallback: fontFallbackFor(track),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      track.name(ui),
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                    decoration: BoxDecoration(color: appState.accent.primarySoft, borderRadius: BorderRadius.circular(24)),
+                    child: Row(
+                      children: [
+                        CourseGlyph(accent: accent, glyph: track.emblemGlyph, size: 64, fontFallback: fontFallbackFor(track)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(track.name(ui), style: displayStyle(size: 23, color: colors.textPrimary)),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                track.nativeName,
+                                textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textSecondary,
+                                  fontFamilyFallback: fontFallbackFor(track),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (ui == 'en' && track.teachingFocus.isNotEmpty) ...[
                     // The catalog's teaching focus exists in English only; never shown inside a French interface.
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 12),
                     Text(track.teachingFocus, style: TextStyle(fontSize: 14, height: 1.4, color: colors.textSecondary)),
                   ],
                   const SizedBox(height: 18),
