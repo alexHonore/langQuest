@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/vietnamese-puck-700e32d0a87a186c.mp3",
       "voice": "vietnamese-puck"
     },
+    "vietnamese_ch1:vietnamese_ask_directions:lan_again": {
+      "file": "assets/audio/lines/vietnamese-aoede-e1b092cc0eeea23b.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_ask_directions:lan_bye": {
+      "file": "assets/audio/lines/vietnamese-aoede-1425420c63bd2f5a.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_ask_directions:lan_slowly": {
+      "file": "assets/audio/lines/vietnamese-aoede-86b8838afef3a02f.mp3",
+      "voice": "vietnamese-aoede"
+    },
     "vietnamese_ch1:vietnamese_ask_directions:near": {
       "file": "assets/audio/lines/vietnamese-aoede-5f87f08a60dcc493.mp3",
       "voice": "vietnamese-aoede"
@@ -73,6 +85,10 @@
     "vietnamese_ch1:vietnamese_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/vietnamese-puck-a1643c28a93822b5.mp3",
       "voice": "vietnamese-puck"
+    },
+    "vietnamese_ch1:vietnamese_buy_ice_cream:minh_walk": {
+      "file": "assets/audio/lines/vietnamese-orus-da44562070a8f261.mp3",
+      "voice": "vietnamese-orus"
     },
     "vietnamese_ch1:vietnamese_buy_ice_cream:offer_options_variant_13": {
       "file": "assets/audio/lines/vietnamese-puck-45d39b55211dffcc.mp3",
@@ -130,6 +146,22 @@
       "file": "assets/audio/lines/vietnamese-puck-d50c6cbd15cbd560.mp3",
       "voice": "vietnamese-puck"
     },
+    "vietnamese_ch1:vietnamese_cafe_order_drink:linh_bye": {
+      "file": "assets/audio/lines/vietnamese-aoede-d69d1c434f6901da.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_cafe_order_drink:linh_coffee": {
+      "file": "assets/audio/lines/vietnamese-aoede-61017b24d27e40e3.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_cafe_order_drink:linh_hello": {
+      "file": "assets/audio/lines/vietnamese-aoede-d8c83908943de54e.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_cafe_order_drink:linh_total": {
+      "file": "assets/audio/lines/vietnamese-aoede-216ade8dc64805fb.mp3",
+      "voice": "vietnamese-aoede"
+    },
     "vietnamese_ch1:vietnamese_cafe_order_drink:options": {
       "file": "assets/audio/lines/vietnamese-aoede-92f5122034eb7329.mp3",
       "voice": "vietnamese-aoede"
@@ -166,6 +198,34 @@
       "file": "assets/audio/lines/vietnamese-puck-b8be1ab4a4fb00d0.mp3",
       "voice": "vietnamese-puck"
     },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_bye": {
+      "file": "assets/audio/lines/vietnamese-aoede-ebbaef7f0be127dc.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_fine": {
+      "file": "assets/audio/lines/vietnamese-aoede-560ea18e5f14eade.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_hurry": {
+      "file": "assets/audio/lines/vietnamese-aoede-1e3217eeaf2b6923.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_morning": {
+      "file": "assets/audio/lines/vietnamese-aoede-e0cb72fb3bd82681.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_name": {
+      "file": "assets/audio/lines/vietnamese-aoede-16c96affa9cec7e2.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:lan_not_met": {
+      "file": "assets/audio/lines/vietnamese-aoede-3e9fb12ded865784.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/vietnamese-puck-e1e5a9e39e18a2a5.mp3",
+      "voice": "vietnamese-puck"
+    },
     "vietnamese_ch1:vietnamese_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/vietnamese-puck-ddda95d64bdfe403.mp3",
       "voice": "vietnamese-puck"
@@ -198,6 +258,26 @@
       "file": "assets/audio/lines/vietnamese-puck-e0ca12a560a55f28.mp3",
       "voice": "vietnamese-puck"
     },
+    "vietnamese_ch1:vietnamese_market_ask_price:lan_deal": {
+      "file": "assets/audio/lines/vietnamese-aoede-2ec30b9e130a65af.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_market_ask_price:lan_gift": {
+      "file": "assets/audio/lines/vietnamese-aoede-952e5b019b754b87.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_market_ask_price:lan_hello": {
+      "file": "assets/audio/lines/vietnamese-aoede-4d0fe464efb04d93.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_market_ask_price:lan_lychees": {
+      "file": "assets/audio/lines/vietnamese-aoede-1e5bcb0128f65c22.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_market_ask_price:lan_reason": {
+      "file": "assets/audio/lines/vietnamese-aoede-8a7bc7d21bd555c7.mp3",
+      "voice": "vietnamese-aoede"
+    },
     "vietnamese_ch1:vietnamese_market_ask_price:lower": {
       "file": "assets/audio/lines/vietnamese-puck-2cab0ca67892e583.mp3",
       "voice": "vietnamese-puck"
@@ -217,6 +297,26 @@
     "vietnamese_ch1:vietnamese_meet_neighbour:from": {
       "file": "assets/audio/lines/vietnamese-puck-65c91743ba2bcfc1.mp3",
       "voice": "vietnamese-puck"
+    },
+    "vietnamese_ch1:vietnamese_meet_neighbour:lan_bags": {
+      "file": "assets/audio/lines/vietnamese-aoede-8b5c184317546a7b.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_meet_neighbour:lan_far": {
+      "file": "assets/audio/lines/vietnamese-aoede-85eb776e07b037fc.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_meet_neighbour:lan_hanoi": {
+      "file": "assets/audio/lines/vietnamese-aoede-d8311588cf68fec6.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_meet_neighbour:lan_tea": {
+      "file": "assets/audio/lines/vietnamese-aoede-d20ab75d7ee77b2f.mp3",
+      "voice": "vietnamese-aoede"
+    },
+    "vietnamese_ch1:vietnamese_meet_neighbour:lan_who": {
+      "file": "assets/audio/lines/vietnamese-aoede-dec91e07db4caff0.mp3",
+      "voice": "vietnamese-aoede"
     },
     "vietnamese_ch1:vietnamese_meet_neighbour:little": {
       "file": "assets/audio/lines/vietnamese-puck-a8cc062291a5121d.mp3",
@@ -281,6 +381,26 @@
     "vietnamese_ch1:vietnamese_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/vietnamese-puck-70417c09450c6188.mp3",
       "voice": "vietnamese-puck"
+    },
+    "vietnamese_ch1:vietnamese_take_taxi:hung_change": {
+      "file": "assets/audio/lines/vietnamese-orus-c082b5b4cb3e3607.mp3",
+      "voice": "vietnamese-orus"
+    },
+    "vietnamese_ch1:vietnamese_take_taxi:hung_here": {
+      "file": "assets/audio/lines/vietnamese-orus-e05f112095a1009d.mp3",
+      "voice": "vietnamese-orus"
+    },
+    "vietnamese_ch1:vietnamese_take_taxi:hung_meter": {
+      "file": "assets/audio/lines/vietnamese-orus-d23ccada13a729fa.mp3",
+      "voice": "vietnamese-orus"
+    },
+    "vietnamese_ch1:vietnamese_take_taxi:hung_price": {
+      "file": "assets/audio/lines/vietnamese-orus-f624a1406b861dcc.mp3",
+      "voice": "vietnamese-orus"
+    },
+    "vietnamese_ch1:vietnamese_take_taxi:hung_total": {
+      "file": "assets/audio/lines/vietnamese-orus-74bb9ea9a4f18499.mp3",
+      "voice": "vietnamese-orus"
     },
     "vietnamese_ch1:vietnamese_take_taxi:meter": {
       "file": "assets/audio/lines/vietnamese-puck-f97dedd27a92fdb0.mp3",

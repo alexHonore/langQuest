@@ -42,6 +42,18 @@
       "file": "assets/audio/lines/ja-puck-5f84c90f153c0320.mp3",
       "voice": "ja-puck"
     },
+    "ja_ch1_arrival_tokyo:ja_ask_directions:sato_again": {
+      "file": "assets/audio/lines/ja-kore-7db47b3262e2187a.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_ask_directions:sato_bye": {
+      "file": "assets/audio/lines/ja-kore-23c510cb0cf09089.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_ask_directions:sato_slowly": {
+      "file": "assets/audio/lines/ja-kore-fd4eddf3249f5220.mp3",
+      "voice": "ja-kore"
+    },
     "ja_ch1_arrival_tokyo:ja_ask_directions:sumimasen": {
       "file": "assets/audio/lines/ja-puck-2008664d3a90e0ec.mp3",
       "voice": "ja-puck"
@@ -70,6 +82,22 @@
       "file": "assets/audio/lines/ja-puck-8d0aa52419a525ba.mp3",
       "voice": "ja-puck"
     },
+    "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_bye": {
+      "file": "assets/audio/lines/ja-charon-20b0469f052b5cae.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_coffee": {
+      "file": "assets/audio/lines/ja-charon-ada98c8098a49588.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_hello": {
+      "file": "assets/audio/lines/ja-charon-c7cacf9e02b6e740.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_total": {
+      "file": "assets/audio/lines/ja-charon-0f0a1aabe2d58d8e.mp3",
+      "voice": "ja-charon"
+    },
     "ja_ch1_arrival_tokyo:ja_cafe_order_drink:konnichiwa_cafe": {
       "file": "assets/audio/lines/ja-puck-a5f0e80fe55a3759.mp3",
       "voice": "ja-puck"
@@ -81,6 +109,30 @@
     "ja_ch1_arrival_tokyo:ja_cafe_order_drink:okaikei": {
       "file": "assets/audio/lines/ja-puck-aba22e2099a8558d.mp3",
       "voice": "ja-puck"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_bye": {
+      "file": "assets/audio/lines/ja-kore-5a2034f58b4ac3c0.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_fine": {
+      "file": "assets/audio/lines/ja-kore-5db585f62cdd4472.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_hello": {
+      "file": "assets/audio/lines/ja-kore-3b071e75f35d068e.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_hurry": {
+      "file": "assets/audio/lines/ja-kore-bdb1aa4557707a55.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_name": {
+      "file": "assets/audio/lines/ja-kore-17bf9f7c40d672ab.mp3",
+      "voice": "ja-kore"
+    },
+    "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_not_met": {
+      "file": "assets/audio/lines/ja-kore-990126afa5c8ab26.mp3",
+      "voice": "ja-kore"
     },
     "ja_ch1_arrival_tokyo:ja_greet_and_introduce:genki_desu": {
       "file": "assets/audio/lines/ja-puck-80a1d717d9aeecd2.mp3",
@@ -133,6 +185,22 @@
     "ja_ch1_arrival_tokyo:ja_take_taxi:takushii": {
       "file": "assets/audio/lines/ja-puck-9dd3b8d4b639b35c.mp3",
       "voice": "ja-puck"
+    },
+    "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_here": {
+      "file": "assets/audio/lines/ja-charon-9fae3dcd933676bf.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_ok": {
+      "file": "assets/audio/lines/ja-charon-3ba7b9dacbb7e3a2.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_price": {
+      "file": "assets/audio/lines/ja-charon-ad0a6e48a14a19a1.mp3",
+      "voice": "ja-charon"
+    },
+    "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_total": {
+      "file": "assets/audio/lines/ja-charon-fee58ab34ae3d53a.mp3",
+      "voice": "ja-charon"
     },
     "ja_ch1_arrival_tokyo:ja_take_taxi:toukyou_eki_made": {
       "file": "assets/audio/lines/ja-puck-79b0ce30f36cb44d.mp3",

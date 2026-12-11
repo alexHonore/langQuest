@@ -42,6 +42,18 @@
       "file": "assets/audio/lines/hindi-orus-90d35034eb0d70f9.mp3",
       "voice": "hindi-orus"
     },
+    "hindi_ch1:hindi_ask_directions:rahul_again": {
+      "file": "assets/audio/lines/hindi-orus-73c19b7f68265672.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_ask_directions:rahul_bye": {
+      "file": "assets/audio/lines/hindi-orus-a5d00428b98afb0e.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_ask_directions:rahul_slowly": {
+      "file": "assets/audio/lines/hindi-orus-a5e09a86e275518a.mp3",
+      "voice": "hindi-orus"
+    },
     "hindi_ch1:hindi_ask_directions:repeat": {
       "file": "assets/audio/lines/hindi-puck-fb8b489712beb698.mp3",
       "voice": "hindi-puck"
@@ -65,6 +77,10 @@
     "hindi_ch1:hindi_ask_directions:where_is": {
       "file": "assets/audio/lines/hindi-puck-2ef3ff7f3a0b2d85.mp3",
       "voice": "hindi-puck"
+    },
+    "hindi_ch1:hindi_buy_ice_cream:aarav_hold": {
+      "file": "assets/audio/lines/hindi-orus-170d74f15b129fbb.mp3",
+      "voice": "hindi-orus"
     },
     "hindi_ch1:hindi_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/hindi-orus-9e6d56b0dee76f15.mp3",
@@ -154,6 +170,22 @@
       "file": "assets/audio/lines/hindi-puck-35845e347238ad33.mp3",
       "voice": "hindi-puck"
     },
+    "hindi_ch1:hindi_cafe_order_drink:rohan_bye": {
+      "file": "assets/audio/lines/hindi-orus-a2206515c2d78481.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_cafe_order_drink:rohan_coffee": {
+      "file": "assets/audio/lines/hindi-orus-101f657236977345.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_cafe_order_drink:rohan_hello": {
+      "file": "assets/audio/lines/hindi-orus-886c34113992c7ca.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_cafe_order_drink:rohan_total": {
+      "file": "assets/audio/lines/hindi-orus-b020a195ec36abd5.mp3",
+      "voice": "hindi-orus"
+    },
     "hindi_ch1:hindi_cafe_order_drink:thank_variant_10": {
       "file": "assets/audio/lines/hindi-puck-c6657ebe74e84e6a.mp3",
       "voice": "hindi-puck"
@@ -186,9 +218,37 @@
       "file": "assets/audio/lines/hindi-puck-3a2bf6a3a905ad44.mp3",
       "voice": "hindi-puck"
     },
+    "hindi_ch1:hindi_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/hindi-puck-e655c3dbaf9f58bd.mp3",
+      "voice": "hindi-puck"
+    },
     "hindi_ch1:hindi_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/hindi-puck-5bb33a61a9c61863.mp3",
       "voice": "hindi-puck"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_bye": {
+      "file": "assets/audio/lines/hindi-orus-e610a67786e30278.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_fine": {
+      "file": "assets/audio/lines/hindi-orus-af0766b528918061.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_first_time": {
+      "file": "assets/audio/lines/hindi-orus-4a15efdcea327caa.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_hurry": {
+      "file": "assets/audio/lines/hindi-orus-e0611e791b1430dd.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_morning": {
+      "file": "assets/audio/lines/hindi-orus-fe6602542399592f.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_greet_and_introduce:rahul_name": {
+      "file": "assets/audio/lines/hindi-orus-09a0997f113db9c1.mp3",
+      "voice": "hindi-orus"
     },
     "hindi_ch1:hindi_greet_and_introduce:reply_fine_variant_10": {
       "file": "assets/audio/lines/hindi-puck-22f8c86e31f01001.mp3",
@@ -238,6 +298,26 @@
       "file": "assets/audio/lines/hindi-orus-de02b2ba980c38dc.mp3",
       "voice": "hindi-orus"
     },
+    "hindi_ch1:hindi_market_ask_price:ramesh_bananas": {
+      "file": "assets/audio/lines/hindi-orus-a8ba42c71615cf39.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_market_ask_price:ramesh_bye": {
+      "file": "assets/audio/lines/hindi-orus-ef830fe3e96fc097.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_market_ask_price:ramesh_deal": {
+      "file": "assets/audio/lines/hindi-orus-847982aa96fbcf9e.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_market_ask_price:ramesh_hello": {
+      "file": "assets/audio/lines/hindi-orus-893e4b6384c34ce2.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_market_ask_price:ramesh_joke": {
+      "file": "assets/audio/lines/hindi-orus-27a7ffde4b9e4931.mp3",
+      "voice": "hindi-orus"
+    },
     "hindi_ch1:hindi_meet_neighbour:from": {
       "file": "assets/audio/lines/hindi-puck-b74c85d1c16d2e08.mp3",
       "voice": "hindi-puck"
@@ -265,6 +345,26 @@
     "hindi_ch1:hindi_meet_neighbour:speak_lang": {
       "file": "assets/audio/lines/hindi-puck-e749de3c1fd5a79d.mp3",
       "voice": "hindi-puck"
+    },
+    "hindi_ch1:hindi_meet_neighbour:sunita_bags": {
+      "file": "assets/audio/lines/hindi-aoede-a82f3e46cba2485e.mp3",
+      "voice": "hindi-aoede"
+    },
+    "hindi_ch1:hindi_meet_neighbour:sunita_far": {
+      "file": "assets/audio/lines/hindi-aoede-921eeb18948ad0ba.mp3",
+      "voice": "hindi-aoede"
+    },
+    "hindi_ch1:hindi_meet_neighbour:sunita_hello": {
+      "file": "assets/audio/lines/hindi-aoede-0d1590ff82810e23.mp3",
+      "voice": "hindi-aoede"
+    },
+    "hindi_ch1:hindi_meet_neighbour:sunita_lucknow": {
+      "file": "assets/audio/lines/hindi-aoede-e2af6a30d93f2f3e.mp3",
+      "voice": "hindi-aoede"
+    },
+    "hindi_ch1:hindi_meet_neighbour:sunita_tea": {
+      "file": "assets/audio/lines/hindi-aoede-be73cc10b723bf1a.mp3",
+      "voice": "hindi-aoede"
     },
     "hindi_ch1:hindi_meet_neighbour:thanks": {
       "file": "assets/audio/lines/hindi-puck-04d716213cc5419e.mp3",
@@ -309,6 +409,26 @@
     "hindi_ch1:hindi_take_taxi:meter": {
       "file": "assets/audio/lines/hindi-puck-1006aca703ffe6e7.mp3",
       "voice": "hindi-puck"
+    },
+    "hindi_ch1:hindi_take_taxi:rajesh_change": {
+      "file": "assets/audio/lines/hindi-orus-f993f91ae5309808.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_take_taxi:rajesh_here": {
+      "file": "assets/audio/lines/hindi-orus-d6c3a3e4ccce82fd.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_take_taxi:rajesh_meter": {
+      "file": "assets/audio/lines/hindi-orus-844b154de4bc1780.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_take_taxi:rajesh_price": {
+      "file": "assets/audio/lines/hindi-orus-4213555c2f929b74.mp3",
+      "voice": "hindi-orus"
+    },
+    "hindi_ch1:hindi_take_taxi:rajesh_total": {
+      "file": "assets/audio/lines/hindi-orus-52bdf473f37143eb.mp3",
+      "voice": "hindi-orus"
     },
     "hindi_ch1:hindi_take_taxi:say_stop_here_variant_11": {
       "file": "assets/audio/lines/hindi-puck-0b96018f37e13a42.mp3",

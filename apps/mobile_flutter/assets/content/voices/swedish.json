@@ -30,6 +30,18 @@
       "file": "assets/audio/lines/swedish-puck-17a288e4f26a9fc5.mp3",
       "voice": "swedish-puck"
     },
+    "swedish_ch1:swedish_ask_directions:emma_again": {
+      "file": "assets/audio/lines/swedish-aoede-c114e52b83cc4ee2.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_ask_directions:emma_slowly": {
+      "file": "assets/audio/lines/swedish-aoede-7187bc12345d1c09.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_ask_directions:emma_yes": {
+      "file": "assets/audio/lines/swedish-aoede-fda2d158478c0c3a.mp3",
+      "voice": "swedish-aoede"
+    },
     "swedish_ch1:swedish_ask_directions:excuse_me": {
       "file": "assets/audio/lines/swedish-puck-c44779edcc9b7e16.mp3",
       "voice": "swedish-puck"
@@ -68,6 +80,10 @@
     },
     "swedish_ch1:swedish_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/swedish-aoede-17bb95a6c2277615.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_buy_ice_cream:elsa_sprinkles": {
+      "file": "assets/audio/lines/swedish-aoede-a0c7f52592ec421a.mp3",
       "voice": "swedish-aoede"
     },
     "swedish_ch1:swedish_buy_ice_cream:just_one": {
@@ -130,6 +146,22 @@
       "file": "assets/audio/lines/swedish-puck-5320bf25bd77d253.mp3",
       "voice": "swedish-puck"
     },
+    "swedish_ch1:swedish_cafe_order_drink:emma_bye": {
+      "file": "assets/audio/lines/swedish-aoede-f6841d53358c9f04.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_cafe_order_drink:emma_coffee": {
+      "file": "assets/audio/lines/swedish-aoede-4e533b4c1a4be6ca.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_cafe_order_drink:emma_hello": {
+      "file": "assets/audio/lines/swedish-aoede-698a72897c83615e.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_cafe_order_drink:emma_total": {
+      "file": "assets/audio/lines/swedish-aoede-9b33f5ac2f42a217.mp3",
+      "voice": "swedish-aoede"
+    },
     "swedish_ch1:swedish_cafe_order_drink:greet_hello_variant_7": {
       "file": "assets/audio/lines/swedish-puck-8f50f233241fe14b.mp3",
       "voice": "swedish-puck"
@@ -158,6 +190,30 @@
       "file": "assets/audio/lines/swedish-puck-1303bbfae4c0d432.mp3",
       "voice": "swedish-puck"
     },
+    "swedish_ch1:swedish_greet_and_introduce:anna_bye": {
+      "file": "assets/audio/lines/swedish-aoede-619192cc3f321741.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:anna_fine": {
+      "file": "assets/audio/lines/swedish-aoede-79c38afaf5e5a641.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:anna_hurry": {
+      "file": "assets/audio/lines/swedish-aoede-656924744a40df3c.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:anna_morning": {
+      "file": "assets/audio/lines/swedish-aoede-6d67fca45a62fd96.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:anna_name": {
+      "file": "assets/audio/lines/swedish-aoede-f0fe5216c11b8100.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:anna_not_met": {
+      "file": "assets/audio/lines/swedish-aoede-aee70096ccc79c8d.mp3",
+      "voice": "swedish-aoede"
+    },
     "swedish_ch1:swedish_greet_and_introduce:ask_how_are_you_variant_9": {
       "file": "assets/audio/lines/swedish-puck-27e701d0f3cd373b.mp3",
       "voice": "swedish-puck"
@@ -180,6 +236,10 @@
     },
     "swedish_ch1:swedish_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/swedish-puck-d6031c3da7e17560.mp3",
+      "voice": "swedish-puck"
+    },
+    "swedish_ch1:swedish_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/swedish-puck-376007d78b3c6404.mp3",
       "voice": "swedish-puck"
     },
     "swedish_ch1:swedish_greet_and_introduce:nice_to_meet": {
@@ -218,6 +278,26 @@
       "file": "assets/audio/lines/swedish-puck-e593a34f555778ec.mp3",
       "voice": "swedish-puck"
     },
+    "swedish_ch1:swedish_market_ask_price:lena_bye": {
+      "file": "assets/audio/lines/swedish-aoede-4148ce66aaec8223.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_market_ask_price:lena_deal": {
+      "file": "assets/audio/lines/swedish-aoede-f6b52bc5a44f2677.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_market_ask_price:lena_hello": {
+      "file": "assets/audio/lines/swedish-aoede-b5f078f910f52b7a.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_market_ask_price:lena_more": {
+      "file": "assets/audio/lines/swedish-aoede-84b8879e1f799187.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_market_ask_price:lena_reason": {
+      "file": "assets/audio/lines/swedish-aoede-4c5bd204b40531ff.mp3",
+      "voice": "swedish-aoede"
+    },
     "swedish_ch1:swedish_market_ask_price:lower": {
       "file": "assets/audio/lines/swedish-puck-346a3cb457715071.mp3",
       "voice": "swedish-puck"
@@ -241,6 +321,26 @@
     "swedish_ch1:swedish_meet_neighbour:from": {
       "file": "assets/audio/lines/swedish-puck-8dcef312f96f4af2.mp3",
       "voice": "swedish-puck"
+    },
+    "swedish_ch1:swedish_meet_neighbour:karin_bags": {
+      "file": "assets/audio/lines/swedish-aoede-82fb324b003fce39.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_meet_neighbour:karin_born": {
+      "file": "assets/audio/lines/swedish-aoede-bbd399f3a4d3ae15.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_meet_neighbour:karin_tea": {
+      "file": "assets/audio/lines/swedish-aoede-0111f37ef1f40be5.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_meet_neighbour:karin_who": {
+      "file": "assets/audio/lines/swedish-aoede-ca8f2e2fc81c397b.mp3",
+      "voice": "swedish-aoede"
+    },
+    "swedish_ch1:swedish_meet_neighbour:karin_wow": {
+      "file": "assets/audio/lines/swedish-aoede-4be8ce1e2a350173.mp3",
+      "voice": "swedish-aoede"
     },
     "swedish_ch1:swedish_meet_neighbour:little": {
       "file": "assets/audio/lines/swedish-puck-de84e74d01e192a6.mp3",
@@ -309,6 +409,26 @@
     "swedish_ch1:swedish_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/swedish-puck-7c2404d3bb9508a7.mp3",
       "voice": "swedish-puck"
+    },
+    "swedish_ch1:swedish_take_taxi:lars_change": {
+      "file": "assets/audio/lines/swedish-orus-8fdcda0a03a07d9e.mp3",
+      "voice": "swedish-orus"
+    },
+    "swedish_ch1:swedish_take_taxi:lars_here": {
+      "file": "assets/audio/lines/swedish-orus-697c3648ea572d53.mp3",
+      "voice": "swedish-orus"
+    },
+    "swedish_ch1:swedish_take_taxi:lars_meter": {
+      "file": "assets/audio/lines/swedish-orus-92e7cff22f06faf8.mp3",
+      "voice": "swedish-orus"
+    },
+    "swedish_ch1:swedish_take_taxi:lars_price": {
+      "file": "assets/audio/lines/swedish-orus-f08a3b2bc9c21c11.mp3",
+      "voice": "swedish-orus"
+    },
+    "swedish_ch1:swedish_take_taxi:lars_total": {
+      "file": "assets/audio/lines/swedish-orus-39da181d668db208.mp3",
+      "voice": "swedish-orus"
     },
     "swedish_ch1:swedish_take_taxi:meter": {
       "file": "assets/audio/lines/swedish-puck-7573fff5fe403aa3.mp3",

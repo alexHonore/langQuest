@@ -18,6 +18,18 @@
     }
   },
   "lines": {
+    "es_es_ch1_arrival_madrid:es_ask_directions:carmen_again": {
+      "file": "assets/audio/lines/es-es-aoede-d00908e7b3aec278.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_ask_directions:carmen_bye": {
+      "file": "assets/audio/lines/es-es-aoede-fbcf34b40328a6dd.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_ask_directions:carmen_slowly": {
+      "file": "assets/audio/lines/es-es-aoede-762447ca9ae41997.mp3",
+      "voice": "es-es-aoede"
+    },
     "es_es_ch1_arrival_madrid:es_ask_directions:donde_esta_estacion": {
       "file": "assets/audio/lines/es-es-puck-4aced43b7d3470e7.mp3",
       "voice": "es-es-puck"
@@ -74,6 +86,22 @@
       "file": "assets/audio/lines/es-es-puck-e643bc75b1184bd3.mp3",
       "voice": "es-es-puck"
     },
+    "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_bye": {
+      "file": "assets/audio/lines/es-es-orus-c3fc4b7a68babf80.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_hello": {
+      "file": "assets/audio/lines/es-es-orus-16cf77c51d1e157b.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_price": {
+      "file": "assets/audio/lines/es-es-orus-8cb463df473f108a.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_cafe_order_drink:javi_sorry": {
+      "file": "assets/audio/lines/es-es-orus-e2720c9582b6e4be.mp3",
+      "voice": "es-es-orus"
+    },
     "es_es_ch1_arrival_madrid:es_cafe_order_drink:la_cuenta": {
       "file": "assets/audio/lines/es-es-puck-0d5cc39d382769f5.mp3",
       "voice": "es-es-puck"
@@ -110,6 +138,30 @@
       "file": "assets/audio/lines/es-es-puck-e05b5e8056ffffd1.mp3",
       "voice": "es-es-puck"
     },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_bye": {
+      "file": "assets/audio/lines/es-es-aoede-83d12128c700e76f.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_fine": {
+      "file": "assets/audio/lines/es-es-aoede-3fd9d9cb79aa3d24.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_hurry": {
+      "file": "assets/audio/lines/es-es-aoede-857ce5dd519ca6bd.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_look": {
+      "file": "assets/audio/lines/es-es-aoede-6a95efd8ee28e586.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_name": {
+      "file": "assets/audio/lines/es-es-aoede-5eb5b80397ad9eb4.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_greet_and_introduce:lucia_not_met": {
+      "file": "assets/audio/lines/es-es-aoede-9738846f6a49f026.mp3",
+      "voice": "es-es-aoede"
+    },
     "es_es_ch1_arrival_madrid:es_greet_and_introduce:me_llamo": {
       "file": "assets/audio/lines/es-es-puck-889e7b49375443f1.mp3",
       "voice": "es-es-puck"
@@ -138,6 +190,26 @@
       "file": "assets/audio/lines/es-es-puck-7b7f26686fc2f8f5.mp3",
       "voice": "es-es-puck"
     },
+    "es_es_ch1_arrival_madrid:es_market_ask_price:paco_best": {
+      "file": "assets/audio/lines/es-es-orus-0245cac1efe6ef9c.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_market_ask_price:paco_bye": {
+      "file": "assets/audio/lines/es-es-orus-96fcd66c1305dfdd.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_market_ask_price:paco_deal": {
+      "file": "assets/audio/lines/es-es-orus-8ee3d2afa9b70be0.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_market_ask_price:paco_hello": {
+      "file": "assets/audio/lines/es-es-orus-52f9e22d2ffb8989.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_market_ask_price:paco_more": {
+      "file": "assets/audio/lines/es-es-orus-7e3bd50acfbb0109.mp3",
+      "voice": "es-es-orus"
+    },
     "es_es_ch1_arrival_madrid:es_market_ask_price:que_caro": {
       "file": "assets/audio/lines/es-es-puck-b73344957dfadac7.mp3",
       "voice": "es-es-puck"
@@ -161,6 +233,26 @@
     "es_es_ch1_arrival_madrid:es_meet_neighbour:hablas_ingles": {
       "file": "assets/audio/lines/es-es-puck-148d8e7bf3d28472.mp3",
       "voice": "es-es-puck"
+    },
+    "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_accent": {
+      "file": "assets/audio/lines/es-es-aoede-0f5c900110b707ee.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_coffee": {
+      "file": "assets/audio/lines/es-es-aoede-f19f6c06f82ce93f.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_daughter": {
+      "file": "assets/audio/lines/es-es-aoede-31b13ff31e6ba6c9.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_far": {
+      "file": "assets/audio/lines/es-es-aoede-41f0ca0a21a8b3cf.mp3",
+      "voice": "es-es-aoede"
+    },
+    "es_es_ch1_arrival_madrid:es_meet_neighbour:marta_hello": {
+      "file": "assets/audio/lines/es-es-aoede-a60be033bf2363b9.mp3",
+      "voice": "es-es-aoede"
     },
     "es_es_ch1_arrival_madrid:es_meet_neighbour:muy_amable": {
       "file": "assets/audio/lines/es-es-puck-2ec27de509c0f9d8.mp3",
@@ -189,6 +281,26 @@
     "es_es_ch1_arrival_madrid:es_take_taxi:al_centro": {
       "file": "assets/audio/lines/es-es-puck-1766b2d3596f7212.mp3",
       "voice": "es-es-puck"
+    },
+    "es_es_ch1_arrival_madrid:es_take_taxi:antonio_change": {
+      "file": "assets/audio/lines/es-es-orus-eb1b494968d32f6a.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_take_taxi:antonio_fixed": {
+      "file": "assets/audio/lines/es-es-orus-1b40b6ea73dba7a1.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_take_taxi:antonio_football": {
+      "file": "assets/audio/lines/es-es-orus-d582e4494b816d7b.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_take_taxi:antonio_meter": {
+      "file": "assets/audio/lines/es-es-orus-c06e09383095ff80.mp3",
+      "voice": "es-es-orus"
+    },
+    "es_es_ch1_arrival_madrid:es_take_taxi:antonio_total": {
+      "file": "assets/audio/lines/es-es-orus-2a832527e3b27eef.mp3",
+      "voice": "es-es-orus"
     },
     "es_es_ch1_arrival_madrid:es_take_taxi:con_taximetro": {
       "file": "assets/audio/lines/es-es-puck-22939440ddfc0e39.mp3",

@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/danish-puck-8470e031eb63d306.mp3",
       "voice": "danish-puck"
     },
+    "danish_ch1:danish_ask_directions:mette_again": {
+      "file": "assets/audio/lines/danish-aoede-060fc208c83a602b.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_ask_directions:mette_slowly": {
+      "file": "assets/audio/lines/danish-aoede-05a2161b2dcbbda8.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_ask_directions:mette_yes": {
+      "file": "assets/audio/lines/danish-aoede-aa996749e7da8811.mp3",
+      "voice": "danish-aoede"
+    },
     "danish_ch1:danish_ask_directions:near": {
       "file": "assets/audio/lines/danish-aoede-fd8811e6bcb07de2.mp3",
       "voice": "danish-aoede"
@@ -64,6 +76,10 @@
     },
     "danish_ch1:danish_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/danish-aoede-841f6bbbcd5609a4.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_buy_ice_cream:emma_please": {
+      "file": "assets/audio/lines/danish-aoede-6c67b6e15ea5422b.mp3",
       "voice": "danish-aoede"
     },
     "danish_ch1:danish_buy_ice_cream:just_one": {
@@ -130,6 +146,22 @@
       "file": "assets/audio/lines/danish-puck-29c3adbc190b32c2.mp3",
       "voice": "danish-puck"
     },
+    "danish_ch1:danish_cafe_order_drink:mette_bye": {
+      "file": "assets/audio/lines/danish-aoede-b318a4562ab04e53.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_cafe_order_drink:mette_coffee": {
+      "file": "assets/audio/lines/danish-aoede-0372c3927410fadc.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_cafe_order_drink:mette_hello": {
+      "file": "assets/audio/lines/danish-aoede-5f5d45792430f96d.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_cafe_order_drink:mette_total": {
+      "file": "assets/audio/lines/danish-aoede-eb3e651783e2a8cd.mp3",
+      "voice": "danish-aoede"
+    },
     "danish_ch1:danish_cafe_order_drink:options": {
       "file": "assets/audio/lines/danish-aoede-dc5acd8d319128e6.mp3",
       "voice": "danish-aoede"
@@ -170,6 +202,34 @@
       "file": "assets/audio/lines/danish-puck-00e08fe7aaae8b70.mp3",
       "voice": "danish-puck"
     },
+    "danish_ch1:danish_greet_and_introduce:mette_bye": {
+      "file": "assets/audio/lines/danish-aoede-3b32fb5a1de21140.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:mette_fine": {
+      "file": "assets/audio/lines/danish-aoede-7c37c77bf6f27b7f.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:mette_hurry": {
+      "file": "assets/audio/lines/danish-aoede-e2f7a4d3d7b4cfc7.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:mette_morning": {
+      "file": "assets/audio/lines/danish-aoede-41042759b5d0958b.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:mette_name": {
+      "file": "assets/audio/lines/danish-aoede-71ecdaaf9f53f26c.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:mette_not_met": {
+      "file": "assets/audio/lines/danish-aoede-74a9bfde051b5da8.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/danish-puck-cf4a00319992deab.mp3",
+      "voice": "danish-puck"
+    },
     "danish_ch1:danish_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/danish-puck-efa24326865932dd.mp3",
       "voice": "danish-puck"
@@ -202,6 +262,26 @@
       "file": "assets/audio/lines/danish-puck-37303875cef1431d.mp3",
       "voice": "danish-puck"
     },
+    "danish_ch1:danish_market_ask_price:lone_bye": {
+      "file": "assets/audio/lines/danish-aoede-b49b8afb8b1f7192.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_market_ask_price:lone_deal": {
+      "file": "assets/audio/lines/danish-aoede-f347aa2001bf275a.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_market_ask_price:lone_hello": {
+      "file": "assets/audio/lines/danish-aoede-b1ae967fbd097159.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_market_ask_price:lone_more": {
+      "file": "assets/audio/lines/danish-aoede-387ef962e0f42541.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_market_ask_price:lone_reason": {
+      "file": "assets/audio/lines/danish-aoede-7b654e82b296b3f1.mp3",
+      "voice": "danish-aoede"
+    },
     "danish_ch1:danish_market_ask_price:lower": {
       "file": "assets/audio/lines/danish-puck-092283f96b518f9f.mp3",
       "voice": "danish-puck"
@@ -216,6 +296,26 @@
     },
     "danish_ch1:danish_market_ask_price:price": {
       "file": "assets/audio/lines/danish-aoede-9e8bf5178f27aa1e.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_meet_neighbour:birgit_bags": {
+      "file": "assets/audio/lines/danish-aoede-665fe6c17c453412.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_meet_neighbour:birgit_born": {
+      "file": "assets/audio/lines/danish-aoede-a45af47964ccba5b.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_meet_neighbour:birgit_tea": {
+      "file": "assets/audio/lines/danish-aoede-d0d95920cc5f0bc7.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_meet_neighbour:birgit_who": {
+      "file": "assets/audio/lines/danish-aoede-a04a008887f9daa0.mp3",
+      "voice": "danish-aoede"
+    },
+    "danish_ch1:danish_meet_neighbour:birgit_wow": {
+      "file": "assets/audio/lines/danish-aoede-257970a381120963.mp3",
       "voice": "danish-aoede"
     },
     "danish_ch1:danish_meet_neighbour:from": {
@@ -285,6 +385,26 @@
     "danish_ch1:danish_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/danish-puck-dacefca35d52402a.mp3",
       "voice": "danish-puck"
+    },
+    "danish_ch1:danish_take_taxi:henrik_change": {
+      "file": "assets/audio/lines/danish-orus-f0c892c4f3753ad6.mp3",
+      "voice": "danish-orus"
+    },
+    "danish_ch1:danish_take_taxi:henrik_here": {
+      "file": "assets/audio/lines/danish-orus-468d641665cc9eff.mp3",
+      "voice": "danish-orus"
+    },
+    "danish_ch1:danish_take_taxi:henrik_meter": {
+      "file": "assets/audio/lines/danish-orus-3ee9ba734309c344.mp3",
+      "voice": "danish-orus"
+    },
+    "danish_ch1:danish_take_taxi:henrik_price": {
+      "file": "assets/audio/lines/danish-orus-3f68e72d3d32fa03.mp3",
+      "voice": "danish-orus"
+    },
+    "danish_ch1:danish_take_taxi:henrik_total": {
+      "file": "assets/audio/lines/danish-orus-17f697d6e09efcc6.mp3",
+      "voice": "danish-orus"
     },
     "danish_ch1:danish_take_taxi:meter": {
       "file": "assets/audio/lines/danish-puck-4de503bf7d6ccb0e.mp3",

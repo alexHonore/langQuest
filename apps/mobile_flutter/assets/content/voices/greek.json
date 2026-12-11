@@ -50,6 +50,18 @@
       "file": "assets/audio/lines/greek-orus-61b2530f05743fd2.mp3",
       "voice": "greek-orus"
     },
+    "greek_ch1:greek_ask_directions:passerby_again": {
+      "file": "assets/audio/lines/greek-orus-b02b0a5491178ec8.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_ask_directions:passerby_bye": {
+      "file": "assets/audio/lines/greek-orus-ded6dabb6c323db3.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_ask_directions:passerby_slowly": {
+      "file": "assets/audio/lines/greek-orus-cf5927b172d91575.mp3",
+      "voice": "greek-orus"
+    },
     "greek_ch1:greek_ask_directions:repeat": {
       "file": "assets/audio/lines/greek-puck-00d8cbc34a2c1dd6.mp3",
       "voice": "greek-puck"
@@ -76,6 +88,10 @@
     },
     "greek_ch1:greek_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/greek-orus-b25191f35ba6e421.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_buy_ice_cream:child_tomorrow": {
+      "file": "assets/audio/lines/greek-orus-c2325129fc617ef1.mp3",
       "voice": "greek-orus"
     },
     "greek_ch1:greek_buy_ice_cream:just_one": {
@@ -150,6 +166,22 @@
       "file": "assets/audio/lines/greek-puck-34c1caa8a62b4d40.mp3",
       "voice": "greek-puck"
     },
+    "greek_ch1:greek_cafe_order_drink:nikos_bye": {
+      "file": "assets/audio/lines/greek-orus-1f4ab54c557a8035.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_cafe_order_drink:nikos_coffee": {
+      "file": "assets/audio/lines/greek-orus-738392a983a9d191.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_cafe_order_drink:nikos_hello": {
+      "file": "assets/audio/lines/greek-orus-f64ff86e3aa0a1a5.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_cafe_order_drink:nikos_total": {
+      "file": "assets/audio/lines/greek-orus-7ee9681ce71a2718.mp3",
+      "voice": "greek-orus"
+    },
     "greek_ch1:greek_cafe_order_drink:options": {
       "file": "assets/audio/lines/greek-orus-6b41c6be11c1a10e.mp3",
       "voice": "greek-orus"
@@ -178,6 +210,30 @@
       "file": "assets/audio/lines/greek-puck-85d13f3fe1055c31.mp3",
       "voice": "greek-puck"
     },
+    "greek_ch1:greek_greet_and_introduce:giannis_bye": {
+      "file": "assets/audio/lines/greek-orus-ca00b6f7f57b3b89.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_greet_and_introduce:giannis_fine": {
+      "file": "assets/audio/lines/greek-orus-c97688c881b2fcbd.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_greet_and_introduce:giannis_hurry": {
+      "file": "assets/audio/lines/greek-orus-0510c7beae913b79.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_greet_and_introduce:giannis_morning": {
+      "file": "assets/audio/lines/greek-orus-477e6f800cdfdd99.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_greet_and_introduce:giannis_name": {
+      "file": "assets/audio/lines/greek-orus-2bc0c727f5c5654e.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_greet_and_introduce:giannis_not_met": {
+      "file": "assets/audio/lines/greek-orus-d33c22b0e19a83dc.mp3",
+      "voice": "greek-orus"
+    },
     "greek_ch1:greek_greet_and_introduce:goodbye": {
       "file": "assets/audio/lines/greek-puck-9f8b9b967eda103b.mp3",
       "voice": "greek-puck"
@@ -188,6 +244,10 @@
     },
     "greek_ch1:greek_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/greek-puck-2bb2242b242488dd.mp3",
+      "voice": "greek-puck"
+    },
+    "greek_ch1:greek_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/greek-puck-658dd3566e74eef3.mp3",
       "voice": "greek-puck"
     },
     "greek_ch1:greek_greet_and_introduce:nice_to_meet": {
@@ -242,9 +302,49 @@
       "file": "assets/audio/lines/greek-orus-625a3f419b99f3ce.mp3",
       "voice": "greek-orus"
     },
+    "greek_ch1:greek_market_ask_price:vendor_deal": {
+      "file": "assets/audio/lines/greek-orus-27ac2bb2dcc0728e.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_market_ask_price:vendor_gift": {
+      "file": "assets/audio/lines/greek-orus-52d6433496d71263.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_market_ask_price:vendor_hello": {
+      "file": "assets/audio/lines/greek-orus-fec62af8ef484d40.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_market_ask_price:vendor_oranges": {
+      "file": "assets/audio/lines/greek-orus-f2d70effee982002.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_market_ask_price:vendor_reason": {
+      "file": "assets/audio/lines/greek-orus-f7f2fe7690334243.mp3",
+      "voice": "greek-orus"
+    },
     "greek_ch1:greek_meet_neighbour:ask_where_from_variant_10": {
       "file": "assets/audio/lines/greek-puck-816cfa6be37ba039.mp3",
       "voice": "greek-puck"
+    },
+    "greek_ch1:greek_meet_neighbour:eleni_bags": {
+      "file": "assets/audio/lines/greek-aoede-afd5e9dd91e13cc9.mp3",
+      "voice": "greek-aoede"
+    },
+    "greek_ch1:greek_meet_neighbour:eleni_far": {
+      "file": "assets/audio/lines/greek-aoede-6fd5d6c98c78ccb0.mp3",
+      "voice": "greek-aoede"
+    },
+    "greek_ch1:greek_meet_neighbour:eleni_from": {
+      "file": "assets/audio/lines/greek-aoede-5db57782e4cab380.mp3",
+      "voice": "greek-aoede"
+    },
+    "greek_ch1:greek_meet_neighbour:eleni_tea": {
+      "file": "assets/audio/lines/greek-aoede-e80d532e26aca03b.mp3",
+      "voice": "greek-aoede"
+    },
+    "greek_ch1:greek_meet_neighbour:eleni_who": {
+      "file": "assets/audio/lines/greek-aoede-765cbe9667a448f6.mp3",
+      "voice": "greek-aoede"
     },
     "greek_ch1:greek_meet_neighbour:from": {
       "file": "assets/audio/lines/greek-puck-b9daca58f2893ea2.mp3",
@@ -301,6 +401,26 @@
     "greek_ch1:greek_take_taxi:destination": {
       "file": "assets/audio/lines/greek-puck-2ba06e87304c6db9.mp3",
       "voice": "greek-puck"
+    },
+    "greek_ch1:greek_take_taxi:driver_change": {
+      "file": "assets/audio/lines/greek-orus-eb0dd315f5c346f2.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_take_taxi:driver_here": {
+      "file": "assets/audio/lines/greek-orus-1e79da289ac961b5.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_take_taxi:driver_meter": {
+      "file": "assets/audio/lines/greek-orus-3c47c600659965b5.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_take_taxi:driver_price": {
+      "file": "assets/audio/lines/greek-orus-9ee1ee61e9fba48e.mp3",
+      "voice": "greek-orus"
+    },
+    "greek_ch1:greek_take_taxi:driver_total": {
+      "file": "assets/audio/lines/greek-orus-dc0a059f2a002463.mp3",
+      "voice": "greek-orus"
     },
     "greek_ch1:greek_take_taxi:fare": {
       "file": "assets/audio/lines/greek-puck-d6a729c57017ac56.mp3",

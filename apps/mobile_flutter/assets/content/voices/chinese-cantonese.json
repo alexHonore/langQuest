@@ -38,6 +38,18 @@
       "file": "assets/audio/lines/chinese-cantonese-puck-19d8c08098516d48.mp3",
       "voice": "chinese-cantonese-puck"
     },
+    "chinese_cantonese_ch1:chinese_cantonese_ask_directions:keung_again": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-3ea0b17ecf41f621.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_ask_directions:keung_bye": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-fec8b90b8a0d8409.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_ask_directions:keung_slowly": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-248669fc0338a109.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
     "chinese_cantonese_ch1:chinese_cantonese_ask_directions:near": {
       "file": "assets/audio/lines/chinese-cantonese-orus-246026808b74e06e.mp3",
       "voice": "chinese-cantonese-orus"
@@ -73,6 +85,10 @@
     "chinese_cantonese_ch1:chinese_cantonese_buy_ice_cream:just_one": {
       "file": "assets/audio/lines/chinese-cantonese-puck-121b3e06d1951769.mp3",
       "voice": "chinese-cantonese-puck"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_buy_ice_cream:kayan_now": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-5fc8084a0a541cf7.mp3",
+      "voice": "chinese-cantonese-aoede"
     },
     "chinese_cantonese_ch1:chinese_cantonese_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/chinese-cantonese-puck-0a1e98bb1d630661.mp3",
@@ -146,6 +162,22 @@
       "file": "assets/audio/lines/chinese-cantonese-puck-2ba16be3fd93ed62.mp3",
       "voice": "chinese-cantonese-puck"
     },
+    "chinese_cantonese_ch1:chinese_cantonese_cafe_order_drink:mandy_bye": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-6091b5bdb5cf7605.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_cafe_order_drink:mandy_hello": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-8e5dea9d579e8969.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_cafe_order_drink:mandy_tea": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-f1e8b644149f838b.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_cafe_order_drink:mandy_total": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-e98a45a8cda22d4a.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
     "chinese_cantonese_ch1:chinese_cantonese_cafe_order_drink:options": {
       "file": "assets/audio/lines/chinese-cantonese-aoede-2d50b9976548b646.mp3",
       "voice": "chinese-cantonese-aoede"
@@ -186,6 +218,34 @@
       "file": "assets/audio/lines/chinese-cantonese-puck-d0050fbed11b6ab3.mp3",
       "voice": "chinese-cantonese-puck"
     },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_bye": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-15c51d956aeabecc.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_fine": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-812a4b5b9fafdcf8.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_hurry": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-8d51f7b605d92f2d.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_morning": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-c84e0925276f609a.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_name": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-0cbfdc811cc8cde7.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:kayan_not_met": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-db34b4faa40ffc13.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/chinese-cantonese-puck-3fed6b50201751e4.mp3",
+      "voice": "chinese-cantonese-puck"
+    },
     "chinese_cantonese_ch1:chinese_cantonese_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/chinese-cantonese-puck-e48ea1e51e2a3370.mp3",
       "voice": "chinese-cantonese-puck"
@@ -214,6 +274,26 @@
       "file": "assets/audio/lines/chinese-cantonese-puck-9b6f482a25521800.mp3",
       "voice": "chinese-cantonese-puck"
     },
+    "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:fan_bye": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-a93e07dcb37f0b78.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:fan_deal": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-a420d3f6369a8824.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:fan_hello": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-c906939ad65d04f0.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:fan_mango": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-a180b26d47be9441.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:fan_try": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-b931eb5b16f3c832.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
     "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:greeting": {
       "file": "assets/audio/lines/chinese-cantonese-puck-359c91a8e69bd364.mp3",
       "voice": "chinese-cantonese-puck"
@@ -236,6 +316,26 @@
     },
     "chinese_cantonese_ch1:chinese_cantonese_market_ask_price:price": {
       "file": "assets/audio/lines/chinese-cantonese-aoede-55910b557ce25b13.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:chan_bags": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-61b69d9e366dfbe2.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:chan_far": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-a43da94af0d5e776.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:chan_local": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-f0671ea099bae85f.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:chan_tea": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-ef45713bd22f30fb.mp3",
+      "voice": "chinese-cantonese-aoede"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:chan_who": {
+      "file": "assets/audio/lines/chinese-cantonese-aoede-367e272f8504ecf6.mp3",
       "voice": "chinese-cantonese-aoede"
     },
     "chinese_cantonese_ch1:chinese_cantonese_meet_neighbour:from": {
@@ -309,6 +409,26 @@
     "chinese_cantonese_ch1:chinese_cantonese_take_taxi:meter": {
       "file": "assets/audio/lines/chinese-cantonese-puck-306a75499d6d2779.mp3",
       "voice": "chinese-cantonese-puck"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_take_taxi:sifu_change": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-2dc94f9951b701fe.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_take_taxi:sifu_here": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-3d79aa4f8382cb2f.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_take_taxi:sifu_meter": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-71d3867b5d260cac.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_take_taxi:sifu_price": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-de246ffc468d4bc7.mp3",
+      "voice": "chinese-cantonese-orus"
+    },
+    "chinese_cantonese_ch1:chinese_cantonese_take_taxi:sifu_total": {
+      "file": "assets/audio/lines/chinese-cantonese-orus-8a8bebdc397780be.mp3",
+      "voice": "chinese-cantonese-orus"
     },
     "chinese_cantonese_ch1:chinese_cantonese_take_taxi:state_destination_variant_10": {
       "file": "assets/audio/lines/chinese-cantonese-puck-1b866a8c505c3c22.mp3",

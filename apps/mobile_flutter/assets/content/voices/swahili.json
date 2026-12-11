@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/swahili-puck-42749913f2064307.mp3",
       "voice": "swahili-puck"
     },
+    "swahili_ch1:swahili_ask_directions:juma_again": {
+      "file": "assets/audio/lines/swahili-orus-78de8878a246da39.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_ask_directions:juma_bye": {
+      "file": "assets/audio/lines/swahili-orus-8b15f8e10fb545a3.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_ask_directions:juma_slowly": {
+      "file": "assets/audio/lines/swahili-orus-425541c1e7a08c79.mp3",
+      "voice": "swahili-orus"
+    },
     "swahili_ch1:swahili_ask_directions:near": {
       "file": "assets/audio/lines/swahili-orus-86b58f5139e43d32.mp3",
       "voice": "swahili-orus"
@@ -73,6 +85,10 @@
     "swahili_ch1:swahili_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/swahili-puck-1b786c210bb42eda.mp3",
       "voice": "swahili-puck"
+    },
+    "swahili_ch1:swahili_buy_ice_cream:neema_eat": {
+      "file": "assets/audio/lines/swahili-aoede-f781d3b7d77118fb.mp3",
+      "voice": "swahili-aoede"
     },
     "swahili_ch1:swahili_buy_ice_cream:okay": {
       "file": "assets/audio/lines/swahili-puck-822af0517f290e0f.mp3",
@@ -134,6 +150,26 @@
       "file": "assets/audio/lines/swahili-puck-3bcf55f1433a692a.mp3",
       "voice": "swahili-puck"
     },
+    "swahili_ch1:swahili_cafe_order_drink:neema_bye": {
+      "file": "assets/audio/lines/swahili-aoede-606bdf7592f987a5.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_cafe_order_drink:neema_hello": {
+      "file": "assets/audio/lines/swahili-aoede-7bf2e58b3aad9363.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_cafe_order_drink:neema_sugar": {
+      "file": "assets/audio/lines/swahili-aoede-4d3fefed1762b047.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_cafe_order_drink:neema_tea": {
+      "file": "assets/audio/lines/swahili-aoede-d859eb949f64c78a.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_cafe_order_drink:neema_total": {
+      "file": "assets/audio/lines/swahili-aoede-d2f2b72b19c9cc68.mp3",
+      "voice": "swahili-aoede"
+    },
     "swahili_ch1:swahili_cafe_order_drink:options": {
       "file": "assets/audio/lines/swahili-aoede-8450dafb7fd73107.mp3",
       "voice": "swahili-aoede"
@@ -145,6 +181,30 @@
     "swahili_ch1:swahili_cafe_order_drink:thanks": {
       "file": "assets/audio/lines/swahili-puck-42a4f34f41c20a19.mp3",
       "voice": "swahili-puck"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_bye": {
+      "file": "assets/audio/lines/swahili-aoede-da65285378993241.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_fine": {
+      "file": "assets/audio/lines/swahili-aoede-c7782c0806387b74.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_good": {
+      "file": "assets/audio/lines/swahili-aoede-fc3340d71c2c496d.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_hurry": {
+      "file": "assets/audio/lines/swahili-aoede-6ba2df04893453e8.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_name": {
+      "file": "assets/audio/lines/swahili-aoede-ed7c03439be35b70.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_greet_and_introduce:amina_new": {
+      "file": "assets/audio/lines/swahili-aoede-7da9e9c42c5c710e.mp3",
+      "voice": "swahili-aoede"
     },
     "swahili_ch1:swahili_greet_and_introduce:fine": {
       "file": "assets/audio/lines/swahili-puck-88a1905fc894439c.mp3",
@@ -170,6 +230,10 @@
       "file": "assets/audio/lines/swahili-puck-104199016529413b.mp3",
       "voice": "swahili-puck"
     },
+    "swahili_ch1:swahili_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/swahili-puck-0d15906a87842718.mp3",
+      "voice": "swahili-puck"
+    },
     "swahili_ch1:swahili_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/swahili-puck-46d9a093a280f20e.mp3",
       "voice": "swahili-puck"
@@ -177,6 +241,26 @@
     "swahili_ch1:swahili_greet_and_introduce:your_name": {
       "file": "assets/audio/lines/swahili-puck-95abc215ab189eae.mp3",
       "voice": "swahili-puck"
+    },
+    "swahili_ch1:swahili_market_ask_price:amina_bye": {
+      "file": "assets/audio/lines/swahili-aoede-3292ceec96a88acb.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_market_ask_price:amina_deal": {
+      "file": "assets/audio/lines/swahili-aoede-0c292eb8f242718f.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_market_ask_price:amina_hello": {
+      "file": "assets/audio/lines/swahili-aoede-78dbf169227bb8a4.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_market_ask_price:amina_mango": {
+      "file": "assets/audio/lines/swahili-aoede-aacfe5b8468bc30d.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_market_ask_price:amina_sweet": {
+      "file": "assets/audio/lines/swahili-aoede-e1cfe0dee30bbdaf.mp3",
+      "voice": "swahili-aoede"
     },
     "swahili_ch1:swahili_market_ask_price:ask_price_variant_8": {
       "file": "assets/audio/lines/swahili-puck-ece2ca35f9b918e3.mp3",
@@ -225,6 +309,26 @@
     "swahili_ch1:swahili_meet_neighbour:little": {
       "file": "assets/audio/lines/swahili-puck-73ab6286df1a4111.mp3",
       "voice": "swahili-puck"
+    },
+    "swahili_ch1:swahili_meet_neighbour:mama_bags": {
+      "file": "assets/audio/lines/swahili-aoede-420eb8df84f0b407.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_meet_neighbour:mama_born": {
+      "file": "assets/audio/lines/swahili-aoede-a2195f86558da456.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_meet_neighbour:mama_far": {
+      "file": "assets/audio/lines/swahili-aoede-05793a8777bfde4f.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_meet_neighbour:mama_hello": {
+      "file": "assets/audio/lines/swahili-aoede-9995b7c46f75d512.mp3",
+      "voice": "swahili-aoede"
+    },
+    "swahili_ch1:swahili_meet_neighbour:mama_tea": {
+      "file": "assets/audio/lines/swahili-aoede-a1ac216c98d6207d.mp3",
+      "voice": "swahili-aoede"
     },
     "swahili_ch1:swahili_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/swahili-puck-a3f656b518a49421.mp3",
@@ -281,6 +385,26 @@
     "swahili_ch1:swahili_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/swahili-puck-316cf625dcb7a11d.mp3",
       "voice": "swahili-puck"
+    },
+    "swahili_ch1:swahili_take_taxi:juma_change": {
+      "file": "assets/audio/lines/swahili-orus-94010a48e0048cdb.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_take_taxi:juma_here": {
+      "file": "assets/audio/lines/swahili-orus-fe289a3ebad8a207.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_take_taxi:juma_meter": {
+      "file": "assets/audio/lines/swahili-orus-b0e03378f90be31c.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_take_taxi:juma_price": {
+      "file": "assets/audio/lines/swahili-orus-775f8600d1961537.mp3",
+      "voice": "swahili-orus"
+    },
+    "swahili_ch1:swahili_take_taxi:juma_total": {
+      "file": "assets/audio/lines/swahili-orus-90c694f98d57782a.mp3",
+      "voice": "swahili-orus"
     },
     "swahili_ch1:swahili_take_taxi:meter": {
       "file": "assets/audio/lines/swahili-puck-e46f9e1bd51fc9ae.mp3",

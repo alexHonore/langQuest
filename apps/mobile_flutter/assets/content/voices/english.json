@@ -18,6 +18,18 @@
     }
   },
   "lines": {
+    "en_ch1_arrival_city:en_ask_directions:dana_again": {
+      "file": "assets/audio/lines/en-us-aoede-9afc2f70471425e8.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_ask_directions:dana_bye": {
+      "file": "assets/audio/lines/en-us-aoede-c5876aa907e375bb.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_ask_directions:dana_slowly": {
+      "file": "assets/audio/lines/en-us-aoede-b0394575fb5dc710.mp3",
+      "voice": "en-us-aoede"
+    },
     "en_ch1_arrival_city:en_ask_directions:dont_understand": {
       "file": "assets/audio/lines/en-us-puck-45a20ac12acce7aa.mp3",
       "voice": "en-us-puck"
@@ -70,6 +82,22 @@
       "file": "assets/audio/lines/en-us-orus-257198664bb777d3.mp3",
       "voice": "en-us-orus"
     },
+    "en_ch1_arrival_city:en_cafe_order_drink:sam_bye": {
+      "file": "assets/audio/lines/en-us-orus-6ba27e72aab2c5a7.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_cafe_order_drink:sam_check": {
+      "file": "assets/audio/lines/en-us-orus-9d054a3cf65a8882.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_cafe_order_drink:sam_coffee": {
+      "file": "assets/audio/lines/en-us-orus-d380a76d6c3d8e72.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_cafe_order_drink:sam_hi": {
+      "file": "assets/audio/lines/en-us-orus-af34f2131d7428c0.mp3",
+      "voice": "en-us-orus"
+    },
     "en_ch1_arrival_city:en_cafe_order_drink:thank_you_very_much": {
       "file": "assets/audio/lines/en-us-puck-954b75af6b9c90e5.mp3",
       "voice": "en-us-puck"
@@ -98,6 +126,26 @@
       "file": "assets/audio/lines/en-us-puck-4950b072d3831ba8.mp3",
       "voice": "en-us-puck"
     },
+    "en_ch1_arrival_city:en_greet_and_introduce:maya_bye": {
+      "file": "assets/audio/lines/en-us-aoede-2463a72aa2cf08dc.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_greet_and_introduce:maya_good": {
+      "file": "assets/audio/lines/en-us-aoede-edb1d9fcb596f05d.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_greet_and_introduce:maya_hi": {
+      "file": "assets/audio/lines/en-us-aoede-1030dfffddbdcef6.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_greet_and_introduce:maya_hurry": {
+      "file": "assets/audio/lines/en-us-aoede-7b40e64f9f1a021d.mp3",
+      "voice": "en-us-aoede"
+    },
+    "en_ch1_arrival_city:en_greet_and_introduce:maya_name": {
+      "file": "assets/audio/lines/en-us-aoede-af86c678efa57de1.mp3",
+      "voice": "en-us-aoede"
+    },
     "en_ch1_arrival_city:en_greet_and_introduce:my_name_is": {
       "file": "assets/audio/lines/en-us-puck-d840ab3cecf1577d.mp3",
       "voice": "en-us-puck"
@@ -121,6 +169,26 @@
     "en_ch1_arrival_city:en_take_taxi:how_much_airport": {
       "file": "assets/audio/lines/en-us-puck-069cda852cc7bdaa.mp3",
       "voice": "en-us-puck"
+    },
+    "en_ch1_arrival_city:en_take_taxi:ray_airport": {
+      "file": "assets/audio/lines/en-us-orus-9cdcda99ba08d74c.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_take_taxi:ray_change": {
+      "file": "assets/audio/lines/en-us-orus-bfd91d3a4fa73941.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_take_taxi:ray_here": {
+      "file": "assets/audio/lines/en-us-orus-bfcaaf2d15356f20.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_take_taxi:ray_meter": {
+      "file": "assets/audio/lines/en-us-orus-c3ad1d1dffc3b8b9.mp3",
+      "voice": "en-us-orus"
+    },
+    "en_ch1_arrival_city:en_take_taxi:ray_total": {
+      "file": "assets/audio/lines/en-us-orus-65b9241787e710d0.mp3",
+      "voice": "en-us-orus"
     },
     "en_ch1_arrival_city:en_take_taxi:stop_here": {
       "file": "assets/audio/lines/en-us-puck-ad9ee911d8ee0782.mp3",

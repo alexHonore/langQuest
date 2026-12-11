@@ -18,6 +18,18 @@
     }
   },
   "lines": {
+    "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ahmed_again": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-fe029241fd5caa6a.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ahmed_bye": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-13346bc9016619cf.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ahmed_slowly": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-5d64d05733a90037.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
     "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ask_repeat_variant_10": {
       "file": "assets/audio/lines/arabic-egyptian-puck-e3ce92a58d8d7f2d.mp3",
       "voice": "arabic-egyptian-puck"
@@ -118,6 +130,10 @@
       "file": "assets/audio/lines/arabic-egyptian-puck-e354b46049c1c0a9.mp3",
       "voice": "arabic-egyptian-puck"
     },
+    "arabic_egyptian_ch1:arabic_egyptian_buy_ice_cream:youssef_please": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-8b696c4235370f68.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
     "arabic_egyptian_ch1:arabic_egyptian_buy_ice_cream:yummy": {
       "file": "assets/audio/lines/arabic-egyptian-orus-1a46a41b42f66fb2.mp3",
       "voice": "arabic-egyptian-orus"
@@ -141,6 +157,22 @@
     "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:greeting": {
       "file": "assets/audio/lines/arabic-egyptian-puck-82095adf753814cc.mp3",
       "voice": "arabic-egyptian-puck"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_bye": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-c745fff5aafec284.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_hello": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-2b541c9305f9160a.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_tea": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-b46e3f7d24b353de.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_total": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-b28a971beb2c33ef.mp3",
+      "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:options": {
       "file": "assets/audio/lines/arabic-egyptian-orus-a903d8146108d7c9.mp3",
@@ -186,9 +218,29 @@
       "file": "assets/audio/lines/arabic-egyptian-aoede-bbfa2661c6fda18f.mp3",
       "voice": "arabic-egyptian-aoede"
     },
+    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:mona_good": {
+      "file": "assets/audio/lines/arabic-egyptian-aoede-de31d4da6356e9f1.mp3",
+      "voice": "arabic-egyptian-aoede"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:mona_late": {
+      "file": "assets/audio/lines/arabic-egyptian-aoede-65a1493daf0bd449.mp3",
+      "voice": "arabic-egyptian-aoede"
+    },
     "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:mona_morning": {
       "file": "assets/audio/lines/arabic-egyptian-aoede-331f4ffbe46c2076.mp3",
       "voice": "arabic-egyptian-aoede"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:mona_name": {
+      "file": "assets/audio/lines/arabic-egyptian-aoede-814cf6624578db3d.mp3",
+      "voice": "arabic-egyptian-aoede"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:mona_welcome": {
+      "file": "assets/audio/lines/arabic-egyptian-aoede-590a3e33d830fee0.mp3",
+      "voice": "arabic-egyptian-aoede"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/arabic-egyptian-puck-1aff46a64cf4905d.mp3",
+      "voice": "arabic-egyptian-puck"
     },
     "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/arabic-egyptian-puck-058d3c095262a2a0.mp3",
@@ -234,6 +286,26 @@
       "file": "assets/audio/lines/arabic-egyptian-puck-d57325a98f94c6ad.mp3",
       "voice": "arabic-egyptian-puck"
     },
+    "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_deal": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-f73cf350f6bf937e.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_guavas": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-d4ecfd97ee4a4500.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_oranges": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-7836d9568e749f39.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_orchard": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-689e491ab8aae071.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_tomorrow": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-62c4c5a2d61b32d2.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
     "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/arabic-egyptian-puck-e7bdcfc05b5df7d0.mp3",
       "voice": "arabic-egyptian-puck"
@@ -253,6 +325,26 @@
     "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:little": {
       "file": "assets/audio/lines/arabic-egyptian-puck-9dde4a310ee9e9a5.mp3",
       "voice": "arabic-egyptian-puck"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:mahmoud_bags": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-bff32db361a64ce8.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:mahmoud_far": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-350d85fffe968f21.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:mahmoud_first": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-49779733e27df7f1.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:mahmoud_shubra": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-2415c971d26ca48a.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:mahmoud_tea": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-715b2a8a6c36fa1c.mp3",
+      "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/arabic-egyptian-puck-c82a9539611e2210.mp3",
@@ -309,6 +401,26 @@
     "arabic_egyptian_ch1:arabic_egyptian_take_taxi:hail": {
       "file": "assets/audio/lines/arabic-egyptian-puck-4797fbc7fe10641d.mp3",
       "voice": "arabic-egyptian-puck"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_change": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-9bda0e9a99893d67.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_here": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-0220234d7368402e.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_meter": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-6a7707608eb08b6c.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_price": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-557741df8295d3a6.mp3",
+      "voice": "arabic-egyptian-orus"
+    },
+    "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_total": {
+      "file": "assets/audio/lines/arabic-egyptian-orus-1f5444636cc43885.mp3",
+      "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_take_taxi:meter": {
       "file": "assets/audio/lines/arabic-egyptian-puck-c723ebe91bc35530.mp3",

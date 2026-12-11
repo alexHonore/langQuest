@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/portuguese-european-puck-6131dfb35b27eae7.mp3",
       "voice": "portuguese-european-puck"
     },
+    "portuguese_european_ch1:portuguese_european_ask_directions:marta_again": {
+      "file": "assets/audio/lines/portuguese-european-aoede-99bba04a97b278ab.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_ask_directions:marta_slowly": {
+      "file": "assets/audio/lines/portuguese-european-aoede-e3ed34eba7190008.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_ask_directions:marta_yes": {
+      "file": "assets/audio/lines/portuguese-european-aoede-dbcdc0b76bd07d34.mp3",
+      "voice": "portuguese-european-aoede"
+    },
     "portuguese_european_ch1:portuguese_european_ask_directions:near": {
       "file": "assets/audio/lines/portuguese-european-aoede-00a38dbe5cd8a1ff.mp3",
       "voice": "portuguese-european-aoede"
@@ -102,6 +114,10 @@
       "file": "assets/audio/lines/portuguese-european-orus-bf76fbec99726e06.mp3",
       "voice": "portuguese-european-orus"
     },
+    "portuguese_european_ch1:portuguese_european_buy_ice_cream:tiago_bench": {
+      "file": "assets/audio/lines/portuguese-european-orus-46648a43c99adc16.mp3",
+      "voice": "portuguese-european-orus"
+    },
     "portuguese_european_ch1:portuguese_european_buy_ice_cream:wants": {
       "file": "assets/audio/lines/portuguese-european-orus-ba13a21d19655346.mp3",
       "voice": "portuguese-european-orus"
@@ -146,6 +162,22 @@
       "file": "assets/audio/lines/portuguese-european-puck-d224670cb56263d2.mp3",
       "voice": "portuguese-european-puck"
     },
+    "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_bye": {
+      "file": "assets/audio/lines/portuguese-european-aoede-6bcd82cbd8973f7f.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_coffee": {
+      "file": "assets/audio/lines/portuguese-european-aoede-c86f5218f719dcbd.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_hello": {
+      "file": "assets/audio/lines/portuguese-european-aoede-1bc04ca1a30f0b50.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_total": {
+      "file": "assets/audio/lines/portuguese-european-aoede-4f728165e8d7fb62.mp3",
+      "voice": "portuguese-european-aoede"
+    },
     "portuguese_european_ch1:portuguese_european_cafe_order_drink:thanks": {
       "file": "assets/audio/lines/portuguese-european-puck-bbff544ef68ba184.mp3",
       "voice": "portuguese-european-puck"
@@ -172,6 +204,34 @@
     },
     "portuguese_european_ch1:portuguese_european_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/portuguese-european-puck-d2634a95b612ba27.mp3",
+      "voice": "portuguese-european-puck"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_bye": {
+      "file": "assets/audio/lines/portuguese-european-aoede-6887b750595f24d4.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_fine": {
+      "file": "assets/audio/lines/portuguese-european-aoede-c985823f1152279c.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_hurry": {
+      "file": "assets/audio/lines/portuguese-european-aoede-29c0a52b264aa986.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_morning": {
+      "file": "assets/audio/lines/portuguese-european-aoede-a136a9f52a4f78bb.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_name": {
+      "file": "assets/audio/lines/portuguese-european-aoede-1d0e2ddb43cd2c1d.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_not_met": {
+      "file": "assets/audio/lines/portuguese-european-aoede-953d557d8ce75ae9.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/portuguese-european-puck-7ec8d6380f39abd0.mp3",
       "voice": "portuguese-european-puck"
     },
     "portuguese_european_ch1:portuguese_european_greet_and_introduce:nice_to_meet": {
@@ -202,6 +262,26 @@
       "file": "assets/audio/lines/portuguese-european-puck-6a897ec5f4c2e137.mp3",
       "voice": "portuguese-european-puck"
     },
+    "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_algarve": {
+      "file": "assets/audio/lines/portuguese-european-orus-0580c862b94dec64.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_apples": {
+      "file": "assets/audio/lines/portuguese-european-orus-dcdbec2ed728d45e.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_deal": {
+      "file": "assets/audio/lines/portuguese-european-orus-36da5ba9efffba50.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_gift": {
+      "file": "assets/audio/lines/portuguese-european-orus-55f2ae552ad55568.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_hello": {
+      "file": "assets/audio/lines/portuguese-european-orus-cd5fe7500eeafbbf.mp3",
+      "voice": "portuguese-european-orus"
+    },
     "portuguese_european_ch1:portuguese_european_market_ask_price:greeting": {
       "file": "assets/audio/lines/portuguese-european-puck-75b0b6f489782db8.mp3",
       "voice": "portuguese-european-puck"
@@ -225,6 +305,26 @@
     "portuguese_european_ch1:portuguese_european_meet_neighbour:ask_where_from_variant_10": {
       "file": "assets/audio/lines/portuguese-european-puck-df3b4371533e279e.mp3",
       "voice": "portuguese-european-puck"
+    },
+    "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_bags": {
+      "file": "assets/audio/lines/portuguese-european-aoede-df58520f3f508f02.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_far": {
+      "file": "assets/audio/lines/portuguese-european-aoede-dc609c803eadeaaa.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_from": {
+      "file": "assets/audio/lines/portuguese-european-aoede-e7b7091d46742437.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_tea": {
+      "file": "assets/audio/lines/portuguese-european-aoede-31574badb3469ab3.mp3",
+      "voice": "portuguese-european-aoede"
+    },
+    "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_who": {
+      "file": "assets/audio/lines/portuguese-european-aoede-b12f0dd58d1f19e5.mp3",
+      "voice": "portuguese-european-aoede"
     },
     "portuguese_european_ch1:portuguese_european_meet_neighbour:from": {
       "file": "assets/audio/lines/portuguese-european-puck-5266fc473daef881.mp3",
@@ -293,6 +393,26 @@
     "portuguese_european_ch1:portuguese_european_take_taxi:meter": {
       "file": "assets/audio/lines/portuguese-european-puck-5f6b05aa3b2a650e.mp3",
       "voice": "portuguese-european-puck"
+    },
+    "portuguese_european_ch1:portuguese_european_take_taxi:rui_change": {
+      "file": "assets/audio/lines/portuguese-european-orus-c19426be6297038d.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_take_taxi:rui_here": {
+      "file": "assets/audio/lines/portuguese-european-orus-f2fe5445accc9426.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_take_taxi:rui_meter": {
+      "file": "assets/audio/lines/portuguese-european-orus-709cd135115af6ff.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_take_taxi:rui_price": {
+      "file": "assets/audio/lines/portuguese-european-orus-3a2f5cd2fe9815e4.mp3",
+      "voice": "portuguese-european-orus"
+    },
+    "portuguese_european_ch1:portuguese_european_take_taxi:rui_total": {
+      "file": "assets/audio/lines/portuguese-european-orus-e55a7e593f50bd67.mp3",
+      "voice": "portuguese-european-orus"
     },
     "portuguese_european_ch1:portuguese_european_take_taxi:say_stop_here_variant_10": {
       "file": "assets/audio/lines/portuguese-european-puck-171fe9b20877badf.mp3",

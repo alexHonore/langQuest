@@ -38,6 +38,18 @@
       "file": "assets/audio/lines/haitian-creole-puck-bfb4c214ccd9a9d6.mp3",
       "voice": "haitian-creole-puck"
     },
+    "haitian_creole_ch1:haitian_creole_ask_directions:jan_again": {
+      "file": "assets/audio/lines/haitian-creole-orus-c813b60994318f73.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_ask_directions:jan_bye": {
+      "file": "assets/audio/lines/haitian-creole-orus-03ddb1da21d4f984.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_ask_directions:jan_slowly": {
+      "file": "assets/audio/lines/haitian-creole-orus-3ce47dd43311c01c.mp3",
+      "voice": "haitian-creole-orus"
+    },
     "haitian_creole_ch1:haitian_creole_ask_directions:near": {
       "file": "assets/audio/lines/haitian-creole-orus-f4959f4618594dff.mp3",
       "voice": "haitian-creole-orus"
@@ -68,6 +80,10 @@
     },
     "haitian_creole_ch1:haitian_creole_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/haitian-creole-orus-3c1443d41b81081a.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_buy_ice_cream:daniel_big": {
+      "file": "assets/audio/lines/haitian-creole-orus-8796484885cc3d29.mp3",
       "voice": "haitian-creole-orus"
     },
     "haitian_creole_ch1:haitian_creole_buy_ice_cream:just_one": {
@@ -154,6 +170,22 @@
       "file": "assets/audio/lines/haitian-creole-puck-dc9d16ecaef6dcd8.mp3",
       "voice": "haitian-creole-puck"
     },
+    "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_bye": {
+      "file": "assets/audio/lines/haitian-creole-aoede-1001245db1bad652.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_coffee": {
+      "file": "assets/audio/lines/haitian-creole-aoede-27cbfd3d3b9f40f4.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_hello": {
+      "file": "assets/audio/lines/haitian-creole-aoede-b13ff44748738219.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_total": {
+      "file": "assets/audio/lines/haitian-creole-aoede-c2c39666242cbef3.mp3",
+      "voice": "haitian-creole-aoede"
+    },
     "haitian_creole_ch1:haitian_creole_cafe_order_drink:thanks": {
       "file": "assets/audio/lines/haitian-creole-puck-25dc14a6dbe1551d.mp3",
       "voice": "haitian-creole-puck"
@@ -180,6 +212,30 @@
     },
     "haitian_creole_ch1:haitian_creole_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/haitian-creole-puck-28c0f88f29da12cb.mp3",
+      "voice": "haitian-creole-puck"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_bye": {
+      "file": "assets/audio/lines/haitian-creole-aoede-6fbff4ebdcb95b06.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_hurry": {
+      "file": "assets/audio/lines/haitian-creole-aoede-157b9151bba39995.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_morning": {
+      "file": "assets/audio/lines/haitian-creole-aoede-b5773452d6c78149.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_name": {
+      "file": "assets/audio/lines/haitian-creole-aoede-4a341fd139c139b1.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_rushing": {
+      "file": "assets/audio/lines/haitian-creole-aoede-f4da7baf7efbcaa2.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/haitian-creole-puck-1c3900a90e8c92ed.mp3",
       "voice": "haitian-creole-puck"
     },
     "haitian_creole_ch1:haitian_creole_greet_and_introduce:nice_to_meet": {
@@ -238,6 +294,22 @@
       "file": "assets/audio/lines/haitian-creole-aoede-c20da9fdadc8245a.mp3",
       "voice": "haitian-creole-aoede"
     },
+    "haitian_creole_ch1:haitian_creole_market_ask_price:rose_avocado": {
+      "file": "assets/audio/lines/haitian-creole-aoede-7de380350bd2d36a.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_market_ask_price:rose_bye": {
+      "file": "assets/audio/lines/haitian-creole-aoede-0515817335ced3c9.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_market_ask_price:rose_deal": {
+      "file": "assets/audio/lines/haitian-creole-aoede-59597873190cc84d.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_market_ask_price:rose_mangoes": {
+      "file": "assets/audio/lines/haitian-creole-aoede-cbda883e50329ecf.mp3",
+      "voice": "haitian-creole-aoede"
+    },
     "haitian_creole_ch1:haitian_creole_meet_neighbour:from": {
       "file": "assets/audio/lines/haitian-creole-puck-9764e3060f6883b6.mp3",
       "voice": "haitian-creole-puck"
@@ -245,6 +317,26 @@
     "haitian_creole_ch1:haitian_creole_meet_neighbour:little": {
       "file": "assets/audio/lines/haitian-creole-puck-e1cf8bc2472e06bb.mp3",
       "voice": "haitian-creole-puck"
+    },
+    "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_bags": {
+      "file": "assets/audio/lines/haitian-creole-aoede-a7d45f953d9cc96c.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_far": {
+      "file": "assets/audio/lines/haitian-creole-aoede-299f31ce359db8a2.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_okap": {
+      "file": "assets/audio/lines/haitian-creole-aoede-3be63c8398288ad4.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_tea": {
+      "file": "assets/audio/lines/haitian-creole-aoede-baf467bca5e87d13.mp3",
+      "voice": "haitian-creole-aoede"
+    },
+    "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_who": {
+      "file": "assets/audio/lines/haitian-creole-aoede-b60b5be524c3a00a.mp3",
+      "voice": "haitian-creole-aoede"
     },
     "haitian_creole_ch1:haitian_creole_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/haitian-creole-puck-4fdd533e3c5c4d13.mp3",
@@ -305,6 +397,26 @@
     "haitian_creole_ch1:haitian_creole_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/haitian-creole-puck-0368c103351b6f02.mp3",
       "voice": "haitian-creole-puck"
+    },
+    "haitian_creole_ch1:haitian_creole_take_taxi:jean_change": {
+      "file": "assets/audio/lines/haitian-creole-orus-03b567c7016de108.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_take_taxi:jean_here": {
+      "file": "assets/audio/lines/haitian-creole-orus-b5bd2887ec30a85d.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_take_taxi:jean_meter": {
+      "file": "assets/audio/lines/haitian-creole-orus-28b0d105a4919ef6.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_take_taxi:jean_price": {
+      "file": "assets/audio/lines/haitian-creole-orus-916b2c4dac648906.mp3",
+      "voice": "haitian-creole-orus"
+    },
+    "haitian_creole_ch1:haitian_creole_take_taxi:jean_total": {
+      "file": "assets/audio/lines/haitian-creole-orus-2c2aff5ef36c64b8.mp3",
+      "voice": "haitian-creole-orus"
     },
     "haitian_creole_ch1:haitian_creole_take_taxi:meter": {
       "file": "assets/audio/lines/haitian-creole-puck-dbd714b2ff429f2b.mp3",

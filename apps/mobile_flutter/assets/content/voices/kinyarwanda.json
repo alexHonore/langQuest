@@ -30,6 +30,14 @@
       "file": "assets/audio/lines/kinyarwanda-puck-a6e50020a2d4a196.mp3",
       "voice": "kinyarwanda-puck"
     },
+    "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_again": {
+      "file": "assets/audio/lines/kinyarwanda-orus-56c0f72c4bd84041.mp3",
+      "voice": "kinyarwanda-orus"
+    },
+    "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_slowly": {
+      "file": "assets/audio/lines/kinyarwanda-orus-fcb92c252f2feaaf.mp3",
+      "voice": "kinyarwanda-orus"
+    },
     "kinyarwanda_ch1:kinyarwanda_ask_directions:excuse_me": {
       "file": "assets/audio/lines/kinyarwanda-puck-7d7a05bc14e0372d.mp3",
       "voice": "kinyarwanda-puck"
@@ -73,6 +81,10 @@
     "kinyarwanda_ch1:kinyarwanda_buy_ice_cream:just_one": {
       "file": "assets/audio/lines/kinyarwanda-puck-848c22c7792f0f66.mp3",
       "voice": "kinyarwanda-puck"
+    },
+    "kinyarwanda_ch1:kinyarwanda_buy_ice_cream:keza_please": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-6c28bebac0b4e9cc.mp3",
+      "voice": "kinyarwanda-aoede"
     },
     "kinyarwanda_ch1:kinyarwanda_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/kinyarwanda-puck-6424ffdb36704089.mp3",
@@ -138,6 +150,22 @@
       "file": "assets/audio/lines/kinyarwanda-puck-d205eaab2e4404d0.mp3",
       "voice": "kinyarwanda-puck"
     },
+    "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_bye": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-ceaeb7cf58ce378d.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_coffee": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-88ad52a0127adce8.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_hello": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-1e9b40af25c17245.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:claudine_total": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-b9b1d3b82ca055be.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
     "kinyarwanda_ch1:kinyarwanda_cafe_order_drink:greeting": {
       "file": "assets/audio/lines/kinyarwanda-puck-f4b66609677bb0d6.mp3",
       "voice": "kinyarwanda-puck"
@@ -186,6 +214,34 @@
       "file": "assets/audio/lines/kinyarwanda-puck-1cbad86fbc6ead3f.mp3",
       "voice": "kinyarwanda-puck"
     },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_bye": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-31503f535620aa36.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_fine": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-711514c622477966.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_hello": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-a78981d1f93b798a.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_name": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-7421d49ddf01204d.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_new": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-4772ce68ee1d0d94.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:mutesi_work": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-0a1e6d3f814368bc.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/kinyarwanda-puck-ff8ebee32d8624fa.mp3",
+      "voice": "kinyarwanda-puck"
+    },
     "kinyarwanda_ch1:kinyarwanda_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/kinyarwanda-puck-216c1a145d63427b.mp3",
       "voice": "kinyarwanda-puck"
@@ -222,6 +278,22 @@
       "file": "assets/audio/lines/kinyarwanda-puck-e0a2b63c95a93a68.mp3",
       "voice": "kinyarwanda-puck"
     },
+    "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_bye": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-185e6bf3e44e30db.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_hello": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-00a578a90c322293.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_more": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-8749cbb8679792dc.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_market_ask_price:mukamana_sweet": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-1f00af653473de6f.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
     "kinyarwanda_ch1:kinyarwanda_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/kinyarwanda-puck-c55656e851f3a857.mp3",
       "voice": "kinyarwanda-puck"
@@ -249,6 +321,26 @@
     "kinyarwanda_ch1:kinyarwanda_meet_neighbour:little": {
       "file": "assets/audio/lines/kinyarwanda-puck-5153e2a52f900fc4.mp3",
       "voice": "kinyarwanda-puck"
+    },
+    "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_bags": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-3adb55d581dfdfee.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_born": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-0ff391c25b9f7998.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_far": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-1f41b5eb077b8571.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_tea": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-ad617dd4bfbcc57f.mp3",
+      "voice": "kinyarwanda-aoede"
+    },
+    "kinyarwanda_ch1:kinyarwanda_meet_neighbour:mukamana_who": {
+      "file": "assets/audio/lines/kinyarwanda-aoede-f80427654305a72a.mp3",
+      "voice": "kinyarwanda-aoede"
     },
     "kinyarwanda_ch1:kinyarwanda_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/kinyarwanda-puck-3a3bcb9738d4d1ee.mp3",
@@ -297,6 +389,26 @@
     "kinyarwanda_ch1:kinyarwanda_take_taxi:destination": {
       "file": "assets/audio/lines/kinyarwanda-puck-85cc4214df34cebe.mp3",
       "voice": "kinyarwanda-puck"
+    },
+    "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_change": {
+      "file": "assets/audio/lines/kinyarwanda-orus-b11a31902170d7a9.mp3",
+      "voice": "kinyarwanda-orus"
+    },
+    "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_here": {
+      "file": "assets/audio/lines/kinyarwanda-orus-323f03d370775580.mp3",
+      "voice": "kinyarwanda-orus"
+    },
+    "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_meter": {
+      "file": "assets/audio/lines/kinyarwanda-orus-b9ff5168a91d4aaa.mp3",
+      "voice": "kinyarwanda-orus"
+    },
+    "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_price": {
+      "file": "assets/audio/lines/kinyarwanda-orus-070fd5101f046387.mp3",
+      "voice": "kinyarwanda-orus"
+    },
+    "kinyarwanda_ch1:kinyarwanda_take_taxi:emmanuel_total": {
+      "file": "assets/audio/lines/kinyarwanda-orus-cf6571e99ffd0e7c.mp3",
+      "voice": "kinyarwanda-orus"
     },
     "kinyarwanda_ch1:kinyarwanda_take_taxi:fare": {
       "file": "assets/audio/lines/kinyarwanda-puck-5e90299b7f604936.mp3",

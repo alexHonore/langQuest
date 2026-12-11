@@ -62,6 +62,18 @@
       "file": "assets/audio/lines/hebrew-puck-5a527e83468f672b.mp3",
       "voice": "hebrew-puck"
     },
+    "hebrew_ch1:hebrew_ask_directions:yossi_again": {
+      "file": "assets/audio/lines/hebrew-orus-8a2e749f39fd8329.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_ask_directions:yossi_bye": {
+      "file": "assets/audio/lines/hebrew-orus-a0eba7d586f5c3c9.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_ask_directions:yossi_slowly": {
+      "file": "assets/audio/lines/hebrew-orus-5387a1d2b1f4211e.mp3",
+      "voice": "hebrew-orus"
+    },
     "hebrew_ch1:hebrew_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/hebrew-aoede-57a81b77be1e8037.mp3",
       "voice": "hebrew-aoede"
@@ -77,6 +89,10 @@
     "hebrew_ch1:hebrew_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/hebrew-puck-dece1ad06fcba5f1.mp3",
       "voice": "hebrew-puck"
+    },
+    "hebrew_ch1:hebrew_buy_ice_cream:noa_please": {
+      "file": "assets/audio/lines/hebrew-aoede-7ea5912de66baf8d.mp3",
+      "voice": "hebrew-aoede"
     },
     "hebrew_ch1:hebrew_buy_ice_cream:okay": {
       "file": "assets/audio/lines/hebrew-puck-7199d47fc8a33bcf.mp3",
@@ -134,6 +150,22 @@
       "file": "assets/audio/lines/hebrew-puck-b27a7e0b8ca0c70d.mp3",
       "voice": "hebrew-puck"
     },
+    "hebrew_ch1:hebrew_cafe_order_drink:noa_bye": {
+      "file": "assets/audio/lines/hebrew-aoede-e514d8758ed88f10.mp3",
+      "voice": "hebrew-aoede"
+    },
+    "hebrew_ch1:hebrew_cafe_order_drink:noa_coffee": {
+      "file": "assets/audio/lines/hebrew-aoede-53cf95116bf7fc24.mp3",
+      "voice": "hebrew-aoede"
+    },
+    "hebrew_ch1:hebrew_cafe_order_drink:noa_hello": {
+      "file": "assets/audio/lines/hebrew-aoede-c1ad2de6f01e8b2a.mp3",
+      "voice": "hebrew-aoede"
+    },
+    "hebrew_ch1:hebrew_cafe_order_drink:noa_total": {
+      "file": "assets/audio/lines/hebrew-aoede-1f8235f0ad0e006c.mp3",
+      "voice": "hebrew-aoede"
+    },
     "hebrew_ch1:hebrew_cafe_order_drink:options": {
       "file": "assets/audio/lines/hebrew-aoede-b0834a13bd498740.mp3",
       "voice": "hebrew-aoede"
@@ -170,6 +202,10 @@
       "file": "assets/audio/lines/hebrew-puck-74747be6eba346ec.mp3",
       "voice": "hebrew-puck"
     },
+    "hebrew_ch1:hebrew_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/hebrew-puck-a96ed76ea037715e.mp3",
+      "voice": "hebrew-puck"
+    },
     "hebrew_ch1:hebrew_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/hebrew-puck-7ddadf38bfdf1448.mp3",
       "voice": "hebrew-puck"
@@ -177,6 +213,26 @@
     "hebrew_ch1:hebrew_greet_and_introduce:say_goodbye_variant_10": {
       "file": "assets/audio/lines/hebrew-puck-d886fe2be111b168.mp3",
       "voice": "hebrew-puck"
+    },
+    "hebrew_ch1:hebrew_greet_and_introduce:yossi_bye": {
+      "file": "assets/audio/lines/hebrew-orus-4f8c63854e16b11d.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_greet_and_introduce:yossi_hurry": {
+      "file": "assets/audio/lines/hebrew-orus-07def964758aca03.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_greet_and_introduce:yossi_morning": {
+      "file": "assets/audio/lines/hebrew-orus-e48fde43445e518c.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_greet_and_introduce:yossi_name": {
+      "file": "assets/audio/lines/hebrew-orus-62a5808e7ea94273.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_greet_and_introduce:yossi_not_met": {
+      "file": "assets/audio/lines/hebrew-orus-1923ad1c1f635ad8.mp3",
+      "voice": "hebrew-orus"
     },
     "hebrew_ch1:hebrew_greet_and_introduce:your_name": {
       "file": "assets/audio/lines/hebrew-puck-8876f8bfdade972b.mp3",
@@ -216,6 +272,26 @@
     },
     "hebrew_ch1:hebrew_market_ask_price:price": {
       "file": "assets/audio/lines/hebrew-orus-a1f6d2b99d03a14c.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_market_ask_price:yossi_bye": {
+      "file": "assets/audio/lines/hebrew-orus-e831a9fad77e26c9.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_market_ask_price:yossi_deal": {
+      "file": "assets/audio/lines/hebrew-orus-33aecb6939ed34f7.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_market_ask_price:yossi_galil": {
+      "file": "assets/audio/lines/hebrew-orus-5c446426d72379df.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_market_ask_price:yossi_grapes": {
+      "file": "assets/audio/lines/hebrew-orus-62553c6f10a8fac1.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_market_ask_price:yossi_hello": {
+      "file": "assets/audio/lines/hebrew-orus-df1f9a455f653b51.mp3",
       "voice": "hebrew-orus"
     },
     "hebrew_ch1:hebrew_meet_neighbour:from": {
@@ -258,6 +334,26 @@
       "file": "assets/audio/lines/hebrew-puck-d4b4de3b91292f24.mp3",
       "voice": "hebrew-puck"
     },
+    "hebrew_ch1:hebrew_meet_neighbour:yossi_bags": {
+      "file": "assets/audio/lines/hebrew-orus-b83eef874dbb4e7b.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_meet_neighbour:yossi_coffee": {
+      "file": "assets/audio/lines/hebrew-orus-6e439244f675dff7.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_meet_neighbour:yossi_far": {
+      "file": "assets/audio/lines/hebrew-orus-d3657a2eaf10b3c8.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_meet_neighbour:yossi_haifa": {
+      "file": "assets/audio/lines/hebrew-orus-543561362b74ae8c.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_meet_neighbour:yossi_who": {
+      "file": "assets/audio/lines/hebrew-orus-b489805560726fc0.mp3",
+      "voice": "hebrew-orus"
+    },
     "hebrew_ch1:hebrew_take_taxi:ask_use_meter_variant_9": {
       "file": "assets/audio/lines/hebrew-puck-4fdb0155234a597e.mp3",
       "voice": "hebrew-puck"
@@ -296,6 +392,26 @@
     },
     "hebrew_ch1:hebrew_take_taxi:where_to": {
       "file": "assets/audio/lines/hebrew-orus-c13ce419afa619d3.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_take_taxi:yossi_change": {
+      "file": "assets/audio/lines/hebrew-orus-b47ee5171eefe234.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_take_taxi:yossi_here": {
+      "file": "assets/audio/lines/hebrew-orus-ea82854e7a3ebf91.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_take_taxi:yossi_meter": {
+      "file": "assets/audio/lines/hebrew-orus-c7d5e502b8a05070.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_take_taxi:yossi_price": {
+      "file": "assets/audio/lines/hebrew-orus-e0d6b2e6fe569f16.mp3",
+      "voice": "hebrew-orus"
+    },
+    "hebrew_ch1:hebrew_take_taxi:yossi_total": {
+      "file": "assets/audio/lines/hebrew-orus-f41d508c6bec8089.mp3",
       "voice": "hebrew-orus"
     },
     "hebrew_ch2:hebrew_buy_train_ticket:card": {

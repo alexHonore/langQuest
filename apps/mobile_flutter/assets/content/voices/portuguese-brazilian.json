@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/portuguese-brazilian-puck-ac53b3eb2a360c3d.mp3",
       "voice": "portuguese-brazilian-puck"
     },
+    "portuguese_brazilian_ch1:portuguese_brazilian_ask_directions:marcos_again": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-28b910a2e4689562.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_ask_directions:marcos_bye": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-4261eda41f637409.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_ask_directions:marcos_slowly": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-2bd4336ecbf5d13b.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
     "portuguese_brazilian_ch1:portuguese_brazilian_ask_directions:near": {
       "file": "assets/audio/lines/portuguese-brazilian-orus-a06315dea5924f18.mp3",
       "voice": "portuguese-brazilian-orus"
@@ -86,6 +98,10 @@
       "file": "assets/audio/lines/portuguese-brazilian-puck-3e6dc43df6fd7d01.mp3",
       "voice": "portuguese-brazilian-puck"
     },
+    "portuguese_brazilian_ch1:portuguese_brazilian_buy_ice_cream:pedro_please": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-df843239eb6d8473.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
     "portuguese_brazilian_ch1:portuguese_brazilian_buy_ice_cream:picks": {
       "file": "assets/audio/lines/portuguese-brazilian-orus-e51f4945ebc978dd.mp3",
       "voice": "portuguese-brazilian-orus"
@@ -125,6 +141,22 @@
     "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:bill": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-3c666e24079dfa75.mp3",
       "voice": "portuguese-brazilian-puck"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:camila_bye": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-02ffe802fdff46a0.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:camila_coffee": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-ee1ef56e24d748b6.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:camila_hello": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-db66f0d35634d7e1.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:camila_total": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-c8abf00917ed5304.mp3",
+      "voice": "portuguese-brazilian-aoede"
     },
     "portuguese_brazilian_ch1:portuguese_brazilian_cafe_order_drink:choice": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-b613d9e8372f8d51.mp3",
@@ -174,6 +206,38 @@
       "file": "assets/audio/lines/portuguese-brazilian-puck-27faa7d6e2757922.mp3",
       "voice": "portuguese-brazilian-puck"
     },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:introduce_name_variant_10": {
+      "file": "assets/audio/lines/portuguese-brazilian-puck-bdef5f69063db4f0.mp3",
+      "voice": "portuguese-brazilian-puck"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_bye": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-2551e54b1ac33bc2.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_fine": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-5015515b0b5f36e4.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_hurry": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-16b9f5a7eb792d44.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_morning": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-5f6f7971f8c69f61.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_name": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-2a38c1891367bb0e.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:marcos_not_met": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-6e6e00b190aaaedb.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/portuguese-brazilian-puck-4ca3c3da04c759c1.mp3",
+      "voice": "portuguese-brazilian-puck"
+    },
     "portuguese_brazilian_ch1:portuguese_brazilian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-000b71abf7567523.mp3",
       "voice": "portuguese-brazilian-puck"
@@ -214,6 +278,26 @@
       "file": "assets/audio/lines/portuguese-brazilian-puck-b53d8f006cd5ab09.mp3",
       "voice": "portuguese-brazilian-puck"
     },
+    "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:marcos_deal": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-7ef9962a51ef291f.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:marcos_gift": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-cf3f850eb768435a.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:marcos_hello": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-92f02a5f24e38f26.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:marcos_more": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-1b60fb9127512585.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:marcos_uba": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-7ec61d393a62a2a6.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
     "portuguese_brazilian_ch1:portuguese_brazilian_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-80792067e4ad4cac.mp3",
       "voice": "portuguese-brazilian-puck"
@@ -233,6 +317,26 @@
     "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:little": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-7f9e7807c2255f80.mp3",
       "voice": "portuguese-brazilian-puck"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:marlene_bags": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-dfcd5ab976cf87e5.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:marlene_coffee": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-3b7b8226927e7aef.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:marlene_far": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-40450a92ee533cad.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:marlene_from": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-ed218c1361647fd6.mp3",
+      "voice": "portuguese-brazilian-aoede"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:marlene_who": {
+      "file": "assets/audio/lines/portuguese-brazilian-aoede-ef1b4d965d23a51e.mp3",
+      "voice": "portuguese-brazilian-aoede"
     },
     "portuguese_brazilian_ch1:portuguese_brazilian_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-2dc6ad2acd1e80ae.mp3",
@@ -293,6 +397,26 @@
     "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-187930e9e404e159.mp3",
       "voice": "portuguese-brazilian-puck"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:marcos_change": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-c1c15785b04ca8a8.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:marcos_here": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-9589be4f068afdce.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:marcos_meter": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-77591ecdea952e9b.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:marcos_price": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-86e897c92fe2d7b7.mp3",
+      "voice": "portuguese-brazilian-orus"
+    },
+    "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:marcos_total": {
+      "file": "assets/audio/lines/portuguese-brazilian-orus-2a586863afec0cba.mp3",
+      "voice": "portuguese-brazilian-orus"
     },
     "portuguese_brazilian_ch1:portuguese_brazilian_take_taxi:meter": {
       "file": "assets/audio/lines/portuguese-brazilian-puck-ecead8e99e4466ae.mp3",

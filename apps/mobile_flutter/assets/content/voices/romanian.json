@@ -18,6 +18,18 @@
     }
   },
   "lines": {
+    "romanian_ch1:romanian_ask_directions:andrei_again": {
+      "file": "assets/audio/lines/romanian-orus-88116824b62cca85.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_ask_directions:andrei_bye": {
+      "file": "assets/audio/lines/romanian-orus-e30f48798308d6e4.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_ask_directions:andrei_slowly": {
+      "file": "assets/audio/lines/romanian-orus-740b84bf0996588d.mp3",
+      "voice": "romanian-orus"
+    },
     "romanian_ch1:romanian_ask_directions:ask_slow_down_variant_10": {
       "file": "assets/audio/lines/romanian-puck-78c429f885a77f26.mp3",
       "voice": "romanian-puck"
@@ -70,6 +82,14 @@
       "file": "assets/audio/lines/romanian-aoede-a4ca9ca421e92040.mp3",
       "voice": "romanian-aoede"
     },
+    "romanian_ch1:romanian_buy_ice_cream:just_one": {
+      "file": "assets/audio/lines/romanian-puck-58996843ec137aa5.mp3",
+      "voice": "romanian-puck"
+    },
+    "romanian_ch1:romanian_buy_ice_cream:maria_please": {
+      "file": "assets/audio/lines/romanian-aoede-b50bfccaf1637292.mp3",
+      "voice": "romanian-aoede"
+    },
     "romanian_ch1:romanian_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/romanian-puck-95e38268742b8c3e.mp3",
       "voice": "romanian-puck"
@@ -114,6 +134,22 @@
       "file": "assets/audio/lines/romanian-aoede-22220a011f56d39b.mp3",
       "voice": "romanian-aoede"
     },
+    "romanian_ch1:romanian_cafe_order_drink:andrei_bye": {
+      "file": "assets/audio/lines/romanian-orus-9474733d1d1a69dc.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_cafe_order_drink:andrei_coffee": {
+      "file": "assets/audio/lines/romanian-orus-f250edff90254b6c.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_cafe_order_drink:andrei_hello": {
+      "file": "assets/audio/lines/romanian-orus-1e149ada33058e60.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_cafe_order_drink:andrei_total": {
+      "file": "assets/audio/lines/romanian-orus-e0bdb3ecaf96fe7e.mp3",
+      "voice": "romanian-orus"
+    },
     "romanian_ch1:romanian_cafe_order_drink:ask_for_bill_variant_10": {
       "file": "assets/audio/lines/romanian-puck-1406c3d9fa852714.mp3",
       "voice": "romanian-puck"
@@ -154,6 +190,30 @@
       "file": "assets/audio/lines/romanian-puck-d361e03188594c9a.mp3",
       "voice": "romanian-puck"
     },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_bye": {
+      "file": "assets/audio/lines/romanian-orus-c6eef5aff3f985e0.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_dodge": {
+      "file": "assets/audio/lines/romanian-orus-760d9ff270081ebd.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_hurry": {
+      "file": "assets/audio/lines/romanian-orus-109d4341cfba8bdb.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_morning": {
+      "file": "assets/audio/lines/romanian-orus-a8c675d0832a36bf.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_name": {
+      "file": "assets/audio/lines/romanian-orus-73c985034d948e3a.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:andrei_not_met": {
+      "file": "assets/audio/lines/romanian-orus-a5abbd267fefa9fe.mp3",
+      "voice": "romanian-orus"
+    },
     "romanian_ch1:romanian_greet_and_introduce:ask_how_are_you_variant_9": {
       "file": "assets/audio/lines/romanian-puck-84d83934e7881c8f.mp3",
       "voice": "romanian-puck"
@@ -176,6 +236,14 @@
     },
     "romanian_ch1:romanian_greet_and_introduce:how_are_you": {
       "file": "assets/audio/lines/romanian-puck-ac1e38d52133861f.mp3",
+      "voice": "romanian-puck"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:introduce_name_variant_10": {
+      "file": "assets/audio/lines/romanian-puck-fc9099150f1a8f04.mp3",
+      "voice": "romanian-puck"
+    },
+    "romanian_ch1:romanian_greet_and_introduce:my_name": {
+      "file": "assets/audio/lines/romanian-puck-6690a13779d92cc6.mp3",
       "voice": "romanian-puck"
     },
     "romanian_ch1:romanian_greet_and_introduce:nice_to_meet": {
@@ -222,6 +290,26 @@
       "file": "assets/audio/lines/romanian-puck-94668a2d4569adb7.mp3",
       "voice": "romanian-puck"
     },
+    "romanian_ch1:romanian_market_ask_price:maria_deal": {
+      "file": "assets/audio/lines/romanian-aoede-aaa118f3092824f4.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_market_ask_price:maria_gift": {
+      "file": "assets/audio/lines/romanian-aoede-029908b4b5cf36ef.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_market_ask_price:maria_hello": {
+      "file": "assets/audio/lines/romanian-aoede-2cd71b1b53b7d658.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_market_ask_price:maria_more": {
+      "file": "assets/audio/lines/romanian-aoede-6d5576a5974ed638.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_market_ask_price:maria_reason": {
+      "file": "assets/audio/lines/romanian-aoede-f4f0dd6ed0d3a61c.mp3",
+      "voice": "romanian-aoede"
+    },
     "romanian_ch1:romanian_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/romanian-puck-0c38d1388a9d37c5.mp3",
       "voice": "romanian-puck"
@@ -232,6 +320,26 @@
     },
     "romanian_ch1:romanian_market_ask_price:price": {
       "file": "assets/audio/lines/romanian-aoede-f892b3ee56ce5838.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_meet_neighbour:elena_bags": {
+      "file": "assets/audio/lines/romanian-aoede-5bbbf29d934bff24.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_meet_neighbour:elena_far": {
+      "file": "assets/audio/lines/romanian-aoede-cb0bb0e80b7256a9.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_meet_neighbour:elena_from": {
+      "file": "assets/audio/lines/romanian-aoede-07cf146a4a8108d2.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_meet_neighbour:elena_tea": {
+      "file": "assets/audio/lines/romanian-aoede-42174fa4aa646546.mp3",
+      "voice": "romanian-aoede"
+    },
+    "romanian_ch1:romanian_meet_neighbour:elena_who": {
+      "file": "assets/audio/lines/romanian-aoede-fe00874bdd62daff.mp3",
       "voice": "romanian-aoede"
     },
     "romanian_ch1:romanian_meet_neighbour:from": {
@@ -301,6 +409,26 @@
     "romanian_ch1:romanian_take_taxi:meter": {
       "file": "assets/audio/lines/romanian-puck-e8040b266916ab40.mp3",
       "voice": "romanian-puck"
+    },
+    "romanian_ch1:romanian_take_taxi:mihai_change": {
+      "file": "assets/audio/lines/romanian-orus-39c58df42fe915d7.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_take_taxi:mihai_here": {
+      "file": "assets/audio/lines/romanian-orus-a2c14b9f68663670.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_take_taxi:mihai_meter": {
+      "file": "assets/audio/lines/romanian-orus-da044392a2708360.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_take_taxi:mihai_price": {
+      "file": "assets/audio/lines/romanian-orus-7933b81995a09cf6.mp3",
+      "voice": "romanian-orus"
+    },
+    "romanian_ch1:romanian_take_taxi:mihai_total": {
+      "file": "assets/audio/lines/romanian-orus-00a38e3cf919365c.mp3",
+      "voice": "romanian-orus"
     },
     "romanian_ch1:romanian_take_taxi:say_stop_here_variant_11": {
       "file": "assets/audio/lines/romanian-puck-f15afa37a8e5f660.mp3",
