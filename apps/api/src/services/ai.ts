@@ -17,6 +17,7 @@ import type { ApiEnv } from '../env';
 import { problem } from '../http/envelope';
 import type { Logger } from '../middleware/logging';
 import type { MediaStore } from './r2';
+import { economise } from '../lib/ai-budget';
 import { createAiRequestSink, createIncidentSink } from './telemetry';
 
 const PROFILE_CACHE_TTL_MS = 60_000;
@@ -101,6 +102,8 @@ export interface AiWiringDeps {
    * bound to it, so work started by a handler stops once the response has already been sent as a timeout error.
    */
   signal?: AbortSignal;
+  /** The learner is past the monthly soft limit: the economy route (`lib/ai-budget.ts`). */
+  economy?: boolean;
 }
 
 /** Wrap `fetch` so every call is additionally aborted by `signal` (provider adapters keep their own timeouts). */
@@ -172,7 +175,7 @@ export async function buildAiServices(deps: AiWiringDeps): Promise<AiServices> {
   // ledger rows stay unhashed rather than computable by anyone holding a client bundle.
   const salt = learnerPseudonymSalt(deps.env);
   const fetchImpl = abortableFetch(deps.fetch ?? fetch, deps.signal);
-  return createAiServices(
+  const services = await createAiServices(
     {
       OPENROUTER_API_KEY: deps.env.OPENROUTER_API_KEY,
       OPENROUTER_BASE_URL: deps.env.OPENROUTER_BASE_URL,
@@ -194,4 +197,6 @@ export async function buildAiServices(deps: AiWiringDeps): Promise<AiServices> {
       userHash: deps.userId && salt ? pseudonymizeLearnerId(deps.userId, salt) : null,
     },
   );
+  if (deps.economy) economise(services.profiles);
+  return services;
 }

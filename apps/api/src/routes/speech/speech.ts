@@ -26,6 +26,7 @@ import type { DefineRoute } from '../../app';
 import { AI_TIMEOUT_MS } from '../../app';
 import { problem, respondOk } from '../../http/envelope';
 import { parseBody, parseQuery } from '../../http/validate';
+import { assertAiAvailable } from '../../lib/ai-budget';
 import { pronunciationScoringLevel } from '../../lib/capabilities';
 import { parsePrivacy } from '../../lib/dto';
 import { assertVarietyMatches, languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
@@ -223,6 +224,8 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const enrollment = await loadOwnedEnrollment(db, body.enrollmentId);
     assertVarietyMatches(enrollment, body.targetVarietyId);
     if (!s.config.env.OPENROUTER_API_KEY) throw problem.unsupported('AI pronunciation feedback is not available on this deployment', { capability: unsupportedCapability('openrouter', ['provider_disabled']) });
+    // Optional AI: it rests once the learner's month reached the cap (owner's budget rule, lib/ai-budget.ts).
+    assertAiAvailable(await s.aiBudget());
     const reference = await resolveReference(s, enrollment, { expressionId: body.expressionId });
     const base = { feedbackId: crypto.randomUUID(), targetVarietyId: body.targetVarietyId, method: 'ai_listening' as const, version: PRONUNCIATION_JUDGE_VERSION };
     const peak = body.recording?.peakLevelDb;
@@ -262,6 +265,8 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const enrollment = await loadOwnedEnrollment(db, body.enrollmentId);
     assertVarietyMatches(enrollment, body.targetVarietyId);
     if (!s.config.env.OPENROUTER_API_KEY) throw problem.unsupported('AI pronunciation feedback is not available on this deployment', { capability: unsupportedCapability('openrouter', ['provider_disabled']) });
+    // Optional AI: it rests once the learner's month reached the cap (owner's budget rule, lib/ai-budget.ts).
+    assertAiAvailable(await s.aiBudget());
     const variety = varietyOf(enrollment);
     const ids = [...new Set(body.takes.map((t) => t.expressionId))];
     const found = await db.from('expressions').select('id, canonical_text, target_variety_id').in('id', ids);

@@ -11,6 +11,7 @@ import type { Insert } from '@langquest/db/types';
 import { sha256Hex } from '@langquest/telemetry/privacy';
 import type { AppConfig, ExecutionContextLike } from '../env';
 import { problem } from '../http/envelope';
+import { aiBudgetLimits, learnerAiBudget, type AiBudget } from '../lib/ai-budget';
 import type { Logger } from '../middleware/logging';
 import { buildAiServices } from './ai';
 import type { EdgeCache } from './cache';
@@ -45,8 +46,10 @@ export interface RequestServices {
   readonly events: EventDispatcher;
   /** Aborted on request timeout or client disconnect (undefined outside the middleware chain). */
   readonly signal: AbortSignal | undefined;
-  /** Build (memoised) AI services bound to this request's principal. */
+  /** Build (memoised) AI services bound to this request's principal (the economy route past the monthly soft limit). */
   ai(sessionId?: string | null): Promise<AiServices>;
+  /** The learner's monthly AI budget (memoised): routes of optional AI features call `assertAiAvailable` with it. */
+  aiBudget(): Promise<AiBudget>;
   waitUntil(p: Promise<unknown>): void;
   /** Append an audit log row for an admin mutation (service role, never blocks the response). */
   audit(entry: { action: string; entityTable?: string | null; entityId?: string | null; before?: unknown; after?: unknown; /** Record without an actor FK (account deletion: the actor row is about to disappear). */ anonymousActor?: boolean }): void;
@@ -71,6 +74,7 @@ export function createRequestServices(shared: SharedServices, request: { log: Lo
     if (p.kind === 'audio_collection' && p.collectionId) await shared.cache.invalidateAudioCollection(p.collectionId, p.sourceLanguageCode);
   });
   let aiPromise: Promise<AiServices> | null = null;
+  let budgetPromise: Promise<AiBudget> | null = null;
   const services: RequestServices = {
     config: shared.config,
     log: request.log,
@@ -85,18 +89,31 @@ export function createRequestServices(shared: SharedServices, request: { log: Lo
     events,
     signal: request.signal,
     ai(sessionId) {
-      aiPromise ??= (shared.aiFactory ?? buildAiServices)({
-        env: shared.config.env,
-        service: shared.service,
-        media: shared.media,
-        log: request.log,
-        waitUntil,
-        userId: request.principal?.userId ?? null,
-        sessionId: sessionId ?? null,
-        fetch: shared.fetch,
-        signal: request.signal,
-      });
+      aiPromise ??= services.aiBudget().then((budget) =>
+        (shared.aiFactory ?? buildAiServices)({
+          env: shared.config.env,
+          service: shared.service,
+          media: shared.media,
+          log: request.log,
+          waitUntil,
+          userId: request.principal?.userId ?? null,
+          sessionId: sessionId ?? null,
+          fetch: shared.fetch,
+          signal: request.signal,
+          economy: budget.mode !== 'normal',
+        }),
+      );
       return aiPromise;
+    },
+    aiBudget() {
+      budgetPromise ??= learnerAiBudget({
+        service: shared.service,
+        log: request.log,
+        userId: request.principal?.userId ?? null,
+        staff: (request.principal?.roles.length ?? 0) > 0,
+        limits: aiBudgetLimits(shared.config.env),
+      });
+      return budgetPromise;
     },
     waitUntil,
     audit(entry) {

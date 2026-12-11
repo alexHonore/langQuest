@@ -41,6 +41,7 @@ import { AI_TIMEOUT_MS } from '../../app';
 import { problem, respondErr, respondOk } from '../../http/envelope';
 import { parseBody, parseParams } from '../../http/validate';
 import { attachAudio, audioLessonScene, buildContext, CharacterRefSchema, currentSession, evaluateSession, EVALUATE_EVERY_TURNS, existingSkillReviews, hasForbiddenControlChars, isCreditedLearnerTurn, listTurns, loadOwnedSession, MAX_LEARNER_TEXT_CHARS, MAX_SESSION_MS, normaliseLearnerText, objectivesFromMission, personaFor, recentWeaknesses, refreshSummary, relationshipSummary, resolveCharacterRef, scenarioFit, sessionScope, sessionState, storedEvaluatorOutput, syntheticVoiceOf, updateOpenSession, voiceConfig, type AudioLessonScene, type CharacterRow, type SessionRow } from '../../lib/conversation';
+import { assertAiAvailable } from '../../lib/ai-budget';
 import { parsePrivacy } from '../../lib/dto';
 import { languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
 import { awardXp, scheduleReviews, type ScheduledReview } from '../../lib/learning';
@@ -233,6 +234,9 @@ export function registerConversationRoutes(define: DefineRoute): void {
       ({ session, character, mission, scenario, scope, lesson } = b);
       replay = true;
     } else {
+      // A new call is optional AI: it rests once the learner's month reached the cap (lib/ai-budget.ts). A retry of a
+      // session already started (above) always answers.
+      assertAiAvailable(await s.aiBudget());
       const missionId = body.missionId ?? (scope?.kind === 'mission' ? scope.missionId : undefined);
       mission = missionId ? await repos.curriculum.getMission(missionId) : null;
       if (missionId && !mission) throw problem.notFound('Mission');
