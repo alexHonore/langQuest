@@ -59,6 +59,7 @@ export interface RouteSchemas {
 export const ROUTE_SCHEMAS: Partial<Record<RouteKey, RouteSchemas>> = {
   // §6.1 learner account & catalog (apps/api/src/routes/learner/*)
   authSessionRefresh: { body: 'SessionRefreshRequestSchema', response: 'SessionRefreshResponseSchema' },
+  testerUnlock: { body: 'TesterUnlockRequestSchema', response: 'TesterUnlockResponseSchema' },
   me: { response: 'MeResponseSchema', note: 'The handler returns `defaultSourceLanguageCode` as nullable (onboarding fills it; `MeResponseNullableSchema` in apps/api/src/routes/learner/account.ts).' },
   meSettingsPatch: { body: 'PatchSettingsRequestSchema', response: 'PatchSettingsResponseSchema', note: 'Returns the same payload as GET /v1/me (nullable `defaultSourceLanguageCode`).' },
   meExport: { response: 'MeExportResponseSchema', note: 'Served with `Content-Disposition: attachment; filename="langquest-export.json"` and `Cache-Control: no-store`.' },

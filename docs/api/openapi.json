@@ -13191,6 +13191,89 @@
         ],
         "type": "object"
       },
+      "TesterUnlockRequest": {
+        "properties": {
+          "passcode": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "uiLocale": {
+            "maxLength": 16,
+            "minLength": 2,
+            "type": "string"
+          }
+        },
+        "required": [
+          "passcode"
+        ],
+        "type": "object"
+      },
+      "TesterUnlockResponse": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "accessToken": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "$ref": "#/components/schemas/Timestamptz"
+              },
+              "refreshToken": {
+                "type": "string"
+              },
+              "status": {
+                "const": "unlocked",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "accessToken",
+              "refreshToken",
+              "expiresAt"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "attemptsLeft": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "const": "wrong",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "attemptsLeft"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "retryAt": {
+                "$ref": "#/components/schemas/Timestamptz"
+              },
+              "status": {
+                "const": "locked",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "retryAt"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Timestamptz": {
         "format": "date-time",
         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
@@ -26417,6 +26500,69 @@
         "x-langquest-handler": "apps/api/src/routes/speech/speech.ts",
         "x-langquest-rate-class": "ai",
         "x-langquest-route-key": "speechTranscribe",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/tester/unlock": {
+      "post": {
+        "description": "Contract auth class: `public`. Rate-limit class: `auth` (30/min, burst 15), after the per-client `ingress` bucket.",
+        "operationId": "testerUnlock",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TesterUnlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TesterUnlockResponse"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "POST /v1/tester/unlock",
+        "tags": [
+          "tester"
+        ],
+        "x-langquest-auth": "public",
+        "x-langquest-handler": "apps/api/src/routes/learner/tester.ts",
+        "x-langquest-rate-class": "auth",
+        "x-langquest-route-key": "testerUnlock",
         "x-langquest-schema-source": "table"
       }
     }
