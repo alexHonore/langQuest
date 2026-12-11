@@ -3673,6 +3673,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each mission also has a round of its own, at its Play step.'**
   String get gamesInMissions;
+
+  /// No description provided for @passcodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LangQuest is in testing'**
+  String get passcodeTitle;
+
+  /// No description provided for @passcodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the passcode you were given to open the app. Each device gets its own test account, so live calls and checked speaking work straight away.'**
+  String get passcodeBody;
+
+  /// No description provided for @passcodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Passcode'**
+  String get passcodeField;
+
+  /// No description provided for @passcodeShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show passcode'**
+  String get passcodeShow;
+
+  /// No description provided for @passcodeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide passcode'**
+  String get passcodeHide;
+
+  /// No description provided for @passcodeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open LangQuest'**
+  String get passcodeOpen;
+
+  /// No description provided for @passcodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t the passcode. {count, plural, =1{1 try left} other{{count} tries left}} before a pause of 8 hours.'**
+  String passcodeWrong(int count);
+
+  /// No description provided for @passcodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries from this connection. You can try again after {time}.'**
+  String passcodeLocked(String time);
+
+  /// No description provided for @passcodeUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'LangQuest couldn\'t be reached. Check your connection and try again.'**
+  String get passcodeUnreachable;
+
+  /// No description provided for @passcodeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing is closed for now.'**
+  String get passcodeClosed;
+
+  /// No description provided for @passcodeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the passcode first.'**
+  String get passcodeEmpty;
+
+  /// No description provided for @testerAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test access on this device'**
+  String get testerAccessTitle;
+
+  /// No description provided for @testerAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has its own test account, opened with the passcode. Your progress is saved to it.'**
+  String get testerAccessBody;
+
+  /// No description provided for @testerLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app on this device'**
+  String get testerLock;
+
+  /// No description provided for @testerLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The passcode will be needed again. A new test account starts then; what you learned stays on this device.'**
+  String get testerLockBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

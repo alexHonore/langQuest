@@ -122,6 +122,37 @@ class AccountState {
   );
 }
 
+/// What a try of the tester passcode came to.
+@immutable
+sealed class PasscodeOutcome {
+  const PasscodeOutcome();
+}
+
+/// Right: this device is signed in to its own new tester account.
+class PasscodeUnlocked extends PasscodeOutcome {
+  const PasscodeUnlocked();
+}
+
+/// Wrong, with the tries left before the lock.
+class PasscodeWrong extends PasscodeOutcome {
+  const PasscodeWrong(this.attemptsLeft);
+  final int attemptsLeft;
+}
+
+/// Too many wrong tries from this connection: no more until [retryAt].
+class PasscodeLocked extends PasscodeOutcome {
+  const PasscodeLocked(this.retryAt);
+  final DateTime retryAt;
+}
+
+/// The server could not be asked, or has no passcode set: nothing was counted.
+class PasscodeUnavailable extends PasscodeOutcome {
+  const PasscodeUnavailable({this.closed = false});
+
+  /// The server answered that tester access is not open (no passcode set), rather than not answering.
+  final bool closed;
+}
+
 class AccountController extends Notifier<AccountState> {
   StreamSubscription<AccountUser?>? _changes;
   Timer? _debounce;
@@ -153,6 +184,38 @@ class AccountController extends Notifier<AccountState> {
   }
 
   Future<bool> signIn(String email, String password) => _auth((auth) => auth.signIn(email, password).then((_) => true));
+
+  /// Tries the tester passcode on the server; when right, signs this device in to the tester account it made.
+  Future<PasscodeOutcome> unlockWithPasscode(String passcode) async {
+    final api = ref.read(apiProvider);
+    final auth = ref.read(authGatewayProvider);
+    if (api == null || auth == null) return const PasscodeUnavailable();
+    state = state.copyWith(busy: true, error: () => null);
+    try {
+      final answer = await api.testerUnlock(passcode, uiLocale: ref.read(appStateProvider).uiLanguage);
+      switch (answer['status']) {
+        case 'unlocked':
+          await auth.signInWithRefreshToken('${answer['refreshToken']}');
+          state = state.copyWith(busy: false, available: true, user: () => auth.currentUser);
+          unawaited(syncNow());
+          return const PasscodeUnlocked();
+        case 'wrong':
+          state = state.copyWith(busy: false);
+          return PasscodeWrong((answer['attemptsLeft'] as num?)?.toInt() ?? 0);
+        case 'locked':
+          state = state.copyWith(busy: false);
+          return PasscodeLocked(DateTime.tryParse('${answer['retryAt']}')?.toLocal() ?? DateTime.now().add(const Duration(hours: 8)));
+      }
+      state = state.copyWith(busy: false);
+      return const PasscodeUnavailable();
+    } on ApiException catch (e) {
+      state = state.copyWith(busy: false);
+      return PasscodeUnavailable(closed: e.code == 'capability_unsupported');
+    } catch (_) {
+      state = state.copyWith(busy: false);
+      return const PasscodeUnavailable();
+    }
+  }
 
   /// False when the account waits for an email confirmation (nothing is signed in yet).
   Future<bool> signUp(String email, String password) {

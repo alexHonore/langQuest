@@ -18,6 +18,7 @@ import { registerAdminRoutes } from './routes/admin';
 import { registerAudioRoutes } from './routes/audio';
 import { registerLearnerRoutes } from './routes/learner';
 import { deleteEnrollmentHandler } from './routes/learner/enrollments';
+import { registerTesterRoutes, type TesterAccess } from './routes/learner/tester';
 import { registerSpeechRoutes } from './routes/speech';
 import { registerMediaProxyRoutes } from './routes/media-proxy';
 import { createEdgeCache, type EdgeCache } from './services/cache';
@@ -40,6 +41,10 @@ export interface AppOptions {
   aiFactory?: SharedServices['aiFactory'];
   /** Node/tests: collect `waitUntil` promises so they can be awaited. */
   background?: Set<Promise<unknown>>;
+  /** Test hook: where tester passcode tries are kept and tester accounts made (default: Postgres + Supabase Auth). */
+  testerAccess?: TesterAccess;
+  /** Test hook: the clock the tester passcode lockout reads. */
+  now?: () => Date;
 }
 
 export interface RouteOptions {
@@ -138,6 +143,7 @@ export function createApp(options: AppOptions): AppContext {
   };
 
   registerLearnerRoutes(defineRoute);
+  registerTesterRoutes(defineRoute, { access: options.testerAccess, now: options.now });
   registerSpeechRoutes(defineRoute);
   registerAudioRoutes(defineRoute);
   registerAdminRoutes(defineRoute);

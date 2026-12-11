@@ -20,6 +20,30 @@ export const SessionRefreshResponseSchema = z.object({
   expiresAt: TimestamptzSchema,
 });
 
+// --- tester passcode (temporary access while there is no public sign-up) ------------------------------------
+/**
+ * `POST /v1/tester/unlock`: a shared passcode (Worker secret `TESTER_PASSCODE`) opens the app for testers. A right
+ * passcode creates a fresh tester account for that device and answers its session; three wrong ones from the same
+ * client lock it out for eight hours. Wrong and locked are answers, not errors, so the app can say how many tries are
+ * left or when it can try again.
+ */
+export const TesterUnlockRequestSchema = z.object({
+  passcode: z.string().min(1).max(200),
+  /** The app's interface language: the new account's profile starts in it. */
+  uiLocale: z.string().min(2).max(16).optional(),
+});
+export type TesterUnlockRequest = z.infer<typeof TesterUnlockRequestSchema>;
+
+export const TESTER_MAX_FAILED_ATTEMPTS = 3;
+export const TESTER_LOCKOUT_HOURS = 8;
+
+export const TesterUnlockResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('unlocked'), accessToken: z.string(), refreshToken: z.string(), expiresAt: TimestamptzSchema }),
+  z.object({ status: z.literal('wrong'), attemptsLeft: z.number().int().min(0) }),
+  z.object({ status: z.literal('locked'), retryAt: TimestamptzSchema }),
+]);
+export type TesterUnlockResponse = z.infer<typeof TesterUnlockResponseSchema>;
+
 // --- me ---------------------------------------------------------------------
 
 export const EnrollmentDtoSchema = z.object({
