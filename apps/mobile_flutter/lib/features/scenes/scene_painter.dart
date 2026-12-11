@@ -2,1029 +2,824 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'diorama_kit.dart';
 import 'scene_models.dart';
 
+/// The twelve places of the lessons, each a little diorama in soft 3D (see [Stage]): alive on its own, and
+/// answering a touch.
+///
+/// A scene is laid out for any shape of picture, from a thumbnail to a wide banner: what hangs on the wall is
+/// spread along it, one group of things stands at each end of the island, and the middle stays open for whoever is
+/// speaking there.
 class ScenePainter extends CustomPainter {
+  ScenePainter({required this.sceneId, required this.variant, required this.animationProgress, this.parallaxOffset = Offset.zero, this.poke = 1, this.pokeAt});
+
   final SceneId sceneId;
   final SceneVariant variant;
-  final double animationProgress; // 0..1 loop
+
+  /// 0–1 through the scene's loop.
+  final double animationProgress;
   final Offset parallaxOffset;
 
-  ScenePainter({required this.sceneId, required this.variant, required this.animationProgress, this.parallaxOffset = Offset.zero});
+  /// 0–1 since the last touch (1: long ago) and where it landed, in the picture's own pixels.
+  final double poke;
+  final Offset? pokeAt;
+
+  /// Pixels per stage unit: the stage is never smaller than [Stage.minWidth] by [Stage.minHeight] units, nor wider
+  /// than [_maxWidth] (a sliver of a picture, as a layout squeezes it, shows the foot of its scene rather than a
+  /// street a thousand houses long).
+  static double unit(Size size) => math.max(math.min(size.height / Stage.minHeight, size.width / Stage.minWidth), size.width / _maxWidth);
+  static const _maxWidth = 560.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 160 x 90 coordinate system (16:9 widescreen)
-    final double scale = math.max(size.width / 160.0, size.height / 90.0);
+    if (size.isEmpty || !size.isFinite) return;
+    final u = unit(size);
     canvas.save();
-    canvas.translate((size.width - 160.0 * scale) / 2.0 + parallaxOffset.dx * 12.0, (size.height - 90.0 * scale) / 2.0 + parallaxOffset.dy * 8.0);
-    canvas.scale(scale);
-
-    final bool isEvening = variant == SceneVariant.evening;
-
-    // --- Base Sky / Wall Background ---
-    _drawSky(canvas, isEvening);
-
-    // --- Scene Specific Architecture & Details ---
+    canvas.clipRect(Offset.zero & size);
+    canvas.scale(u);
+    final touch = pokeAt;
+    final stage = Stage(
+      canvas,
+      size.width / u,
+      size.height / u,
+      evening: variant == SceneVariant.evening,
+      t: animationProgress,
+      parallax: parallaxOffset,
+      poke: poke,
+      pokeAt: touch == null ? null : touch / u,
+    );
     switch (sceneId) {
       case SceneId.cafe:
-        _drawCafe(canvas, isEvening);
-        break;
+        _cafe(stage);
       case SceneId.street:
-        _drawStreet(canvas, isEvening);
-        break;
+        _street(stage);
       case SceneId.airport:
-        _drawAirport(canvas, isEvening);
-        break;
+        _airport(stage);
       case SceneId.market:
-        _drawMarket(canvas, isEvening);
-        break;
+        _market(stage);
       case SceneId.home:
-        _drawHome(canvas, isEvening);
-        break;
+        _home(stage);
       case SceneId.office:
-        _drawOffice(canvas, isEvening);
-        break;
+        _office(stage);
       case SceneId.transit:
-        _drawTransit(canvas, isEvening);
-        break;
+        _transit(stage);
       case SceneId.restaurant:
-        _drawRestaurant(canvas, isEvening);
-        break;
+        _restaurant(stage);
       case SceneId.gathering:
-        _drawGathering(canvas, isEvening);
-        break;
+        _gathering(stage);
       case SceneId.station:
-        _drawStation(canvas, isEvening);
-        break;
+        _station(stage);
       case SceneId.park:
-        _drawPark(canvas, isEvening);
-        break;
+        _park(stage);
       case SceneId.clinic:
-        _drawClinic(canvas, isEvening);
-        break;
-    }
-
-    // --- Foreground Calm Scrim for text readability ---
-    final scrimPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.transparent, isEvening ? const Color(0xBB0B0913) : const Color(0x991A1430)],
-      ).createShader(const Rect.fromLTWH(0, 0, 160, 90));
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 160, 90), scrimPaint);
-
-    canvas.restore();
-  }
-
-  void _drawSky(Canvas canvas, bool isEvening) {
-    final skyPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: isEvening
-            ? [const Color(0xFF130E26), const Color(0xFF261947), const Color(0xFF3F2B66)]
-            : [const Color(0xFF74B9FF), const Color(0xFFA0C4FF), const Color(0xFFFFEAA7)],
-      ).createShader(const Rect.fromLTWH(0, 0, 160, 90));
-
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 160, 90), skyPaint);
-
-    if (isEvening) {
-      // Twinkling stars
-      final starPaint = Paint()..color = Colors.white;
-      for (int i = 0; i < 18; i++) {
-        final sx = (i * 37) % 150 + 5.0;
-        final sy = (i * 23) % 40 + 5.0;
-        final twinkle = (math.sin(animationProgress * math.pi * 2 + i) + 1.0) / 2.0;
-        starPaint.color = Colors.white.withValues(alpha: 0.2 + twinkle * 0.7);
-        canvas.drawCircle(Offset(sx, sy), 0.7 + twinkle * 0.5, starPaint);
-      }
-    }
-  }
-
-  void _drawCafe(Canvas canvas, bool isEvening) {
-    // Large Sunny / Warm Window
-    final windowPaint = Paint()..color = isEvening ? const Color(0xFF1D1735) : const Color(0xFFBCE0FD);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(18, 12, 60, 50), const Radius.circular(4)), windowPaint);
-
-    // Window frame
-    final framePaint = Paint()
-      ..color = const Color(0xFF5D4037)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(18, 12, 60, 50), const Radius.circular(4)), framePaint);
-    canvas.drawLine(const Offset(48, 12), const Offset(48, 62), framePaint);
-
-    // Warm Sunbeam / Lamp Light through window
-    final sunbeamPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [(isEvening ? const Color(0xFFFF9F43) : const Color(0xFFFFF9E6)).withValues(alpha: 0.25), Colors.transparent],
-      ).createShader(const Rect.fromLTWH(18, 12, 100, 78));
-    final beamPath = Path()
-      ..moveTo(18, 12)
-      ..lineTo(78, 12)
-      ..lineTo(140, 90)
-      ..lineTo(50, 90)
-      ..close();
-    canvas.drawPath(beamPath, sunbeamPaint);
-
-    // Wooden Counter
-    final counterPaint = Paint()
-      ..shader = const LinearGradient(colors: [Color(0xFF8D6E63), Color(0xFF5D4037)]).createShader(const Rect.fromLTWH(0, 62, 160, 28));
-    canvas.drawRect(const Rect.fromLTWH(0, 62, 160, 28), counterPaint);
-
-    // Espresso machine on counter
-    final machinePaint = Paint()..color = const Color(0xFFB0BEC5);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(26, 42, 28, 22), const Radius.circular(3)), machinePaint);
-    // Espresso accents
-    canvas.drawRect(const Rect.fromLTWH(29, 45, 12, 5), Paint()..color = const Color(0xFF37474F));
-
-    // Coffee cup on counter
-    final cupPaint = Paint()..color = const Color(0xFFF5F2FB);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(62, 55, 9, 8), const Radius.circular(2)), cupPaint);
-
-    // Rising animated coffee steam!
-    final steamPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-
-    for (int s = 0; s < 3; s++) {
-      final steamPath = Path();
-      final steamX = 64.0 + s * 2.2;
-      final offset = (animationProgress + s * 0.33) % 1.0;
-      final steamY = 54.0 - offset * 14.0;
-      final sway = math.sin(offset * math.pi * 3.0) * 2.0;
-
-      steamPaint.color = Colors.white.withValues(alpha: (1.0 - offset) * 0.45);
-      steamPath.moveTo(steamX, steamY + 4);
-      steamPath.quadraticBezierTo(steamX + sway, steamY + 2, steamX - sway, steamY);
-      canvas.drawPath(steamPath, steamPaint);
-    }
-
-    // Pastry glass bell
-    final domePaint = Paint()
-      ..color = const Color(0x33FFFFFF)
-      ..style = PaintingStyle.fill;
-    canvas.drawOval(const Rect.fromLTWH(118, 50, 24, 16), domePaint);
-    canvas.drawOval(const Rect.fromLTWH(124, 56, 12, 6), Paint()..color = const Color(0xFFFFB547));
-  }
-
-  void _drawStreet(Canvas canvas, bool isEvening) {
-    // City building silhouettes
-    final bldgPaint = Paint()..color = isEvening ? const Color(0xFF1B142F) : const Color(0xFF4A4E69);
-    canvas.drawRect(const Rect.fromLTWH(0, 20, 42, 70), bldgPaint);
-    canvas.drawRect(const Rect.fromLTWH(46, 12, 38, 78), bldgPaint);
-    canvas.drawRect(const Rect.fromLTWH(114, 18, 46, 72), bldgPaint);
-
-    // Glowing shop windows
-    final windowColor = isEvening ? const Color(0xFFFFC048) : const Color(0xFFFFF1C5);
-    final winPaint = Paint()..color = windowColor.withValues(alpha: isEvening ? 0.85 : 0.45);
-    for (int row = 0; row < 4; row++) {
-      canvas.drawRect(Rect.fromLTWH(52, 22.0 + row * 9, 8, 6), winPaint);
-      canvas.drawRect(Rect.fromLTWH(68, 22.0 + row * 9, 8, 6), winPaint);
-      canvas.drawRect(Rect.fromLTWH(122, 26.0 + row * 9, 10, 6), winPaint);
-      canvas.drawRect(Rect.fromLTWH(140, 26.0 + row * 9, 10, 6), winPaint);
-    }
-
-    // Street pavement
-    final streetPaint = Paint()..color = isEvening ? const Color(0xFF0F0B1A) : const Color(0xFF22223B);
-    canvas.drawRect(const Rect.fromLTWH(0, 72, 160, 18), streetPaint);
-
-    // Hanging string with Swaying Lanterns!
-    final wirePaint = Paint()
-      ..color = const Color(0xFF4A4E69)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    final wirePath = Path()
-      ..moveTo(0, 18)
-      ..quadraticBezierTo(80, 28, 160, 18);
-    canvas.drawPath(wirePath, wirePaint);
-
-    // 4 Animated Swaying Lanterns
-    for (int l = 0; l < 4; l++) {
-      final lx = 24.0 + l * 36.0;
-      final ly = 19.5 + math.sin((lx / 160.0) * math.pi) * 6.5;
-
-      final sway = math.sin(animationProgress * math.pi * 2 + l * 1.5) * 0.12;
-
-      canvas.save();
-      canvas.translate(lx, ly);
-      canvas.rotate(sway);
-
-      // Lantern cord
-      canvas.drawLine(Offset.zero, const Offset(0, 4), wirePaint);
-
-      // Lantern glow bloom
-      final glowPaint = Paint()
-        ..shader = RadialGradient(colors: [(l % 2 == 0 ? const Color(0xFFFF4FA3) : const Color(0xFFFFB547)).withValues(alpha: 0.5), Colors.transparent])
-            .createShader(const Rect.fromLTWH(-12, 0, 24, 24));
-      canvas.drawCircle(const Offset(0, 10), 12, glowPaint);
-
-      // Lantern body
-      final lanternPaint = Paint()..color = l % 2 == 0 ? const Color(0xFFFF4FA3) : const Color(0xFFFFB547);
-      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-5, 4, 10, 12), const Radius.circular(3)), lanternPaint);
-
-      // Lantern rib
-      canvas.drawCircle(const Offset(0, 10), 2.5, Paint()..color = const Color(0xFFFFF275));
-
-      canvas.restore();
-    }
-  }
-
-  /// Terminal: the glass wall on the runway, a plane rolling then taking off, strobes, a departure board.
-  void _drawAirport(Canvas canvas, bool isEvening) {
-    // Vast glass curtain wall.
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 160, 68), Paint()..color = isEvening ? const Color(0xFF131A33) : const Color(0xFF81B0E8));
-    if (!isEvening) {
-      canvas.drawOval(const Rect.fromLTWH(20, 12, 22, 5), Paint()..color = Colors.white.withValues(alpha: 0.7));
-      canvas.drawOval(const Rect.fromLTWH(96, 20, 18, 4), Paint()..color = Colors.white.withValues(alpha: 0.6));
-    }
-    // Distant runway.
-    canvas.drawRect(const Rect.fromLTWH(0, 52, 160, 16), Paint()..color = const Color(0xFF263238));
-    final dash = Paint()..color = Colors.white.withValues(alpha: 0.5);
-    for (int d = 0; d < 10; d++) {
-      canvas.drawRect(Rect.fromLTWH(4.0 + d * 16, 59.5, 7, 0.8), dash);
-    }
-    // A plane rolls along the runway, then lifts off and climbs away.
-    final t = animationProgress;
-    final px = -30 + t * 220;
-    final lift = t < 0.45 ? 0.0 : (t - 0.45) * 60;
-    final py = 55 - lift;
-    canvas.save();
-    canvas.translate(px, py);
-    canvas.rotate(t < 0.45 ? 0 : -0.18);
-    final body = Paint()..color = isEvening ? const Color(0xFFB0BEC5) : const Color(0xFFFAFAFA);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-12, -2, 24, 4), const Radius.circular(2)), body);
-    canvas.drawPath(
-      Path()
-        ..moveTo(-2, 0)
-        ..lineTo(4, 0)
-        ..lineTo(-4, 6)
-        ..lineTo(-7, 6)
-        ..close(),
-      body,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(-12, -2)
-        ..lineTo(-9, -2)
-        ..lineTo(-13, -7)
-        ..lineTo(-15, -7)
-        ..close(),
-      Paint()..color = const Color(0xFFFF4FA3),
-    );
-    for (int w = 0; w < 4; w++) {
-      canvas.drawRect(Rect.fromLTWH(-6.0 + w * 3.4, -1, 1.6, 1.2), Paint()..color = const Color(0xFF455A64));
-    }
-    if (isEvening) canvas.drawCircle(const Offset(12, 0), 0.9, Paint()..color = const Color(0xFFFF5252));
-    canvas.restore();
-    // Runway strobe lights.
-    final lightColor = (animationProgress * 3).toInt() % 2 == 0 ? const Color(0xFF45E0A6) : const Color(0xFFFFB547);
-    for (int i = 0; i < 10; i++) {
-      canvas.drawCircle(Offset(16.0 + i * 14.0, 66), 1.1, Paint()..color = lightColor);
-    }
-    // Terminal pillars.
-    final pillarPaint = Paint()..color = const Color(0xFF455A64);
-    for (int p = 0; p < 4; p++) {
-      canvas.drawRect(Rect.fromLTWH(12.0 + p * 44.0, 0, 6, 68), pillarPaint);
-    }
-    // Departure board on the right pillar.
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(120, 24, 34, 14), const Radius.circular(1.5)), Paint()..color = const Color(0xFF1B1B1B));
-    final flip = (animationProgress * 4).floor();
-    for (int row = 0; row < 3; row++) {
-      final w = 8.0 + ((row + flip) * 3 % 7);
-      canvas.drawRect(Rect.fromLTWH(123, 27.0 + row * 3.6, w, 1.5), Paint()..color = const Color(0xFFFFB300));
-      canvas.drawRect(Rect.fromLTWH(144, 27.0 + row * 3.6, 6, 1.5), Paint()..color = row == flip % 3 ? const Color(0xFF69F0AE) : const Color(0xFFFFE082));
-    }
-    // Polished terminal floor reflection.
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 68, 160, 22),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isEvening ? [const Color(0xFF1C2237), const Color(0xFF0F1424)] : [const Color(0xFFECEFF1), const Color(0xFFCFD8DC)],
-        ).createShader(const Rect.fromLTWH(0, 68, 160, 22)),
-    );
-  }
-
-  /// Covered souk: a horseshoe arch, rugs on the walls, copper lamps swaying and glowing, stalls of fruit and spice cones.
-  void _drawMarket(Canvas canvas, bool isEvening) {
-    // Souk walls and a horseshoe arch on a bright lane.
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 160, 90), Paint()..color = isEvening ? const Color(0xFF2B1D24) : const Color(0xFFE8C9A0));
-    final arch = Path()
-      ..moveTo(62, 60)
-      ..lineTo(62, 30)
-      ..arcToPoint(const Offset(98, 30), radius: const Radius.circular(18))
-      ..lineTo(98, 60)
-      ..close();
-    canvas.drawPath(arch, Paint()..color = isEvening ? const Color(0xFF151027) : const Color(0xFFFFF3D6));
-    canvas.drawPath(
-      arch,
-      Paint()
-        ..color = isEvening ? const Color(0xFF6D4C41) : const Color(0xFFB98552)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-    // Rugs hanging on the walls, with simple patterns.
-    for (final (x, color, accent) in [(6.0, const Color(0xFFB71C1C), const Color(0xFFFFCA28)), (136.0, const Color(0xFF1A237E), const Color(0xFFFF7043))]) {
-      canvas.drawRect(Rect.fromLTWH(x, 8, 18, 30), Paint()..color = color.withValues(alpha: isEvening ? 0.75 : 1));
-      final pattern = Paint()
-        ..color = accent
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x + 9, 12)
-          ..lineTo(x + 15, 23)
-          ..lineTo(x + 9, 34)
-          ..lineTo(x + 3, 23)
-          ..close(),
-        pattern,
-      );
-      canvas.drawRect(Rect.fromLTWH(x + 1.5, 9.5, 15, 27), pattern);
-    }
-    // Copper lamps swaying, glowing warm.
-    for (int l = 0; l < 4; l++) {
-      final lx = 34.0 + l * 30.0;
-      final sway = math.sin(animationProgress * math.pi * 2 + l * 1.1) * 0.1;
-      canvas.save();
-      canvas.translate(lx, 0);
-      canvas.rotate(sway);
-      canvas.drawLine(
-        Offset.zero,
-        const Offset(0, 8),
-        Paint()
-          ..color = const Color(0xFF6D4C41)
-          ..strokeWidth = 0.7,
-      );
-      _glow(canvas, const Offset(0, 12), isEvening ? 13 : 7, const Color(0xFFFFB547), pulse: 0.8 + 0.2 * math.sin(animationProgress * math.pi * 4 + l));
-      canvas.drawPath(
-        Path()
-          ..moveTo(-3.5, 9)
-          ..lineTo(3.5, 9)
-          ..lineTo(2, 15)
-          ..lineTo(-2, 15)
-          ..close(),
-        Paint()..color = const Color(0xFFC77C3D),
-      );
-      canvas.drawCircle(const Offset(0, 12), 1.2, Paint()..color = const Color(0xFFFFE082));
-      canvas.restore();
-    }
-    // Stalls with fluttering awnings.
-    final stallPaint = Paint()..color = const Color(0xFF5D4037);
-    canvas.drawRect(const Rect.fromLTWH(4, 54, 52, 26), stallPaint);
-    canvas.drawRect(const Rect.fromLTWH(104, 54, 52, 26), stallPaint);
-    final wave = math.sin(animationProgress * math.pi * 2) * 1.5;
-    for (final (x, color) in [(2.0, const Color(0xFFFF6B6B)), (102.0, const Color(0xFF4ECDC4))]) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 48)
-          ..lineTo(x + 56, 48)
-          ..lineTo(x + 60 + wave, 55)
-          ..lineTo(x - 4 + wave, 55)
-          ..close(),
-        Paint()..color = color,
-      );
-      for (int stripe = 0; stripe < 4; stripe++) {
-        canvas.drawRect(Rect.fromLTWH(x + 4 + stripe * 14, 48, 6, 7), Paint()..color = Colors.white.withValues(alpha: 0.25));
-      }
-    }
-    // Spice cones and fruit baskets.
-    for (int b = 0; b < 3; b++) {
-      final color = [const Color(0xFFFF9F43), const Color(0xFFEE5253), const Color(0xFFFFD32A)][b];
-      canvas.drawPath(
-        Path()
-          ..moveTo(10.0 + b * 15, 64)
-          ..lineTo(15.5 + b * 15, 56)
-          ..lineTo(21.0 + b * 15, 64)
-          ..close(),
-        Paint()..color = color,
-      );
-      canvas.drawRect(Rect.fromLTWH(9.0 + b * 15, 64, 13, 3), Paint()..color = const Color(0xFF8D6E63));
-      canvas.drawOval(
-        Rect.fromLTWH(108.0 + b * 15, 58, 11, 7),
-        Paint()..color = [const Color(0xFFF368E0), const Color(0xFFFF9F43), const Color(0xFF10AC84)][b],
-      );
-    }
-  }
-
-  // ---------------------------------------------------------------------------------------------------------------
-  // Shared pieces. The character stands in the middle (about x 55–105): the scenes keep their detail to the sides and
-  // the floor, and every animation is a slow loop over [animationProgress].
-
-  /// A wall above [floorY] and a floor below it.
-  void _room(Canvas canvas, {required Color wall, required Color floor, double floorY = 70}) {
-    canvas.drawRect(Rect.fromLTWH(0, 0, 160, floorY), Paint()..color = wall);
-    canvas.drawRect(Rect.fromLTWH(0, floorY, 160, 90 - floorY), Paint()..color = floor);
-  }
-
-  /// Steam rising from a cup at ([x], [y]).
-  void _steam(Canvas canvas, double x, double y) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..strokeCap = StrokeCap.round;
-    for (int s = 0; s < 3; s++) {
-      final t = (animationProgress + s * 0.33) % 1.0;
-      final sy = y - t * 10.0;
-      final sway = math.sin(t * math.pi * 3.0) * 1.6;
-      paint.color = Colors.white.withValues(alpha: (1.0 - t) * 0.45);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x + s * 1.8, sy + 3)
-          ..quadraticBezierTo(x + s * 1.8 + sway, sy + 1.5, x + s * 1.8 - sway, sy),
-        paint,
-      );
-    }
-  }
-
-  /// A warm radial glow (lamps, candles), its strength breathing with [pulse] (0..1).
-  void _glow(Canvas canvas, Offset center, double radius, Color color, {double pulse = 1}) {
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            color.withValues(alpha: 0.55 * pulse),
-            Colors.transparent,
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-  }
-
-  /// A potted plant whose leaves sway a little.
-  void _plant(Canvas canvas, double x, double baseY, {double size = 1}) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(x - 4 * size, baseY - 7 * size, 8 * size, 7 * size), Radius.circular(1.5 * size)),
-      Paint()..color = const Color(0xFFD9825B),
-    );
-    final leaf = Paint()..color = const Color(0xFF2E9E6A);
-    for (int l = 0; l < 5; l++) {
-      final angle = -math.pi / 2 + (l - 2) * 0.45 + math.sin(animationProgress * math.pi * 2 + l) * 0.06;
-      canvas.save();
-      canvas.translate(x, baseY - 7 * size);
-      canvas.rotate(angle + math.pi / 2);
-      canvas.drawOval(Rect.fromLTWH(-1.6 * size, -9 * size, 3.2 * size, 9 * size), leaf);
-      canvas.restore();
-    }
-  }
-
-  // ---------------------------------------------------------------------------------------------------------------
-
-  /// Living room: a window with curtains in the breeze, a bookshelf, a sofa, a lamp, tea steaming, a plant.
-  void _drawHome(Canvas canvas, bool isEvening) {
-    _room(canvas, wall: isEvening ? const Color(0xFF2A1F3D) : const Color(0xFFF3E6D6), floor: isEvening ? const Color(0xFF33241D) : const Color(0xFFC79A6E));
-    // Floorboards.
-    final board = Paint()..color = (isEvening ? Colors.black : const Color(0xFF8D6440)).withValues(alpha: 0.25);
-    for (int b = 0; b < 8; b++) {
-      canvas.drawLine(Offset(b * 22.0, 70), Offset(b * 22.0 - 10, 90), board);
-    }
-    // Window and the sky behind it.
-    const window = Rect.fromLTWH(10, 12, 38, 38);
-    canvas.drawRect(window, Paint()..color = isEvening ? const Color(0xFF17122B) : const Color(0xFFBDE3FF));
-    if (isEvening) {
-      canvas.drawCircle(const Offset(38, 21), 3.5, Paint()..color = const Color(0xFFFFF3C4));
-    } else {
-      canvas.drawOval(const Rect.fromLTWH(16, 20, 14, 4), Paint()..color = Colors.white.withValues(alpha: 0.9));
-    }
-    final frame = Paint()
-      ..color = const Color(0xFFFFFFFF).withValues(alpha: isEvening ? 0.25 : 0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    canvas.drawRect(window, frame);
-    canvas.drawLine(const Offset(29, 12), const Offset(29, 50), frame);
-    canvas.drawLine(const Offset(10, 31), const Offset(48, 31), frame);
-    // Curtains, moving with the breeze.
-    final breeze = math.sin(animationProgress * math.pi * 2) * 1.2;
-    final curtain = Paint()..color = isEvening ? const Color(0xFF6B3F6E) : const Color(0xFFE57373);
-    canvas.drawPath(
-      Path()
-        ..moveTo(6, 9)
-        ..lineTo(15, 9)
-        ..quadraticBezierTo(13 + breeze, 32, 16 + breeze, 54)
-        ..lineTo(6, 54)
-        ..close(),
-      curtain,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(52, 9)
-        ..lineTo(43, 9)
-        ..quadraticBezierTo(45 + breeze, 32, 42 + breeze, 54)
-        ..lineTo(52, 54)
-        ..close(),
-      curtain,
-    );
-    canvas.drawRect(const Rect.fromLTWH(4, 8, 50, 1.6), Paint()..color = const Color(0xFF8D6E63));
-    // Bookshelf.
-    const shelf = Rect.fromLTWH(120, 14, 32, 56);
-    canvas.drawRect(shelf, Paint()..color = isEvening ? const Color(0xFF4E342E) : const Color(0xFF8D6E63));
-    final bookColors = [const Color(0xFFEF5350), const Color(0xFF42A5F5), const Color(0xFFFFCA28), const Color(0xFF66BB6A), const Color(0xFFAB47BC)];
-    for (int row = 0; row < 3; row++) {
-      final y = 16.0 + row * 18.0;
-      canvas.drawRect(Rect.fromLTWH(121, y + 15, 30, 1.5), Paint()..color = const Color(0xFF5D4037));
-      var x = 123.0;
-      for (int b = 0; b < 6 && x < 148; b++) {
-        final w = 2.6 + (b * 7 + row * 3) % 3;
-        final h = 9.0 + (b * 5 + row * 2) % 5;
-        canvas.drawRect(
-          Rect.fromLTWH(x, y + 15 - h, w, h),
-          Paint()..color = bookColors[(b + row * 2) % bookColors.length].withValues(alpha: isEvening ? 0.7 : 1),
-        );
-        x += w + 0.8;
-      }
-    }
-    // Sofa.
-    final sofa = Paint()..color = isEvening ? const Color(0xFF3B5B7A) : const Color(0xFF5C8DBF);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(4, 56, 46, 18), const Radius.circular(4)), sofa);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(8, 60, 18, 8), const Radius.circular(3)),
-      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.18),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(28, 60, 18, 8), const Radius.circular(3)),
-      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.18),
-    );
-    // Floor lamp, glowing in the evening.
-    canvas.drawLine(
-      const Offset(112, 34),
-      const Offset(112, 70),
-      Paint()
-        ..color = const Color(0xFF5D4037)
-        ..strokeWidth = 1.2,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(106, 34)
-        ..lineTo(118, 34)
-        ..lineTo(115, 27)
-        ..lineTo(109, 27)
-        ..close(),
-      Paint()..color = const Color(0xFFFFE0B2),
-    );
-    if (isEvening) _glow(canvas, const Offset(112, 36), 18, const Color(0xFFFFB547), pulse: 0.85 + 0.15 * math.sin(animationProgress * math.pi * 2));
-    // A small table with tea.
-    canvas.drawRect(const Rect.fromLTWH(96, 64, 12, 2), Paint()..color = const Color(0xFF6D4C41));
-    canvas.drawRect(const Rect.fromLTWH(98, 66, 1.4, 6), Paint()..color = const Color(0xFF6D4C41));
-    canvas.drawRect(const Rect.fromLTWH(104.6, 66, 1.4, 6), Paint()..color = const Color(0xFF6D4C41));
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(99.5, 59.5, 5, 4.5), const Radius.circular(1.2)), Paint()..color = const Color(0xFFFFFFFF));
-    _steam(canvas, 100.5, 58);
-    _plant(canvas, 60, 72, size: 0.9);
-  }
-
-  /// Workspace: a window on the skyline (lit windows blink in the evening), a desk, a screen with a blinking cursor.
-  void _drawOffice(Canvas canvas, bool isEvening) {
-    _room(canvas, wall: isEvening ? const Color(0xFF1A2033) : const Color(0xFFE6ECF4), floor: isEvening ? const Color(0xFF10131F) : const Color(0xFFB7C3D0));
-    // Window with the skyline.
-    const window = Rect.fromLTWH(6, 8, 68, 46);
-    canvas.drawRect(window, Paint()..color = isEvening ? const Color(0xFF151A36) : const Color(0xFF9FD0FF));
-    final towers = [(8.0, 30.0, 10.0), (19.0, 22.0, 9.0), (29.0, 34.0, 12.0), (42.0, 18.0, 9.0), (52.0, 28.0, 11.0), (64.0, 24.0, 9.0)];
-    final tower = Paint()..color = isEvening ? const Color(0xFF242B4D) : const Color(0xFF6C8AAE);
-    for (final (x, top, w) in towers) {
-      canvas.drawRect(Rect.fromLTWH(x, top, w, 54 - top), tower);
-    }
-    final lit = Paint()..color = const Color(0xFFFFD27A);
-    for (int i = 0; i < 14; i++) {
-      final (x, top, w) = towers[i % towers.length];
-      final wy = top + 3 + (i * 7 % 18);
-      if (wy > 51) continue;
-      final on = !isEvening || math.sin(animationProgress * math.pi * 2 * (1 + i % 3) + i) > -0.3;
-      if (on) {
-        canvas.drawRect(
-          Rect.fromLTWH(x + 2 + (i * 3 % (w - 4).floor()), wy, 1.8, 1.8),
-          lit..color = const Color(0xFFFFD27A).withValues(alpha: isEvening ? 0.9 : 0.35),
-        );
-      }
-    }
-    final frame = Paint()
-      ..color = const Color(0xFFFFFFFF).withValues(alpha: isEvening ? 0.2 : 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    canvas.drawRect(window, frame);
-    canvas.drawLine(const Offset(40, 8), const Offset(40, 54), frame);
-    // Desk.
-    final wood = Paint()..color = isEvening ? const Color(0xFF5A4636) : const Color(0xFFB08968);
-    canvas.drawRect(const Rect.fromLTWH(92, 62, 64, 3), wood);
-    canvas.drawRect(const Rect.fromLTWH(95, 65, 2, 12), wood);
-    canvas.drawRect(const Rect.fromLTWH(151, 65, 2, 12), wood);
-    // Screen, its glow and a blinking cursor.
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(112, 42, 28, 18), const Radius.circular(1.5)), Paint()..color = const Color(0xFF263238));
-    canvas.drawRect(const Rect.fromLTWH(114, 44, 24, 14), Paint()..color = isEvening ? const Color(0xFF2E5BFF) : const Color(0xFF64B5F6));
-    for (int line = 0; line < 3; line++) {
-      canvas.drawRect(Rect.fromLTWH(116, 46.5 + line * 3.5, 12.0 + (line * 5 % 8), 1.2), Paint()..color = Colors.white.withValues(alpha: 0.7));
-    }
-    if ((animationProgress * 4).floor().isEven) canvas.drawRect(const Rect.fromLTWH(130, 53.5, 1, 2.4), Paint()..color = Colors.white);
-    canvas.drawRect(const Rect.fromLTWH(124, 60, 4, 2), Paint()..color = const Color(0xFF263238));
-    if (isEvening) _glow(canvas, const Offset(126, 50), 16, const Color(0xFF5C8BFF), pulse: 0.6);
-    // Desk lamp and a mug.
-    canvas.drawLine(
-      const Offset(148, 62),
-      const Offset(146, 50),
-      Paint()
-        ..color = const Color(0xFF455A64)
-        ..strokeWidth = 1.2,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(143, 50)
-        ..lineTo(151, 50)
-        ..lineTo(149, 46)
-        ..lineTo(145, 46)
-        ..close(),
-      Paint()..color = const Color(0xFFFFB547),
-    );
-    if (isEvening) _glow(canvas, const Offset(147, 54), 12, const Color(0xFFFFB547));
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(100, 57, 5, 5), const Radius.circular(1.2)), Paint()..color = const Color(0xFFEF5350));
-    _steam(canvas, 101, 55);
-    _plant(canvas, 82, 72);
-  }
-
-  /// A carriage: scenery slides past the panoramic windows, seats in rows, hand straps swaying.
-  void _drawTransit(Canvas canvas, bool isEvening) {
-    _room(
-      canvas,
-      wall: isEvening ? const Color(0xFF1E2238) : const Color(0xFFDDE3EA),
-      floor: isEvening ? const Color(0xFF151827) : const Color(0xFF90A4AE),
-      floorY: 74,
-    );
-    for (final x in [6.0, 86.0]) {
-      final pane = Rect.fromLTWH(x, 14, 68, 32);
-      canvas.save();
-      canvas.clipRRect(RRect.fromRectAndRadius(pane, const Radius.circular(4)));
-      canvas.drawRect(pane, Paint()..color = isEvening ? const Color(0xFF141936) : const Color(0xFFA9D8FF));
-      // Hills and poles slide left: the train moves.
-      final shift = animationProgress * 160.0;
-      final hills = Path()..moveTo(x, 46);
-      for (double hx = x; hx <= x + 68; hx += 2) {
-        hills.lineTo(hx, 36 + math.sin((hx + shift) / 9.0) * 3.0 + math.sin((hx + shift) / 4.0) * 1.0);
-      }
-      hills
-        ..lineTo(x + 68, 46)
-        ..close();
-      canvas.drawPath(hills, Paint()..color = isEvening ? const Color(0xFF243055) : const Color(0xFF7CC08C));
-      for (int p = 0; p < 4; p++) {
-        final px = x + ((p * 40.0 - shift * 2.0) % 160.0 + 160.0) % 160.0 - 40.0;
-        canvas.drawRect(Rect.fromLTWH(px, 24, 1.2, 22), Paint()..color = isEvening ? const Color(0xFF3B4366) : const Color(0xFF5F6B7A));
-      }
-      if (isEvening) {
-        for (int l = 0; l < 5; l++) {
-          final lx = x + ((l * 31.0 - shift * 0.6) % 68.0 + 68.0) % 68.0;
-          canvas.drawCircle(Offset(lx, 38), 0.9, Paint()..color = const Color(0xFFFFD27A));
-        }
-      }
-      canvas.restore();
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(pane, const Radius.circular(4)),
-        Paint()
-          ..color = isEvening ? const Color(0xFF3A4060) : const Color(0xFFB0BEC5)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
-      );
-    }
-    // Handrail with swaying straps.
-    canvas.drawLine(
-      const Offset(0, 8),
-      const Offset(160, 8),
-      Paint()
-        ..color = const Color(0xFF9E9E9E)
-        ..strokeWidth = 1.2,
-    );
-    for (int s = 0; s < 6; s++) {
-      final sx = 12.0 + s * 28.0;
-      canvas.save();
-      canvas.translate(sx, 8);
-      canvas.rotate(math.sin(animationProgress * math.pi * 2 + s * 0.7) * 0.12);
-      canvas.drawLine(
-        Offset.zero,
-        const Offset(0, 6),
-        Paint()
-          ..color = const Color(0xFF9E9E9E)
-          ..strokeWidth = 0.8,
-      );
-      canvas.drawOval(
-        const Rect.fromLTWH(-2, 6, 4, 4),
-        Paint()
-          ..color = const Color(0xFFFFB547)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9,
-      );
-      canvas.restore();
-    }
-    // Seats.
-    final seat = Paint()..color = isEvening ? const Color(0xFF2B6E7A) : const Color(0xFF26A69A);
-    for (final x in [4.0, 26.0, 116.0, 138.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 52, 18, 12), const Radius.circular(3)), seat);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 63, 18, 6), const Radius.circular(2)), seat);
-    }
-    canvas.drawRect(const Rect.fromLTWH(0, 73, 160, 1.4), Paint()..color = const Color(0xFFFFCA28).withValues(alpha: 0.7));
-  }
-
-  /// Dining room: an arched window on the courtyard, pendant lamps, tables with flickering candles.
-  void _drawRestaurant(Canvas canvas, bool isEvening) {
-    _room(canvas, wall: isEvening ? const Color(0xFF2B1B2E) : const Color(0xFFF4E3CF), floor: isEvening ? const Color(0xFF1E1418) : const Color(0xFFA1694B));
-    // Arched window with the courtyard's greenery.
-    final arch = Path()
-      ..moveTo(10, 54)
-      ..lineTo(10, 26)
-      ..arcToPoint(const Offset(44, 26), radius: const Radius.circular(17))
-      ..lineTo(44, 54)
-      ..close();
-    canvas.drawPath(arch, Paint()..color = isEvening ? const Color(0xFF1A1533) : const Color(0xFFBFE6FF));
-    canvas.save();
-    canvas.clipPath(arch);
-    for (int b = 0; b < 4; b++) {
-      canvas.drawCircle(Offset(14.0 + b * 9, 50), 7, Paint()..color = isEvening ? const Color(0xFF1F3B2E) : const Color(0xFF66BB6A));
+        _clinic(stage);
     }
     canvas.restore();
-    canvas.drawPath(
-      arch,
-      Paint()
-        ..color = isEvening ? const Color(0xFF6D4C41) : const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
-    // Pendant lamps, swaying slightly.
-    for (final (i, x) in [128.0, 148.0].indexed) {
-      final sway = math.sin(animationProgress * math.pi * 2 + i) * 0.05;
-      canvas.save();
-      canvas.translate(x, 0);
-      canvas.rotate(sway);
-      canvas.drawLine(
-        Offset.zero,
-        const Offset(0, 14),
-        Paint()
-          ..color = const Color(0xFF5D4037)
-          ..strokeWidth = 0.8,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(-5, 19)
-          ..lineTo(5, 19)
-          ..lineTo(2.5, 14)
-          ..lineTo(-2.5, 14)
-          ..close(),
-        Paint()..color = const Color(0xFFFFB547),
-      );
-      _glow(canvas, const Offset(0, 21), isEvening ? 14 : 8, const Color(0xFFFFC048), pulse: isEvening ? 1 : 0.5);
-      canvas.restore();
-    }
-    // Tables with white cloths and candles.
-    for (final x in [4.0, 116.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 60, 40, 5), const Radius.circular(1.5)), Paint()..color = const Color(0xFFFAFAFA));
-      canvas.drawRect(Rect.fromLTWH(x + 2, 65, 36, 7), Paint()..color = const Color(0xFFECEFF1));
-      final cx = x + 20;
-      canvas.drawRect(Rect.fromLTWH(cx - 1, 54, 2, 6), Paint()..color = const Color(0xFFFFF8E1));
-      final flicker = 0.8 + 0.2 * math.sin(animationProgress * math.pi * 8 + x);
-      canvas.drawOval(Rect.fromCenter(center: Offset(cx, 52.5), width: 2.2 * flicker, height: 3.4 * flicker), Paint()..color = const Color(0xFFFFB300));
-      _glow(canvas, Offset(cx, 52), isEvening ? 10 : 5, const Color(0xFFFFB300), pulse: flicker);
-      canvas.drawCircle(Offset(cx - 10, 58.5), 1.6, Paint()..color = const Color(0xFFB71C1C).withValues(alpha: 0.85));
-      canvas.drawCircle(Offset(cx + 10, 58.5), 1.6, Paint()..color = const Color(0xFFB71C1C).withValues(alpha: 0.85));
-    }
-  }
-
-  /// Rooftop terrace: string lights twinkling over the skyline, a parapet, a bench and a planter.
-  void _drawGathering(Canvas canvas, bool isEvening) {
-    if (!isEvening) {
-      // Low sun.
-      _glow(canvas, const Offset(128, 44), 26, const Color(0xFFFF8A65));
-      canvas.drawCircle(const Offset(128, 44), 7, Paint()..color = const Color(0xFFFFB74D));
-    }
-    final skyline = Paint()..color = isEvening ? const Color(0xFF231B3F) : const Color(0xFF7E7FB0);
-    for (final (x, top, w) in [
-      (0.0, 40.0, 14.0),
-      (16.0, 34.0, 10.0),
-      (30.0, 44.0, 16.0),
-      (100.0, 38.0, 12.0),
-      (114.0, 46.0, 18.0),
-      (136.0, 36.0, 12.0),
-      (150.0, 42.0, 10.0),
-    ]) {
-      canvas.drawRect(Rect.fromLTWH(x, top, w, 62 - top), skyline);
-    }
-    // Deck and parapet.
-    canvas.drawRect(const Rect.fromLTWH(0, 62, 160, 28), Paint()..color = isEvening ? const Color(0xFF3E2C26) : const Color(0xFFA1887F));
-    final plank = Paint()..color = Colors.black.withValues(alpha: 0.18);
-    for (int p = 0; p < 6; p++) {
-      canvas.drawLine(Offset(0, 66.0 + p * 4), Offset(160, 66.0 + p * 4), plank);
-    }
-    canvas.drawRect(const Rect.fromLTWH(0, 58, 160, 4), Paint()..color = isEvening ? const Color(0xFF5D4E75) : const Color(0xFFD7CCC8));
-    // String lights in two swags.
-    for (final (y0, sag) in [(6.0, 12.0), (14.0, 9.0)]) {
-      final wire = Path()
-        ..moveTo(0, y0)
-        ..quadraticBezierTo(80, y0 + sag * 2, 160, y0);
-      canvas.drawPath(
-        wire,
-        Paint()
-          ..color = const Color(0xFF4A4E69)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6,
-      );
-      for (int b = 0; b < 12; b++) {
-        final t = (b + 0.5) / 12;
-        final bx = 160 * t;
-        final by = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0 + 1.5;
-        final twinkle = 0.55 + 0.45 * math.sin(animationProgress * math.pi * 2 * 2 + b * 1.3 + y0);
-        final color = [const Color(0xFFFFE082), const Color(0xFFFF8A80), const Color(0xFF80D8FF)][b % 3];
-        if (isEvening) _glow(canvas, Offset(bx, by), 4, color, pulse: twinkle);
-        canvas.drawCircle(Offset(bx, by), 1.1, Paint()..color = color.withValues(alpha: isEvening ? twinkle : 0.8));
-      }
-    }
-    // Bench and planter.
-    final wood = Paint()..color = const Color(0xFF8D6E63);
-    canvas.drawRect(const Rect.fromLTWH(6, 68, 34, 3), wood);
-    canvas.drawRect(const Rect.fromLTWH(6, 63, 34, 2), wood);
-    canvas.drawRect(const Rect.fromLTWH(9, 71, 2, 6), wood);
-    canvas.drawRect(const Rect.fromLTWH(35, 71, 2, 6), wood);
-    canvas.drawRect(const Rect.fromLTWH(124, 66, 30, 9), Paint()..color = const Color(0xFF6D4C41));
-    for (int l = 0; l < 4; l++) {
-      _plant(canvas, 128.0 + l * 7.5, 67, size: 0.7);
-    }
-  }
-
-  /// Station hall: a glass-and-iron arch, a platform clock ticking round, a departure board flipping, the tracks.
-  void _drawStation(Canvas canvas, bool isEvening) {
-    _room(
-      canvas,
-      wall: isEvening ? const Color(0xFF1C1A2E) : const Color(0xFFD9CBB8),
-      floor: isEvening ? const Color(0xFF14121F) : const Color(0xFF9E9E9E),
-      floorY: 66,
-    );
-    // Glass arch and its iron ribs.
-    final archRect = const Rect.fromLTWH(-10, 2, 180, 76);
-    canvas.drawArc(archRect, math.pi, math.pi, true, Paint()..color = isEvening ? const Color(0xFF231F44) : const Color(0xFFCFE8FF));
-    final iron = Paint()
-      ..color = isEvening ? const Color(0xFF4B4669) : const Color(0xFF6D7B8A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    canvas.drawArc(archRect, math.pi, math.pi, false, iron);
-    for (int r = 1; r < 8; r++) {
-      final a = math.pi + r * math.pi / 8;
-      canvas.drawLine(const Offset(80, 40), Offset(80 + math.cos(a) * 90, 40 + math.sin(a) * 38), iron);
-    }
-    canvas.drawRect(const Rect.fromLTWH(0, 40, 160, 26), Paint()..color = isEvening ? const Color(0xFF2A2440) : const Color(0xFFC8B79E));
-    // Platform clock: the minute hand goes round once a loop.
-    const clock = Offset(26, 50);
-    canvas.drawLine(
-      const Offset(26, 40),
-      const Offset(26, 45),
-      Paint()
-        ..color = const Color(0xFF424242)
-        ..strokeWidth = 1,
-    );
-    canvas.drawCircle(clock, 6, Paint()..color = const Color(0xFFFAFAFA));
-    canvas.drawCircle(
-      clock,
-      6,
-      Paint()
-        ..color = const Color(0xFF424242)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-    final minute = animationProgress * math.pi * 2 - math.pi / 2;
-    final hour = animationProgress * math.pi * 2 / 12 + math.pi / 3;
-    final hand = Paint()
-      ..color = const Color(0xFF212121)
-      ..strokeWidth = 0.8
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(clock, clock + Offset(math.cos(minute) * 4.6, math.sin(minute) * 4.6), hand);
-    canvas.drawLine(clock, clock + Offset(math.cos(hour) * 3, math.sin(hour) * 3), hand..strokeWidth = 1.1);
-    // Departure board: its rows flip now and then.
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(112, 44, 40, 16), const Radius.circular(1.5)), Paint()..color = const Color(0xFF1B1B1B));
-    final flip = (animationProgress * 3).floor();
-    for (int row = 0; row < 3; row++) {
-      final w1 = 6.0 + ((row + flip) * 5 % 9);
-      canvas.drawRect(Rect.fromLTWH(115, 47.0 + row * 4, w1, 1.6), Paint()..color = const Color(0xFFFFB300));
-      canvas.drawRect(Rect.fromLTWH(115 + w1 + 3, 47.0 + row * 4, 10, 1.6), Paint()..color = const Color(0xFFFFE082).withValues(alpha: 0.7));
-      canvas.drawRect(Rect.fromLTWH(144, 47.0 + row * 4, 5, 1.6), Paint()..color = const Color(0xFF69F0AE));
-    }
-    // Platform edge and tracks.
-    canvas.drawRect(const Rect.fromLTWH(0, 66, 160, 2), Paint()..color = const Color(0xFFFFD54F));
-    canvas.drawRect(const Rect.fromLTWH(0, 74, 160, 16), Paint()..color = isEvening ? const Color(0xFF0E0C16) : const Color(0xFF5D5D5D));
-    final rail = Paint()
-      ..color = const Color(0xFFB0BEC5)
-      ..strokeWidth = 1;
-    canvas.drawLine(const Offset(0, 78), const Offset(160, 78), rail);
-    canvas.drawLine(const Offset(0, 84), const Offset(160, 84), rail);
-    for (int t = 0; t < 16; t++) {
-      canvas.drawRect(Rect.fromLTWH(t * 10.0 + 2, 77, 4, 8), Paint()..color = const Color(0xFF6D4C41).withValues(alpha: 0.6));
-    }
-  }
-
-  /// City garden: cherry trees letting petals fall, a path, a bench, a lamp post.
-  void _drawPark(Canvas canvas, bool isEvening) {
-    // Distant trees.
-    for (int t = 0; t < 6; t++) {
-      canvas.drawCircle(Offset(10.0 + t * 28, 54), 13, Paint()..color = isEvening ? const Color(0xFF1C3328) : const Color(0xFF8BC79A));
-    }
-    // Lawn and path.
-    canvas.drawRect(const Rect.fromLTWH(0, 60, 160, 30), Paint()..color = isEvening ? const Color(0xFF173024) : const Color(0xFF7BC67E));
-    canvas.drawPath(
-      Path()
-        ..moveTo(70, 90)
-        ..quadraticBezierTo(86, 74, 130, 62)
-        ..lineTo(140, 62)
-        ..quadraticBezierTo(100, 76, 98, 90)
-        ..close(),
-      Paint()..color = isEvening ? const Color(0xFF4A4038) : const Color(0xFFE8D8B5),
-    );
-    // Cherry trees.
-    for (final (x, scale) in [(18.0, 1.0), (146.0, 0.8)]) {
-      canvas.drawRect(Rect.fromLTWH(x - 2 * scale, 36, 4 * scale, 30), Paint()..color = const Color(0xFF6D4C41));
-      for (final (dx, dy, r) in [(-9.0, 30.0, 10.0), (0.0, 24.0, 12.0), (9.0, 30.0, 10.0), (-4.0, 34.0, 9.0), (5.0, 35.0, 9.0)]) {
-        canvas.drawCircle(Offset(x + dx * scale, dy), r * scale, Paint()..color = isEvening ? const Color(0xFF8E4B70) : const Color(0xFFF8BBD0));
-      }
-    }
-    // Falling petals.
-    final petal = Paint()..color = isEvening ? const Color(0xFFD48BB0) : const Color(0xFFF48FB1);
-    for (int p = 0; p < 9; p++) {
-      final t = (animationProgress + p / 9) % 1.0;
-      final px = (p < 5 ? 10.0 : 132.0) + (p % 5) * 6 + math.sin(t * math.pi * 4 + p) * 3;
-      final py = 30 + t * 44;
-      canvas.save();
-      canvas.translate(px, py);
-      canvas.rotate(t * math.pi * 2);
-      canvas.drawOval(const Rect.fromLTWH(-1.2, -0.7, 2.4, 1.4), petal..color = petal.color.withValues(alpha: 1 - t * 0.6));
-      canvas.restore();
-    }
-    // Bench and lamp post.
-    final bench = Paint()..color = const Color(0xFF795548);
-    canvas.drawRect(const Rect.fromLTWH(104, 64, 22, 2.4), bench);
-    canvas.drawRect(const Rect.fromLTWH(104, 59.5, 22, 2), bench);
-    canvas.drawRect(const Rect.fromLTWH(106, 66, 1.6, 5), Paint()..color = const Color(0xFF37474F));
-    canvas.drawRect(const Rect.fromLTWH(122, 66, 1.6, 5), Paint()..color = const Color(0xFF37474F));
-    canvas.drawRect(const Rect.fromLTWH(43, 34, 1.6, 34), Paint()..color = const Color(0xFF37474F));
-    canvas.drawCircle(const Offset(43.8, 33), 2.6, Paint()..color = isEvening ? const Color(0xFFFFE082) : const Color(0xFFECEFF1));
-    if (isEvening) _glow(canvas, const Offset(43.8, 33), 14, const Color(0xFFFFE082), pulse: 0.9 + 0.1 * math.sin(animationProgress * math.pi * 2));
-  }
-
-  /// Clinic: a window on the indoor garden, a green cross glowing softly, the reception desk, chairs, a water cooler.
-  void _drawClinic(Canvas canvas, bool isEvening) {
-    _room(canvas, wall: isEvening ? const Color(0xFF16242A) : const Color(0xFFE6F3F0), floor: isEvening ? const Color(0xFF0F1A1E) : const Color(0xFFC9DCD7));
-    canvas.drawRect(const Rect.fromLTWH(0, 46, 160, 24), Paint()..color = (isEvening ? const Color(0xFF203239) : const Color(0xFFD4E8E3)));
-    // Window on the garden.
-    const window = Rect.fromLTWH(8, 10, 38, 30);
-    canvas.drawRect(window, Paint()..color = isEvening ? const Color(0xFF172C33) : const Color(0xFFBFE9DD));
-    canvas.save();
-    canvas.clipRect(window);
-    for (int l = 0; l < 6; l++) {
-      final sway = math.sin(animationProgress * math.pi * 2 + l) * 0.08;
-      canvas.save();
-      canvas.translate(10.0 + l * 7, 40);
-      canvas.rotate(-0.4 + l * 0.16 + sway);
-      canvas.drawOval(const Rect.fromLTWH(-2.5, -16, 5, 16), Paint()..color = isEvening ? const Color(0xFF2D5A47) : const Color(0xFF43A047));
-      canvas.restore();
-    }
-    canvas.restore();
-    canvas.drawRect(
-      window,
-      Paint()
-        ..color = Colors.white.withValues(alpha: isEvening ? 0.2 : 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-    // The green cross, glowing softly.
-    final pulse = 0.75 + 0.25 * math.sin(animationProgress * math.pi * 2);
-    _glow(canvas, const Offset(132, 22), 12, const Color(0xFF00E676), pulse: pulse * (isEvening ? 1 : 0.5));
-    final cross = Paint()..color = const Color(0xFF00C853);
-    canvas.drawRect(const Rect.fromLTWH(129.5, 15, 5, 14), cross);
-    canvas.drawRect(const Rect.fromLTWH(125, 19.5, 14, 5), cross);
-    // Reception desk with a screen.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(108, 54, 48, 18), const Radius.circular(2)),
-      Paint()..color = isEvening ? const Color(0xFF6D5A4B) : const Color(0xFFD7B899),
-    );
-    canvas.drawRect(const Rect.fromLTWH(108, 54, 48, 2.4), Paint()..color = isEvening ? const Color(0xFF8D7A68) : const Color(0xFFEAD6BE));
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(138, 45, 12, 9), const Radius.circular(1)), Paint()..color = const Color(0xFF37474F));
-    canvas.drawRect(const Rect.fromLTWH(139, 46, 10, 7), Paint()..color = const Color(0xFF80CBC4));
-    // Waiting chairs.
-    final chair = Paint()..color = isEvening ? const Color(0xFF26667A) : const Color(0xFF4DB6AC);
-    for (int c = 0; c < 3; c++) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(6.0 + c * 13, 58, 11, 9), const Radius.circular(2)), chair);
-      canvas.drawRect(Rect.fromLTWH(8.0 + c * 13, 67, 1.2, 4), Paint()..color = const Color(0xFF546E7A));
-      canvas.drawRect(Rect.fromLTWH(14.6 + c * 13, 67, 1.2, 4), Paint()..color = const Color(0xFF546E7A));
-    }
-    // Water cooler: a bubble rises now and then.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(const Rect.fromLTWH(48, 46, 8, 10), const Radius.circular(2.5)),
-      Paint()..color = const Color(0xFF81D4FA).withValues(alpha: 0.85),
-    );
-    canvas.drawRect(const Rect.fromLTWH(47, 56, 10, 14), Paint()..color = const Color(0xFFECEFF1));
-    final t = animationProgress % 1.0;
-    canvas.drawCircle(Offset(52 + math.sin(t * math.pi * 4) * 1.2, 55 - t * 8), 0.9, Paint()..color = Colors.white.withValues(alpha: 1 - t));
   }
 
   @override
-  bool shouldRepaint(covariant ScenePainter oldDelegate) {
-    return oldDelegate.animationProgress != animationProgress ||
-        oldDelegate.sceneId != sceneId ||
-        oldDelegate.variant != variant ||
-        oldDelegate.parallaxOffset != parallaxOffset;
+  bool shouldRepaint(covariant ScenePainter old) =>
+      old.sceneId != sceneId ||
+      old.variant != variant ||
+      old.animationProgress != animationProgress ||
+      old.parallaxOffset != parallaxOffset ||
+      old.poke != poke ||
+      old.pokeAt != pokeAt;
+}
+
+const _lavender = Color(0xFFEAE4FF);
+const _warm = Color(0xFFFFF1DC);
+const _white = Color(0xFFFFFDF7);
+const _leaf = Color(0xFF58BD80);
+
+/// The sun or moon and the clouds of an open sky: far away, so they slide the other way under a finger.
+void _heavens(Stage s, Offset sun, {double r = 5.5, int clouds = 2, int seed = 0, double? cloudsAt}) {
+  // In a low picture the sky is short: they stay in it.
+  final at = Offset(sun.dx, math.max(sun.dy, r + 5));
+  s.hang(at, depth: -1.2, reach: 0, () {
+    s.sunMoon(at, r);
+    s.clouds(math.max(cloudsAt ?? at.dy + 6, 10), n: clouds, seed: seed);
+  });
+}
+
+void _cafe(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFEBC79A), const Color(0xFFC0915F));
+  s.wall(const Color(0xFFFFE6CF), skirting: const Color(0xFFF2C29A));
+
+  // On the wall: the menu, a shelf of cups, the windows.
+  s.hang(Offset(s.left + 26, g), depth: 0.2, () {
+    s.board(Rect.fromLTWH(s.left + 13, g - 48, 25, 16));
+    s.shelf(Offset(s.left + 12, g - 25), 28, const [Colors.white, Stage.coral, Colors.white, Stage.teal]);
+  });
+  for (final (i, x) in s.spread(110, inset: 62).indexed) {
+    s.hang(Offset(x + 9, g), depth: 0.2, () => s.window(Rect.fromLTWH(x - 6, g - 47, 30, 25), seed: i));
   }
+  for (final x in s.spread(64, inset: 36)) {
+    s.hang(Offset(x, g - 40), depth: 0.5, () => s.pendant(x, g - 44, Stage.purple));
+  }
+
+  // The counter, with the machine and the pastries.
+  final counter = s.left + 7;
+  s.prop(Offset(counter + 20, s.mid), () {
+    s.shadow(Offset(counter + 22, s.mid + 0.6), 25);
+    s.box(Rect.fromLTRB(counter, s.mid - 13, counter + 40, s.mid), Stage.purple, top: 4, side: 3, topColor: Stage.cream);
+    s.rect(Rect.fromLTRB(counter + 3, s.mid - 9.5, counter + 37, s.mid - 3), Stage.lighter(Stage.purple, 0.16), r: 1.2);
+    s.espresso(Offset(counter + 11, s.mid - 15));
+    s.pastries(Offset(counter + 29, s.mid - 15.2));
+  });
+
+  // A table by the window.
+  void tableAt(double x) {
+    s.prop(Offset(x - 19, s.front), () => s.stool(Offset(x - 19, s.front - 0.5), Stage.teal));
+    s.prop(Offset(x, s.front), () {
+      s.table(Offset(x, s.front), r: 10, height: 12);
+      s.cup(Offset(x - 2.6, s.front - 12.6));
+      s.ball(Offset(x + 4.2, s.front - 13.3), 1.5, const Color(0xFFE8B25A));
+    });
+  }
+
+  s.prop(Offset(s.right - 10, s.back), depth: 0.6, () => s.plant(Offset(s.right - 10, s.back + 1), s: 1.15));
+  if (s.w > 300) tableAt(s.w * 0.62);
+  tableAt(s.right - 26);
+}
+
+void _street(Stage s) {
+  final g = s.g;
+  s.backdrop(const Color(0xFFB9E0FF), const Color(0xFFFFE9CF), outdoors: true);
+  _heavens(s, Offset(s.w * 0.8, g - 66), clouds: s.w > 250 ? 3 : 2, seed: 3, cloudsAt: g - 60);
+  s.island(const Color(0xFFDAD5EC), const Color(0xFFA9A1C8));
+
+  // The fronts of the street.
+  const fronts = [Color(0xFFFFC9B0), Color(0xFFCFC6FF), Color(0xFFBDEBD9), Color(0xFFFFE3A3), Color(0xFFFFC2D1)];
+  for (final (i, x) in s.spread(31, inset: 12).indexed) {
+    final height = 31 + Stage.rnd(i * 3 + 1) * 17;
+    s.hang(Offset(x, g + 1), depth: 0.2, () {
+      s.building(
+        Rect.fromLTRB(x - 13, g + 1.5 - height, x + 13, g + 1.5),
+        fronts[i % fronts.length],
+        seed: i * 11,
+        door: i.isEven ? Stage.coral : Stage.teal,
+        awning: i % 3 == 0,
+      );
+    });
+  }
+
+  // Lanterns strung across, swaying.
+  s.garland(g - 47, 6, 15, (at, i) {
+    final sway = s.wave(4, i * 0.21) * 0.9;
+    s.hang(at, depth: 0.6, reach: 30, () => s.lantern(at + Offset(sway, 5.2), const [Stage.coral, Stage.mustard, Stage.pink, Stage.teal][i % 4]));
+  });
+
+  // A food stall: something simmers.
+  void stallAt(double x, Color awning, List<Color> goods) {
+    s.prop(Offset(x, s.mid + 1), () {
+      s.stall(Offset(x, s.mid + 1), width: 36, height: 29, a: awning);
+      s.cyl(Rect.fromLTRB(x - 12, s.mid - 15, x - 4, s.mid - 10.6), Stage.slate, cap: 1.2, capColor: const Color(0xFFE8B25A));
+      s.steam(Offset(x - 8, s.mid - 17), s: 1.3);
+      for (final (i, color) in goods.indexed) {
+        s.ball(Offset(x + 2 + i * 4.6, s.mid - 12.8), 2, color);
+      }
+    });
+  }
+
+  stallAt(s.left + 29, Stage.coral, const [Stage.coral, Stage.mustard, Color(0xFF8DB255)]);
+  s.prop(Offset(s.left + 60, s.front), () => s.crate(Offset(s.left + 60, s.front + 0.5), const [Color(0xFFFF9F45), Color(0xFFFF9F45), Color(0xFF8DB255)]));
+  if (s.w > 250) stallAt(s.w * 0.66, Stage.teal, const [Color(0xFFFF9F45), Stage.pink, Stage.mustard]);
+  s.prop(Offset(s.right - 11, s.mid), () => s.streetLamp(Offset(s.right - 11, s.mid), height: 36));
+  s.prop(Offset(s.right - 28, s.front), () {
+    s.shadow(Offset(s.right - 27, s.front + 0.5), 10);
+    s.box(Rect.fromLTRB(s.right - 36, s.front - 5, s.right - 21, s.front), Stage.cream, top: 2, side: 2);
+    s.bush(Offset(s.right - 28, s.front - 5.6), s: 0.9);
+  });
+}
+
+void _airport(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFE6E9F5), const Color(0xFFAEB5D0));
+  s.wall(const Color(0xFFE9EEF8));
+
+  // The glass wall: the sky, the tower, a plane climbing away.
+  final glass = Rect.fromLTRB(s.wallLeft + 5, g - 47, s.wallRight - 5, g - 7);
+  s.hang(Offset(s.cx, g), depth: 0.2, reach: 0, () {
+    s.rect(glass.inflate(1.4), _white, r: 4);
+    s.canvas.save();
+    s.canvas.clipRRect(RRect.fromRectAndRadius(glass, const Radius.circular(3)));
+    s.sky(glass, seed: 2);
+    s.clouds(g - 40, n: 2, s: 0.8, seed: 7, from: glass.left, to: glass.right);
+    s.rect(Rect.fromLTRB(glass.left, g - 13, glass.right, glass.bottom), const Color(0xFFBFD3C2));
+    final tower = glass.left + glass.width * 0.2;
+    s.rect(Rect.fromLTRB(tower - 1.5, g - 31, tower + 1.5, g - 12), const Color(0xFFD5D9E8));
+    s.soft(Rect.fromLTRB(tower - 4.4, g - 36, tower + 4.4, g - 30), const Color(0xFF9FD4FF), r: 1.6);
+    s.rect(Rect.fromLTRB(tower - 5, g - 37.4, tower + 5, g - 35.8), Stage.slate, r: 0.6);
+    final p = s.run(1, 0.15);
+    s.plane(Offset(glass.left - 18 + p * (glass.width + 36), g - 15 - p * 30), 0.95, tilt: -0.24);
+    s.canvas.restore();
+    for (var x = glass.left + 26; x < glass.right - 10; x += 26) {
+      s.line(Offset(x, glass.top), Offset(x, glass.bottom), _white, 1.1);
+    }
+  });
+
+  // Departures, changing now and then.
+  s.hang(Offset(s.left + 28, g - 46), depth: 0.4, () {
+    for (final x in [s.left + 19.0, s.left + 37.0]) {
+      s.line(Offset(x, -300), Offset(x, g - 56), Stage.slate, 0.6);
+    }
+    s.board(Rect.fromLTWH(s.left + 13, g - 56, 30, 15), live: true, frame: Stage.slate);
+  });
+
+  // The check-in desk.
+  final desk = s.left + 8;
+  s.prop(Offset(desk + 17, s.mid), () {
+    s.shadow(Offset(desk + 19, s.mid + 0.6), 22);
+    s.box(Rect.fromLTRB(desk, s.mid - 12, desk + 34, s.mid), Colors.white, top: 3.6, side: 3, topColor: const Color(0xFFDDE3F3));
+    s.rect(Rect.fromLTRB(desk, s.mid - 5.4, desk + 34, s.mid - 2.8), Stage.purple);
+    s.monitor(Offset(desk + 11, s.mid - 13.8), s: 0.7);
+  });
+
+  // Seats and luggage.
+  if (s.w > 230) s.prop(Offset(s.w * 0.36, s.back + 1), depth: 0.6, () => s.plant(Offset(s.w * 0.36, s.back + 1.5), kind: 2, s: 1.1, pot: Colors.white));
+  if (s.w > 320) s.prop(Offset(s.w * 0.62, s.mid + 1), () => s.seats(Offset(s.w * 0.62, s.mid + 1), 3, Stage.purple));
+  s.prop(Offset(s.right - 20, s.mid + 1), () => s.seats(Offset(s.right - 20, s.mid + 1), 3, Stage.teal));
+  s.prop(Offset(s.right - 49, s.front), () => s.suitcase(Offset(s.right - 49, s.front), Stage.coral));
+  s.prop(Offset(s.right - 40, s.front + 1), () => s.suitcase(Offset(s.right - 40, s.front + 1), Stage.mustard, s: 0.75));
+}
+
+void _market(Stage s) {
+  final g = s.g;
+  s.backdrop(const Color(0xFFFFE3CC), const Color(0xFFFFF3DD));
+  s.island(const Color(0xFFF0D2A4), const Color(0xFFC49A62));
+  s.wall(const Color(0xFFF7DBB2), skirting: const Color(0xFFE0B581));
+
+  // Arches along the wall: a weaving hangs in one, jars stand in the next. Copper lamps sway on their cords.
+  const weavings = [Stage.coral, Stage.purple, Stage.teal];
+  for (final (i, x) in s.spread(40, inset: 26).indexed) {
+    final f = Rect.fromLTRB(x - 14, g - 46, x + 14, g + 1.5);
+    s.hang(Offset(x, g), depth: 0.2, () {
+      s.fill(Stage.arch(f), f, const Color(0xFFC98A55), const Color(0xFFE9BB85));
+      if (i.isEven) {
+        s.tapestry(Rect.fromLTRB(x - 8, g - 37, x + 8, g - 8), weavings[(i ~/ 2) % 3], Stage.cream, Stage.mustard);
+      } else {
+        s.shadow(Offset(x, g + 0.6), 11);
+        s.cyl(Rect.fromLTRB(x - 7.4, g - 18, x - 3.4, g - 10), const Color(0xFFD9824E), cap: 0.8);
+        s.ball(Offset(x - 5.4, g - 6.4), 6.6, const Color(0xFFD9824E));
+        s.ball(Offset(x + 6, g - 4.2), 4.6, const Color(0xFF4F7FD9));
+      }
+    });
+  }
+  for (final x in s.spread(70, inset: 46)) {
+    s.hang(Offset(x, g - 40), depth: 0.5, () => s.pendant(x, g - 44, const Color(0xFFD98A4E), s: 0.9, swing: s.wave(3, x * 0.011) * 1.1));
+  }
+
+  // Sacks of spice.
+  final sacks = s.left + 11;
+  for (final (dx, row, spice, size) in const [
+    (0.0, 0, Color(0xFFE0563B), 1.0),
+    (14.0, 0, Color(0xFFF2B33D), 1.0),
+    (28.0, 0, Color(0xFF8DB255), 1.0),
+    (7.0, 1, Color(0xFFB5651D), 0.9),
+    (21.0, 1, Color(0xFFF4D58A), 0.9),
+  ]) {
+    final at = Offset(sacks + dx, row == 0 ? s.mid : s.front + 1.4);
+    s.prop(at, reach: 30, () => s.sack(at, spice, s: size));
+  }
+
+  // A stall of pots and fruit, rolled carpets leaning by it.
+  final stall = s.right - 30;
+  s.prop(Offset(stall - 30, s.front), () {
+    for (final (i, color) in const [Stage.coral, Stage.purple, Stage.mustard].indexed) {
+      s.canvas.save();
+      s.canvas.translate(stall - 33.0 + i * 4.4, s.front);
+      s.canvas.rotate(-0.16 + i * 0.1);
+      s.cyl(Rect.fromLTRB(-2.2, -19.0 + i * 2, 2.2, 0), color, cap: 0.8);
+      s.canvas.restore();
+    }
+  });
+  s.prop(Offset(stall, s.mid + 1), () {
+    s.stall(Offset(stall, s.mid + 1), width: 36, height: 29, a: Stage.teal);
+    s.cyl(Rect.fromLTRB(stall - 14, s.mid - 16.4, stall - 9, s.mid - 10.6), const Color(0xFF4F7FD9));
+    s.cup(Offset(stall - 5, s.mid - 10.8), s: 0.85);
+    s.ball(Offset(stall + 3, s.mid - 12.9), 2.3, const Color(0xFFFF9F45));
+    s.ball(Offset(stall + 8, s.mid - 12.7), 2.2, const Color(0xFFE0563B));
+  });
+}
+
+void _home(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFE6C39A), const Color(0xFFBB8E5E));
+  s.wall(const Color(0xFFE3ECF8), skirting: Colors.white);
+
+  final window = (s.w < 200 ? s.cx : s.w * 0.42) - 15;
+  s.hang(Offset(window + 15, g), depth: 0.2, () => s.window(Rect.fromLTWH(window, g - 47, 30, 26), curtains: Stage.coral, seed: 4));
+  s.hang(Offset(s.right - 30, g - 40), depth: 0.2, () {
+    if (s.w >= 150) s.picture(Rect.fromLTWH(s.right - 43, g - 48, 14, 11), Stage.wood, const Color(0xFFCFEAFF));
+    s.picture(Rect.fromLTWH(s.right - 25, g - 46, 10, 13), Colors.white, const Color(0xFFFFE9CF), kind: 1);
+  });
+
+  // Books and a lamp.
+  s.prop(Offset(s.left + 20, s.back), depth: 0.5, () => s.bookshelf(Rect.fromLTRB(s.left + 9, s.back - 37, s.left + 31, s.back), shelves: 4, seed: 3));
+  s.prop(Offset(s.left + 43, s.back + 2), depth: 0.7, () => s.floorLamp(Offset(s.left + 43, s.back + 2.5), height: 34));
+
+  // A rug, the cat on it.
+  s.rug(Offset(s.cx, s.mid + 3), math.min(42, s.w * 0.22), 5, const Color(0xFFFFD9C9), Stage.coral);
+  s.prop(Offset(s.w * 0.36, s.mid + 3), reach: 26, () => s.cat(Offset(s.w * 0.36, s.mid + 3.8)));
+
+  // The sofa, tea beside it.
+  final sofa = s.right - 27;
+  s.prop(Offset(s.right - 7, s.back), depth: 0.5, () => s.plant(Offset(s.right - 7, s.back + 0.5), kind: 2, s: 1.2));
+  s.prop(Offset(sofa, s.mid + 2), () => s.sofa(Offset(sofa, s.mid + 2), const Color(0xFF8C7BEF), width: 38));
+  s.prop(Offset(sofa - 32, s.front), () {
+    s.table(Offset(sofa - 32, s.front), r: 5.5, height: 8, top: Stage.wood);
+    s.cup(Offset(sofa - 32, s.front - 8.6), color: Stage.cream);
+  });
+}
+
+/// The city through an office window.
+void _cityWindow(Stage s, Rect f, int seed) {
+  s.window(f, seed: seed, cross: false);
+  s.canvas.save();
+  s.canvas.clipRRect(RRect.fromRectAndRadius(f, const Radius.circular(1.8)));
+  const towers = [Color(0xFFB9B0EC), Color(0xFFA79CE4), Color(0xFFCBC4F4)];
+  const n = 6;
+  final each = f.width / n;
+  for (var i = 0; i < n; i++) {
+    final height = f.height * (0.28 + Stage.rnd(seed * 9 + i) * 0.46);
+    final tower = Rect.fromLTRB(f.left + i * each + 0.3, f.bottom - height, f.left + (i + 1) * each - 0.3, f.bottom);
+    s.rect(tower, towers[i % 3]);
+    for (var y = tower.top + 1.6; y < tower.bottom - 1; y += 2.6) {
+      for (var x = tower.left + 1.2; x < tower.right - 1; x += 2.2) {
+        final lit = s.evening && Stage.rnd((x * 7 + y * 13).round() + seed) > 0.45;
+        s.canvas.drawRect(
+          Rect.fromLTWH(x, y, 1.1, 1.3),
+          Paint()..color = lit ? const Color(0xFFFFDE96) : Colors.white.withValues(alpha: s.evening ? 0.08 : 0.4),
+        );
+      }
+    }
+  }
+  s.canvas.restore();
+  s.line(f.topCenter, f.bottomCenter, const Color(0xFFFFFBF2), 1);
+}
+
+void _office(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFDDD9F0), const Color(0xFFA9A2CC));
+  s.wall(const Color(0xFFF3F0FF), skirting: const Color(0xFFD9D3F5));
+
+  for (final (i, x) in s.spread(120, inset: 64).indexed) {
+    s.hang(Offset(x, g), depth: 0.2, () => _cityWindow(s, Rect.fromLTRB(x - 22, g - 48, x + 22, g - 20), i));
+  }
+  s.hang(Offset(s.left + 19, g - 44), depth: 0.2, () => s.clock(Offset(s.left + 19, g - 45), 4.6));
+  if (s.w >= 160) {
+    // Notes pinned to a board.
+    final board = Rect.fromLTWH(s.right - 42, g - 48, 18, 13);
+    s.hang(board.center, depth: 0.2, () {
+      s.rect(board.inflate(0.9), Stage.wood, r: 1.4);
+      s.rect(board, const Color(0xFFEBCB9C), r: 0.8);
+      for (final (i, color) in const [Stage.mustard, Stage.pink, Color(0xFF9FD8FF), Stage.teal, Stage.coral, Colors.white].indexed) {
+        s.rect(Rect.fromLTWH(board.left + 1.6 + (i % 3) * 5.4, board.top + 1.6 + (i ~/ 3) * 5.4, 3.8, 3.8), color, r: 0.4);
+      }
+    });
+  }
+
+  // A desk at work.
+  void deskAt(double x, Color mug) {
+    s.prop(Offset(x, s.mid + 1), () {
+      s.desk(Offset(x, s.mid + 1), width: 38);
+      final top = s.mid + 1 - 12 - 3.4;
+      s.monitor(Offset(x - 6, top), s: 0.85);
+      s.cup(Offset(x + 9, top + 0.8), color: mug, s: 0.8);
+      // A desk lamp bent over the work.
+      s.glow(Offset(x + 12.5, top - 2), 9, Stage.lampLight, o: 0.5 * s.lamp);
+      s.stroke(
+        Path()
+          ..moveTo(x + 16, top + 0.4)
+          ..lineTo(x + 17.4, top - 7)
+          ..lineTo(x + 13.4, top - 9.4),
+        Stage.slate,
+        0.8,
+      );
+      s.soft(Rect.fromLTWH(x + 10.4, top - 10.6, 4.6, 2.6), Stage.mustard, r: 1.2);
+    });
+    if (s.w >= 140) s.prop(Offset(x + 31, s.front), () => s.chair(Offset(x + 31, s.front + 0.5), Stage.purple, facingLeft: true));
+  }
+
+  // A cabinet, a plant on it; a tall plant beside.
+  s.prop(Offset(s.right - 21, s.back), depth: 0.5, () {
+    s.shadow(Offset(s.right - 20, s.back + 0.5), 16);
+    s.box(Rect.fromLTRB(s.right - 34, s.back - 17, s.right - 9, s.back), Colors.white, top: 3, side: 2.6);
+    for (final y in [s.back - 11.5, s.back - 5.8]) {
+      s.line(Offset(s.right - 32, y), Offset(s.right - 11, y), const Color(0xFFD9D3F5), 0.5);
+      s.rect(Rect.fromCenter(center: Offset(s.right - 21.5, y + 2.6), width: 4, height: 0.9), Stage.steel, r: 0.4);
+    }
+    s.plant(Offset(s.right - 15, s.back - 18.6), s: 0.8);
+    s.box(Rect.fromLTRB(s.right - 31, s.back - 21.4, s.right - 23, s.back - 19.4), Stage.coral, top: 1.2, side: 1, r: 0.3);
+    s.box(Rect.fromLTRB(s.right - 30.4, s.back - 24.4, s.right - 23.6, s.back - 22.6), Stage.teal, top: 1.2, side: 1, r: 0.3);
+  });
+  deskAt(s.left + 27, Stage.coral);
+  if (s.w > 300) deskAt(s.w * 0.6, Stage.teal);
+  s.prop(Offset(s.right - 47, s.mid + 2), () => s.plant(Offset(s.right - 47, s.mid + 2), kind: 2, s: 1.1, pot: Colors.white));
+}
+
+/// Hills rolling past a train window, [speed] times through the loop.
+void _hills(Stage s, Rect band, {required double period, required double height, required int speed, required double base, required Color color}) {
+  var x = band.left - s.run(speed) * period;
+  final path = Path()
+    ..moveTo(x, band.bottom)
+    ..lineTo(x, base);
+  while (x < band.right + period) {
+    path.quadraticBezierTo(x + period / 2, base - height * 2, x + period, base);
+    x += period;
+  }
+  path
+    ..lineTo(x, band.bottom)
+    ..close();
+  s.canvas.drawPath(path, Paint()..color = s.c(color));
+}
+
+void _trainSeat(Stage s, Offset at, {required bool facingLeft, required Color color}) {
+  final d = facingLeft ? -1.0 : 1.0;
+  s.shadow(at, 6.6);
+  s.box(Rect.fromLTRB(at.dx - 5, at.dy - 5, at.dx + 5, at.dy), Stage.slate, top: 1, side: 1.4);
+  s.soft(Rect.fromLTWH(at.dx - d * 5 - 2.6, at.dy - 25, 5.2, 19), color, r: 2.6);
+  s.soft(Rect.fromLTWH(at.dx - d * 5 - 2.2, at.dy - 26.6, 4.4, 5.6), Stage.lighter(color, 0.3), r: 2);
+  s.soft(Rect.fromLTWH(at.dx - 6, at.dy - 9, 12, 4.4), Stage.lighter(color, 0.08), r: 2);
+}
+
+void _transit(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFD3D8EA), const Color(0xFF9AA2C2));
+  s.wall(const Color(0xFFF6F3EC), skirting: const Color(0xFFD8D3C6));
+
+  // One landscape runs past every window.
+  final windows = [for (final x in s.spread(44, inset: 26)) Rect.fromLTRB(x - 16, g - 42, x + 16, g - 19)];
+  final glass = Path();
+  for (final f in windows) {
+    s.rect(f.inflate(1.5), Stage.steel, r: 6.4);
+    glass.addRRect(RRect.fromRectAndRadius(f, const Radius.circular(5)));
+  }
+  final band = Rect.fromLTRB(s.wallLeft, g - 42, s.wallRight, g - 19);
+  s.canvas.save();
+  s.canvas.clipPath(glass);
+  s.sky(band, seed: 6);
+  _hills(s, band, period: 66, height: 7, speed: 2, base: g - 26, color: const Color(0xFFBFE3C0));
+  _hills(s, band, period: 42, height: 4.4, speed: 5, base: g - 22.5, color: const Color(0xFF8DCF9A));
+  for (var k = 0; k < (band.width / 60).ceil() + 1; k++) {
+    final x = band.left + (k * 60 - s.run(9) * 60);
+    s.line(Offset(x, band.top), Offset(x, band.bottom), Stage.slate, 0.8);
+  }
+  s.canvas.restore();
+
+  // The rack above, bags on it.
+  s.hang(Offset(s.cx, g - 50), depth: 0.3, reach: 0, () {
+    for (final (i, x) in s.spread(58, inset: 22).indexed) {
+      s.soft(Rect.fromCenter(center: Offset(x, g - 50.6), width: 12, height: 5.6), const [Stage.coral, Stage.teal, Stage.mustard][i % 3], r: 1.8);
+    }
+    s.box(Rect.fromLTRB(s.wallLeft + 6, g - 47.8, s.wallRight - 6, g - 46.4), Stage.steel, top: 1.6, side: 1.2, r: 0.4);
+  });
+
+  // Seats facing each other across a little table.
+  void bay(double x, Color color) {
+    s.prop(Offset(x - 16, s.mid + 2), () => _trainSeat(s, Offset(x - 16, s.mid + 2), facingLeft: false, color: color));
+    s.prop(Offset(x + 16, s.mid + 2), () => _trainSeat(s, Offset(x + 16, s.mid + 2), facingLeft: true, color: color));
+    s.prop(Offset(x, s.mid + 2), reach: 24, () {
+      s.rect(Rect.fromLTRB(x - 0.8, s.mid - 8, x + 0.8, s.mid + 2), Stage.slate);
+      s.box(Rect.fromLTRB(x - 5.4, s.mid - 9.6, x + 5.4, s.mid - 8.2), _white, top: 2, side: 1.4, r: 0.5);
+      s.cup(Offset(x - 1, s.mid - 10.4), s: 0.7, color: Stage.cream);
+    });
+  }
+
+  for (final x in [if (s.w > 170) s.w * 0.31, if (s.w > 170) s.w * 0.69]) {
+    s.hang(Offset(x, s.back + 2), depth: 0.6, reach: 0, () => s.soft(Rect.fromLTRB(x - 0.8, g - 50, x + 0.8, s.back + 2), Stage.mustard, r: 0.8));
+  }
+  bay(s.left + 27, Stage.purple);
+  if (s.w > 300) bay(s.cx, Stage.teal);
+  bay(s.right - 29, Stage.purple);
+}
+
+void _restaurant(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFD9AE80), const Color(0xFFA6734A));
+  s.wall(const Color(0xFFF9D5C4), dado: const Color(0xFFB8696E), dadoHeight: 17, skirting: const Color(0xFF8E4A55));
+
+  // Arched windows onto the courtyard, a lamp on the wall at each side.
+  for (final (i, x) in s.spread(120, inset: 64).indexed) {
+    final f = Rect.fromLTRB(x - 12, g - 48, x + 12, g - 20);
+    s.hang(Offset(x, g), depth: 0.2, () {
+      s.fill(Stage.arch(f.inflate(1.5)), f, _white, Stage.cream);
+      s.canvas.save();
+      s.canvas.clipPath(Stage.arch(f));
+      s.sky(f, seed: i + 3);
+      s.ball(Offset(x - 5, f.bottom - 2), 7, _leaf);
+      s.ball(Offset(x + 7, f.bottom), 5.4, const Color(0xFF3F9E69));
+      s.canvas.restore();
+      s.line(Offset(x, f.top), Offset(x, f.bottom), _white, 1);
+      s.box(Rect.fromLTRB(f.left - 2.6, f.bottom + 1.3, f.right + 2.6, f.bottom + 2.9), _white, top: 1, side: 1, r: 0.4);
+    });
+    for (final dx in const [-24.0, 24.0]) {
+      s.hang(Offset(x + dx, g - 34), depth: 0.3, reach: 20, () {
+        s.glow(Offset(x + dx, g - 36), 13, Stage.lampLight, o: 0.55 * s.lamp);
+        s.rect(Rect.fromLTRB(x + dx - 0.5, g - 33, x + dx + 0.5, g - 29), Stage.darkWood);
+        s.soft(Rect.fromLTRB(x + dx - 2.6, g - 38.6, x + dx + 2.6, g - 33), Stage.mustard, r: 1.4);
+      });
+    }
+  }
+  if (s.w > 200) {
+    s.hang(
+      Offset(s.left + 16, g - 40),
+      depth: 0.2,
+      () => s.picture(Rect.fromLTWH(s.left + 10, g - 47, 13, 16), Stage.darkWood, const Color(0xFFFFE9CF), kind: 1),
+    );
+    s.hang(Offset(s.right - 20, g - 40), depth: 0.2, () => s.picture(Rect.fromLTWH(s.right - 28, g - 46, 15, 12), Stage.darkWood, const Color(0xFFCFEAFF)));
+  }
+
+  // Tables laid for two, a candle on each.
+  void tableAt(double x) {
+    s.prop(Offset(x - 17, s.front - 1), reach: 26, () => s.chair(Offset(x - 17, s.front - 1.5), const Color(0xFF8A5A45)));
+    s.prop(Offset(x + 17, s.front - 1), reach: 26, () => s.chair(Offset(x + 17, s.front - 1.5), const Color(0xFF8A5A45), facingLeft: true));
+    s.prop(Offset(x, s.front - 1), () {
+      s.clothTable(Offset(x, s.front - 1), r: 10, height: 12);
+      final top = s.front - 13.3;
+      for (final dx in const [-5.6, 5.6]) {
+        s.oval(Rect.fromCenter(center: Offset(x + dx, top + 0.5), width: 5.4, height: 1.7), const Color(0xFFE9E4F5));
+      }
+      s.candle(Offset(x, top));
+    });
+  }
+
+  s.prop(Offset(s.right - 7, s.back), depth: 0.5, () => s.plant(Offset(s.right - 7, s.back + 0.5), kind: 2, s: 1.2, pot: _white));
+  tableAt(s.left + 31);
+  if (s.w > 330) tableAt(s.w * 0.36);
+  if (s.w > 330) tableAt(s.w * 0.64);
+  tableAt(s.right - 33);
+}
+
+void _gathering(Stage s) {
+  final g = s.g;
+  s.backdrop(const Color(0xFFB5DCFF), const Color(0xFFFFD9B8), outdoors: true);
+  _heavens(s, Offset(s.w * 0.2, g - 36), r: 6.5, seed: 5, cloudsAt: g - 60);
+
+  // The city beyond the roof.
+  s.hang(Offset(s.cx, g), depth: -0.5, reach: 0, () {
+    const far = [Color(0xFFC9C0F2), Color(0xFFB8AEEB), Color(0xFFD6CEF7)];
+    var x = -6.0;
+    for (var i = 0; x < s.w + 6; i++) {
+      final width = 11 + Stage.rnd(i * 5) * 9, height = 14 + Stage.rnd(i * 5 + 1) * 26;
+      final tower = Rect.fromLTRB(x, g + 4 - height, x + width, g + 8);
+      s.rect(tower, far[i % 3], r: 1);
+      for (var y = tower.top + 2.4; y < g - 9; y += 3.4) {
+        for (var wx = tower.left + 1.6; wx < tower.right - 1.6; wx += 2.8) {
+          final lit = s.evening && Stage.rnd((wx * 5 + y * 11).round()) > 0.5;
+          s.canvas.drawRect(
+            Rect.fromLTWH(wx, y, 1.3, 1.6),
+            Paint()..color = lit ? const Color(0xFFFFDE96) : Colors.white.withValues(alpha: s.evening ? 0.06 : 0.35),
+          );
+        }
+      }
+      x += width + 1.2;
+    }
+  });
+  s.island(const Color(0xFFE9CDAA), const Color(0xFFB98F63));
+  s.box(Rect.fromLTRB(s.left + 4, g - 8, s.right - 7, g + 1.5), const Color(0xFFF6EFE6), top: 2.4, side: 3, r: 1.2);
+
+  // Lights strung from post to post.
+  final from = s.left + 9, to = s.right - 11;
+  final spans = math.max(1, ((to - from) / 92).round());
+  for (var i = 0; i <= spans; i++) {
+    final x = from + (to - from) / spans * i;
+    s.hang(Offset(x, s.back), depth: 0.4, reach: 0, () {
+      s.shadow(Offset(x, s.back), 3);
+      s.rect(Rect.fromLTRB(x - 0.8, g - 48, x + 0.8, s.back), Stage.darkWood, r: 0.6);
+    });
+  }
+  s.fairyLights(g - 47, sag: 8, from: from, to: to);
+
+  // A bench and a planter.
+  s.prop(Offset(s.left + 28, s.mid + 1), () => s.bench(Offset(s.left + 28, s.mid + 1.5)));
+  s.prop(Offset(s.left + 11, s.front), () {
+    s.shadow(Offset(s.left + 12, s.front + 0.5), 8);
+    s.box(Rect.fromLTRB(s.left + 5, s.front - 5, s.left + 17, s.front), _white, top: 2, side: 2);
+    s.bush(Offset(s.left + 11, s.front - 5.6), s: 0.8);
+  });
+
+  // Cushions round a low table, a lantern on it.
+  final table = s.right - 29;
+  s.prop(Offset(s.right - 8, s.mid), depth: 0.6, () => s.plant(Offset(s.right - 9, s.mid), kind: 2, s: 1.2));
+  s.prop(Offset(table, s.front - 1), () {
+    s.soft(Rect.fromCenter(center: Offset(table - 13, s.front - 1.6), width: 10, height: 4.4), Stage.coral, r: 2.2);
+    s.soft(Rect.fromCenter(center: Offset(table + 13, s.front - 1.6), width: 10, height: 4.4), Stage.teal, r: 2.2);
+    s.table(Offset(table, s.front - 1), r: 8, height: 6, top: Stage.wood);
+    s.lantern(Offset(table, s.front - 12.4), Stage.mustard, s: 0.8);
+  });
+}
+
+void _station(Stage s) {
+  final g = s.g;
+  s.backdrop(_lavender, _warm);
+  s.island(const Color(0xFFE3DFEE), const Color(0xFFA8A0C4));
+  s.wall(const Color(0xFFF1E7DA), height: 56, skirting: const Color(0xFFD6C6B0));
+
+  // Arches of iron and glass.
+  for (final (i, x) in s.spread(46, inset: 28).indexed) {
+    final f = Rect.fromLTRB(x - 17, g - 50, x + 17, g - 6);
+    s.hang(Offset(x, g), depth: 0.2, () {
+      final arch = Stage.arch(f);
+      s.canvas.save();
+      s.canvas.clipPath(arch);
+      s.sky(f, seed: i);
+      s.canvas.restore();
+      final hub = Offset(x, f.top + 17);
+      for (final angle in const [-1.05, -0.52, 0.0, 0.52, 1.05]) {
+        s.line(hub, hub + Offset(math.sin(angle), -math.cos(angle)) * 17, Stage.slate, 0.6);
+      }
+      s.line(Offset(f.left, hub.dy), Offset(f.right, hub.dy), Stage.slate, 0.8);
+      for (final dx in const [-8.5, 0.0, 8.5]) {
+        s.line(Offset(x + dx, hub.dy), Offset(x + dx, f.bottom), Stage.slate, 0.6);
+      }
+      s.stroke(arch, Stage.slate, 1.4);
+    });
+  }
+
+  // The rails, and the train waiting on them, humming.
+  for (final y in [s.back + 0.8, s.back + 2.8]) {
+    s.line(Offset(s.left + 4, y), Offset(s.right - 4, y), Stage.steel, 0.7);
+  }
+  s.rect(Rect.fromLTRB(s.left + 6, s.mid - 0.4, s.right - 6, s.mid + 0.8), Stage.mustard, r: 0.5);
+  final wide = s.w >= 170;
+  s.prop(
+    Offset(s.left + 26, s.back + 3),
+    depth: 0.5,
+    reach: 50,
+    () => s.train(Offset(s.left + 23 + s.wave(12) * 0.12, s.back + 3.2), length: wide ? 60 : 46, flip: true),
+  );
+
+  // The clock, the departures.
+  final clock = wide ? s.right - 52.0 : s.right - 22.0;
+  s.hang(Offset(clock, g - 42), depth: 0.4, reach: 30, () {
+    s.line(Offset(clock, -300), Offset(clock, g - 48), Stage.slate, 0.7);
+    s.clock(Offset(clock, g - 42), 5.4);
+  });
+  if (wide) {
+    s.hang(Offset(s.right - 24, g - 48), depth: 0.4, () {
+      for (final x in [s.right - 33.0, s.right - 15.0]) {
+        s.line(Offset(x, -300), Offset(x, g - 56), Stage.slate, 0.6);
+      }
+      s.board(Rect.fromLTWH(s.right - 39, g - 56, 30, 15), live: true, frame: Stage.slate);
+    });
+  }
+
+  // A bench, a case, a lamp.
+  s.prop(Offset(s.right - 9, s.mid), () => s.streetLamp(Offset(s.right - 9, s.mid + 0.5), height: 33));
+  s.prop(Offset(s.right - 27, s.mid + 3), () => s.bench(Offset(s.right - 27, s.mid + 3.5), width: 24));
+  s.prop(Offset(s.right - 50, s.front + 1), () => s.suitcase(Offset(s.right - 50, s.front + 1), Stage.coral));
+}
+
+void _park(Stage s) {
+  final g = s.g;
+  s.backdrop(const Color(0xFFBDE6FF), const Color(0xFFF4FBE6), outdoors: true);
+  _heavens(s, Offset(s.w * 0.8, g - 62), clouds: s.w > 250 ? 3 : 2, seed: 11, cloudsAt: g - 54);
+
+  // Hills behind.
+  s.hang(Offset(s.cx, g), depth: -0.5, reach: 0, () {
+    for (final (i, x) in s.spread(70, inset: 0).indexed) {
+      s.oval(Rect.fromCenter(center: Offset(x, g + 8), width: 100, height: i.isEven ? 50 : 38), i.isEven ? const Color(0xFFC6ECB9) : const Color(0xFFB4E3A8));
+    }
+  });
+  s.island(const Color(0xFFA9DE8E), const Color(0xFFB48A5C));
+
+  // A gravel path winding across, and a pond.
+  s.canvas.save();
+  s.canvas.clipRRect(RRect.fromRectAndRadius(s.floor, const Radius.circular(6)));
+  s.stroke(
+    Path()
+      ..moveTo(s.left - 4, s.mid + 3)
+      ..cubicTo(s.w * 0.3, s.mid - 6, s.w * 0.55, s.front + 6, s.right + 4, s.mid - 1),
+    const Color(0xFFF3E6C4),
+    6.5,
+  );
+  s.canvas.restore();
+  if (s.w > 150) {
+    final pond = Rect.fromCenter(center: Offset(s.w * 0.64, s.front - 0.6), width: 26, height: 6.4);
+    s.oval(pond.inflate(0.8), const Color(0xFF8FCF7E));
+    s.fill(Path()..addOval(pond), pond, const Color(0xFF9FDCFF), const Color(0xFF6CB6FF));
+    final shine = s.run(4);
+    s.canvas.drawOval(
+      Rect.fromCenter(center: pond.center, width: 6 + shine * 12, height: 1.4 + shine * 2.6),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.4
+        ..color = Colors.white.withValues(alpha: (1 - shine) * 0.8),
+    );
+  }
+
+  // Trees in blossom at each end, a bench under one, a lamp, flowers.
+  const blossom = Color(0xFFFFB3C7);
+  final trees = [Offset(s.left + 15, s.back + 2), Offset(s.right - 16, s.back + 2)];
+  if (s.w > 230) s.prop(Offset(s.w * 0.34, s.back + 1), depth: 0.4, () => s.tree(Offset(s.w * 0.34, s.back + 1), s: 0.8));
+  if (s.w > 320) s.prop(Offset(s.w * 0.72, s.back + 1), depth: 0.4, () => s.tree(Offset(s.w * 0.72, s.back + 1), s: 0.76, leaf: const Color(0xFF7AD398)));
+  s.prop(trees[0], depth: 0.5, () => s.tree(trees[0], leaf: blossom, blossom: true));
+  s.prop(trees[1], depth: 0.5, () => s.tree(trees[1], s: 0.92, leaf: Stage.pink, blossom: true));
+  s.prop(Offset(s.right - 37, s.back + 3), depth: 0.6, () => s.streetLamp(Offset(s.right - 37, s.back + 3), height: 29));
+  s.prop(Offset(s.left + 40, s.mid + 2), () => s.bench(Offset(s.left + 40, s.mid + 2.5), width: 22));
+  s.prop(Offset(s.right - 27, s.front), () => s.bush(Offset(s.right - 27, s.front + 0.5), s: 0.9));
+  s.prop(Offset(s.left + 9, s.front), () => s.bush(Offset(s.left + 9, s.front + 1), s: 0.8, color: const Color(0xFF7AD398)));
+  for (final (i, x) in s.spread(15, inset: 22).indexed) {
+    final at = Offset(x + (Stage.rnd(i * 9) - 0.5) * 6, s.front + 1.6 - Stage.rnd(i * 9 + 1) * 3);
+    final sway = s.wave(6, i * 0.31) * 0.5;
+    s.prop(at, reach: 18, () {
+      s.line(at, at + Offset(sway, -3.6), _leaf, 0.5);
+      s.ball(at + Offset(sway, -4.2), 1.15, const [Stage.pink, Stage.mustard, Colors.white, Stage.coral][i % 4]);
+    });
+  }
+
+  // Petals drifting down, and a butterfly.
+  for (var i = 0; i < 10; i++) {
+    final p = s.run(3, Stage.rnd(i * 4));
+    final tree = trees[i % 2];
+    final at = Offset(tree.dx + (Stage.rnd(i * 4 + 1) - 0.5) * 34 + math.sin((p + i) * 5) * 2.4 + p * 5, tree.dy - 40 + p * 48);
+    s.canvas.save();
+    s.canvas.translate(at.dx, at.dy);
+    s.canvas.rotate(p * 9 + i);
+    s.canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 1.7, height: 1),
+      Paint()..color = Color.lerp(blossom, Colors.white, 0.4)!.withValues(alpha: math.sin(p * math.pi) * (s.evening ? 0.6 : 1)),
+    );
+    s.canvas.restore();
+  }
+  final turn = s.t * 2 * math.pi;
+  final fly = Offset(s.cx - 18 + math.sin(turn * 2) * 14, g - 13 + math.sin(turn * 3) * 5);
+  final flap = 0.3 + 0.7 * s.wave(48).abs();
+  for (final d in const [-1.0, 1.0]) {
+    s.canvas.drawOval(
+      Rect.fromLTWH(fly.dx + (d < 0 ? -1.9 * flap : 0), fly.dy - 1.2, 1.9 * flap, 2.3),
+      Paint()..color = s.c(d < 0 ? Stage.mustard : Stage.coral, 0.4),
+    );
+  }
+}
+
+void _clinic(Stage s) {
+  final g = s.g;
+  s.backdrop(const Color(0xFFE4F1FF), const Color(0xFFF2FBF4));
+  s.island(const Color(0xFFDDF1EA), const Color(0xFF9FC8BA));
+  s.wall(const Color(0xFFF1FAF6), skirting: const Color(0xFFCFE9DF));
+
+  // Wood panelling behind the desk, and the sign.
+  final panel = Rect.fromLTRB(s.wallLeft + 3, g - 36, s.left + 52, g - 1.1);
+  s.hang(Offset(s.left + 26, g), depth: 0.2, reach: 0, () {
+    s.fill(Path()..addRRect(RRect.fromRectAndRadius(panel, const Radius.circular(2))), panel, const Color(0xFFE8C49A), const Color(0xFFD9AE7E));
+    for (var x = panel.left + 5; x < panel.right - 2; x += 5) {
+      s.line(Offset(x, panel.top + 1.5), Offset(x, panel.bottom), const Color(0xFFC99A66), 0.4);
+    }
+    final sign = Rect.fromCenter(center: Offset(s.left + 27, g - 44.5), width: 10, height: 10);
+    s.rect(sign.shift(const Offset(0.5, 0.8)), const Color(0xFFB7D6CC), r: 2.6);
+    s.rect(sign, Colors.white, r: 2.6);
+    s.rect(Rect.fromCenter(center: sign.center, width: 6.4, height: 2.2), Stage.teal, r: 0.6);
+    s.rect(Rect.fromCenter(center: sign.center, width: 2.2, height: 6.4), Stage.teal, r: 0.6);
+  });
+  for (final (i, x) in s.spread(120, inset: 70).indexed) {
+    s.hang(Offset(x + 10, g), depth: 0.2, () => s.window(Rect.fromLTWH(x - 4, g - 47, 28, 25), seed: i + 5));
+  }
+  s.hang(Offset(s.right - 18, g - 45), depth: 0.2, () => s.clock(Offset(s.right - 18, g - 45), 4.4));
+  if (s.w > 200) {
+    s.hang(Offset(s.right - 44, g - 42), depth: 0.2, () {
+      s.picture(Rect.fromLTWH(s.right - 52, g - 48, 10, 12), Stage.wood, _white, kind: 1);
+      s.picture(Rect.fromLTWH(s.right - 40, g - 48, 10, 12), Stage.wood, const Color(0xFFDFF4EC));
+    });
+  }
+
+  // An indoor garden along the wall of a wide room.
+  if (s.w > 200) {
+    s.prop(Offset(s.cx, s.back), depth: 0.5, () {
+      s.shadow(Offset(s.cx + 1, s.back + 0.5), 26);
+      for (final (i, dx) in const [-15.0, -5.0, 5.0, 15.0].indexed) {
+        s.plant(Offset(s.cx + dx, s.back - 4), s: 0.8, kind: i.isEven ? 2 : 1, pot: const Color(0xFF8A6A52));
+      }
+      s.box(Rect.fromLTRB(s.cx - 22, s.back - 6.4, s.cx + 22, s.back), Colors.white, top: 2.4, side: 2.4);
+    });
+  }
+
+  // Reception.
+  final desk = s.left + 7;
+  s.prop(Offset(desk + 19, s.mid), () {
+    s.shadow(Offset(desk + 21, s.mid + 0.6), 24);
+    s.box(Rect.fromLTRB(desk, s.mid - 12.5, desk + 38, s.mid), Colors.white, top: 3.6, side: 3, topColor: const Color(0xFFBFEDE2));
+    s.rect(Rect.fromLTRB(desk + 3, s.mid - 9.4, desk + 35, s.mid - 2.6), const Color(0xFFE8C49A), r: 1.2);
+    s.monitor(Offset(desk + 11, s.mid - 14.4), s: 0.7);
+    s.plant(Offset(desk + 30, s.mid - 14.2), s: 0.6, kind: 1, pot: Colors.white);
+  });
+
+  // The waiting corner.
+  s.prop(Offset(s.right - 7, s.back), depth: 0.5, () => s.plant(Offset(s.right - 7, s.back + 0.5), s: 1.2, pot: Colors.white));
+  s.prop(Offset(s.right - 25, s.mid + 1), () => s.seats(Offset(s.right - 25, s.mid + 1.5), 3, Stage.teal));
+  s.prop(Offset(s.right - 51, s.front), () {
+    s.table(Offset(s.right - 51, s.front), r: 5.4, height: 7, top: _white);
+    s.rect(Rect.fromLTWH(s.right - 54.4, s.front - 8.2, 4.4, 1), Stage.coral, r: 0.3);
+    s.rect(Rect.fromLTWH(s.right - 52, s.front - 7.4, 4.4, 1), Stage.purple, r: 0.3);
+  });
 }
