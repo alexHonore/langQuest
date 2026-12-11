@@ -13,6 +13,8 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_face.dart';
+import '../characters/clay_look.dart';
 import '../scenes/scene_models.dart';
 import 'learn_logic.dart';
 
@@ -385,13 +387,46 @@ class CharacterBadge extends ConsumerWidget {
   /// Show the name tag under the circle (off when the name is already written next to it).
   final bool showName;
 
-  const CharacterBadge({super.key, required this.name, required this.speaking, this.size = 64, this.showName = true});
+  /// The character's face. Without one (a server character with no portrait yet) their initial stands in.
+  final ClayLook? look;
+
+  /// The badge stands for the learner (their turn to speak): a plain figure in the app's colour, never a face.
+  final bool learner;
+
+  /// The face breathes and sways when left alone. Off for a badge among many (a list): it still blinks and answers a
+  /// touch.
+  final bool idle;
+
+  const CharacterBadge({
+    super.key,
+    required this.name,
+    required this.speaking,
+    this.size = 64,
+    this.showName = true,
+    this.look,
+    this.learner = false,
+    this.idle = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
     final colors = LangQuestColors.of(context);
-    final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
+    final look = learner ? null : this.look;
+    final edge = (speaking ? 4.0 : 3.0) * (size < 40 ? 0.7 : 1);
+    final Widget inside;
+    if (look != null) {
+      inside = ClipOval(
+        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle),
+      );
+    } else if (learner) {
+      inside = Icon(LucideIcons.user, size: size * 0.5, color: Colors.white);
+    } else {
+      inside = Text(
+        name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase(),
+        style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: const Color(0xFF7A3E00)),
+      );
+    }
     return Semantics(
       label: speaking ? context.l10n.speakingSemantics(name) : name,
       excludeSemantics: true,
@@ -404,8 +439,10 @@ class CharacterBadge extends ConsumerWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7C7), Color(0xFFFFC98A)]),
-              border: Border.all(color: speaking ? accent.primary : Colors.white, width: speaking ? 4 : 3),
+              gradient: learner
+                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8E7FF2), LangQuestColors.brandPrimary])
+                  : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7C7), Color(0xFFFFC98A)]),
+              border: Border.all(color: speaking ? accent.primary : Colors.white, width: edge),
               boxShadow: [
                 if (speaking)
                   BoxShadow(color: accent.primary.withValues(alpha: 0.45), blurRadius: 16, spreadRadius: 2)
@@ -414,10 +451,7 @@ class CharacterBadge extends ConsumerWidget {
               ],
             ),
             alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: TextStyle(fontSize: size * 0.42, fontWeight: FontWeight.w800, color: const Color(0xFF7A3E00)),
-            ),
+            child: inside,
           ).withMotion(
             context,
             // A gentle pulse while the character speaks.
@@ -450,6 +484,7 @@ class LineBubble extends ConsumerWidget {
     required this.meaning,
     required this.byLearner,
     this.speakerName = '',
+    this.speakerLook,
     this.faded = false,
     this.speaking = false,
     this.fontSize = 18,
@@ -463,9 +498,12 @@ class LineBubble extends ConsumerWidget {
 
   /// The character's name, written above their line.
   final String speakerName;
+
+  /// The character's face, beside their line.
+  final ClayLook? speakerLook;
   final bool faded;
 
-  /// The character is saying this line now (their initial glows).
+  /// The character is saying this line now (their face glows, their mouth moves).
   final bool speaking;
   final double fontSize;
 
@@ -521,7 +559,7 @@ class LineBubble extends ConsumerWidget {
             if (byLearner)
               const SizedBox(width: 44)
             else ...[
-              CharacterBadge(name: speakerName, speaking: speaking, size: 34, showName: false),
+              CharacterBadge(name: speakerName, speaking: speaking, size: 36, showName: false, look: speakerLook, idle: false),
               const SizedBox(width: 8),
             ],
             Flexible(child: bubble),

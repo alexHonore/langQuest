@@ -173,7 +173,13 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                     child: Stack(
                       children: [
                         Center(
-                          child: CharacterBadge(name: learnerTurn ? l10n.you : line.speakerName, speaking: _speaking && !learnerTurn, size: badge),
+                          child: CharacterBadge(
+                            name: learnerTurn ? l10n.you : line.speakerName,
+                            speaking: _speaking && !learnerTurn,
+                            size: badge,
+                            look: plan.characterLook,
+                            learner: learnerTurn,
+                          ),
                         ),
                         Positioned(
                           left: 8,
@@ -219,6 +225,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                         meaning: plan.meaningOf(past.expression),
                         byLearner: past.byLearner,
                         speakerName: past.speakerName,
+                        speakerLook: plan.characterLook,
                         faded: true,
                         fontSize: 16,
                       ),

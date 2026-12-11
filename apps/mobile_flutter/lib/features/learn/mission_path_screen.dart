@@ -138,7 +138,11 @@ class MissionPathScreen extends ConsumerWidget {
                       title: sceneTitle(l10n, sceneId),
                       height: (MediaQuery.sizeOf(context).height * 0.2).clamp(120.0, 180.0),
                       showTimeToggle: false,
-                      child: plan.characterName.isEmpty ? null : Center(child: CharacterBadge(name: plan.characterName, speaking: false, size: 60)),
+                      child: plan.characterName.isEmpty
+                          ? null
+                          : Center(
+                              child: CharacterBadge(name: plan.characterName, speaking: false, size: 64, look: plan.characterLook),
+                            ),
                     ),
                     const SizedBox(height: 18),
                     for (var i = 0; i < stops.length; i++)

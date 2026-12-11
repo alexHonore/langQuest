@@ -166,7 +166,21 @@ class StoryCharacter {
   final String personality;
   final String homeRegion;
 
-  const StoryCharacter({required this.key, required this.name, required this.role, required this.personality, required this.homeRegion});
+  /// The voice the content casts them with (`female` / `male`): how the character reads, in sound and in their portrait.
+  final String voice;
+
+  /// `child`, `teen`, `adult` or `elder` when the content says; null otherwise (the portrait then goes by the role).
+  final String? ageBand;
+
+  const StoryCharacter({
+    required this.key,
+    required this.name,
+    required this.role,
+    required this.personality,
+    required this.homeRegion,
+    this.voice = '',
+    this.ageBand,
+  });
 
   factory StoryCharacter.fromJson(Map<String, Object?> json) => StoryCharacter(
     key: _str(json['key']),
@@ -174,6 +188,8 @@ class StoryCharacter {
     role: _str(json['role']),
     personality: _str(json['personality']),
     homeRegion: _str(json['homeRegion']),
+    voice: _str(json['voice']),
+    ageBand: _strOrNull(json['ageBand']),
   );
 }
 

@@ -205,3 +205,34 @@ driver yet. Uncast per blueprint: café 23/30, neighbour 21/28, taxi 24/30, mark
 (arabic-msa has no child). Adding the missing roles to `roster/*.ts` (café staff, taxi driver, market vendor
 and a neighbour per variety) fills them without any code change: re-run `seed:characters-sql`, apply the
 migration and `seed-curriculum --apply`.
+
+## 9. Lesson characters in the Flutter app — faces drawn in code
+
+Status: implemented 2026-12-11 (`apps/mobile_flutter/lib/features/characters/`). Tests:
+`apps/mobile_flutter/test/clay_face_test.dart`.
+
+The bundled chapters (`assets/content/chapters/<track>.json`) name their own characters (743 across the 30 courses:
+a key, a name, a role, a voice), and none of them is a roster character with a model sheet. Rather than an initial
+in a circle, the app draws each one with the roster's clay recipe (§4) as a painter, from a look **derived** from
+what the content says about the person:
+
+| Trait | Comes from |
+|---|---|
+| Presentation | the character's `voice` (`female` / `male`): how they sound is how they read. |
+| Age band | `ageBand` when the content gives one; else the role (a role naming a child is a child; in each course one role every course has — landlord, passer-by, local or host — is held by an elder; a few other everyday roles sometimes are). |
+| Clothing and accessories | the role: an apron at the café and the market, a white coat or scrubs and a stethoscope for the doctor, a lanyard at a counter, a jersey for the coach. Contemporary everyday wear only. |
+| Skin tone | a weighted mix of the eight tones per place the course is spoken, reflecting who lives there today. Never one tone for a place: every course's cast spans at least two families (tested). |
+| Hair | texture follows the place and the tone, colour follows both and the age; a headscarf is drawn as everyday wear at the share it has in the place, like any other garment. |
+| Everything else | head shape, glasses, earrings, facial hair, colours: a draw. |
+
+Rules:
+
+- The draw is a hash of `<track>:<character key>`, one draw per trait, so the same person has the same face on
+  every device and adding a trait reshuffles nothing (tested, one look pinned).
+- Nothing is read from a **name**. Two people with the same name in two courses differ.
+- No costumes, flags, logos or text; no trait is tied to a trope (§2). A look is not a claim about a real person.
+- These looks are **not reviewed**: they are plausible stand-ins until a character gets a model sheet. To give a
+  character a deliberate look, add `ageBand` to the content, or cast a roster character for the mission (§8) and
+  ship their portrait.
+- The age rule for children holds here too: a child is drawn only for a role that names one.
+
