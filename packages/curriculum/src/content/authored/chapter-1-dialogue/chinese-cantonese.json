@@ -1,0 +1,456 @@
+{
+  "track": "chinese-cantonese",
+  "notes": [
+    "Two characters are called 嘉欣 (the acquaintance of mission 1 and the child of mission 7) and two 阿強 (the passer-by and the taxi driver). Consider renaming one of each. 陳姨姨 may be chapter 2's 陳太, also 'your neighbour': align the names if she is.",
+    "Wordings to check first: 好似未見過你喎, 得閒飲茶 from a neighbour just met, 哎呀，係喎！ (Mandy realising you had said 凍: the slot line 要熱定凍呀？ follows an order for 凍檸茶), 啲餸好重, 好啦！噉我食得未呀？; the prices (HK$28 for an iced lemon tea, grapes at 50 for two catties, a taxi quoted at 100 that costs 76 on the meter).",
+    "Existing lines to check: 唔該，搵返錢畀我呀 (change slot): the usual verb is 找 (唔該找錢), as the driver's new line says (找返你); 老闆 said to a woman (老闆娘 is common). Pronunciation tips corrected: 晨 san4 falls low (it does not rise), 載 zoi3 is mid level (not falling-rising), 五 ng5 has no vowel at all.",
+    "New lines follow chapters 1 and 2: Hong Kong colloquial Cantonese, jyutping in lower case syllable by syllable, colloquial tones (慢 maan6, 芒果 mong1 gwo2, 睇下 tai2 haa5). French uses tu with Ka Yan (as the learner's 你今日點呀？ does) and with the child, vous elsewhere."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street. Ka Yan, who lives in the next building, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue. Ka Yan, qui habite l'immeuble d'à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": ["kayan_morning", "greeting", "how_are_you", "kayan_fine", "fine", "kayan_not_met", "my_name", "your_name", "kayan_name", "nice_to_meet", "kayan_hurry", "goodbye", "kayan_bye"],
+      "lines": [
+        {
+          "key": "kayan_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "哎，早晨呀！",
+          "forms": { "jyutping": "aai1, zou2 san4 aa3!" },
+          "difficulty": 0.2,
+          "en": { "m": "Oh, good morning!", "n": "哎 (aai1) is a small 'oh!' of surprise. 呀 (aa3) at the end makes a greeting warmer.", "l": "oh, early morning (particle)" },
+          "fr": { "m": "Oh, bonjour !", "n": "« 哎 » (aai1) marque une petite surprise. Le « 呀 » (aa3) final rend le salut plus chaleureux.", "l": "oh, tôt matin (particule)" }
+        },
+        {
+          "key": "kayan_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "casual",
+          "text": "唔錯呀，多謝！你呢？",
+          "forms": { "jyutping": "m4 co3 aa3, do1 ze6! nei5 ne1?" },
+          "difficulty": 0.3,
+          "pron": "co3 starts with 'ts' and a puff of air.",
+          "en": { "m": "Not bad, thanks! And you?", "n": "唔錯 ('not wrong') means 'pretty good'. 你呢？ ('and you?') sends the question back to you.", "l": "not wrong (particle), thanks! you (particle)?" },
+          "fr": { "m": "Pas mal, merci ! Et toi ?", "n": "« 唔錯 » (pas faux) : « plutôt bien ». « 你呢？ » (et toi ?) vous renvoie la question. Le c de co3 se dit « ts », avec un souffle.", "l": "pas faux (particule), merci ! toi (particule) ?" }
+        },
+        {
+          "key": "kayan_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "好似未見過你喎。",
+          "forms": { "jyutping": "hou2 ci5 mei6 gin3 gwo3 nei5 wo3." },
+          "difficulty": 0.4,
+          "en": { "m": "I don't think I've seen you before.", "n": "好似 = 'it seems'. 未 + verb + 過 = 'have never…'. 喎 (wo3) marks something she has just noticed. Your cue to say your name.", "l": "seem not-yet see (before) you (particle)" },
+          "fr": { "m": "Je ne t'ai jamais vu(e), il me semble.", "n": "« 好似 » : « on dirait que ». « 未 » + verbe + « 過 » : « n'avoir encore jamais… ». « 喎 » (wo3) souligne ce qu'elle vient de remarquer. C'est le moment de dire votre prénom.", "l": "sembler pas-encore voir (déjà) toi (particule)" }
+        },
+        {
+          "key": "kayan_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "我叫嘉欣，住喺隔籬嗰棟。",
+          "forms": { "jyutping": "ngo5 giu3 gaa1 jan1, zyu6 hai2 gaak3 lei4 go2 dung6." },
+          "difficulty": 0.4,
+          "en": { "m": "I'm Ka Yan, I live in the building next door.", "n": "隔籬 (gaak3 lei4) = next door, a Cantonese word. 嗰棟 = 'that block': 棟 (dung6) counts buildings. 喺 (hai2) = at, in.", "l": "I am called Ka-Yan, live at next-door that (measure)" },
+          "fr": { "m": "Je m'appelle Ka Yan, j'habite l'immeuble d'à côté.", "n": "« 隔籬 » (gaak3 lei4) : « à côté », un mot cantonais. « 嗰棟 » : « cet immeuble-là » ; « 棟 » (dung6) sert à compter les immeubles. « 喺 » (hai2) : à, dans.", "l": "je m'appelle Ka-Yan, habiter à à-côté ce (classificateur)" }
+        },
+        {
+          "key": "kayan_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "我都係！唔好意思，我趕住返工。",
+          "forms": { "jyutping": "ngo5 dou1 hai6! m4 hou2 ji3 si1, ngo5 gon2 zyu6 faan1 gung1." },
+          "difficulty": 0.45,
+          "en": { "m": "Me too! Sorry, I'm rushing to work.", "n": "我都係 ('I also am') is the short reply to 好高興認識你. 趕住 = in a hurry to; 返工 ('return to work') = go to work.", "l": "I also am! not good meaning, I hurry return work" },
+          "fr": { "m": "Moi aussi ! Désolée, je file au travail.", "n": "« 我都係 » (moi aussi) : la réponse courte à 好高興認識你. « 趕住 » : être pressé de ; « 返工 » (retourner au travail) : aller travailler. faan1 gung1 : deux syllabes hautes et plates.", "l": "je aussi être ! pas bon sens, je se-presser retourner travail" }
+        },
+        {
+          "key": "kayan_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "casual",
+          "text": "拜拜！得閒飲茶！",
+          "forms": { "jyutping": "baai1 baai3! dak1 haan4 jam2 caa4!" },
+          "difficulty": 0.35,
+          "en": { "m": "Bye! Let's have yum cha sometime!", "n": "得閒飲茶 ('when free, drink tea') is Hong Kong's classic friendly goodbye: a vague 'let's meet up', not a real date. 拜拜 comes from English 'bye-bye'.", "l": "bye-bye! have-free-time drink tea" },
+          "fr": { "m": "Salut ! On se fera un yum cha un de ces jours !", "n": "« 得閒飲茶 » (quand on a le temps, on boit le thé) : l'au revoir amical typique de Hong Kong, un vague « on se voit bientôt », pas un vrai rendez-vous. « 拜拜 » vient de l'anglais « bye-bye ».", "l": "bye-bye ! avoir-temps-libre boire thé" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "我叫…。",
+          "forms": { "jyutping": "ngo5 giu3 …." },
+          "en": { "m": "My name is ….", "n": "Say your own name after 叫 (giu3, 'to be called'): as it is, or a Chinese name if you have one.", "l": "I am called …" },
+          "fr": { "m": "Je m'appelle ….", "n": "Dites votre prénom après 叫 (giu3, « s'appeler ») : tel quel, ou un nom chinois si vous en avez un. 叫 se dit sur un ton moyen et plat.", "l": "je m'appelle …" }
+        },
+        "greeting": {
+          "pron": "zou2 rises like a question; san4 starts low and falls, like a relaxed 'sun'.",
+          "fr": { "m": "Bonjour !", "n": "S'utilise uniquement le matin, donc parfait pour cette scène. zou2 monte comme une question ; san4 part bas et descend, détendu.", "l": "tôt matin" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A busy, noisy café terrace in Hong Kong. Mandy, a quick, cheerful server, takes your order on the run: order a drink, say how you want it, then ask for the bill.",
+        "fr": "Une terrasse de café animée et bruyante à Hong Kong. Mandy, une serveuse rapide et souriante, prend votre commande au vol : commandez une boisson, précisez-la, puis demandez l'addition."
+      },
+      "order": ["greeting", "mandy_hello", "order", "options", "choice", "mandy_tea", "bill", "mandy_total", "thanks", "mandy_bye"],
+      "lines": [
+        {
+          "key": "mandy_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "你好！想飲啲咩呀？",
+          "forms": { "jyutping": "nei5 hou2! soeng2 jam2 di1 me1 aa3?" },
+          "difficulty": 0.3,
+          "en": { "m": "Hello! What would you like to drink?", "n": "想 = 'would like to', as in your 我想要. 咩 (me1) = 'what'; 啲 (di1) makes it 'what sort of thing'.", "l": "you good! want drink some what (particle)?" },
+          "fr": { "m": "Bonjour ! Qu'est-ce que vous voulez boire ?", "n": "« 想 » : « avoir envie de », comme dans votre 我想要. « 咩 » (me1) : « quoi » ; « 啲 » (di1) en fait « quel genre de chose ». Le j de jam2 se dit comme le « y » de « yaourt ».", "l": "toi bien ! vouloir boire quelques quoi (particule) ?" }
+        },
+        {
+          "key": "mandy_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "哎呀，係喎！嗱，你嘅凍檸茶。",
+          "forms": { "jyutping": "aai1 aa3, hai6 wo3! naa4, nei5 ge3 dung3 ning4 caa4." },
+          "difficulty": 0.4,
+          "en": { "m": "Oops, of course! Here's your iced lemon tea.", "n": "She realises you had already said 凍 (cold). 係喎 (hai6 wo3) = 'oh, right!'. 嗱 (naa4) is said as you hand something over; 你嘅 = your.", "l": "oops, is (particle)! here, you 's cold lemon tea" },
+          "fr": { "m": "Oups, c'est vrai ! Voici votre thé glacé au citron.", "n": "Elle se rend compte que vous aviez déjà dit 凍 (froid). « 係喎 » (hai6 wo3) : « ah oui, c'est vrai ! ». « 嗱 » (naa4) se dit en tendant quelque chose ; « 你嘅 » : votre.", "l": "aïe, être (particule) ! tiens, toi de froid citron thé" }
+        },
+        {
+          "key": "mandy_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "好，一共二十八蚊。",
+          "forms": { "jyutping": "hou2, jat1 gung6 ji6 sap6 baat3 man1." },
+          "difficulty": 0.35,
+          "en": { "m": "Sure, that's twenty-eight dollars altogether.", "n": "一共 = altogether. 蚊 (man1) is the spoken word for Hong Kong dollars. In quick speech 二十八 is often 廿八 (jaa6 baat3).", "l": "good, altogether two-ten-eight dollars" },
+          "fr": { "m": "Bien sûr, ça fait vingt-huit dollars en tout.", "n": "« 一共 » : en tout. « 蚊 » (man1) : le mot parlé pour le dollar de Hong Kong. À l'oral rapide, 二十八 devient souvent 廿八 (jaa6 baat3). Le p final de 十 (sap6) est à peine esquissé.", "l": "bien, en-tout deux-dix-huit dollars" }
+        },
+        {
+          "key": "mandy_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "唔使唔該！下次再嚟呀！",
+          "forms": { "jyutping": "m4 sai2 m4 goi1! haa6 ci3 zoi3 lai4 aa3!" },
+          "difficulty": 0.3,
+          "en": { "m": "No need to thank me! Come again!", "n": "唔使唔該 ('no need for 唔該') is the usual reply to 唔該. 下次再嚟 = 'come again next time'.", "l": "no need thanks! next time again come (particle)" },
+          "fr": { "m": "Il n'y a pas de quoi ! Revenez nous voir !", "n": "« 唔使唔該 » (pas besoin de 唔該) : la réponse habituelle à 唔該. « 下次再嚟 » : « revenez la prochaine fois ». 嚟 (lai4) commence par un l, pas un n.", "l": "pas besoin merci ! prochaine fois encore venir (particule)" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A busy fruit stall in a Hong Kong wet market. Ah Fan, a chatty, quick-witted seller, is praising her grapes: ask the price, haggle a little, buy, then turn down her mangoes.",
+        "fr": "Un étal de fruits animé dans un marché de Hong Kong. Ah Fan, une vendeuse bavarde et vive, vante ses raisins : demandez le prix, marchandez un peu, achetez, puis refusez ses mangues."
+      },
+      "order": ["greeting", "fan_hello", "how_much", "price", "expensive", "fan_try", "lower", "fan_deal", "deal", "fan_mango", "no_thanks", "fan_bye"],
+      "lines": [
+        {
+          "key": "fan_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "嚟睇下啦，啲提子好新鮮！",
+          "forms": { "jyutping": "lai4 tai2 haa5 laa1, di1 tai4 zi2 hou2 san1 sin1!" },
+          "difficulty": 0.35,
+          "en": { "m": "Come and have a look, the grapes are really fresh!", "n": "嚟 (lai4) = come. 睇下 = 'have a look': verb + 下 makes it light. 啲 before a noun works like 'the' for several things.", "l": "come look a-bit (particle), the grapes very fresh" },
+          "fr": { "m": "Approchez, regardez, les raisins sont tout frais !", "n": "« 嚟 » (lai4) : venir. « 睇下 » : « jeter un œil » ; verbe + 下 rend l'action légère. « 啲 » devant un nom sert d'article pluriel. 新鮮 (san1 sin1) : deux syllabes hautes et plates.", "l": "venir regarder un-peu (particule), les raisins très frais" }
+        },
+        {
+          "key": "fan_try",
+          "slot": "+",
+          "by": "character",
+          "intent": "disagree_politely",
+          "register": "neutral",
+          "text": "唔貴㗎！試一粒先啦！",
+          "forms": { "jyutping": "m4 gwai3 gaa3! si3 jat1 lap1 sin1 laa1!" },
+          "difficulty": 0.4,
+          "en": { "m": "It's not expensive! Try one first!", "n": "粒 (lap1) counts small round things, like grapes. 先 ('first') goes at the end of the sentence. 㗎 (gaa3) insists: 'it really isn't'.", "l": "not expensive (particle)! try one (measure) first (particle)" },
+          "fr": { "m": "Mais non, ce n'est pas cher ! Goûtez-en un d'abord !", "n": "« 粒 » (lap1) compte les petites choses rondes, comme les grains de raisin. « 先 » (d'abord) se place en fin de phrase. « 㗎 » (gaa3) insiste : « mais non, pas du tout ».", "l": "pas cher (particule) ! essayer un (classificateur) d'abord (particule)" }
+        },
+        {
+          "key": "fan_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "好啦好啦，兩斤就五十蚊！",
+          "forms": { "jyutping": "hou2 laa1 hou2 laa1, loeng5 gan1 zau6 ng5 sap6 man1!" },
+          "difficulty": 0.45,
+          "en": { "m": "All right, all right: fifty dollars for two catties, then!", "n": "好啦 gives in with a smile. 就 = 'then, in that case': twenty-five a catty if you take two. Before a measure word, 'two' is 兩 (loeng5), never 二.", "l": "good (particle) good (particle), two catties then fifty dollars" },
+          "fr": { "m": "Bon, d'accord : alors cinquante dollars les deux livres !", "n": "« 好啦 » : on cède avec le sourire. « 就 » : « alors, dans ce cas » : vingt-cinq la livre si vous en prenez deux. Devant un classificateur, « deux » se dit 兩 (loeng5), jamais 二.", "l": "bien (particule) bien (particule), deux livres alors cinquante dollars" }
+        },
+        {
+          "key": "fan_mango",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "仲要唔要啲芒果呀？",
+          "forms": { "jyutping": "zung6 jiu3 m4 jiu3 di1 mong1 gwo2 aa3?" },
+          "difficulty": 0.4,
+          "en": { "m": "Would you like some mangoes as well?", "n": "仲 (zung6) = also, still. 要唔要 ('want, not want?') makes an offer.", "l": "also want not want some mango (particle)?" },
+          "fr": { "m": "Et avec ça, des mangues ?", "n": "« 仲 » (zung6) : aussi, encore. « 要唔要 » (vouloir, pas vouloir ?) sert à proposer. 芒果 (mong1 gwo2) : la mangue.", "l": "encore vouloir pas vouloir quelques mangue (particule) ?" }
+        },
+        {
+          "key": "fan_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "thank",
+          "register": "neutral",
+          "text": "唔緊要！多謝幫襯！",
+          "forms": { "jyutping": "m4 gan2 jiu3! do1 ze6 bong1 can3!" },
+          "difficulty": 0.35,
+          "en": { "m": "No problem! Thanks for your custom!", "n": "唔緊要 = 'it doesn't matter, no problem'. 幫襯 (bong1 can3) = to buy from a shop: 多謝幫襯 is what sellers say as you leave.", "l": "not important! many-thanks patronise" },
+          "fr": { "m": "Pas de souci ! Merci de votre visite !", "n": "« 唔緊要 » : « ce n'est pas grave ». « 幫襯 » (bong1 can3) : acheter chez un commerçant ; « 多謝幫襯 » est la formule des vendeurs quand vous partez.", "l": "pas important ! merci-beaucoup être-client" }
+        }
+      ],
+      "rewrite": {
+        "lower": {
+          "pron": "五 (ng5) has no vowel at all: hum the 'ng' of 'sing' on its own, rising a little from low.",
+          "fr": { "m": "Vingt-cinq dollars, c'est possible ?", "n": "五 (ng5) n'a aucune voyelle : on fredonne seulement le « ng » de « parking », sur un ton qui monte un peu depuis le grave.", "l": "vingt-cinq dollars, possible pas possible (particule)" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the MTR station. Ah Keung, a friendly local in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la station de métro. Ah Keung, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "keung_again", "slower", "keung_slowly", "far", "near", "thanks", "keung_bye"],
+      "lines": [
+        {
+          "key": "keung_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "casual",
+          "text": "一直行到尾，轉左再轉右！",
+          "forms": { "jyutping": "jat1 zik6 haang4 dou3 mei5, zyun3 zo2 zoi3 zyun3 jau6!" },
+          "difficulty": 0.5,
+          "en": { "m": "Straight to the end, left, then right!", "n": "He says it all again, just as fast, in one breath.", "l": "straight walk to end, turn left again turn right" },
+          "fr": { "m": "Tout droit jusqu'au bout, à gauche, puis à droite !", "n": "Il répète tout, aussi vite, d'une seule traite.", "l": "tout-droit marcher jusqu'à bout, tourner gauche encore tourner droite" }
+        },
+        {
+          "key": "keung_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "好，我講慢啲：一直行到尾，跟住轉左，再轉右。",
+          "forms": { "jyutping": "hou2, ngo5 gong2 maan6 di1: jat1 zik6 haang4 dou3 mei5, gan1 zyu6 zyun3 zo2, zoi3 zyun3 jau6." },
+          "difficulty": 0.45,
+          "pron": "Keep 左 (zo2, left) and 右 (jau6, right) apart: zo2 rises, jau6 stays low and level.",
+          "en": { "m": "OK, I'll say it slower: straight to the end, then left, then right.", "n": "Adjective + 啲 = 'a bit more…': 講慢啲 = speak a bit slower. 跟住 = then, next; 再 = and then.", "l": "good, I speak slow a-bit: straight walk to end, then turn left, again turn right" },
+          "fr": { "m": "D'accord, plus lentement : tout droit jusqu'au bout, puis à gauche, puis à droite.", "n": "Adjectif + 啲 = « un peu plus… » : 講慢啲, parler un peu plus lentement. « 跟住 » : ensuite ; « 再 » : et puis. Gauche, 左 (zo2), monte ; droite, 右 (jau6), reste bas et plat.", "l": "bien, je parler lent un-peu : tout-droit marcher jusqu'à bout, ensuite tourner gauche, puis tourner droite" }
+        },
+        {
+          "key": "keung_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "唔使客氣！拜拜！",
+          "forms": { "jyutping": "m4 sai2 haak3 hei3! baai1 baai3!" },
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Bye!", "n": "唔使客氣 ('no need to stand on ceremony') is the everyday reply to 多謝.", "l": "no need polite! bye-bye" },
+          "fr": { "m": "Je vous en prie ! Au revoir !", "n": "« 唔使客氣 » (pas besoin de faire de manières) : la réponse courante à 多謝. Le h de haak3 est soufflé, comme en anglais.", "l": "pas besoin poli ! bye-bye" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Auntie Chan, a warm, chatty neighbour who has lived here for thirty years, is carrying heavy shopping bags and wonders who you are.",
+        "fr": "L'escalier de votre nouvel immeuble. Tante Chan, une voisine chaleureuse et bavarde qui vit là depuis trente ans, porte de lourds sacs de courses et se demande qui vous êtes."
+      },
+      "order": ["chan_who", "new_neighbour", "welcome", "where_from_q", "chan_local", "from", "chan_far", "little", "speak_lang", "chan_bags", "offer_help", "chan_tea", "thanks"],
+      "lines": [
+        {
+          "key": "chan_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "你好！你搵邊位呀？",
+          "forms": { "jyutping": "nei5 hou2! nei5 wan2 bin1 wai2 aa3?" },
+          "difficulty": 0.35,
+          "en": { "m": "Hello! Who are you looking for?", "n": "搵 (wan2) = to look for. 邊位 is a polite 'who': what residents ask a face they don't know.", "l": "you good! you look-for which person (particle)?" },
+          "fr": { "m": "Bonjour ! Vous cherchez qui ?", "n": "« 搵 » (wan2) : chercher. « 邊位 » : « qui », en plus poli. C'est ce que demandent les habitants à un visage inconnu.", "l": "toi bien ! toi chercher quelle personne (particule) ?" }
+        },
+        {
+          "key": "chan_local",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "我係香港人，喺度住咗三十年喇。你呢？",
+          "forms": { "jyutping": "ngo5 hai6 hoeng1 gong2 jan4, hai2 dou6 zyu6 zo2 saam1 sap6 nin4 laa3. nei5 ne1?" },
+          "difficulty": 0.45,
+          "en": { "m": "I'm from Hong Kong, I've lived here thirty years. And you?", "n": "喺度 = here. Verb + 咗 (zo2) = done: 住咗三十年, 'have lived thirty years'. 喇 (laa3) means 'by now'.", "l": "I am Hong-Kong person, at-here live (done) thirty years (particle). you (particle)?" },
+          "fr": { "m": "Je suis de Hong Kong, j'habite ici depuis trente ans. Et vous ?", "n": "« 喺度 » : ici. Verbe + « 咗 » (zo2) : action accomplie ; 住咗三十年, « avoir habité trente ans ». « 喇 » (laa3) : « maintenant, désormais ».", "l": "je être Hong-Kong personne, à-ici habiter (accompli) trente ans (particule). toi (particule) ?" }
+        },
+        {
+          "key": "chan_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "好遠喎！你識唔識講廣東話呀？",
+          "forms": { "jyutping": "hou2 jyun5 wo3! nei5 sik1 m4 sik1 gong2 gwong2 dung1 waa2 aa3?" },
+          "difficulty": 0.45,
+          "en": { "m": "That's far! Do you speak Cantonese?", "n": "喎 (wo3) shows surprise at what she has just heard. 識 (sik1) = to know how to: 識講 = can speak. 廣東話 = Cantonese.", "l": "very far (particle)! you know not know speak Cantonese (particle)?" },
+          "fr": { "m": "C'est loin ! Vous parlez cantonais ?", "n": "« 喎 » (wo3) marque la surprise de ce qu'elle vient d'apprendre. « 識 » (sik1) : savoir faire ; « 識講 » : savoir parler. « 廣東話 » : le cantonais.", "l": "très loin (particule) ! toi savoir pas savoir parler cantonais (particule) ?" }
+        },
+        {
+          "key": "chan_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "casual",
+          "text": "我？一句都唔識！哎呀，啲餸好重。",
+          "forms": { "jyutping": "ngo5? jat1 geoi3 dou1 m4 sik1! aai1 aa3, di1 sung3 hou2 cung5." },
+          "difficulty": 0.45,
+          "pron": "重 (cung5): c is 'ts' with a puff of air; the tone rises gently from low.",
+          "en": { "m": "Me? Not a word! Oh dear, this shopping is heavy.", "n": "一句都唔識 = 'not even one sentence'. 餸 (sung3) is the food bought for the day's meals. Your cue to offer a hand.", "l": "me? one sentence even not know! oh dear, the groceries very heavy" },
+          "fr": { "m": "Moi ? Pas un mot ! Aïe, ces courses sont lourdes.", "n": "« 一句都唔識 » : « pas même une phrase ». « 餸 » (sung3) : les provisions achetées pour les repas du jour. C'est le moment de proposer votre aide. 重 (cung5) monte doucement depuis le grave.", "l": "moi ? une phrase même pas savoir ! aïe, les provisions très lourd" }
+        },
+        {
+          "key": "chan_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "casual",
+          "text": "你真好！今晚上嚟飲杯茶啦！",
+          "forms": { "jyutping": "nei5 zan1 hou2! gam1 maan5 soeng5 lai4 jam2 bui1 caa4 laa1!" },
+          "difficulty": 0.4,
+          "en": { "m": "How kind of you! Come up for a cup of tea tonight!", "n": "上嚟 (soeng5 lai4) = come up, to her flat. 飲杯茶 = 'drink a cup of tea'. 啦 (laa1) makes it a warm invitation.", "l": "you really good! tonight come-up drink cup tea (particle)" },
+          "fr": { "m": "Comme c'est gentil ! Montez prendre le thé ce soir !", "n": "« 上嚟 » (soeng5 lai4) : monter, ici chez elle. « 飲杯茶 » : boire une tasse de thé. « 啦 » (laa1) en fait une invitation chaleureuse.", "l": "toi vraiment bien ! ce-soir monter boire tasse thé (particule)" }
+        }
+      ]
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour, on the way to the old town. Ah Keung, a chatty and slightly pushy taxi driver, names a price with the meter off: ask him to run it.",
+        "fr": "Heure de pointe, en route vers la vieille ville. Ah Keung, un chauffeur de taxi bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de le mettre."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "sifu_price", "meter", "sifu_meter", "sifu_here", "stop", "sifu_total", "change", "sifu_change", "bye"],
+      "lines": [
+        {
+          "key": "sifu_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "casual",
+          "text": "一百蚊，唔使跳錶啦！",
+          "forms": { "jyutping": "jat1 baak3 man1, m4 sai2 tiu3 biu1 laa1!" },
+          "difficulty": 0.4,
+          "en": { "m": "A hundred dollars, no need for the meter!", "n": "唔使 = no need. In Hong Kong taxis must run the meter: a flat price is a bad sign.", "l": "one hundred dollars, no need jump meter (particle)" },
+          "fr": { "m": "Cent dollars, pas besoin de compteur !", "n": "« 唔使 » : pas besoin de. À Hong Kong, les taxis sont tenus de mettre le compteur : un prix forfaitaire n'annonce rien de bon.", "l": "un cent dollars, pas besoin sauter compteur (particule)" }
+        },
+        {
+          "key": "sifu_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "得啦得啦，跳錶就跳錶。",
+          "forms": { "jyutping": "dak1 laa1 dak1 laa1, tiu3 biu1 zau6 tiu3 biu1." },
+          "difficulty": 0.4,
+          "en": { "m": "OK, OK, the meter it is.", "n": "得啦 = 'fine, OK', said a little reluctantly. X 就 X ('X then X') gives in: 'have it your way'.", "l": "OK (particle) OK (particle), jump meter then jump meter" },
+          "fr": { "m": "Bon, bon, va pour le compteur.", "n": "« 得啦 » : « bon, d'accord », un peu à contrecœur. X 就 X (« X alors X ») : on cède, « comme vous voudrez ». Le k final de dak1 est à peine esquissé.", "l": "possible (particule) possible (particule), sauter compteur alors sauter compteur" }
+        },
+        {
+          "key": "sifu_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "舊城區到喇。喺邊度落車呀？",
+          "forms": { "jyutping": "gau6 sing4 keoi1 dou3 laa3. hai2 bin1 dou6 lok6 ce1 aa3?" },
+          "difficulty": 0.45,
+          "en": { "m": "Here's the old town. Where do you want to get out?", "n": "到喇 = 'we're here'. 落車 ('descend vehicle') = get out. 喺 (hai2) + place comes before the verb.", "l": "old-town-district arrive (particle). at where descend vehicle (particle)?" },
+          "fr": { "m": "Voilà la vieille ville. Je vous dépose où ?", "n": "« 到喇 » : « on est arrivés ». « 落車 » (descendre du véhicule) : sortir de la voiture. « 喺 » (hai2) + lieu se place avant le verbe.", "l": "vieille-ville-quartier arriver (particule). à où descendre véhicule (particule) ?" }
+        },
+        {
+          "key": "sifu_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "好，七十六蚊。",
+          "forms": { "jyutping": "hou2, cat1 sap6 luk6 man1." },
+          "difficulty": 0.35,
+          "en": { "m": "OK, that's seventy-six dollars.", "n": "Much less than his hundred: the meter paid off. 七十六 is 'seven-ten-six'.", "l": "good, seven-ten-six dollars" },
+          "fr": { "m": "Bien, ça fera soixante-seize dollars.", "n": "Bien moins que ses cent dollars : le compteur valait la peine. 七十六 : « sept-dix-six ». Le c de cat1 se dit « ts », avec un souffle.", "l": "bien, sept-dix-six dollars" }
+        },
+        {
+          "key": "sifu_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "嗱，找返你二十四蚊。",
+          "forms": { "jyutping": "naa4, zaau2 faan1 nei5 ji6 sap6 sei3 man1." },
+          "difficulty": 0.4,
+          "en": { "m": "Here you go, twenty-four dollars change.", "n": "You paid with a 100-dollar note. 找 (zaau2) = to give change; 返 (faan1) = back.", "l": "here, give-change back you two-ten-four dollars" },
+          "fr": { "m": "Tenez, je vous rends vingt-quatre dollars.", "n": "Vous avez payé avec un billet de 100 dollars. « 找 » (zaau2) : rendre la monnaie ; « 返 » (faan1) : en retour.", "l": "tiens, rendre-monnaie retour toi deux-dix-quatre dollars" }
+        }
+      ],
+      "rewrite": {
+        "hail": {
+          "pron": "載 (zoi3) sounds like 'dzoy', on a mid level tone.",
+          "fr": { "m": "Monsieur, pouvez-vous m'emmener ?", "n": "師傅 est la façon habituelle de s'adresser à un chauffeur de taxi. 載 (zoi3) se prononce « dzoï », sur un ton moyen et plat.", "l": "maître-chauffeur, peut-pas-peut emmener moi ?" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Ka Yan wants a treat; only chocolate and strawberry are left, and she will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Ka Yan veut une glace ; il ne reste que chocolat et fraise, et elle va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "kayan_now", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "kayan_now",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "好啦！噉我食得未呀？",
+          "forms": { "jyutping": "hou2 laa1! gam2 ngo5 sik6 dak1 mei6 aa3?" },
+          "difficulty": 0.4,
+          "en": { "m": "Fine! So can I eat it yet?", "n": "噉 (gam2) = 'so, then'. Verb + 得未 asks 'can I … yet?': an impatient child's question.", "l": "good (particle)! so I eat can not-yet (particle)?" },
+          "fr": { "m": "Bon, d'accord ! Alors, je peux la manger maintenant ?", "n": "« 噉 » (gam2) : « alors ». Verbe + « 得未 » : « est-ce que je peux déjà… ? », la question d'une enfant impatiente.", "l": "bien (particule) ! alors je manger pouvoir pas-encore (particule) ?" }
+        }
+      ]
+    }
+  ]
+}

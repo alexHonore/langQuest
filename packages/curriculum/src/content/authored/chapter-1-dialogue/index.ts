@@ -7,9 +7,12 @@
 import type { CourseTrackId } from '@langquest/contracts';
 import { chapterOneDialogueFor, type ChapterOneDialogueInput } from '../../chapter-one-dialogue';
 import arabicMoroccan from './arabic-moroccan.json';
+import chineseCantonese from './chinese-cantonese.json';
 import chineseMandarin from './chinese-mandarin.json';
 import italian from './italian.json';
+import japanese from './japanese.json';
 import kinyarwanda from './kinyarwanda.json';
+import korean from './korean.json';
 import lingala from './lingala.json';
 import russian from './russian.json';
 import spanishLatinAmerican from './spanish-latin-american.json';
@@ -25,6 +28,9 @@ export const CHAPTER_ONE_DIALOGUE_INPUTS: readonly ChapterOneDialogueInput[] = [
   kinyarwanda,
   chineseMandarin,
   arabicMoroccan,
+  chineseCantonese,
+  korean,
+  japanese,
 ] as ChapterOneDialogueInput[];
 
 const SHARED: Partial<Record<CourseTrackId, CourseTrackId>> = { 'chinese-simplified': 'chinese-mandarin' };
