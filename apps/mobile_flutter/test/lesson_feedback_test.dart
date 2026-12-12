@@ -17,6 +17,7 @@ import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/core/services/lesson_speech.dart';
 import 'package:langquest_mobile/core/services/speaking_stats.dart';
+import 'package:langquest_mobile/features/adventure/turn_layout.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
@@ -172,6 +173,8 @@ void main() {
     expect(reporter.calls, isEmpty);
     expect(c.read(speakingStatsProvider)['russian|fr']?.understood, 3);
     expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
+    final turn = find.descendant(of: find.byType(TurnLayout), matching: find.byType(Scrollable)).first;
+    expect(t.state<ScrollableState>(turn).position.maxScrollExtent, 0, reason: 'The result and its replay buttons fit above the next action.');
     await tap(t, 'Voir mon bilan');
     expect(find.textContaining('Mot à reprendre · пожалуйста'), findsOneWidget);
     expect(find.text('À travailler'), findsOneWidget);

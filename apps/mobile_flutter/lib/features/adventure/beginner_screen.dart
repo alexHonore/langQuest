@@ -227,17 +227,17 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     final other = (_done ? step.reply : step.cue);
     final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
     final small = height < 705;
-    final compact = height < 660 && other != null;
+    final compact = height < 660 && (other != null || (_report != null && !quiz));
     final gap = compact
         ? 4.0
         : small
         ? 8.0
         : 14.0;
-    final summaryOnly = _report != null && small && (other != null || height < 540);
-    final stage = _report != null && small && other == null
-        ? (height * (quiz ? .19 : .18)).clamp(78.0, 130.0)
-        : compact
+    final summaryOnly = _report != null && small && (other != null || height < 560);
+    final stage = compact
         ? 74.0
+        : _report != null && small && other == null
+        ? (height * .19).clamp(78.0, 130.0)
         : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
     void home() => context.go('/');
     void advance() {
@@ -416,7 +416,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                                     ),
                                   SizedBox(height: small ? 6 : 11),
                                   if (!_recall)
-                                    TargetText(expression: model, track: _plan.track, fontSize: other != null && small ? 18 : font, textAlign: TextAlign.center, color: ink),
+                                    TargetText(expression: model, track: _plan.track, fontSize: compact || (other != null && small) ? 18 : font, textAlign: TextAlign.center, color: ink),
                                   const SizedBox(height: 4),
                                   if (!quiz || _done || _hint)
                                     Text(
