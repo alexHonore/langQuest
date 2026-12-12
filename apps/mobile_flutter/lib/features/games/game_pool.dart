@@ -12,6 +12,7 @@ import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
 import 'game_logic.dart';
+import 'abc_words.dart';
 
 /// A phrase in play: the course's expression (for its script, its reading aids and its voice) and what a game needs
 /// of it.
@@ -147,12 +148,31 @@ class GameStats extends Notifier<Map<String, GameRecord>> {
   /// game (XP measures practice; a game is practice).
   GameOutcome finished(String courseId, GameKind kind, int score, {String variant = ''}) {
     final id = _id(courseId, kind, variant);
+    return _save(id, _id(courseId, kind, ''), score, beats(kind, score, state[id]?.best));
+  }
+
+  static String _abcKey(String course, AbcTopic topic, int group) => '$course/abc/${topic.name}/$group';
+
+  GameRecord abcRecord(String course, AbcTopic topic, int group) => state[_abcKey(course, topic, group)] ?? const GameRecord();
+
+  int abcLearned(String course, AbcTopic topic) {
+    int words = 0;
+    for (final (i, count) in topic.groups.indexed) {
+      if (abcRecord(course, topic, i).plays > 0) words += count;
+    }
+    return words;
+  }
+
+  GameOutcome finishAbc(String course, AbcTopic topic, int group, int score) {
+    final id = _abcKey(course, topic, group);
+    // The first ABCs round of the day is rewarded across all topics.
+    return _save(id, '$course/abc', score, score > (state[id]?.best ?? -1));
+  }
+
+  GameOutcome _save(String id, String xpId, int score, bool record) {
     final before = state[id] ?? const GameRecord();
     final today = dayKey(ref.read(clockProvider)());
-    // The XP day is per game, whatever the board: the first round of a game each day.
-    final xpId = _id(courseId, kind, '');
     final paid = (state[xpId] ?? const GameRecord()).lastXpDay == today;
-    final record = beats(kind, score, before.best);
     final next = {...state};
     next[id] = GameRecord(plays: before.plays + 1, best: record ? score : before.best, lastXpDay: before.lastXpDay);
     final xpBefore = next[xpId] ?? const GameRecord();

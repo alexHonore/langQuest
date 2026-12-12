@@ -63,6 +63,25 @@ void main() {
     expect(classic.load().adventure, isFalse);
   });
 
+  test('the controls are taught once per course and remain labelled in classic', () async {
+    const expert = Journey(level: StartingLevel.expert, goal: Goal.people);
+    final completed = expert.visit('episode/russian_greet_and_introduce');
+    for (final adventure in [true, false]) {
+      final c = await testContainer(adventure: adventure);
+      addTearDown(c.dispose);
+      final save = c.read(appStateProvider.notifier);
+      save.enroll('russian', 'fr');
+      save.setJourney(expert.visit('self/hello'));
+      expect(c.read(appStateProvider).useLessonIcons, isFalse);
+      save.setJourney(completed);
+      expect(c.read(appStateProvider).useLessonIcons, adventure);
+      save.enroll('lingala', 'fr');
+      expect(c.read(appStateProvider).useLessonIcons, isFalse);
+      save.switchCourse('russian|fr');
+      expect(c.read(appStateProvider).useLessonIcons, adventure);
+    }
+  });
+
   test('each level and goal has a path, every stop remains accessible, no level awards XP', () async {
     final c = await testContainer(adventure: true);
     addTearDown(c.dispose);
@@ -202,7 +221,16 @@ void main() {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(await testApp(adventure: true));
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await testOverrides(adventure: true),
+          clipPlayerFactoryProvider.overrideWithValue(() => FakeClipPlayer(instant: true)),
+          takeRecorderFactoryProvider.overrideWithValue(() => FakeRecorder(take: FakeTake())),
+        ],
+        child: const LangQuestApp(),
+      ),
+    );
     final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
     c.read(appStateProvider.notifier)
       ..setReduceMotion(true)
@@ -224,6 +252,9 @@ void main() {
     await frames(t);
     await tap('Continuer pas à pas');
     expect(find.text('Spasibo!'), findsOneWidget);
+    for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
+      expect(find.text(label), findsOneWidget);
+    }
     await tap('Je l’ai dit sans micro');
     await tap('Reconnaître à l’oreille');
     await tap('Merci !');
@@ -235,6 +266,12 @@ void main() {
     expect(learner.journey!.episodesPractised, 0);
     expect(learner.xpByDay, isEmpty);
     await tap('Commander au café');
+    for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
+      expect(find.text(label), findsNothing);
+    }
+    for (final label in ['Réécouter', 'Lentement', 'Écrire plutôt']) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
     expect(find.text('Kapuchino'), findsOneWidget);
     expect(find.textContaining('pozhaluysta'), findsNothing);
   });
@@ -401,7 +438,7 @@ void main() {
     final size = t.getSize(mic);
     expect(size.width, size.height);
     expect(size.width, greaterThan(56));
-    await t.tap(find.text('Écrire plutôt'));
+    await t.tap(find.byTooltip('Écrire plutôt'));
     await frames(t);
     await t.enterText(find.byType(TextField), 'Mozhno chyornyy chay, pozhaluysta?');
     await t.testTextInput.receiveAction(TextInputAction.done);

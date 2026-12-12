@@ -651,7 +651,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _Toggle(icon: LucideIcons.snail, label: l10n.audioSlowly, value: player?.slow ?? false, onChanged: player?.setSlow),
+                  _Toggle(icon: LucideIcons.snail, label: l10n.audioSlowly, iconOnly: appState.useLessonIcons, value: player?.slow ?? false, onChanged: player?.setSlow),
                   IconButton(
                     tooltip: l10n.audioPreviousLine,
                     onPressed: player?.previous,
@@ -1018,7 +1018,8 @@ class _TranscriptLine extends ConsumerWidget {
 }
 
 class _Toggle extends ConsumerWidget {
-  const _Toggle({required this.icon, required this.label, required this.value, required this.onChanged});
+  final bool iconOnly;
+  const _Toggle({this.iconOnly = false, required this.icon, required this.label, required this.value, required this.onChanged});
 
   final IconData icon;
   final String label;
@@ -1045,11 +1046,13 @@ class _Toggle extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 20, color: value ? accent.primaryText : colors.textMuted),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: value ? accent.primaryText : colors.textMuted),
-              ),
+              if (!iconOnly) ...[
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: value ? accent.primaryText : colors.textMuted),
+                ),
+              ],
             ],
           ),
         ),

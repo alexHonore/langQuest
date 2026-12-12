@@ -2934,4 +2934,77 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get firstWhere => 'Demandez où est la gare';
+
+  @override
+  String get holdTip => 'Pour répondre, gardez le doigt sur le micro en parlant.';
+
+  @override
+  String get abcTitle => 'Les ABC';
+
+  @override
+  String get abcAbout => 'Les premiers mots en images';
+
+  @override
+  String get abcNumbers => 'Nombres';
+
+  @override
+  String get abcDays => 'Jours de la semaine';
+
+  @override
+  String get abcColors => 'Couleurs';
+
+  @override
+  String get abcArrows => 'Directions';
+
+  @override
+  String get abcLearn => 'Découvrez ces mots';
+
+  @override
+  String abcRound(Object index, Object total) {
+    return 'Série $index sur $total';
+  }
+
+  @override
+  String get abcPrompt => 'Trouvez le bon mot';
+
+  @override
+  String get abcMeaning => 'Quel est le sens de ce mot ?';
+
+  @override
+  String get abcAgain => 'Réessayez';
+
+  @override
+  String get abcNext => 'Série suivante';
+
+  @override
+  String get abcBack => 'Choisir un thème';
+
+  @override
+  String get abcPlay => 'À vous de jouer';
+
+  @override
+  String get abcComplete => 'Série réussie !';
+
+  @override
+  String get abcReplay => 'Revoir les mots';
+
+  @override
+  String get abcReview => 'À revoir';
+
+  @override
+  String get abcMore => 'Jeux de conversation';
+
+  @override
+  String get abcUnlock => 'Terminez une leçon du parcours pour débloquer les jeux de phrases.';
+
+  @override
+  String abcLearned(Object count, Object total) {
+    return '$count mots sur $total';
+  }
+
+  @override
+  String get abcSpeak => 'Écouter avec la voix de l’appareil';
+
+  @override
+  String get abcPrevious => 'Série précédente';
 }

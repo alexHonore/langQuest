@@ -554,7 +554,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                     child: Row(
                       children: [
                         if (line != null && (voice?.canSay(expressionId: line.id) ?? false)) ...[
-                          StoryChip(LucideIcons.rotateCcw, l.storyAgain, () => _say(plan, line, replay: true)),
+                          StoryChip(LucideIcons.rotateCcw, l.storyAgain, () => _say(plan, line, replay: true), audio: true),
                           const SizedBox(width: 8),
                         ],
                         if (line != null) ...[
@@ -667,12 +667,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               fit: BoxFit.scaleDown,
               child: Row(
                 children: [
-                  TextButton.icon(
-                    onPressed: () => _type(context, plan, episode),
-                    icon: const Icon(LucideIcons.keyboard, size: 18),
-                    label: Text(l.callType),
-                    style: TextButton.styleFrom(foregroundColor: accentOf(context)),
-                  ),
+                  StoryKeyboard(() => _type(context, plan, episode)),
                   const SizedBox(width: 8),
                   TextButton.icon(
                     onPressed: () => _showReplies(context, plan, episode),

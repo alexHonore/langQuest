@@ -236,11 +236,13 @@ class BigListen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(LucideIcons.turtle, size: 18, color: accent.primaryText),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.listenSlowly,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: accent.primaryText),
-                  ),
+                  if (!ref.watch(appStateProvider.select((s) => s.useLessonIcons))) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.listenSlowly,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: accent.primaryText),
+                    ),
+                  ],
                 ],
               ),
             ),

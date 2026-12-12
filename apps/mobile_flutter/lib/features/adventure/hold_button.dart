@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/layout/motion.dart';
+import '../../core/platform/click_origin.dart';
 import '../../l10n/l10n.dart';
 
 /// A single pointer owns the microphone. Capture starts on down (important for
@@ -19,8 +23,9 @@ class HoldButton extends StatefulWidget {
     this.enabled = true,
     this.level = 0,
     this.compact = false,
+    this.showLabel = true,
   });
-  final bool active, opening, enabled, compact;
+  final bool active, opening, enabled, compact, showLabel;
   final double level;
   final VoidCallback start, release, cancel;
   final String elapsed;
@@ -29,6 +34,12 @@ class HoldButton extends StatefulWidget {
 }
 
 class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
+  final _click = ClickOrigin();
+  final _anchor = LayerLink();
+  final _tip = OverlayPortalController();
+  static const _tapDuration = Duration(milliseconds: 400);
+  Timer? _tapWindow, _dismiss;
+  Duration _pressedAt = Duration.zero;
   int? _pointer;
   bool _focused = false;
 
@@ -40,6 +51,9 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _tapWindow?.cancel();
+    _dismiss?.cancel();
+    _click.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -50,21 +64,102 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
   }
 
   void _cancel() {
+    final held = _pointer != null;
     _pointer = null;
-    if (mounted && widget.active) widget.cancel();
+    _tapWindow?.cancel();
+    _hideTip();
+    if (mounted && (held || widget.active)) widget.cancel();
   }
 
-  void _begin(int pointer) {
+  void _begin(int pointer, Duration timeStamp) {
     if (!widget.enabled || widget.active || _pointer != null) return;
+    _hideTip();
     _pointer = pointer;
+    // Capture from the first syllable. Only decide on release whether the
+    // user meant to hold. A quick tap never creates a review or sends audio.
+    _pressedAt = timeStamp;
+    // Some keyboard and synthetic pointer events lack hardware timestamps.
+    _tapWindow = Timer(_tapDuration, () => _tapWindow = null);
     widget.start();
   }
 
-  void _end(int pointer) {
+  void _end(int pointer, Duration timeStamp) {
     if (_pointer != pointer) return;
     _pointer = null;
+    final elapsed = timeStamp - _pressedAt;
+    final tapped = elapsed > Duration.zero ? elapsed < _tapDuration : _tapWindow != null;
+    _tapWindow?.cancel();
+    _tapWindow = null;
+    if (tapped) {
+      widget.cancel();
+      _showTip();
+      return;
+    }
     widget.release();
   }
+
+  void _showTip() {
+    _dismiss?.cancel();
+    HapticFeedback.selectionClick();
+    _tip.show();
+    _dismiss = Timer(const Duration(seconds: 3), _hideTip);
+  }
+
+  void _activate() {
+    if (widget.active) {
+      widget.release();
+    } else if (_click.fromPointer) {
+      _showTip();
+    } else {
+      _hideTip();
+      widget.start();
+    }
+  }
+
+  void _hideTip() {
+    _dismiss?.cancel();
+    if (_tip.isShowing) _tip.hide();
+  }
+
+  Widget _holdTip(BuildContext context) => IgnorePointer(
+    child: Stack(
+      children: [
+        Positioned(
+          width: (MediaQuery.sizeOf(context).width - 40).clamp(180.0, 296.0),
+          child: CompositedTransformFollower(
+            link: _anchor,
+            showWhenUnlinked: false,
+            targetAnchor: Alignment.topCenter,
+            followerAnchor: Alignment.bottomCenter,
+            offset: const Offset(0, -6),
+            child: Semantics(
+              liveRegion: true,
+              child: Material(
+                color: const Color(0xff513bc4),
+                elevation: 5,
+                borderRadius: BorderRadius.circular(18),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  child: Row(
+                    children: [
+                      const Icon(LucideIcons.pointer, size: 24, color: Colors.white),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          context.l10n.holdTip,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14, height: 1.3),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ).withMotion(context, (a) => a.fadeIn(duration: 130.ms).slideY(begin: .18, end: 0, duration: 240.ms, curve: Curves.easeOutBack)),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -75,105 +170,108 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
         ? l.journeyRelease
         : l.journeyHold;
     final theme = Theme.of(context).colorScheme;
-    return Focus(
-      onFocusChange: (value) {
-        if (!value && _pointer == -1) _cancel();
-        if (mounted) setState(() => _focused = value);
-      },
-      onKeyEvent: (_, event) {
-        if (event.logicalKey != LogicalKeyboardKey.space && event.logicalKey != LogicalKeyboardKey.enter) return KeyEventResult.ignored;
-        if (event is KeyDownEvent) _begin(-1);
-        if (event is KeyUpEvent) _end(-1);
-        return KeyEventResult.handled;
-      },
-      child: Semantics(
-        button: true,
-        enabled: widget.enabled,
-        container: true,
-        excludeSemantics: true,
-        label: widget.active ? l.journeyStop : l.journeyHold,
-        // Screen reader activation is an accessible start/stop alternative.
-        onTap: !widget.enabled
-            ? null
-            : widget.active
-            ? widget.release
-            : widget.start,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (e) {
-              if (e.buttons == 1) _begin(e.pointer);
-            },
-            onPointerUp: (e) => _end(e.pointer),
-            onPointerCancel: (e) {
-              if (_pointer == e.pointer) _cancel();
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TweenAnimationBuilder<double>(
-                  duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110),
-                  tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
-                  builder: (context, power, child) {
-                    final size = widget.compact
-                        ? 60.0
-                        : MediaQuery.sizeOf(context).height < 690
-                        ? 64.0
-                        : 82.0;
-                    final active = widget.active;
-                    final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
-                    return SizedBox.square(
-                      dimension: size + (widget.compact ? 16 : 32),
-                      child: Center(
-                        child: Container(
-                          key: const ValueKey('round-microphone'),
-                          width: size,
-                          height: size,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
-                            boxShadow: [
-                              BoxShadow(color: tint.withValues(alpha: .16), spreadRadius: (widget.compact ? 3 : 7) + power * 4),
-                              BoxShadow(color: tint.withValues(alpha: .09), spreadRadius: (widget.compact ? 7 : 14) + power * 7),
-                              BoxShadow(color: tint.withValues(alpha: .26), blurRadius: 16, offset: const Offset(0, 4)),
-                            ],
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: !widget.enabled
-                                  ? [theme.outline, theme.outline]
-                                  : active
-                                  ? const [Color(0xFFFF8293), Color(0xFFCC2D58)]
-                                  : const [Color(0xFF9A8BFD), Color(0xFF6049E7)],
+    return OverlayPortal(
+      controller: _tip,
+      overlayChildBuilder: _holdTip,
+      child: CompositedTransformTarget(
+        link: _anchor,
+        child: Focus(
+          onFocusChange: (value) {
+            if (!value && _pointer == -1) _cancel();
+            if (mounted) setState(() => _focused = value);
+          },
+          onKeyEvent: (_, event) {
+            if (event.logicalKey != LogicalKeyboardKey.space && event.logicalKey != LogicalKeyboardKey.enter) return KeyEventResult.ignored;
+            if (event is KeyDownEvent) _begin(-1, event.timeStamp);
+            if (event is KeyUpEvent) _end(-1, event.timeStamp);
+            return KeyEventResult.handled;
+          },
+          child: Semantics(
+            button: true,
+            enabled: widget.enabled,
+            container: true,
+            excludeSemantics: true,
+            label: widget.active ? l.journeyStop : l.journeyHold,
+            // Screen reader activation is an accessible start/stop alternative.
+            onTap: widget.enabled ? _activate : null,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) {
+                  if (e.buttons == 1) _begin(e.pointer, e.timeStamp);
+                },
+                onPointerUp: (e) => _end(e.pointer, e.timeStamp),
+                onPointerCancel: (e) {
+                  if (_pointer == e.pointer) _cancel();
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110),
+                      tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
+                      builder: (context, power, child) {
+                        final size = widget.compact
+                            ? 60.0
+                            : MediaQuery.sizeOf(context).height < 690
+                            ? 64.0
+                            : 82.0;
+                        final active = widget.active;
+                        final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
+                        return SizedBox.square(
+                          dimension: size + (widget.compact ? 16 : 32),
+                          child: Center(
+                            child: Container(
+                              key: const ValueKey('round-microphone'),
+                              width: size,
+                              height: size,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
+                                boxShadow: [
+                                  BoxShadow(color: tint.withValues(alpha: .16), spreadRadius: (widget.compact ? 3 : 7) + power * 4),
+                                  BoxShadow(color: tint.withValues(alpha: .09), spreadRadius: (widget.compact ? 7 : 14) + power * 7),
+                                  BoxShadow(color: tint.withValues(alpha: .26), blurRadius: 16, offset: const Offset(0, 4)),
+                                ],
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: !widget.enabled
+                                      ? [theme.outline, theme.outline]
+                                      : active
+                                      ? const [Color(0xFFFF8293), Color(0xFFCC2D58)]
+                                      : const [Color(0xFF9A8BFD), Color(0xFF6049E7)],
+                                ),
+                              ),
+                              child: child,
                             ),
                           ),
-                          child: child,
+                        );
+                      },
+                      child: Icon(
+                        widget.opening
+                            ? LucideIcons.ellipsis
+                            : widget.active
+                            ? LucideIcons.audioLines
+                            : LucideIcons.mic,
+                        color: Colors.white,
+                        size: widget.compact ? 26 : 32,
+                      ),
+                    ),
+                    if (!widget.compact && (widget.showLabel || widget.active))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
                         ),
                       ),
-                    );
-                  },
-                  child: Icon(
-                    widget.opening
-                        ? LucideIcons.ellipsis
-                        : widget.active
-                        ? LucideIcons.audioLines
-                        : LucideIcons.mic,
-                    color: Colors.white,
-                    size: widget.compact ? 26 : 32,
-                  ),
+                    if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
+                  ],
                 ),
-                if (!widget.compact)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
-                    ),
-                  ),
-                if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
-              ],
+              ),
             ),
           ),
         ),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/services/app_state.dart';
 import '../../core/theme/colors.dart';
-
 import '../../l10n/l10n.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
@@ -140,25 +141,55 @@ class StoryCard extends StatelessWidget {
   );
 }
 
-class StoryChip extends StatelessWidget {
-  const StoryChip(this.icon, this.label, this.tap, {super.key});
+class StoryKeyboard extends ConsumerWidget {
+  const StoryKeyboard(this.onPressed, {super.key});
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final label = context.l10n.callType;
+    final icon = Icon(LucideIcons.keyboard, size: 21, color: accentOf(context));
+    if (ref.watch(appStateProvider.select((s) => s.useLessonIcons))) {
+      return IconButton(tooltip: label, icon: icon, onPressed: onPressed);
+    }
+    return TextButton.icon(
+      style: TextButton.styleFrom(foregroundColor: accentOf(context)),
+      icon: icon,
+      label: Text(label),
+      onPressed: onPressed,
+    );
+  }
+}
+
+class StoryChip extends ConsumerWidget {
+  const StoryChip(this.icon, this.label, this.tap, {super.key, this.audio = false});
+  final bool audio;
   final IconData icon;
   final String label;
   final VoidCallback? tap;
   @override
-  Widget build(BuildContext context) => TextButton.icon(
-    style: TextButton.styleFrom(
-      minimumSize: const Size(38, 42),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      backgroundColor: lilacOf(context),
-      foregroundColor: nightOf(context) ? Colors.white : accentOf(context),
-      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    ),
-    icon: Icon(icon, size: 17),
-    label: Text(label),
-    onPressed: tap,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (audio && ref.watch(appStateProvider.select((s) => s.useLessonIcons))) {
+      return IconButton(
+        tooltip: label,
+        icon: Icon(icon, size: 21),
+        onPressed: tap,
+        style: IconButton.styleFrom(minimumSize: const Size.square(48), foregroundColor: nightOf(context) ? Colors.white : accentOf(context), backgroundColor: lilacOf(context)),
+      );
+    }
+    return TextButton.icon(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(38, 42),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        backgroundColor: lilacOf(context),
+        foregroundColor: nightOf(context) ? Colors.white : accentOf(context),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      icon: Icon(icon, size: 17),
+      label: Text(label),
+      onPressed: tap,
+    );
+  }
 }
 
 class StorySpeaker extends StatelessWidget {
@@ -192,8 +223,8 @@ class StoryAudio extends StatelessWidget {
     spacing: 9,
     alignment: center ? WrapAlignment.center : WrapAlignment.start,
     children: [
-      StoryChip(center ? LucideIcons.volume2 : LucideIcons.rotateCcw, center ? context.l10n.storyListen : context.l10n.storyAgain, () => say(false)),
-      StoryChip(LucideIcons.snail, context.l10n.listenSlowly, () => say(true)),
+      StoryChip(center ? LucideIcons.volume2 : LucideIcons.rotateCcw, center ? context.l10n.storyListen : context.l10n.storyAgain, () => say(false), audio: true),
+      StoryChip(LucideIcons.snail, context.l10n.listenSlowly, () => say(true), audio: true),
     ],
   );
 }

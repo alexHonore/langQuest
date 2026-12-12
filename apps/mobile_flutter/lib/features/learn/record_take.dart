@@ -458,6 +458,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
           if (!recorded) ...[
             HoldButton(
               active: live,
+              showLabel: !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
               level: (_level + 55) / 50,
               opening: opening,
               start: _start,

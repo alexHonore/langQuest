@@ -9,6 +9,8 @@ import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_widgets.dart';
+import 'abc_screen.dart';
+import 'abc_words.dart';
 import 'game_logic.dart';
 import 'game_pool.dart';
 import 'game_widgets.dart';
@@ -42,6 +44,7 @@ class GamesHubScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
+    final abc = appState.learner.adventure && hasAbcs(course.track.id);
     final pool = ref.watch(gamePoolProvider);
     final games = ref.watch(playableGamesProvider);
     final stats = ref.watch(gameStatsProvider.notifier);
@@ -65,7 +68,7 @@ class GamesHubScreen extends ConsumerWidget {
       children: [
         SafeArea(
           bottom: false,
-          child: games.isEmpty
+          child: games.isEmpty && !abc
               ? const _NothingToPlay()
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
@@ -74,8 +77,20 @@ class GamesHubScreen extends ConsumerWidget {
                       header: true,
                       child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                     ),
+                    if (abc) ...[
+                      const SizedBox(height: 14),
+                      AbcThemes(course),
+                      const SizedBox(height: 22),
+                      Semantics(
+                        header: true,
+                        child: Text(l10n.abcMore, style: displayStyle(size: 21, color: colors.textPrimary)),
+                      ),
+                    ],
                     const SizedBox(height: 6),
-                    Text(l10n.gamesBody(pool.length), style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary)),
+                    if (games.isEmpty)
+                      Text(l10n.abcUnlock, style: TextStyle(color: colors.textSecondary, height: 1.4))
+                    else
+                      Text(l10n.gamesBody(pool.length), style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary)),
                     const SizedBox(height: 18),
                     for (final kind in games)
                       _GameCard(
@@ -89,20 +104,22 @@ class GamesHubScreen extends ConsumerWidget {
                         best: bestOf(kind),
                         onTap: () => context.push('/play/${kind.id}'),
                       ),
+                    if (games.isEmpty) TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 18), label: Text(l10n.journeyExplore)),
                     const SizedBox(height: 4),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Icon(LucideIcons.flag, size: 14, color: colors.textMuted),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(l10n.gamesInMissions, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
-                        ),
-                      ],
-                    ),
+                    if (games.isNotEmpty)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(LucideIcons.flag, size: 14, color: colors.textMuted),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(l10n.gamesInMissions, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
         ),

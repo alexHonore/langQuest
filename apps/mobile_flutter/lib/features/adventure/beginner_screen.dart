@@ -495,13 +495,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                                     style: TextButton.styleFrom(foregroundColor: accent),
                                     child: Text(l.firstNoMic),
                                   ),
-                                  if (!model.personal && model.slotId != 'my_name')
-                                    TextButton.icon(
-                                      onPressed: () => _type(context),
-                                      style: TextButton.styleFrom(foregroundColor: accent),
-                                      icon: const Icon(LucideIcons.keyboard, size: 17),
-                                      label: Text(l.callType),
-                                    ),
+                                  if (!model.personal && model.slotId != 'my_name') StoryKeyboard(() => _type(context)),
                                 ],
                               ),
                             ),

@@ -139,6 +139,31 @@ void main() {
       expect(checker.checked, [(second, target)]);
     });
 
+    testWidgets('a quick tap gives a transient hold hint and never submits a take', (tester) async {
+      recorders = [FakeRecorder(take: FakeTake()), FakeRecorder(take: FakeTake()), FakeRecorder(take: FakeTake())];
+      await pump(tester, adventure: true);
+      final mic = find.byKey(const ValueKey('round-microphone'));
+      final tip = find.textContaining('press and hold the mic');
+      await tester.tap(mic);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 280));
+      expect(tip, findsOneWidget);
+      expect(made.single.disposed, isTrue);
+      expect(find.text('Confirm'), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      expect(tip, findsNothing);
+      await tester.tap(mic);
+      await tester.pump();
+      final hold = await tester.startGesture(tester.getCenter(mic));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tip, findsNothing);
+      await hold.up();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Confirm'), findsOneWidget);
+    });
+
     testWidgets('new-v cancels a held recording without a review or submission', (tester) async {
       recorders = [FakeRecorder(take: FakeTake())];
       await pump(tester, adventure: true);

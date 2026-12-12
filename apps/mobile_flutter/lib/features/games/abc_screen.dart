@@ -1,0 +1,548 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../core/audio/sound_effects.dart';
+import '../../core/content/content_bundle.dart';
+import '../../core/content/content_models.dart';
+import '../../core/layout/motion.dart';
+import '../../core/services/app_state.dart';
+import '../../core/services/speech_service.dart';
+import '../../core/theme/typography.dart';
+import '../../l10n/l10n.dart';
+import '../adventure/story_widgets.dart';
+import '../learn/learn_widgets.dart';
+import '../mascot/melo_model.dart';
+import '../mascot/melo_widget.dart';
+import 'abc_art.dart';
+import 'abc_round.dart';
+import 'abc_words.dart';
+import 'game_pool.dart';
+
+String _title(AppLocalizations l, AbcTopic t) => switch (t) {
+  AbcTopic.numbers => l.abcNumbers,
+  AbcTopic.colors => l.abcColors,
+  AbcTopic.days => l.abcDays,
+  AbcTopic.directions => l.abcArrows,
+};
+
+class AbcThemes extends ConsumerWidget {
+  const AbcThemes(this.course, {super.key});
+  final Course course;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final stats = ref.watch(gameStatsProvider.notifier);
+    ref.watch(gameStatsProvider);
+    final small = MediaQuery.sizeOf(context).height < 700;
+    Widget card(AbcTopic topic) {
+      final count = stats.abcLearned(course.id, topic);
+      final label = _title(l, topic);
+      final tint = topic.tint;
+      final dark = nightOf(context);
+      return Expanded(
+        child: Semantics(
+          button: true,
+          excludeSemantics: true,
+          onTap: () => context.push('/play/abc/${topic.name}'),
+          label: '$label. ${l.abcLearned(count, topic.count)}',
+          child: Material(
+            color: Color.alphaBlend(tint.withValues(alpha: dark ? .17 : .09), dark ? paperOf(context) : Colors.white),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(21),
+              side: BorderSide(color: tint.withValues(alpha: .16)),
+            ),
+            child: InkWell(
+              onTap: () => context.push('/play/abc/${topic.name}'),
+              borderRadius: BorderRadius.circular(21),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 10 : 15),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: small ? 48 : 64,
+                      child: AbcArt(topic),
+                    ).withMotion(context, (a) => a.scale(begin: const Offset(.90, .90), end: const Offset(1, 1), curve: Curves.easeOutBack, duration: 340.ms)),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: displayStyle(size: small ? 16 : 18, color: inkOf(context)),
+                    ),
+                    SizedBox(height: small ? 8 : 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: count / topic.count,
+                            color: tint,
+                            backgroundColor: tint.withValues(alpha: .15),
+                            borderRadius: BorderRadius.circular(8),
+                            minHeight: 6,
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        if (count == topic.count)
+                          Icon(LucideIcons.circleCheck, size: 17, color: dark ? Colors.white : tint)
+                        else
+                          Text(
+                            '$count / ${topic.count}',
+                            style: TextStyle(color: mutedOf(context), fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.fromLTRB(16, small ? 9 : 14, 10, small ? 9 : 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xff513ccc), Color(0xff7761ef)]),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(l.abcTitle, style: displayStyle(size: 24, color: Colors.white)),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(l.abcAbout, style: const TextStyle(color: Colors.white, fontSize: 14)),
+                  ],
+                ),
+              ),
+              SizedBox(width: small ? 90 : 112, child: const AbcArt(null)),
+            ],
+          ),
+        ),
+        for (final pair in const [(AbcTopic.numbers, AbcTopic.days), (AbcTopic.colors, AbcTopic.directions)]) ...[
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [card(pair.$1), const SizedBox(width: 12), card(pair.$2)]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Available as soon as the course is open, even with no learned phrases.
+class AbcScreen extends ConsumerWidget {
+  const AbcScreen(this.slug, {super.key});
+  final String slug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final course = ref.watch(appStateProvider).activeCourse;
+    final topic = AbcTopic.values.where((t) => t.name == slug).firstOrNull;
+    if (course == null || topic == null || !hasAbcs(course.track.id)) return const MissionUnavailable();
+    return _AbcGame(key: ValueKey((course.id, topic)), course: course, topic: topic);
+  }
+}
+
+class _AbcGame extends ConsumerStatefulWidget {
+  const _AbcGame({super.key, required this.course, required this.topic});
+  final Course course;
+  final AbcTopic topic;
+
+  @override
+  ConsumerState<_AbcGame> createState() => _AbcGameState();
+}
+
+class _AbcGameState extends ConsumerState<_AbcGame> {
+  AbcTopic get topic => widget.topic;
+  Course get course => widget.course;
+  late final List<Expression> _words;
+  late final SpeechService _speech;
+  late int _group;
+  AbcRound? _round;
+  int _attempt = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _words = topic.words(course.track.id);
+    _speech = ref.read(speechServiceProvider);
+    final stats = ref.read(gameStatsProvider.notifier);
+    _group = List.generate(topic.groups.length, (i) => i).where((g) => stats.abcRecord(course.id, topic, g).plays == 0).firstOrNull ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _speech.stop();
+    super.dispose();
+  }
+
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/play');
+    }
+  }
+
+  void _review(int group) {
+    _speech.stop();
+    setState(() {
+      _group = group;
+      _round = null;
+    });
+  }
+
+  void _start() {
+    _speech.stop();
+    setState(() => _round = AbcRound(topic, _group, DateTime.now().microsecondsSinceEpoch + _attempt++));
+  }
+
+  void _choose(int index) {
+    _speech.stop();
+    final round = _round!;
+    if (round.correct || round.done) return;
+    setState(() => round.choose(index));
+    ref.read(soundEffectsProvider).play(round.correct ? Sfx.correct : Sfx.wrong);
+  }
+
+  void _advance() {
+    _speech.stop();
+    final round = _round!;
+    if (!round.correct) return;
+    setState(round.advance);
+    if (round.done) {
+      ref.read(gameStatsProvider.notifier).finishAbc(course.id, topic, _group, round.score);
+      ref.read(soundEffectsProvider).play(Sfx.complete);
+    }
+  }
+
+  String _meaning(int index) => _words[index].meaningIn(course.source)!.meaning;
+  Widget _word(int index, {double font = 20, TextAlign align = TextAlign.center}) => TargetText(expression: _words[index], track: course.track, fontSize: font, textAlign: align);
+
+  Widget _listen(int index) {
+    final locale = course.track.voiceLocale;
+    if (locale == null) return const SizedBox.shrink();
+    return Consumer(
+      builder: (context, ref, _) {
+        if (ref.watch(voiceAvailableProvider(locale)).asData?.value != true) return const SizedBox.shrink();
+        return IconButton(
+          tooltip: context.l10n.abcSpeak,
+          icon: Icon(LucideIcons.volume2, size: 20, color: accentOf(context)),
+          onPressed: () => _speech.speak(_words[index].text, locale: locale),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final round = _round;
+    final small = MediaQuery.sizeOf(context).height < 685;
+    final ink = inkOf(context);
+    final muted = mutedOf(context);
+    final gap = SizedBox(height: small ? 8 : 14);
+    final setLabel = l.abcRound(_group + 1, topic.groups.length);
+    final items = topic.indices(_group);
+    final done = round?.done == true;
+    final last = _group + 1 == topic.groups.length;
+
+    Widget words() => Column(
+      children: [
+        for (final i in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: StoryCard(
+              padding: small ? 7 : 12,
+              child: Row(
+                children: [
+                  AbcPicture(topic, i, size: small ? 48 : 60),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _word(i, font: small ? 18 : 21, align: TextAlign.start),
+                        Text(_meaning(i), style: TextStyle(color: muted, fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                  _listen(i),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+
+    Future<void> peek() async {
+      _speech.stop();
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: paperOf(context),
+        builder: (sheet) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(l.abcReplay, style: displayStyle(size: 20, color: ink)),
+                    ),
+                    IconButton(onPressed: () => Navigator.pop(sheet), tooltip: l.close, icon: const Icon(LucideIcons.x)),
+                  ],
+                ),
+                gap,
+                words(),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (mounted) _speech.stop();
+    }
+
+    Widget preview() => Column(
+      children: [
+        if (done && (!small || items.length == 2))
+          SizedBox(
+            height: small ? 74 : 117,
+            child: MeloWidget(state: MeloState.celebrate, courseTrackId: course.track.id, size: small ? 74 : 117),
+          )
+        else if (!small)
+          SizedBox(height: 86, child: AbcArt(topic)),
+        Row(
+          children: [
+            IconButton(onPressed: _group == 0 ? null : () => _review(_group - 1), tooltip: l.abcPrevious, icon: const Icon(LucideIcons.chevronLeft)),
+            Expanded(
+              child: Text(
+                setLabel,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: accentOf(context), fontWeight: FontWeight.w700),
+              ),
+            ),
+            IconButton(onPressed: last ? null : () => _review(_group + 1), tooltip: l.abcNext, icon: const Icon(LucideIcons.chevronRight)),
+          ],
+        ),
+        Text(
+          done ? l.abcComplete : l.abcLearn,
+          style: displayStyle(size: small ? 22 : 26, color: ink),
+          textAlign: TextAlign.center,
+        ),
+        gap,
+        words(),
+      ],
+    );
+
+    void nextSet() => last ? _leave() : _review(_group + 1);
+    return Scaffold(
+      backgroundColor: paperOf(context),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: small ? 14 : 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  IconButton(onPressed: _leave, tooltip: l.close, icon: const Icon(LucideIcons.x, size: 21)),
+                  Expanded(
+                    child: Text(
+                      _title(l, topic),
+                      style: displayStyle(size: 19, color: ink),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+              if (round != null && !done) ...[
+                LinearProgressIndicator(
+                  value: (round.index + (round.correct ? 1 : 0)) / round.length,
+                  color: topic.tint,
+                  backgroundColor: topic.tint.withValues(alpha: .16),
+                  borderRadius: BorderRadius.circular(8),
+                  minHeight: 6,
+                ),
+                gap,
+              ],
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, size) => SingleChildScrollView(
+                    key: ValueKey((_group, round?.index, _attempt)),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: size.maxHeight),
+                      child: Center(
+                        child: (round == null || done ? preview() : _question(round, small)).withMotion(
+                          context,
+                          (a) => a.fadeIn(duration: 170.ms).slideY(begin: .03, end: 0, duration: 205.ms),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              gap,
+              if (round == null)
+                LearnPrimaryButton(label: l.abcPlay, icon: LucideIcons.play, color: storyPurple, onPressed: _start)
+              else if (done) ...[
+                LearnPrimaryButton(label: last ? l.abcBack : l.abcNext, icon: last ? LucideIcons.layoutGrid : LucideIcons.arrowRight, color: storyPurple, onPressed: nextSet),
+                TextButton.icon(onPressed: _start, icon: const Icon(LucideIcons.rotateCcw, size: 16), label: Text(l.gamePlayAgain)),
+              ] else if (round.correct)
+                LearnPrimaryButton(label: l.next, icon: LucideIcons.arrowRight, onPressed: _advance, color: const Color(0xff078669))
+              else
+                TextButton.icon(onPressed: peek, icon: const Icon(LucideIcons.bookOpen, size: 18), label: Text(l.abcReplay)),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _question(AbcRound round, bool small) {
+    final l = context.l10n;
+    final prompt = round.current;
+    final ink = inkOf(context);
+    final muted = mutedOf(context);
+    final target = prompt.word;
+    final success = round.correct;
+    final feedback = success
+        ? l.firstCorrect
+        : round.picked != null
+        ? l.abcAgain
+        : prompt.retry
+        ? l.abcReview
+        : prompt.picture
+        ? l.abcPrompt
+        : l.abcMeaning;
+    final good = nightOf(context) ? const Color(0xff60dfc6) : const Color(0xff087a61);
+    final error = nightOf(context) ? const Color(0xffffa99b) : const Color(0xffae452f);
+
+    // Keep the two alphabets together as one accessible answer. The native
+    // script's own locale would otherwise make it a separate focus target.
+    final script = ref.read(appStateProvider).learner.scriptFor(course.track.id);
+    Widget option(int i) {
+      final text = writtenAs(script, _words[i].text, _words[i].romanization);
+      final label = prompt.picture ? [text.lead, ?text.under].join(', ') : _meaning(i);
+      final picked = round.picked == i;
+      final color = picked ? (success ? good : error) : accentOf(context);
+      return Padding(
+        padding: const EdgeInsets.only(top: 9),
+        child: Material(
+          color: picked ? Color.alphaBlend(color.withValues(alpha: .10), paperOf(context)) : Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(width: picked ? 2 : 1, color: picked ? color : muted.withValues(alpha: .24)),
+          ),
+          child: Semantics(
+            button: true,
+            enabled: !success,
+            selected: picked,
+            excludeSemantics: true,
+            label: label,
+            onTap: success ? null : () => _choose(i),
+            child: InkWell(
+              key: ValueKey('abc-choice-$i'),
+              borderRadius: BorderRadius.circular(18),
+              onTap: success ? null : () => _choose(i),
+              child: Container(
+                constraints: BoxConstraints(minHeight: small ? 56 : 70),
+                padding: EdgeInsets.symmetric(horizontal: 13, vertical: small ? 5 : 9),
+                child: Row(
+                  children: [
+                    if (!prompt.picture) ...[AbcPicture(topic, i, size: small ? 41 : 48), const SizedBox(width: 12)],
+                    Expanded(
+                      child: prompt.picture
+                          ? _word(i, font: small ? 18 : 20, align: TextAlign.start)
+                          : Text(
+                              _meaning(i),
+                              style: displayStyle(size: small ? 18 : 20, color: ink),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (picked)
+                      Icon(
+                        success ? LucideIcons.circleCheck : LucideIcons.rotateCcw,
+                        color: color,
+                        size: 24,
+                      ).withMotion(context, (a) => a.scale(duration: 210.ms, curve: Curves.easeOutBack))
+                    else
+                      Icon(LucideIcons.circle, color: muted.withValues(alpha: .35), size: 22),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            feedback,
+            textAlign: TextAlign.center,
+            style: displayStyle(
+              size: small ? 18 : 22,
+              color: success
+                  ? good
+                  : round.picked != null
+                  ? error
+                  : ink,
+            ),
+          ),
+        ),
+        SizedBox(height: small ? 10 : 20),
+        StoryCard(
+          padding: small ? 10 : 20,
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              children: [
+                if (prompt.picture) ...[
+                  AbcPicture(topic, target, size: small ? 60 : 98),
+                  Text(
+                    _meaning(target),
+                    style: displayStyle(size: small ? 19 : 23, color: ink),
+                    textAlign: TextAlign.center,
+                  ),
+                ] else
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(child: _word(target, font: small ? 24 : 29)),
+                      _listen(target),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: small ? 3 : 14),
+        for (final i in round.choices) option(i),
+      ],
+    );
+  }
+}

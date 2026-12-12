@@ -71,6 +71,15 @@ class AppState {
     return course == null ? const CourseProgress() : learner.progressOf(course.id);
   }
 
+  /// The comparison edition teaches the icons once per course. Reading
+  /// hints and unfinished turns don't count as completing the first lesson.
+  bool get useLessonIcons {
+    if (!learner.adventure) return false;
+    final journey = learner.journey;
+    if (journey != null && (journey.visits.contains('first/${Journey.basicsKey}/done') || journey.episodesPractised > 0)) return true;
+    return progress.stops.values.any((stops) => stops.contains(PathStop.learn) || stops.contains(PathStop.mission));
+  }
+
   Set<PathStop> stopsDone(String missionKey) => progress.stopsDone(missionKey);
 
   LessonCheckpoint? checkpoint(String missionKey, PathStop stop) => progress.checkpoint(missionKey, stop);

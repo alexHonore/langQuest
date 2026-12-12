@@ -5113,6 +5113,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask where the station is'**
   String get firstWhere;
+
+  /// No description provided for @holdTip.
+  ///
+  /// In en, this message translates to:
+  /// **'To reply, press and hold the mic while you speak.'**
+  String get holdTip;
+
+  /// No description provided for @abcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The ABCs'**
+  String get abcTitle;
+
+  /// No description provided for @abcAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'First words in pictures'**
+  String get abcAbout;
+
+  /// No description provided for @abcNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get abcNumbers;
+
+  /// No description provided for @abcDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the week'**
+  String get abcDays;
+
+  /// No description provided for @abcColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get abcColors;
+
+  /// No description provided for @abcArrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get abcArrows;
+
+  /// No description provided for @abcLearn.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet the words'**
+  String get abcLearn;
+
+  /// No description provided for @abcRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {index} of {total}'**
+  String abcRound(Object index, Object total);
+
+  /// No description provided for @abcPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the matching word'**
+  String get abcPrompt;
+
+  /// No description provided for @abcMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this word mean?'**
+  String get abcMeaning;
+
+  /// No description provided for @abcAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get abcAgain;
+
+  /// No description provided for @abcNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next set'**
+  String get abcNext;
+
+  /// No description provided for @abcBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic'**
+  String get abcBack;
+
+  /// No description provided for @abcPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Start playing'**
+  String get abcPlay;
+
+  /// No description provided for @abcComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Set complete!'**
+  String get abcComplete;
+
+  /// No description provided for @abcReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the words'**
+  String get abcReplay;
+
+  /// No description provided for @abcReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Try once more'**
+  String get abcReview;
+
+  /// No description provided for @abcMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation games'**
+  String get abcMore;
+
+  /// No description provided for @abcUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a Learn stop on your path to unlock phrase games.'**
+  String get abcUnlock;
+
+  /// No description provided for @abcLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} words'**
+  String abcLearned(Object count, Object total);
+
+  /// No description provided for @abcSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen using your device’s voice'**
+  String get abcSpeak;
+
+  /// No description provided for @abcPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous set'**
+  String get abcPrevious;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

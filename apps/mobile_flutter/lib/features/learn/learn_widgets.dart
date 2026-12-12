@@ -301,6 +301,7 @@ class ListenButtons extends ConsumerWidget {
           AudioChip(
             icon: LucideIcons.turtle,
             label: l10n.listenSlowly,
+            iconOnly: ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
             semanticsLabel: ai ? l10n.listenSlowlyAiVoiceSemantics : l10n.listenSlowlySemantics,
             compact: compact,
             onTap: () => voice.say(text: text, expressionId: expressionId, slow: true),
@@ -345,7 +346,9 @@ class AudioChip extends ConsumerWidget {
   final Color? background;
   final Color? foreground;
 
+  final bool iconOnly;
   const AudioChip({
+    this.iconOnly = false,
     super.key,
     required this.icon,
     required this.label,
@@ -360,6 +363,14 @@ class AudioChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
     final ink = foreground ?? accent.primaryText;
+    if (iconOnly) {
+      return IconButton(
+        tooltip: label,
+        icon: Icon(icon, size: 20, semanticLabel: semanticsLabel),
+        onPressed: onTap,
+        style: IconButton.styleFrom(minimumSize: const Size.square(48), backgroundColor: background ?? accent.primarySoft, foregroundColor: ink),
+      );
+    }
     // Its own node: next to a phrase's meaning, the chip would otherwise merge with that text into one button.
     return Semantics(
       container: true,

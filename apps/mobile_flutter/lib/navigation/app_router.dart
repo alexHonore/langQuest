@@ -14,6 +14,7 @@ import '../features/catalog/catalog_screen.dart';
 import '../features/catalog/course_detail_screen.dart';
 import '../features/games/game_screens.dart';
 import '../features/games/games_hub_screen.dart';
+import '../features/games/abc_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/learn/cards_screen.dart';
 import '../features/learn/mission_path_screen.dart';
@@ -125,6 +126,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/play/ear', (_) => const EarGameScreen()),
       page('/play/dash', (_) => const DashGameScreen()),
       if (ref.read(appStateProvider).learner.adventure) ...[
+        page('/play/abc/:topic', (s) => AbcScreen(s.pathParameters['topic']!)),
         page('/journey', (_) => const JourneyScreen()),
         page(
           '/episode/:id',

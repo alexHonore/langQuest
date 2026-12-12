@@ -2890,4 +2890,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstWhere => 'Ask where the station is';
+
+  @override
+  String get holdTip => 'To reply, press and hold the mic while you speak.';
+
+  @override
+  String get abcTitle => 'The ABCs';
+
+  @override
+  String get abcAbout => 'First words in pictures';
+
+  @override
+  String get abcNumbers => 'Numbers';
+
+  @override
+  String get abcDays => 'Days of the week';
+
+  @override
+  String get abcColors => 'Colors';
+
+  @override
+  String get abcArrows => 'Directions';
+
+  @override
+  String get abcLearn => 'Meet the words';
+
+  @override
+  String abcRound(Object index, Object total) {
+    return 'Set $index of $total';
+  }
+
+  @override
+  String get abcPrompt => 'Find the matching word';
+
+  @override
+  String get abcMeaning => 'What does this word mean?';
+
+  @override
+  String get abcAgain => 'Try again';
+
+  @override
+  String get abcNext => 'Next set';
+
+  @override
+  String get abcBack => 'Choose a topic';
+
+  @override
+  String get abcPlay => 'Start playing';
+
+  @override
+  String get abcComplete => 'Set complete!';
+
+  @override
+  String get abcReplay => 'Review the words';
+
+  @override
+  String get abcReview => 'Try once more';
+
+  @override
+  String get abcMore => 'Conversation games';
+
+  @override
+  String get abcUnlock => 'Complete a Learn stop on your path to unlock phrase games.';
+
+  @override
+  String abcLearned(Object count, Object total) {
+    return '$count of $total words';
+  }
+
+  @override
+  String get abcSpeak => 'Listen using your device’s voice';
+
+  @override
+  String get abcPrevious => 'Previous set';
 }
