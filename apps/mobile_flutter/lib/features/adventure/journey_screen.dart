@@ -14,6 +14,7 @@ import '../account/display_settings.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import 'story_widgets.dart';
+import 'beginner_lesson.dart';
 
 List<String> levelNames(AppLocalizations l) => [l.journeyBeginner, l.journeyBasics, l.journeyChat, l.journeyExpert];
 
@@ -49,13 +50,20 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
     final small = height < 720;
     final first = starts[_path.goal.index];
+    final basics = _path.needsBasics && BeginnerLesson.foundations(course) != null;
     final city = sceneCity(l, course.track.id, first?.blueprintKey ?? '');
     void save({bool start = false}) {
       ref.read(appStateProvider.notifier).setJourney(_path);
       if (!start || first == null) {
         context.go('/');
       } else {
-        context.go(first.learnerExpressions.isEmpty ? '/learn/${first.key}/scene' : '/episode/${first.key}');
+        context.go(
+          basics
+              ? '/episode/${first.key}?basics=1'
+              : first.learnerExpressions.isEmpty
+              ? '/learn/${first.key}/scene'
+              : '/episode/${first.key}',
+        );
       }
     }
 
@@ -167,13 +175,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                     ),
                   const SizedBox(height: 12),
                   Text(
-                    _goal ? l.storyPick : l.journeyLevel,
+                    _goal ? (basics ? l.firstGoal : l.storyPick) : l.journeyLevel,
                     textAlign: TextAlign.center,
                     style: displayStyle(size: small ? 24 : 29, color: inkOf(context)),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _goal ? l.storyChoose : l.journeyHint,
+                    _goal ? (basics ? l.firstPlan : l.storyChoose) : l.journeyHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, height: 1.35, color: c.textSecondary),
                   ),
@@ -217,13 +225,19 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
             if (_goal)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(l.storyShort, style: TextStyle(fontSize: 13, color: mutedOf(context))),
+                child: Text(_path.isBeginner ? l.firstChoose : l.storyShort, style: TextStyle(fontSize: 13, color: mutedOf(context))),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: LearnPrimaryButton(
                 color: storyPurple,
-                label: _goal ? (city == null ? l.journeyStart : l.storyGoTo(city)) : l.next,
+                label: _goal
+                    ? (basics
+                          ? (_path.started(Journey.basicsKey) ? l.firstResume : l.firstBasics)
+                          : city == null
+                          ? l.journeyStart
+                          : l.storyGoTo(city))
+                    : l.next,
                 icon: LucideIcons.arrowRight,
                 onPressed: () => _goal ? save(start: true) : setState(() => _goal = true),
               ),

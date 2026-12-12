@@ -31,18 +31,41 @@ import 'episode_cards.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
+import 'write_reply.dart';
+import 'beginner_screen.dart';
+import 'beginner_lesson.dart';
 
 enum _Beat { meet, model, respond, recap }
 
-class EpisodeScreen extends ConsumerStatefulWidget {
-  const EpisodeScreen({super.key, required this.missionKey, this.byEar = false});
+class EpisodeScreen extends ConsumerWidget {
+  const EpisodeScreen({super.key, required this.missionKey, this.byEar = false, this.full = false, this.basics = false});
+  final String missionKey;
+  final bool byEar, full, basics;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = ref.watch(appStateProvider.select((s) => s.learner.journey));
+    final plan = ref.watch(learnPlanProvider(missionKey));
+    if (plan == null || plan.exchanges.isEmpty) return const MissionUnavailable();
+    if (basics && path != null) {
+      final lesson = BeginnerLesson.foundations(ref.watch(appStateProvider).activeCourse!);
+      if (lesson != null) return BeginnerScreen(plan: plan, basics: lesson);
+    }
+    if (!full && path != null && path.guidedOpening(plan.mission)) {
+      return BeginnerScreen(plan: plan, practice: byEar);
+    }
+    return _EpisodePlayer(missionKey: missionKey, byEar: byEar);
+  }
+}
+
+class _EpisodePlayer extends ConsumerStatefulWidget {
+  const _EpisodePlayer({required this.missionKey, this.byEar = false});
   final String missionKey;
   final bool byEar;
   @override
-  ConsumerState<EpisodeScreen> createState() => _EpisodeScreenState();
+  ConsumerState<_EpisodePlayer> createState() => _EpisodeScreenState();
 }
 
-class _EpisodeScreenState extends ConsumerState<EpisodeScreen> {
+class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   late final AmbienceController _ambience;
   late final SpeechService _speech;
   late _Beat _beat;
@@ -59,7 +82,8 @@ class _EpisodeScreenState extends ConsumerState<EpisodeScreen> {
     super.initState();
     _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     _speech = ref.read(speechServiceProvider);
-    _beat = widget.byEar ? _Beat.respond : _Beat.meet;
+    final direct = ref.read(appStateProvider).learner.journey?.directConversation ?? false;
+    _beat = widget.byEar || direct ? _Beat.respond : _Beat.meet;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final plan = ref.read(learnPlanProvider(widget.missionKey));
@@ -112,9 +136,10 @@ class _EpisodeScreenState extends ConsumerState<EpisodeScreen> {
 
   void _resetTurn() {
     _chosenReply = null;
-    _hint = false;
+    final path = ref.read(appStateProvider).learner.journey;
+    _hint = !_byEar && (path?.showModel ?? false);
     _translated = false;
-    _helped = false;
+    _helped = _hint;
     _responding = false;
     _pending = false;
     _verify = false;
@@ -179,7 +204,7 @@ class _EpisodeScreenState extends ConsumerState<EpisodeScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => _WriteReply(turn: episode.turns[_index]),
+      builder: (context) => WriteReply(turn: episode.turns[_index]),
     );
     if (mounted && answer != null) _answer(plan, episode, answer, ReplyMode.typed);
   }
@@ -660,61 +685,6 @@ class _EpisodeScreenState extends ConsumerState<EpisodeScreen> {
             ),
         ],
       ],
-    );
-  }
-}
-
-class _WriteReply extends StatefulWidget {
-  const _WriteReply({required this.turn});
-  final EpisodeTurn turn;
-  @override
-  State<_WriteReply> createState() => _WriteReplyState();
-}
-
-class _WriteReplyState extends State<_WriteReply> {
-  final _text = TextEditingController();
-  bool _different = false;
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final match = widget.turn.match(_text.text);
-    if (match == null) {
-      setState(() => _different = true);
-      return;
-    }
-    Navigator.pop(context, match);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.storyModelType),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _text,
-              autofocus: true,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                hintText: l.callTypeHint,
-                errorMaxLines: 3,
-                errorText: _different ? l.storyMismatch : null,
-                suffixIcon: IconButton(tooltip: l.journeySend, onPressed: _submit, icon: const Icon(LucideIcons.send)),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

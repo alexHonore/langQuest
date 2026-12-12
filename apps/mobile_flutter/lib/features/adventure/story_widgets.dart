@@ -66,7 +66,8 @@ IconData storyIcon(Mission mission) => switch (mission.blueprintKey) {
 };
 
 class StoryHeader extends StatelessWidget {
-  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, this.step});
+  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, this.step, this.total = 4});
+  final int total;
   final String title;
   final bool sound;
   final VoidCallback exit, toggle;
@@ -96,7 +97,7 @@ class StoryHeader extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
             child: Row(
               children: [
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < total; i++)
                   Expanded(
                     child: AnimatedContainer(
                       margin: const EdgeInsets.symmetric(horizontal: 3),

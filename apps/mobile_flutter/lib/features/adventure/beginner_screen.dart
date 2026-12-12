@@ -1,0 +1,527 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../core/audio/ambience.dart';
+import '../../core/audio/clip_player.dart';
+import '../../core/audio/clip_player_provider.dart';
+import '../../core/backend/pronunciation_report.dart';
+import '../../core/backend/server_voice.dart';
+import '../../core/content/content_models.dart';
+import '../../core/layout/motion.dart';
+import '../../core/services/app_state.dart';
+import '../../core/services/speech_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/typography.dart';
+import '../../l10n/l10n.dart';
+import '../characters/clay_face.dart';
+import '../learn/learn_content.dart';
+import '../learn/learn_widgets.dart';
+import '../learn/record_take.dart';
+import '../scenes/scene_ambience.dart';
+import 'beginner_lesson.dart';
+import 'drink.dart';
+import 'episode.dart';
+import 'story_stage.dart';
+import 'story_widgets.dart';
+import 'turn_layout.dart';
+import 'write_reply.dart';
+
+/// A first encounter is a rehearsal. The prompt and response stay in view.
+/// A short recording is for comparison only, never sent as a longer line.
+class BeginnerScreen extends ConsumerStatefulWidget {
+  const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics});
+  final MissionLearnPlan plan;
+  final BeginnerLesson? basics;
+  final bool practice;
+  @override
+  ConsumerState<BeginnerScreen> createState() => _BeginnerScreenState();
+}
+
+class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
+  late BeginnerLesson _lesson;
+  late final SpeechService _speech;
+  late final AmbienceController _room;
+  late final ClipPlayer? _player;
+  late int _index;
+  int _token = 0;
+  bool get _basics => widget.basics != null;
+  bool _hint = false;
+  bool _done = false, _pending = false, _sound = true, _talking = false, _recall = false;
+  MissionLearnPlan get _plan => widget.plan;
+  BeginnerStep get _step => _lesson.steps[_index];
+  bool get _last => _index == _lesson.steps.length - 1;
+  Expression get _current => _done ? (_step.reply ?? _step.model) : (_step.cue ?? _step.model);
+
+  @override
+  void initState() {
+    super.initState();
+    final path = ref.read(appStateProvider).learner.journey!;
+    final tea = path.visits.where((id) => id.startsWith('first/${_plan.mission.key}/')).lastOrNull?.contains('/tea/') ?? false;
+    _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
+    final finished = path.visits.contains('first/${_plan.mission.key}/done');
+    _recall = widget.practice && finished;
+    _index = _recall ? _lesson.steps.length - 1 : _lesson.resume(path);
+    _speech = ref.read(speechServiceProvider);
+    _room = AmbienceController(ref.read(ambienceLoopFactoryProvider));
+    _player = ref.read(clipPlayerFactoryProvider)?.call();
+    if (_player case final player?) _speech.addStopListener(player.stop);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _ambience();
+      _play(_current);
+    });
+  }
+
+  void _ambience() {
+    if (!_sound || !ref.read(appStateProvider).learner.placeSounds) {
+      _room.stop();
+    } else if (ambienceOf(sceneIdForMission(_plan.mission)) case final place?) {
+      _room.play(place);
+    }
+  }
+
+  void _stop() {
+    _token++;
+    _speech.stop();
+    if (_talking) setState(() => _talking = false);
+  }
+
+  Future<void> _play(Expression line, {bool slow = false, bool replay = false}) async {
+    _stop();
+    if (!_sound) {
+      if (!replay) return;
+      setState(() => _sound = true);
+      _ambience();
+    }
+    final token = _token;
+    final file = BeginnerLesson.assetOf(line);
+    try {
+      if (file != null) {
+        // These excerpts live in the app bundle, even with an older public course index.
+        await _player?.play(Uri.base.resolve('assets/$file').toString(), rate: slow ? .55 : .88);
+      } else {
+        final voice = await ref.read(lineVoiceProvider(_plan.voiceLocale).future);
+        if (!mounted || token != _token || !voice.canSay(expressionId: line.id)) return;
+        setState(() => _talking = !line.byLearner);
+        await voice.say(text: line.text, expressionId: line.id, slow: slow);
+      }
+    } finally {
+      if (mounted && token == _token && _talking) setState(() => _talking = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _token++;
+    _speech.stop();
+    if (_player case final player?) {
+      _speech.removeStopListener(player.stop);
+      player.dispose();
+    }
+    _room.stop();
+    super.dispose();
+  }
+
+  void _finish() {
+    if (_done) return;
+    _stop();
+    setState(() {
+      _done = true;
+      _pending = false;
+      _recall = false;
+    });
+    final path = ref.read(appStateProvider).learner.journey;
+    if (path != null) ref.read(appStateProvider.notifier).setJourney(_lesson.finishStep(path, _index));
+    if (_step.reply case final line?) _play(line);
+  }
+
+  void _start(int index, {bool? tea, bool recall = false}) {
+    setState(() {
+      if (tea != null) _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
+      _index = index;
+      _hint = false;
+      _done = false;
+      _pending = false;
+      _recall = recall;
+    });
+    _play(_current);
+  }
+
+  Future<void> _type(BuildContext context) async {
+    final answer = await showModalBottomSheet<Expression>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => WriteReply(turn: EpisodeTurn(_step.cue, _step.model)),
+    );
+    if (mounted && answer != null) _finish();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = ref.watch(appStateProvider);
+    final voice = ref.watch(lineVoiceProvider(_plan.voiceLocale)).asData?.value;
+    bool canHear(Expression line) => BeginnerLesson.assetOf(line) != null ? _player != null : voice?.canSay(expressionId: line.id) ?? false;
+    final l = context.l10n;
+    final name = partnerName(_plan);
+    final step = _step;
+    final model = step.model;
+    final quiz = step.task == BeginnerTask.recognize;
+    final coffee = !_basics && _plan.mission.blueprintKey == 'cafe_order_drink';
+    final price = !_basics && _plan.mission.blueprintKey == 'market_ask_price';
+    final dark = _last;
+    final canRecord = ref.watch(takeRecorderFactoryProvider) != null && !app.progress.quietMissions.contains(_plan.mission.key);
+    final title = switch (step.task) {
+      BeginnerTask.hello || BeginnerTask.thanks => l.firstBasicsTitle,
+      BeginnerTask.recognize => l.firstListen,
+      BeginnerTask.word => l.firstWord,
+      BeginnerTask.combine => l.firstShort,
+      BeginnerTask.repeat => storyTitle(l, _plan.mission, _plan.source),
+      _ => name.isEmpty ? l.firstUse : l.firstPartner(name),
+    };
+    final guide = switch (step.task) {
+      BeginnerTask.hello => l.firstHello,
+      BeginnerTask.thanks => l.firstThanks,
+      BeginnerTask.recognize => l.firstMeaning,
+      BeginnerTask.word => l.firstRepeat,
+      BeginnerTask.combine => switch (_plan.track.id) {
+        'chinese-simplified' || 'arabic-moroccan' => l.firstCup,
+        'spanish-spain' => l.firstMilk,
+        _ => l.firstOneMore,
+      },
+      BeginnerTask.repeat => switch (model.slotId) {
+        'my_name' => l.firstSayName,
+        'excuse_me' => l.firstExcuse,
+        'where_is' => l.firstWhere,
+        _ => l.firstRepeat,
+      },
+      BeginnerTask.askPrice => l.firstAsk,
+      BeginnerTask.answer => l.firstThen,
+    };
+    final result = quiz
+        ? l.firstBasicsWhat
+        : coffee
+        ? l.storyOrderDone
+        : price
+        ? l.firstPriceDone
+        : l.storyWin;
+    final other = (_done ? step.reply : step.cue);
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
+    final small = height < 705;
+    final compact = height < 660 && other != null;
+    final gap = compact
+        ? 4.0
+        : small
+        ? 8.0
+        : 14.0;
+    final stage = compact ? 74.0 : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
+    void home() => context.go('/');
+    void advance() {
+      if (!_last) {
+        _start(_index + 1);
+      } else if (_basics) {
+        _stop();
+        context.replace('/episode/${_plan.mission.key}');
+      } else {
+        home();
+      }
+    }
+
+    Widget content(BuildContext context) {
+      final choiceAvailable = _plan.track.id == 'russian' && step.task == BeginnerTask.word;
+      final muted = mutedOf(context);
+      final ink = inkOf(context);
+      final accent = accentOf(context);
+      final font = small || model.text.length > 32
+          ? 22.0
+          : model.text.length <= 10
+          ? 34.0
+          : 27.0;
+      return Scaffold(
+        backgroundColor: paperOf(context),
+        body: DecoratedBox(
+          decoration: BoxDecoration(gradient: dark ? storyNight : null),
+          child: SafeArea(
+            child: Column(
+              children: [
+                StoryHeader(
+                  title: title,
+                  exit: home,
+                  sound: _sound,
+                  step: _index + 1,
+                  total: _lesson.steps.length,
+                  toggle: () {
+                    setState(() => _sound = !_sound);
+                    _ambience();
+                    _play(_current);
+                  },
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: small ? 14 : 20),
+                    child: TurnLayout(
+                      top: true,
+                      content: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(height: gap),
+                          StoryStage(
+                            plan: _plan,
+                            height: stage,
+                            speaking: _talking,
+                            night: dark,
+                            greet: _index == 0,
+                            cue: _done ? ClayCue(ClayReaction.pleased, _index) : null,
+                            prop: coffee
+                                ? Transform.scale(
+                                    key: ValueKey((_lesson.tea, _index, _done)),
+                                    scale: _done && _last ? 1.2 : 1,
+                                    alignment: Alignment.bottomCenter,
+                                    child: Drink(large: false, iced: false, milk: !_lesson.tea && _plan.track.id != 'swahili', sugar: false),
+                                  )
+                                : null,
+                          ),
+                          SizedBox(height: gap),
+                          if (_done && _last) ...[
+                            Text(
+                              result,
+                              textAlign: TextAlign.center,
+                              style: displayStyle(size: small ? 21 : 26, color: ink),
+                            ),
+                            SizedBox(height: gap),
+                          ],
+                          if (other != null) ...[
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    style: TextStyle(fontWeight: FontWeight.w700, color: accent, fontSize: 15),
+                                  ),
+                                ),
+                                if (canHear(other)) ...[
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: l.storyAgain,
+                                    onPressed: () => _play(other, replay: true),
+                                    icon: const Icon(LucideIcons.volume2, size: 19),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: l.listenSlowly,
+                                    onPressed: () => _play(other, slow: true, replay: true),
+                                    icon: const Icon(LucideIcons.snail, size: 19),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            TargetText(expression: other, track: _plan.track, fontSize: small ? 17 : 21, color: ink),
+                            Text(
+                              _plan.shortMeaningOf(other).replaceAll(' ?', '\u00a0?'),
+                              style: TextStyle(fontSize: small ? 13 : 15, color: muted),
+                            ),
+                            SizedBox(height: gap),
+                          ],
+                          Container(
+                            key: ValueKey((model.id, _index, _done, _recall)),
+                            padding: EdgeInsets.fromLTRB(
+                              14,
+                              compact
+                                  ? 5
+                                  : small
+                                  ? 11
+                                  : 16,
+                              14,
+                              compact
+                                  ? 4
+                                  : small
+                                  ? 8
+                                  : 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: dark ? lilacOf(context) : app.colors.surface,
+                              border: Border.all(color: dark ? Colors.white12 : app.colors.border),
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: const [BoxShadow(color: Color(0x0e1b1451), offset: Offset(0, 3), blurRadius: 1)],
+                            ),
+                            child: Column(
+                              children: [
+                                if (_done)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(LucideIcons.circleCheck, size: 18, color: Color(0xff11b596)),
+                                      const SizedBox(width: 7),
+                                      Flexible(
+                                        child: Text(
+                                          quiz
+                                              ? l.firstCorrect
+                                              : _last
+                                              ? l.missionYourReply
+                                              : step.task == BeginnerTask.word
+                                              ? l.firstNext
+                                              : l.firstPractised,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(color: accent, fontWeight: FontWeight.w600, fontSize: 14),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  Text(
+                                    _recall ? l.journeyMemory : guide,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 15),
+                                  ),
+                                SizedBox(height: small ? 6 : 11),
+                                if (!_recall)
+                                  TargetText(expression: model, track: _plan.track, fontSize: other != null && small ? 18 : font, textAlign: TextAlign.center, color: ink),
+                                const SizedBox(height: 4),
+                                if (!quiz || _done || _hint)
+                                  Text(
+                                    quiz && !_done ? l.firstHint : _plan.shortMeaningOf(model),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontSize: small ? 14 : 16, color: muted, height: 1.32),
+                                  ),
+                                if (_recall)
+                                  TextButton.icon(
+                                    onPressed: () {
+                                      setState(() => _recall = false);
+                                      _play(model, replay: true);
+                                    },
+                                    icon: const Icon(LucideIcons.eye, size: 17),
+                                    label: Text(l.storyModel),
+                                  )
+                                else if (canHear(model) && !(_done && other != null && compact)) ...[
+                                  SizedBox(height: small ? 3 : 10),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: StoryAudio((slow) => _play(model, slow: slow, replay: true)),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideY(begin: .08, end: 0, duration: 280.ms)),
+                          if (choiceAvailable && !_pending && !_done)
+                            TextButton.icon(
+                              onPressed: () => _start(0, tea: !_lesson.tea),
+                              icon: const Icon(LucideIcons.refreshCw, size: 16),
+                              label: Text(_lesson.tea ? l.firstCoffee : l.firstTea),
+                            ),
+                        ],
+                      ),
+                      actions: [
+                        if (_done) ...[
+                          if (_last && !_basics)
+                            TextButton.icon(
+                              onPressed: () => context.replace('/episode/${_plan.mission.key}?full=1'),
+                              icon: const Icon(LucideIcons.messagesSquare, size: 18),
+                              label: Text(l.firstDialogue),
+                              style: TextButton.styleFrom(foregroundColor: accent),
+                            ),
+                          LearnPrimaryButton(
+                            label: switch (step.task) {
+                              BeginnerTask.hello => l.firstToThanks,
+                              BeginnerTask.thanks => l.firstCheck,
+                              BeginnerTask.recognize => storyTitle(l, _plan.mission, _plan.source),
+                              BeginnerTask.word => l.firstTry,
+                              _ =>
+                                _last
+                                    ? l.storyBack
+                                    : _index + 2 < _lesson.steps.length
+                                    ? l.next
+                                    : l.firstTryReal,
+                            },
+                            color: storyPurple,
+                            icon: LucideIcons.arrowRight,
+                            onPressed: advance,
+                          ),
+                          TextButton.icon(
+                            onPressed: () => quiz ? _start(0) : _start(_index, recall: _last),
+                            icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                            label: Text(
+                              quiz
+                                  ? l.firstReview
+                                  : _last
+                                  ? l.firstMemory
+                                  : l.firstAgain,
+                            ),
+                            style: TextButton.styleFrom(foregroundColor: accent),
+                          ),
+                        ] else if (quiz) ...[
+                          for (final option in _lesson.steps.take(2).toList().reversed)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(52),
+                                  side: BorderSide(color: accent),
+                                  foregroundColor: ink,
+                                  backgroundColor: lilacOf(context),
+                                ),
+                                onPressed: () {
+                                  if (option.model.id == model.id) {
+                                    _finish();
+                                  } else {
+                                    setState(() => _hint = true);
+                                    _play(model, slow: true);
+                                  }
+                                },
+                                child: Text(_plan.shortMeaningOf(option.model), textAlign: TextAlign.center),
+                              ),
+                            ),
+                        ] else ...[
+                          if (canRecord)
+                            RecordTake(
+                              key: ValueKey((model.id, _index)),
+                              centered: true,
+                              report: TakeReport.none,
+                              voiceLocale: _plan.voiceLocale,
+                              onRecordStart: _stop,
+                              onPending: (v) => setState(() => _pending = v),
+                              onTake: (_) => _finish(),
+                            ),
+                          if (!_pending)
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                children: [
+                                  TextButton(
+                                    onPressed: _finish,
+                                    style: TextButton.styleFrom(foregroundColor: accent),
+                                    child: Text(l.firstNoMic),
+                                  ),
+                                  if (!model.personal && model.slotId != 'my_name')
+                                    TextButton.icon(
+                                      onPressed: () => _type(context),
+                                      style: TextButton.styleFrom(foregroundColor: accent),
+                                      icon: const Icon(LucideIcons.keyboard, size: 17),
+                                      label: Text(l.callType),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return dark
+        ? Theme(
+            data: buildAppTheme(app.callColors, app.callAccent, isDark: true),
+            child: Builder(builder: content),
+          )
+        : content(context);
+  }
+}

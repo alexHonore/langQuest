@@ -2401,16 +2401,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journeyExpert => 'Niveau expert';
 
   @override
-  String get journeyLevel0 => 'Écouter et répéter avec un modèle';
+  String get journeyLevel0 => 'Dire bonjour et merci, pas à pas';
 
   @override
-  String get journeyLevel1 => 'Répondre avec des indices';
+  String get journeyLevel1 => 'Répondre avec un modèle';
 
   @override
-  String get journeyLevel2 => 'Relancer la conversation';
+  String get journeyLevel2 => 'Préparer puis tenir un échange';
 
   @override
-  String get journeyLevel3 => 'Improviser face à un imprévu';
+  String get journeyLevel3 => 'Répondre sans préparation';
 
   @override
   String get journeyGoal => 'Votre priorité ?';
@@ -2794,4 +2794,144 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyModelType => 'Écrivez la phrase du modèle, en alphabet latin ou dans l’écriture d’origine.';
+
+  @override
+  String get firstWord => 'Ma boisson';
+
+  @override
+  String get firstCafeGoal => 'Commencez par le nom de votre boisson. Un mot suffit.';
+
+  @override
+  String get firstPriceGoal => 'Apprenez à demander le prix. Écoutez ensuite la réponse.';
+
+  @override
+  String get firstRepeat => 'Écoutez et répétez';
+
+  @override
+  String get firstShort => 'Une petite phrase';
+
+  @override
+  String get firstOneMore => 'Ajoutez « s’il vous plaît »';
+
+  @override
+  String get firstCup => 'Précisez la quantité';
+
+  @override
+  String get firstMilk => 'Ajoutez du lait';
+
+  @override
+  String get firstTry => 'Passer à la phrase';
+
+  @override
+  String firstPartner(Object name) {
+    return 'Avec $name';
+  }
+
+  @override
+  String get firstUse => 'À vous de jouer';
+
+  @override
+  String get firstAsk => 'Demandez le prix';
+
+  @override
+  String get firstThen => 'Dites la même phrase';
+
+  @override
+  String get firstNoMic => 'Je l’ai dit sans micro';
+
+  @override
+  String get firstAgain => 'Répéter encore';
+
+  @override
+  String get firstDialogue => 'Essayer le dialogue complet';
+
+  @override
+  String get firstCafeReview => 'Au café · Pas à pas';
+
+  @override
+  String get firstTea => 'Essayer le thé';
+
+  @override
+  String get firstCoffee => 'Revenir au cappuccino';
+
+  @override
+  String get firstNext => 'Vous avez choisi votre boisson !';
+
+  @override
+  String get firstPriceDone => 'Vous avez demandé le prix !';
+
+  @override
+  String get firstStart => 'Commencer par un mot';
+
+  @override
+  String get firstOpening => 'Une phrase à la fois, avec le modèle sous les yeux.';
+
+  @override
+  String get firstTryReal => 'Essayer en situation';
+
+  @override
+  String get firstChoose => 'Un mot à la fois · Environ 1 min';
+
+  @override
+  String get firstResume => 'Continuer pas à pas';
+
+  @override
+  String get firstMemory => 'Essayer de mémoire';
+
+  @override
+  String get firstGoal => 'Votre premier objectif';
+
+  @override
+  String get firstPlan => 'Après « bonjour » et « merci », que voulez-vous apprendre à faire ?';
+
+  @override
+  String get firstBasicsTitle => 'Les bases';
+
+  @override
+  String get firstBasics => 'Commencer par les bases';
+
+  @override
+  String get firstBasicsWhat => 'Bonjour et merci';
+
+  @override
+  String get firstBasicsGoal => 'Écoutez, répétez puis retrouvez le sens de ces deux expressions.';
+
+  @override
+  String get firstHello => 'Vous arrivez. Dites bonjour.';
+
+  @override
+  String get firstThanks => 'On vous aide. Dites merci.';
+
+  @override
+  String get firstToThanks => 'Apprendre à dire merci';
+
+  @override
+  String get firstListen => 'À l’écoute';
+
+  @override
+  String get firstMeaning => 'Que veut dire cette expression ?';
+
+  @override
+  String get firstCheck => 'Reconnaître à l’oreille';
+
+  @override
+  String get firstHint => 'On le dit en arrivant.';
+
+  @override
+  String get firstCorrect => 'C’est ça !';
+
+  @override
+  String get firstPractised => 'Bien joué !';
+
+  @override
+  String get firstReview => 'Revoir les bases';
+
+  @override
+  String get firstSayName => 'Ajoutez votre prénom';
+
+  @override
+  String get firstExcuse => 'Attirez son attention';
+
+  @override
+  String get firstWhere => 'Demandez où est la gare';
 }

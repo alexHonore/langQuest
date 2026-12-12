@@ -17,6 +17,26 @@ class Journey {
   final Set<String> independent;
   final Set<String> visits;
 
+  int get episodesPractised => visits.where((v) => v.startsWith('episode/')).length;
+  int get guidedCount => visits.where((v) => v.startsWith('first/') && v.endsWith('/done') && v != 'first/$basicsKey/done').length;
+  bool get isBeginner => level == StartingLevel.beginner;
+  static const basicsKey = 'foundations';
+  bool get needsBasics => isBeginner && !visits.contains('first/$basicsKey/done');
+  bool get showModel => switch (level) {
+    StartingLevel.beginner => episodesPractised < 6 || independent.length < 3,
+    StartingLevel.basics => episodesPractised < 3,
+    _ => false,
+  };
+  bool get directConversation => level == StartingLevel.expert;
+  bool started(String key) => !visits.contains('first/$key/done') && visits.any((v) => v.startsWith('first/$key/'));
+
+  bool guidedOpening(Mission mission) =>
+      isBeginner &&
+      (guidedCount < 3 ||
+          started(mission.key) ||
+          const {'cafe_order_drink', 'market_ask_price', 'greet_and_introduce', 'ask_directions'}.contains(mission.blueprintKey) ||
+          visits.contains('first/${mission.key}/done'));
+
   Journey preferences(StartingLevel level, Goal goal, int minutes) =>
       Journey(level: level, goal: goal, minutes: minutes, support: support, independent: independent, visits: visits);
 

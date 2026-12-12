@@ -16,6 +16,9 @@ import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/adventure/encounter.dart';
+import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
+import 'package:langquest_mobile/features/adventure/beginner_lesson.dart';
+import 'package:langquest_mobile/features/adventure/beginner_screen.dart';
 import 'package:langquest_mobile/features/adventure/episode.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/story_stage.dart';
@@ -25,6 +28,7 @@ import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'call_fakes.dart' show FakeClipPlayer;
 import 'recording_fakes.dart';
 import 'support.dart';
 
@@ -149,6 +153,221 @@ void main() {
     }
   });
 
+  test('the same two basics lead to different goals, without awarding mission credit', () {
+    for (final track in testBundle.tracks) {
+      for (final source in ['fr', 'en']) {
+        final course = testBundle.course(track.id, source);
+        if (course == null || course.missions.isEmpty) continue;
+        final basics = BeginnerLesson.foundations(course)!;
+        expect(basics.steps.map((s) => s.task), [BeginnerTask.hello, BeginnerTask.thanks, BeginnerTask.recognize]);
+        expect(basics.steps.last.model, basics.steps.first.model);
+        for (final step in basics.steps.take(2)) {
+          expect(step.model.meaningIn(source)?.meaning, isNotEmpty, reason: track.id);
+          if (BeginnerLesson.assetOf(step.model) case final asset?) expect(File(asset).lengthSync(), greaterThan(1000));
+          if (tracks.contains(track.id)) expect(step.model.text.split(' ').length, lessThanOrEqualTo(2));
+        }
+        for (final goal in Goal.values) {
+          var beginner = path.preferences(StartingLevel.beginner, goal, 10);
+          expect(beginner.needsBasics, isTrue);
+          final first = beginner.itinerary(course).first;
+          final plan = buildLearnPlan(mission: first, track: course.track, source: source, character: testBundle.characterOf(first));
+          final lesson = BeginnerLesson.of(plan)!;
+          expect(lesson.steps.first.cue, isNull);
+          if (tracks.contains(track.id)) {
+            if (goal == Goal.people) expect(lesson.steps.first.model.slotId, 'my_name', reason: track.id);
+            if (goal == Goal.travel) expect(lesson.steps.first.model.slotId, 'excuse_me', reason: track.id);
+          }
+          for (final i in [0, 1, 2]) {
+            expect(basics.resume(beginner), i);
+            beginner = Journey.fromJson(basics.finishStep(beginner, i).toJson());
+          }
+          expect(beginner.needsBasics, isFalse);
+          expect(beginner.episodesPractised, 0);
+          expect(beginner.independent, isEmpty);
+          final some = beginner.preferences(StartingLevel.basics, goal, 10);
+          expect(some.showModel, isTrue);
+          expect(some.guidedOpening(first), isFalse);
+          final chat = some.preferences(StartingLevel.conversational, goal, 10);
+          expect(chat.showModel, isFalse);
+          expect(chat.directConversation, isFalse);
+          final expert = chat.preferences(StartingLevel.expert, goal, 10);
+          expect(expert.directConversation, isTrue);
+          expect(expert.preferences(StartingLevel.beginner, goal, 10).needsBasics, isFalse);
+        }
+      }
+    }
+  });
+
+  testWidgets('a new beginner practises hello and thanks, can retry and reaches the selected scene', (t) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr');
+    final router = c.read(appRouterProvider);
+    router.go('/');
+    await frames(t);
+    Future<void> tap(String label) async {
+      await t.tap(find.text(label).last);
+      await frames(t);
+    }
+
+    await tap('Suivant');
+    await tap('Commencer par les bases');
+    expect(find.textContaining('Dobryy'), findsOneWidget);
+    expect(find.textContaining('Kapuchino'), findsNothing);
+    await tap('Je l’ai dit sans micro');
+    router.go('/');
+    await frames(t);
+    await tap('Continuer pas à pas');
+    expect(find.text('Spasibo!'), findsOneWidget);
+    await tap('Je l’ai dit sans micro');
+    await tap('Reconnaître à l’oreille');
+    await tap('Merci !');
+    expect(find.text('On le dit en arrivant.'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.needsBasics, isTrue);
+    await tap('Bonjour !');
+    final learner = c.read(appStateProvider).learner;
+    expect(learner.journey!.needsBasics, isFalse);
+    expect(learner.journey!.episodesPractised, 0);
+    expect(learner.xpByDay, isEmpty);
+    await tap('Commander au café');
+    expect(find.text('Kapuchino'), findsOneWidget);
+    expect(find.textContaining('pozhaluysta'), findsNothing);
+  });
+
+  test('each priority café begins with an isolated recording and one short reply before the question', () {
+    for (final track in tracks) {
+      final course = testBundle.course(track, 'fr')!;
+      final first = path.itinerary(course).first;
+      expect(first.blueprintKey, 'cafe_order_drink');
+      expect(path.guidedOpening(first), isTrue);
+      for (final level in StartingLevel.values.skip(1)) {
+        expect(path.preferences(level, Goal.everyday, 10).guidedOpening(first), isFalse);
+      }
+      for (final mission in path.itinerary(course).take(2)) {
+        final plan = buildLearnPlan(mission: mission, track: course.track, source: course.source, character: testBundle.characterOf(mission));
+        final lesson = BeginnerLesson.of(plan)!;
+        final steps = lesson.steps;
+        expect(steps.first.cue, isNull);
+        if (mission == first) {
+          expect(steps.first.task, BeginnerTask.word);
+          expect(steps.first.model.text.split(' ').length, lessThanOrEqualTo(2));
+          expect(steps[1].cue, isNull);
+          expect(steps[1].model.text, steps.last.model.text);
+          expect(steps.last.cue?.byLearner, isFalse);
+          expect(steps.last.reply, isNull);
+        } else {
+          expect(steps.last.reply?.slotId, 'price', reason: track);
+        }
+        var journey = path;
+        for (final (index, step) in steps.indexed) {
+          expect(lesson.resume(journey), index);
+          if (BeginnerLesson.assetOf(step.model) case final asset?) {
+            expect(File(asset).lengthSync(), greaterThan(1000));
+            expect(step.model.meaningIn('fr')?.meaning, isNotEmpty);
+            expect(step.model.meaningIn('en')?.meaning, isNotEmpty);
+          }
+          journey = Journey.fromJson(lesson.finishStep(journey, index).toJson());
+          expect(journey.visits.contains('episode/${mission.key}'), index == steps.length - 1);
+          expect(journey.independent, isEmpty);
+        }
+        expect(lesson.resume(journey), 0);
+      }
+    }
+  });
+
+  testWidgets('Je débute starts with one word, keeps tea on resume, then offers a guided turn without a size question', (t) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final players = <FakeClipPlayer>[];
+    final checker = FakeChecker([]);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await testOverrides(adventure: true),
+          takeRecorderFactoryProvider.overrideWithValue(() => FakeRecorder(take: FakeTake())),
+          speechCheckerProvider.overrideWithValue(checker),
+          clipPlayerFactoryProvider.overrideWithValue(() {
+            final player = FakeClipPlayer(instant: true);
+            players.add(player);
+            return player;
+          }),
+        ],
+        child: const LangQuestApp(),
+      ),
+    );
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr')
+      ..setJourney(path);
+    const key = 'russian_cafe_order_drink';
+    final router = c.read(appRouterProvider);
+    router.go('/episode/$key');
+    await frames(t);
+    expect(find.byType(BeginnerScreen), findsOneWidget);
+    expect(find.text('Kapuchino'), findsOneWidget);
+    expect(find.textContaining('pozhaluysta'), findsNothing);
+    expect(find.textContaining('Dobryy'), findsNothing);
+    final audio = players.expand((p) => p.played);
+    expect(audio.single, endsWith('russian-word.mp3'));
+    await t.tap(find.text('Essayer le thé'));
+    await frames(t);
+    expect(audio.last, endsWith('russian-tea-word.mp3'));
+    expect(find.text('Chay'), findsOneWidget);
+    final gesture = await t.startGesture(t.getCenter(find.byKey(const ValueKey('round-microphone'))));
+    await frames(t);
+    await gesture.up();
+    await frames(t);
+    expect(find.text('Valider'), findsOneWidget);
+    expect(find.text('Passer à la phrase'), findsNothing);
+    await t.tap(find.text('Valider'));
+    await frames(t);
+    expect(checker.checked, isEmpty);
+    expect(find.text('Passer à la phrase'), findsOneWidget);
+    router.go('/');
+    await frames(t);
+    router.go('/episode/$key');
+    await frames(t);
+    expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
+    expect(find.textContaining('Dobryy'), findsNothing);
+    await t.tap(find.text('Je l’ai dit sans micro'));
+    await frames(t);
+    await t.tap(find.text('Essayer en situation'));
+    await frames(t);
+    expect(find.textContaining('Dobryy'), findsOneWidget);
+    expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
+    await t.tap(find.text('Je l’ai dit sans micro'));
+    await frames(t);
+    expect(find.textContaining("bol'shoy"), findsNothing);
+    expect(find.text('Votre boisson est prête !'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
+    expect(c.read(appStateProvider).learner.xpByDay, isEmpty);
+    await t.tap(find.text('Essayer le dialogue complet'));
+    await frames(t);
+    expect(find.byType(BeginnerScreen), findsNothing);
+    expect(find.textContaining('Dobryy'), findsOneWidget);
+  });
+
+  testWidgets('a beginner who already visited can find the easier café from Home', (t) async {
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr')
+      ..setJourney(path.visit('episode/russian_cafe_order_drink'));
+    c.read(appRouterProvider).go('/');
+    await frames(t);
+    await t.tap(find.text('Au café · Pas à pas'));
+    await frames(t);
+    expect(find.text('Kapuchino'), findsOneWidget);
+  });
+
   testWidgets('French episode on a short phone, from the wave to the next place, without awarding a full mission', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
@@ -166,9 +385,9 @@ void main() {
     c.read(appStateProvider.notifier)
       ..setReduceMotion(true)
       ..enroll('russian', 'fr')
-      ..setJourney(path);
+      ..setJourney(path.visit('first/foundations/done'));
     const key = 'russian_cafe_order_drink';
-    c.read(appRouterProvider).go('/episode/$key');
+    c.read(appRouterProvider).go('/episode/$key?full=1');
     await frames(t);
     expect(find.byType(StoryStage), findsOneWidget);
     await t.tap(find.text('Voir la réponse'));

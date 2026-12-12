@@ -6,12 +6,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_bundle.dart' show Course, contentBundleProvider;
 import '../../core/content/content_models.dart';
+import '../../core/learning/journey.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../adventure/journey_screen.dart';
+import '../adventure/beginner_lesson.dart';
 import '../adventure/story_stage.dart';
 import '../adventure/story_widgets.dart';
 import '../characters/clay_look.dart';
@@ -52,9 +54,27 @@ class HomeScreen extends ConsumerWidget {
       final missions = path.itinerary(course);
       final seen = path.visits.where((v) => v.startsWith('episode/')).map((s) => s.substring(8)).toSet();
       final upcoming = missions.where((m) => !seen.contains(m.key) && !appState.progress.isMissionCompleted(m.key)).firstOrNull;
-      final episode = upcoming ?? next ?? missions.first;
+      // A returning beginner can have visits from the previous, harder route.
+      // Lead from the basics into the chosen scene even if they tried it then.
+      final hasBasics = path.isBeginner && BeginnerLesson.foundations(course) != null;
+      final basics = hasBasics && path.needsBasics;
+      final episode = basics ? missions.first : upcoming ?? next ?? missions.first;
       final previous = missions.where((m) => m.key == seen.lastOrNull).firstOrNull;
-      final practice = missions.where((m) => m.expressions.any((e) => path.support.contains(e.id))).firstOrNull ?? previous ?? episode;
+      final cafe = missions.where((m) => m.blueprintKey == 'cafe_order_drink').firstOrNull;
+      final hasWords = BeginnerLesson.hasDrink(course.track.id);
+      final offerFirstWord =
+          path.isBeginner &&
+          hasWords &&
+          cafe != null &&
+          (basics || episode != cafe) &&
+          (seen.contains(cafe.key) || appState.progress.isMissionCompleted(cafe.key)) &&
+          !path.visits.contains('first/${cafe.key}/done');
+      final guided = path.guidedOpening(episode);
+      final startDrink = guided && episode == cafe && hasWords;
+      final inProgress = basics ? path.started(Journey.basicsKey) : guided && path.started(episode.key);
+      final reviewBasics = hasBasics && !offerFirstWord && previous == null;
+      final practice = offerFirstWord ? cafe : missions.where((m) => m.expressions.any((e) => path.support.contains(e.id))).firstOrNull ?? previous ?? episode;
+      final guidedReview = path.guidedOpening(practice);
       final plan = ref.watch(learnPlanProvider(episode.key));
       final full = previous ?? episode;
       final height = MediaQuery.sizeOf(context).height;
@@ -63,7 +83,12 @@ class HomeScreen extends ConsumerWidget {
       final name = plan == null ? '' : partnerName(plan);
       if (plan != null) {
         final location = sceneTitle(l10n, sceneIdForMission(episode));
-        final launch = plan.exchanges.isEmpty ? '/learn/${episode.key}/scene' : '/episode/${episode.key}';
+        final introductory = '/episode/${episode.key}?basics=1';
+        final launch = basics
+            ? introductory
+            : plan.exchanges.isEmpty
+            ? '/learn/${episode.key}/scene'
+            : '/episode/${episode.key}';
         return Scaffold(
           backgroundColor: paperOf(context),
           body: SafeArea(
@@ -114,22 +139,41 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('${l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(), style: eyebrowStyle(accentOf(context), size: 12)),
+                            Text(
+                              '${basics ? l10n.firstBasicsTitle : l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(),
+                              style: eyebrowStyle(accentOf(context), size: 12),
+                            ),
                             const SizedBox(height: 8),
                             Text(
-                              storyTitle(l10n, episode, plan.source),
+                              basics ? l10n.firstBasicsWhat : storyTitle(l10n, episode, plan.source),
                               style: displayStyle(size: short ? 23 : 27, color: inkOf(context)),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              storyGoal(l10n, plan),
+                              basics
+                                  ? l10n.firstBasicsGoal
+                                  : startDrink
+                                  ? l10n.firstCafeGoal
+                                  : guided && episode.blueprintKey == 'market_ask_price'
+                                  ? l10n.firstPriceGoal
+                                  : guided
+                                  ? l10n.firstOpening
+                                  : storyGoal(l10n, plan),
                               maxLines: short ? 3 : 4,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 15.5, color: mutedOf(context), height: 1.38),
                             ),
                             SizedBox(height: short ? 13 : 21),
                             LearnPrimaryButton(
-                              label: name.isEmpty ? l10n.journeyStart : l10n.storyMeetWho(name),
+                              label: inProgress
+                                  ? l10n.firstResume
+                                  : basics
+                                  ? l10n.firstBasics
+                                  : startDrink
+                                  ? l10n.firstStart
+                                  : name.isEmpty
+                                  ? l10n.journeyStart
+                                  : l10n.storyMeetWho(name),
                               icon: LucideIcons.play,
                               color: storyPurple,
                               onPressed: () => context.push(launch),
@@ -141,33 +185,66 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(height: short ? 11 : 17),
-                Semantics(
-                  button: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => context.push(practice.learnerExpressions.isEmpty ? '/path/${practice.key}' : '/episode/${practice.key}?ear=1'),
-                    child: StoryCard(
-                      padding: 14,
-                      child: Row(
-                        children: [
-                          const StoryBadge(LucideIcons.ear),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l10n.storyPrep, style: displayStyle(size: 16, color: inkOf(context))),
-                                const SizedBox(height: 4),
-                                Text(l10n.storyPractice, style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35)),
-                              ],
+                if (!basics || offerFirstWord)
+                  Semantics(
+                    button: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => context.push(
+                        reviewBasics
+                            ? introductory
+                            : practice.learnerExpressions.isEmpty
+                            ? '/path/${practice.key}'
+                            : guidedReview
+                            ? '/episode/${practice.key}'
+                            : '/episode/${practice.key}?ear=1',
+                      ),
+                      child: StoryCard(
+                        padding: 14,
+                        child: Row(
+                          children: [
+                            const StoryBadge(LucideIcons.ear),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    reviewBasics
+                                        ? l10n.firstReview
+                                        : offerFirstWord
+                                        ? l10n.firstCafeReview
+                                        : guidedReview
+                                        ? l10n.storyReplay
+                                        : l10n.storyPrep,
+                                    style: displayStyle(size: 16, color: inkOf(context)),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    reviewBasics
+                                        ? l10n.firstBasicsWhat
+                                        : offerFirstWord
+                                        ? l10n.firstCafeGoal
+                                        : guidedReview
+                                        ? storyTitle(l10n, practice, plan.source)
+                                        : l10n.storyPractice,
+                                    style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const Icon(LucideIcons.chevronRight, size: 18),
-                        ],
+                            const Icon(LucideIcons.chevronRight, size: 18),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                if (hasBasics && !basics && !reviewBasics)
+                  TextButton.icon(
+                    onPressed: () => context.push('/episode/${missions.first.key}?basics=1'),
+                    icon: const Icon(LucideIcons.sprout, size: 18),
+                    label: Text(l10n.firstReview),
+                  ),
                 const SizedBox(height: 6),
                 TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 20), label: Text(l10n.journeyExplore)),
                 const SizedBox(height: 6),

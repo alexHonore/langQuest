@@ -84,6 +84,7 @@ flutter:
     # Interface sounds (`core/audio/sound_effects.dart`): CC0 sounds by Kenney, credited in its LICENSE.md. Bundled,
     # never published: `publish-content` uploads `assets/audio/` only.
     - assets/sounds/ui/
+    - assets/sounds/beginner/
     # The sound of the places (`core/audio/ambience.dart`): public-domain field recordings from BigSoundBank, credited
     # in its LICENSE.md. Bundled too; the mission screen fetches its place's loop only when it opens.
     - assets/sounds/ambience/

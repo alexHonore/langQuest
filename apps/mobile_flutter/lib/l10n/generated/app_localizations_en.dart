@@ -2357,16 +2357,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journeyExpert => 'Expert';
 
   @override
-  String get journeyLevel0 => 'Listen and repeat with a model';
+  String get journeyLevel0 => 'Learn hello and thank you, step by step';
 
   @override
-  String get journeyLevel1 => 'Reply with hints';
+  String get journeyLevel1 => 'Reply with an example';
 
   @override
-  String get journeyLevel2 => 'Keep a conversation going';
+  String get journeyLevel2 => 'Preview and hold a conversation';
 
   @override
-  String get journeyLevel3 => 'Handle unexpected turns';
+  String get journeyLevel3 => 'Respond without preparation';
 
   @override
   String get journeyGoal => 'What matters most to you?';
@@ -2750,4 +2750,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyModelType => 'Type the model phrase in Latin letters or the original script.';
+
+  @override
+  String get firstWord => 'My drink';
+
+  @override
+  String get firstCafeGoal => 'Start with the name of your drink. One word is enough.';
+
+  @override
+  String get firstPriceGoal => 'Learn to ask the price. Then listen to the answer.';
+
+  @override
+  String get firstRepeat => 'Listen and repeat';
+
+  @override
+  String get firstShort => 'A short phrase';
+
+  @override
+  String get firstOneMore => 'Add “please”';
+
+  @override
+  String get firstCup => 'Say how many';
+
+  @override
+  String get firstMilk => 'Add milk';
+
+  @override
+  String get firstTry => 'Build the phrase';
+
+  @override
+  String firstPartner(Object name) {
+    return 'With $name';
+  }
+
+  @override
+  String get firstUse => 'Your turn';
+
+  @override
+  String get firstAsk => 'Ask the price';
+
+  @override
+  String get firstThen => 'Say the same phrase';
+
+  @override
+  String get firstNoMic => 'I said it without a mic';
+
+  @override
+  String get firstAgain => 'Practise again';
+
+  @override
+  String get firstDialogue => 'Try the full dialogue';
+
+  @override
+  String get firstCafeReview => 'At the café · Step by step';
+
+  @override
+  String get firstTea => 'Try tea';
+
+  @override
+  String get firstCoffee => 'Switch to cappuccino';
+
+  @override
+  String get firstNext => 'You’ve chosen a drink!';
+
+  @override
+  String get firstPriceDone => 'You asked the price!';
+
+  @override
+  String get firstStart => 'Start with one word';
+
+  @override
+  String get firstOpening => 'One phrase at a time, with the example in front of you.';
+
+  @override
+  String get firstTryReal => 'Try it in conversation';
+
+  @override
+  String get firstChoose => 'One word at a time · About 1 minute';
+
+  @override
+  String get firstResume => 'Continue step by step';
+
+  @override
+  String get firstMemory => 'Try from memory';
+
+  @override
+  String get firstGoal => 'Your first goal';
+
+  @override
+  String get firstPlan => 'After hello and thank you, what would you like to learn to do?';
+
+  @override
+  String get firstBasicsTitle => 'The basics';
+
+  @override
+  String get firstBasics => 'Start with the basics';
+
+  @override
+  String get firstBasicsWhat => 'Hello and thank you';
+
+  @override
+  String get firstBasicsGoal => 'Listen, repeat and recognize the meaning of two expressions.';
+
+  @override
+  String get firstHello => 'Say hello as you arrive.';
+
+  @override
+  String get firstThanks => 'Someone helps you. Say thanks.';
+
+  @override
+  String get firstToThanks => 'Learn to say thank you';
+
+  @override
+  String get firstListen => 'Listen closely';
+
+  @override
+  String get firstMeaning => 'What does this mean?';
+
+  @override
+  String get firstCheck => 'Try listening';
+
+  @override
+  String get firstHint => 'You say it when you arrive.';
+
+  @override
+  String get firstCorrect => 'That’s right!';
+
+  @override
+  String get firstPractised => 'You’ve practised it!';
+
+  @override
+  String get firstReview => 'Review the basics';
+
+  @override
+  String get firstSayName => 'Add your name';
+
+  @override
+  String get firstExcuse => 'Get their attention';
+
+  @override
+  String get firstWhere => 'Ask where the station is';
 }

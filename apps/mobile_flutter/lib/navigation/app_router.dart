@@ -126,7 +126,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/play/dash', (_) => const DashGameScreen()),
       if (ref.read(appStateProvider).learner.adventure) ...[
         page('/journey', (_) => const JourneyScreen()),
-        page('/episode/:id', (s) => EpisodeScreen(key: ValueKey(s.uri), missionKey: s.pathParameters['id']!, byEar: s.uri.queryParameters['ear'] == '1')),
+        page(
+          '/episode/:id',
+          (s) => EpisodeScreen(
+            key: ValueKey(s.uri),
+            missionKey: s.pathParameters['id']!,
+            byEar: s.uri.queryParameters['ear'] == '1',
+            full: s.uri.queryParameters['full'] == '1',
+            basics: s.uri.queryParameters['basics'] == '1',
+          ),
+        ),
         page('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
         page('/rehearse/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!, rehearsal: true)),
       ],

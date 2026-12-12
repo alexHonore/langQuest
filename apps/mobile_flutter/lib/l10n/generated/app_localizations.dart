@@ -4073,25 +4073,25 @@ abstract class AppLocalizations {
   /// No description provided for @journeyLevel0.
   ///
   /// In en, this message translates to:
-  /// **'Listen and repeat with a model'**
+  /// **'Learn hello and thank you, step by step'**
   String get journeyLevel0;
 
   /// No description provided for @journeyLevel1.
   ///
   /// In en, this message translates to:
-  /// **'Reply with hints'**
+  /// **'Reply with an example'**
   String get journeyLevel1;
 
   /// No description provided for @journeyLevel2.
   ///
   /// In en, this message translates to:
-  /// **'Keep a conversation going'**
+  /// **'Preview and hold a conversation'**
   String get journeyLevel2;
 
   /// No description provided for @journeyLevel3.
   ///
   /// In en, this message translates to:
-  /// **'Handle unexpected turns'**
+  /// **'Respond without preparation'**
   String get journeyLevel3;
 
   /// No description provided for @journeyGoal.
@@ -4837,6 +4837,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the model phrase in Latin letters or the original script.'**
   String get storyModelType;
+
+  /// No description provided for @firstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'My drink'**
+  String get firstWord;
+
+  /// No description provided for @firstCafeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the name of your drink. One word is enough.'**
+  String get firstCafeGoal;
+
+  /// No description provided for @firstPriceGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to ask the price. Then listen to the answer.'**
+  String get firstPriceGoal;
+
+  /// No description provided for @firstRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and repeat'**
+  String get firstRepeat;
+
+  /// No description provided for @firstShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A short phrase'**
+  String get firstShort;
+
+  /// No description provided for @firstOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “please”'**
+  String get firstOneMore;
+
+  /// No description provided for @firstCup.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how many'**
+  String get firstCup;
+
+  /// No description provided for @firstMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Add milk'**
+  String get firstMilk;
+
+  /// No description provided for @firstTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the phrase'**
+  String get firstTry;
+
+  /// No description provided for @firstPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String firstPartner(Object name);
+
+  /// No description provided for @firstUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get firstUse;
+
+  /// No description provided for @firstAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the price'**
+  String get firstAsk;
+
+  /// No description provided for @firstThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the same phrase'**
+  String get firstThen;
+
+  /// No description provided for @firstNoMic.
+  ///
+  /// In en, this message translates to:
+  /// **'I said it without a mic'**
+  String get firstNoMic;
+
+  /// No description provided for @firstAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get firstAgain;
+
+  /// No description provided for @firstDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the full dialogue'**
+  String get firstDialogue;
+
+  /// No description provided for @firstCafeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'At the café · Step by step'**
+  String get firstCafeReview;
+
+  /// No description provided for @firstTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Try tea'**
+  String get firstTea;
+
+  /// No description provided for @firstCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to cappuccino'**
+  String get firstCoffee;
+
+  /// No description provided for @firstNext.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve chosen a drink!'**
+  String get firstNext;
+
+  /// No description provided for @firstPriceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked the price!'**
+  String get firstPriceDone;
+
+  /// No description provided for @firstStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one word'**
+  String get firstStart;
+
+  /// No description provided for @firstOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'One phrase at a time, with the example in front of you.'**
+  String get firstOpening;
+
+  /// No description provided for @firstTryReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it in conversation'**
+  String get firstTryReal;
+
+  /// No description provided for @firstChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'One word at a time · About 1 minute'**
+  String get firstChoose;
+
+  /// No description provided for @firstResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue step by step'**
+  String get firstResume;
+
+  /// No description provided for @firstMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Try from memory'**
+  String get firstMemory;
+
+  /// No description provided for @firstGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first goal'**
+  String get firstGoal;
+
+  /// No description provided for @firstPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'After hello and thank you, what would you like to learn to do?'**
+  String get firstPlan;
+
+  /// No description provided for @firstBasicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The basics'**
+  String get firstBasicsTitle;
+
+  /// No description provided for @firstBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the basics'**
+  String get firstBasics;
+
+  /// No description provided for @firstBasicsWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello and thank you'**
+  String get firstBasicsWhat;
+
+  /// No description provided for @firstBasicsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, repeat and recognize the meaning of two expressions.'**
+  String get firstBasicsGoal;
+
+  /// No description provided for @firstHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello as you arrive.'**
+  String get firstHello;
+
+  /// No description provided for @firstThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone helps you. Say thanks.'**
+  String get firstThanks;
+
+  /// No description provided for @firstToThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn to say thank you'**
+  String get firstToThanks;
+
+  /// No description provided for @firstListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen closely'**
+  String get firstListen;
+
+  /// No description provided for @firstMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this mean?'**
+  String get firstMeaning;
+
+  /// No description provided for @firstCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Try listening'**
+  String get firstCheck;
+
+  /// No description provided for @firstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You say it when you arrive.'**
+  String get firstHint;
+
+  /// No description provided for @firstCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s right!'**
+  String get firstCorrect;
+
+  /// No description provided for @firstPractised.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve practised it!'**
+  String get firstPractised;
+
+  /// No description provided for @firstReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the basics'**
+  String get firstReview;
+
+  /// No description provided for @firstSayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name'**
+  String get firstSayName;
+
+  /// No description provided for @firstExcuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Get their attention'**
+  String get firstExcuse;
+
+  /// No description provided for @firstWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask where the station is'**
+  String get firstWhere;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,9 +12,10 @@ class EpisodeTurn {
   List<Expression> get replies => [model, ?other];
 
   Expression? match(String input) {
-    final typed = normalizeForCompare(input.trim());
+    String normalized(String value) => normalizeForCompare(value.replaceAll('’', "'"));
+    final typed = normalized(input.trim());
     if (typed.isEmpty) return null;
-    return replies.where((line) => [line.text, ?line.romanization].any((text) => normalizeForCompare(text) == typed)).firstOrNull;
+    return replies.where((line) => [line.text, ?line.romanization].any((text) => normalized(text) == typed)).firstOrNull;
   }
 }
 
