@@ -458,6 +458,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
           if (!recorded) ...[
             HoldButton(
               active: live,
+              level: (_level + 55) / 50,
               opening: opening,
               start: _start,
               release: _release,

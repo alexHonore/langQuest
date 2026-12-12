@@ -4543,6 +4543,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Self-assessed replies'**
   String get journeySelf;
+
+  /// No description provided for @storyPick.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do first?'**
+  String get storyPick;
+
+  /// No description provided for @storyChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a scene. I’ll guide you through it.'**
+  String get storyChoose;
+
+  /// No description provided for @storyCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Order at a café'**
+  String get storyCafe;
+
+  /// No description provided for @storyMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet someone'**
+  String get storyMeet;
+
+  /// No description provided for @storyWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Find my way around'**
+  String get storyWay;
+
+  /// No description provided for @storyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'First conversation · About 2 minutes'**
+  String get storyShort;
+
+  /// No description provided for @storyMeetWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet {name}'**
+  String storyMeetWho(Object name);
+
+  /// No description provided for @storyTryWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it with {name}'**
+  String storyTryWho(Object name);
+
+  /// No description provided for @storyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At the café with {name}'**
+  String storyAt(Object name);
+
+  /// No description provided for @storyAct.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {number}'**
+  String storyAct(Object number);
+
+  /// No description provided for @storyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear a reply'**
+  String get storyOpen;
+
+  /// No description provided for @storyListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get storyListen;
+
+  /// No description provided for @storyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get storyAgain;
+
+  /// No description provided for @storyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'AI voice'**
+  String get storyVoice;
+
+  /// No description provided for @storyPickDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different drink'**
+  String get storyPickDrink;
+
+  /// No description provided for @storyReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reply'**
+  String get storyReply;
+
+  /// No description provided for @storyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to an example, then try it.'**
+  String get storyStart;
+
+  /// No description provided for @storyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the example, then try it from memory.'**
+  String get storyNote;
+
+  /// No description provided for @storySwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the polite expression and change the drink.'**
+  String get storySwap;
+
+  /// No description provided for @storyGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get storyGuide;
+
+  /// No description provided for @storyTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed'**
+  String get storyTyped;
+
+  /// No description provided for @storyLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken · self-assessed'**
+  String get storyLocal;
+
+  /// No description provided for @storyHelped.
+  ///
+  /// In en, this message translates to:
+  /// **'With a hint'**
+  String get storyHelped;
+
+  /// No description provided for @storySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'On your own'**
+  String get storySolo;
+
+  /// No description provided for @storyRead.
+  ///
+  /// In en, this message translates to:
+  /// **'With the example'**
+  String get storyRead;
+
+  /// No description provided for @storyWin.
+  ///
+  /// In en, this message translates to:
+  /// **'You kept the conversation going!'**
+  String get storyWin;
+
+  /// No description provided for @storyOrderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your drink is ready!'**
+  String get storyOrderDone;
+
+  /// No description provided for @storyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'A phrase to keep'**
+  String get storyKey;
+
+  /// No description provided for @storyTryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another way to answer'**
+  String get storyTryOther;
+
+  /// No description provided for @storyRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again without hints'**
+  String get storyRetry;
+
+  /// No description provided for @storyBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue my story'**
+  String get storyBack;
+
+  /// No description provided for @storyPrep.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick warm-up · 30 sec'**
+  String get storyPrep;
+
+  /// No description provided for @storyPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to a question and try answering by ear.'**
+  String get storyPractice;
+
+  /// No description provided for @storyLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Full conversation'**
+  String get storyLesson;
+
+  /// No description provided for @storyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'That differs from the example. Try again or check the replies.'**
+  String get storyMismatch;
+
+  /// No description provided for @storyModel.
+  ///
+  /// In en, this message translates to:
+  /// **'See the reply'**
+  String get storyModel;
+
+  /// No description provided for @storyListenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Order a drink, then tell the server how you’d like it.'**
+  String get storyListenPlan;
+
+  /// No description provided for @storyMarketPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask how much the fruit costs, then decide whether to buy it.'**
+  String get storyMarketPlan;
+
+  /// No description provided for @storyMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'At the market'**
+  String get storyMarket;
+
+  /// No description provided for @storySmallTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduce yourself and get to know the other person.'**
+  String get storySmallTalk;
+
+  /// No description provided for @storyReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the scene'**
+  String get storyReplay;
+
+  /// No description provided for @storyLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the conversation.'**
+  String get storyLead;
+
+  /// No description provided for @storyHoldTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn to reply'**
+  String get storyHoldTip;
+
+  /// No description provided for @storyMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get storyMute;
+
+  /// No description provided for @storyUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get storyUnmute;
+
+  /// No description provided for @storyGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Take me to {city}'**
+  String storyGoTo(Object city);
+
+  /// No description provided for @storyCityMoscow.
+  ///
+  /// In en, this message translates to:
+  /// **'Moscow'**
+  String get storyCityMoscow;
+
+  /// No description provided for @storyCityBeijing.
+  ///
+  /// In en, this message translates to:
+  /// **'Beijing'**
+  String get storyCityBeijing;
+
+  /// No description provided for @storyModelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the model phrase in Latin letters or the original script.'**
+  String get storyModelType;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -6,26 +6,26 @@ import '../../core/layout/motion.dart';
 
 /// The drink served in the second visit reflects the learner's actual order.
 class Drink extends StatelessWidget {
-  const Drink({super.key, required this.large, required this.iced, required this.milk, required this.sugar});
-  final bool large, iced, milk, sugar;
+  const Drink({super.key, required this.large, required this.iced, required this.milk, required this.sugar, this.juice = false});
+  final bool large, iced, milk, sugar, juice;
   @override
   Widget build(BuildContext context) {
-    final animate = !context.reduceMotion && !iced;
+    final animate = !context.reduceMotion && !iced && !juice;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: animate ? 0 : 1, end: 1),
       duration: animate ? const Duration(milliseconds: 3400) : Duration.zero,
       curve: Curves.easeOut,
       builder: (context, progress, child) => CustomPaint(
         size: Size.square(large ? 124 : 96),
-        painter: _CupPainter(iced: iced, milk: milk, sugar: sugar, progress: progress),
+        painter: _CupPainter(juice: juice, iced: iced || juice, milk: milk, sugar: sugar, progress: progress),
       ),
     );
   }
 }
 
 class _CupPainter extends CustomPainter {
-  const _CupPainter({required this.iced, required this.milk, required this.sugar, required this.progress});
-  final bool iced, milk, sugar;
+  const _CupPainter({required this.juice, required this.iced, required this.milk, required this.sugar, required this.progress});
+  final bool iced, milk, sugar, juice;
   final double progress;
 
   @override
@@ -71,10 +71,24 @@ class _CupPainter extends CustomPainter {
       ..quadraticBezierTo(49, 91, 65, 85)
       ..quadraticBezierTo(iced ? 74 : 80, 78, 80, top)
       ..close();
-    final colors = iced ? const [Color(0xff96d7f2), Color(0xffd5fbff), Color(0xff65a8d1)] : const [Color(0xffd24741), Color(0xffff8d63), Color(0xffaf332e)];
+    final colors = juice
+        ? const [Color(0xffe37215), Color(0xffffc23c), Color(0xfff08a12)]
+        : iced
+        ? const [Color(0xff96d7f2), Color(0xffd5fbff), Color(0xff65a8d1)]
+        : const [Color(0xffd24741), Color(0xffff8d63), Color(0xffaf332e)];
     canvas.drawPath(cup, Paint()..shader = LinearGradient(colors: colors, stops: const [0, .32, 1]).createShader(bounds));
     oval(48, top, 65, 18, const Color(0xfffff8e9));
-    oval(48, top + 1, 57, 13, milk ? const Color(0xffd6a068) : const Color(0xff532821));
+    oval(
+      48,
+      top + 1,
+      57,
+      13,
+      juice
+          ? const Color(0xfffea52d)
+          : milk
+          ? const Color(0xffd6a068)
+          : const Color(0xff532821),
+    );
     if (iced) {
       stroke(
         Path()
@@ -83,8 +97,24 @@ class _CupPainter extends CustomPainter {
         const Color(0xffe25964),
         5,
       );
-      for (final point in const [Offset(29, 17), Offset(42, 14), Offset(53, 21)]) {
-        canvas.drawRRect(RRect.fromRectAndRadius(point & const Size(12, 10), const Radius.circular(3)), Paint()..color = const Color(0xd9c4f4ff));
+      if (juice) {
+        oval(19, 18, 35, 35, const Color(0xffff931d));
+        oval(19, 18, 31, 31, Colors.white);
+        oval(19, 18, 27, 27, const Color(0xffff9815));
+        for (var i = 0; i < 8; i++) {
+          final angle = math.pi * i / 4;
+          stroke(
+            Path()
+              ..moveTo(19, 18)
+              ..relativeLineTo(14 * math.cos(angle), 14 * math.sin(angle)),
+            Colors.white,
+            1.2,
+          );
+        }
+      } else {
+        for (final point in const [Offset(29, 17), Offset(42, 14), Offset(53, 21)]) {
+          canvas.drawRRect(RRect.fromRectAndRadius(point & const Size(12, 10), const Radius.circular(3)), Paint()..color = const Color(0xd9c4f4ff));
+        }
       }
     } else if (milk) {
       oval(46, top, 28, 7, const Color(0xffffe9c5));
@@ -104,5 +134,6 @@ class _CupPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CupPainter oldDelegate) => oldDelegate.progress != progress || oldDelegate.milk != milk || oldDelegate.iced != iced || oldDelegate.sugar != sugar;
+  bool shouldRepaint(_CupPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.milk != milk || oldDelegate.iced != iced || oldDelegate.sugar != sugar || oldDelegate.juice != juice;
 }

@@ -16,6 +16,9 @@ import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
 import '../adventure/turn_layout.dart';
+import '../adventure/story_stage.dart';
+import '../adventure/story_widgets.dart';
+import '../../core/theme/app_theme.dart';
 import '../adventure/free_turn.dart';
 import '../call/call_screen.dart';
 import '../characters/clay_face.dart';
@@ -393,6 +396,47 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       _Phase.completed => segments,
     };
 
+    if (appState.learner.adventure && _phase == _Phase.exchange) {
+      return Theme(
+        data: buildAppTheme(appState.callColors, appState.callAccent, isDark: true),
+        child: Scaffold(
+          body: DecoratedBox(
+            decoration: const BoxDecoration(gradient: storyNight),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  LearnTopBar(
+                    title: '${plan.characterName} · ${sceneTitle(l10n, sceneId)}',
+                    step: current + 1,
+                    total: segments,
+                    fraction: current / segments,
+                    onClose: () => context.popOrHome(),
+                  ),
+                  if (height >= 520)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Stack(
+                        children: [
+                          StoryStage(plan: plan, height: stage, speaking: _speaking && !_answered, cue: _cue, night: true),
+                          if (ambienceOf(sceneId) != null)
+                            Positioned(
+                              top: 6,
+                              right: 6,
+                              child: PlaceSoundButton(on: placeSounds, onChanged: (on) => _setPlaceSounds(plan, on)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  Expanded(
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: _exchangeView(plan, plan.exchanges[_exchange])),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -406,7 +450,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               onClose: () => context.popOrHome(),
             ),
             // The stage: the place of the conversation, with who the learner is talking to, who reacts to each reply.
-            if (_phase == _Phase.exchange && (!appState.learner.adventure || height >= 520))
+            if (_phase == _Phase.exchange)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: AnimatedSceneWidget(
@@ -693,7 +737,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   Widget _adventureExchange(MissionLearnPlan plan, MissionExchange exchange, {required bool quiet, required bool canAnswerOutLoud, required bool waiting}) {
     final app = ref.watch(appStateProvider);
     final l = context.l10n;
-    final colors = app.colors;
+    final colors = app.callColors;
     final canRecall = canAnswerOutLoud || (!quiet && ref.watch(takeRecorderFactoryProvider) != null);
     final line = _answered || _localReply ? exchange.answer : exchange.cue;
     void assess(bool matched) {
@@ -726,7 +770,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
             children: [
-              Text(exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: colors.textPrimary)),
+              Text(exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: app.colors.textPrimary)),
               const SizedBox(height: 12),
               for (final (i, option) in exchange.options.indexed)
                 OptionTile(
@@ -775,7 +819,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               },
             )
           else ...[
-            Text(l.journeyMemory, style: displayStyle(size: 15, color: app.accent.primaryText)),
+            Text(l.journeyMemory, style: displayStyle(size: 15, color: app.callAccent.primaryText)),
             const SizedBox(height: 10),
             Text(
               goal,

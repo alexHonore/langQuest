@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/layout/motion.dart';
 import '../../l10n/l10n.dart';
 
 /// A single pointer owns the microphone. Capture starts on down (important for
@@ -16,8 +17,11 @@ class HoldButton extends StatefulWidget {
     this.opening = false,
     this.elapsed = '',
     this.enabled = true,
+    this.level = 0,
+    this.compact = false,
   });
-  final bool active, opening, enabled;
+  final bool active, opening, enabled, compact;
+  final double level;
   final VoidCallback start, release, cancel;
   final String elapsed;
   @override
@@ -105,33 +109,71 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
             onPointerCancel: (e) {
               if (_pointer == e.pointer) _cancel();
             },
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 52, maxWidth: 330),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                color: !widget.enabled
-                    ? theme.outline
-                    : widget.active
-                    ? const Color(0xffb33256)
-                    : const Color(0xff604ce1),
-                border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(widget.active ? LucideIcons.audioLines : LucideIcons.mic, color: Colors.white, size: 21),
-                  const SizedBox(width: 8),
-                  Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110),
+                  tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
+                  builder: (context, power, child) {
+                    final size = widget.compact
+                        ? 60.0
+                        : MediaQuery.sizeOf(context).height < 690
+                        ? 64.0
+                        : 82.0;
+                    final active = widget.active;
+                    final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
+                    return SizedBox.square(
+                      dimension: size + (widget.compact ? 16 : 32),
+                      child: Center(
+                        child: Container(
+                          key: const ValueKey('round-microphone'),
+                          width: size,
+                          height: size,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
+                            boxShadow: [
+                              BoxShadow(color: tint.withValues(alpha: .16), spreadRadius: (widget.compact ? 3 : 7) + power * 4),
+                              BoxShadow(color: tint.withValues(alpha: .09), spreadRadius: (widget.compact ? 7 : 14) + power * 7),
+                              BoxShadow(color: tint.withValues(alpha: .26), blurRadius: 16, offset: const Offset(0, 4)),
+                            ],
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: !widget.enabled
+                                  ? [theme.outline, theme.outline]
+                                  : active
+                                  ? const [Color(0xFFFF8293), Color(0xFFCC2D58)]
+                                  : const [Color(0xFF9A8BFD), Color(0xFF6049E7)],
+                            ),
+                          ),
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Icon(
+                    widget.opening
+                        ? LucideIcons.ellipsis
+                        : widget.active
+                        ? LucideIcons.audioLines
+                        : LucideIcons.mic,
+                    color: Colors.white,
+                    size: widget.compact ? 26 : 32,
+                  ),
+                ),
+                if (!widget.compact)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
                     child: Text(
                       label,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                      style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                   ),
-                  if (widget.elapsed.isNotEmpty) ...[const SizedBox(width: 8), Text(widget.elapsed, style: const TextStyle(color: Colors.white, fontSize: 12))],
-                ],
-              ),
+                if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
+              ],
             ),
           ),
         ),

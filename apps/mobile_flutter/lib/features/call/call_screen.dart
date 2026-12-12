@@ -844,6 +844,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                       ? appState.learner.adventure
                             ? HoldButton(
                                 active: _recording,
+                                compact: true,
+                                level: _micLevel.value,
                                 opening: _recording && _opening,
                                 enabled: !busy,
                                 start: _startTake,

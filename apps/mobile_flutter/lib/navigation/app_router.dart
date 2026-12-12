@@ -26,6 +26,7 @@ import '../features/missions/missions_screen.dart';
 import '../features/onboarding/arrival_screen.dart';
 import '../features/onboarding/warmup_screen.dart';
 import '../features/adventure/journey_screen.dart';
+import '../features/adventure/episode_screen.dart';
 import '../features/adventure/encounter_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/progress/progress_screen.dart';
@@ -125,6 +126,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/play/dash', (_) => const DashGameScreen()),
       if (ref.read(appStateProvider).learner.adventure) ...[
         page('/journey', (_) => const JourneyScreen()),
+        page('/episode/:id', (s) => EpisodeScreen(key: ValueKey(s.uri), missionKey: s.pathParameters['id']!, byEar: s.uri.queryParameters['ear'] == '1')),
         page('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
         page('/rehearse/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!, rehearsal: true)),
       ],
@@ -179,34 +181,36 @@ class AppScaffold extends ConsumerWidget {
     return Scaffold(
       backgroundColor: colors.background,
       body: child,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(top: BorderSide(color: colors.border)),
-          boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 16, offset: const Offset(0, -2))],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 70,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _TabItem(
-                      icon: items[i].$1,
-                      label: items[i].$2,
-                      selected: i == selected,
-                      ink: i == selected ? accent.primaryText : colors.textMuted,
-                      pill: accent.primarySoft,
-                      onTap: () => context.go(tabs[i]),
-                    ),
+      bottomNavigationBar: appState.learner.adventure && appState.learner.journey == null && GoRouterState.of(context).matchedLocation == '/'
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(top: BorderSide(color: colors.border)),
+                boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 16, offset: const Offset(0, -2))],
+              ),
+              child: SafeArea(
+                top: false,
+                child: SizedBox(
+                  height: 70,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _TabItem(
+                            icon: items[i].$1,
+                            label: items[i].$2,
+                            selected: i == selected,
+                            ink: i == selected ? accent.primaryText : colors.textMuted,
+                            pill: accent.primarySoft,
+                            onTap: () => context.go(tabs[i]),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

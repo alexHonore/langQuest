@@ -13,7 +13,7 @@ import '../learn/learn_widgets.dart';
 import '../account/display_settings.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
-import '../scenes/animated_scene.dart';
+import 'story_widgets.dart';
 
 List<String> levelNames(AppLocalizations l) => [l.journeyBeginner, l.journeyBasics, l.journeyChat, l.journeyExpert];
 
@@ -40,19 +40,22 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
     final course = app.activeCourse;
     if (course == null) return const SizedBox.shrink();
     final c = app.colors;
-    final a = app.accent;
+
     final l = context.l10n;
     final titles = levelNames(l);
     final details = [l.journeyLevel0, l.journeyLevel1, l.journeyLevel2, l.journeyLevel3];
+    final starts = [for (final goal in Goal.values) _path.preferences(_path.level, goal, _path.minutes).itinerary(course).firstOrNull];
     final goals = [l.journeyEveryday, l.journeyPeople, l.journeyTravel];
-    final small = MediaQuery.sizeOf(context).height < 720;
-    final first = _path.itinerary(course).where((m) => !app.progress.isMissionCompleted(m.key)).firstOrNull ?? _path.itinerary(course).firstOrNull;
-    void save({bool start = false, bool tryFirst = false}) {
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
+    final small = height < 720;
+    final first = starts[_path.goal.index];
+    final city = sceneCity(l, course.track.id, first?.blueprintKey ?? '');
+    void save({bool start = false}) {
       ref.read(appStateProvider.notifier).setJourney(_path);
       if (!start || first == null) {
         context.go('/');
       } else {
-        context.go(tryFirst ? '/mission/${first.key}' : '/learn/${first.key}/scene');
+        context.go(first.learnerExpressions.isEmpty ? '/learn/${first.key}/scene' : '/episode/${first.key}');
       }
     }
 
@@ -62,19 +65,28 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
       child: Padding(
         padding: EdgeInsets.only(bottom: small ? 6 : 10),
         child: Material(
-          color: selected ? a.primarySoft : c.surface,
+          color: selected ? lilacOf(context) : c.surface,
+          shadowColor: const Color(0x19272047),
+          elevation: 2,
           shape: RoundedRectangleBorder(
-            side: BorderSide(width: selected ? 2 : 1, color: selected ? a.primary : c.border),
+            side: BorderSide(width: selected ? 2 : 1, color: selected ? storyPurple : c.border),
             borderRadius: BorderRadius.circular(18),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(18),
             onTap: tap,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: small ? 9 : 14),
+              padding: EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: height < 610
+                    ? 7
+                    : small
+                    ? 9
+                    : 14,
+              ),
               child: Row(
                 children: [
-                  Icon(icon, size: 22, color: selected ? a.primaryText : c.textSecondary),
+                  StoryBadge(icon, primary: selected),
                   const SizedBox(width: 13),
                   Expanded(
                     child: Column(
@@ -85,7 +97,15 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                       ],
                     ),
                   ),
-                  Icon(selected ? LucideIcons.circleCheck : LucideIcons.circle, size: 19, color: selected ? a.primary : c.border),
+                  Icon(
+                    selected
+                        ? LucideIcons.circleCheck
+                        : _goal
+                        ? LucideIcons.chevronRight
+                        : LucideIcons.circle,
+                    size: 19,
+                    color: selected || _goal ? storyPurple : c.border,
+                  ),
                 ],
               ),
             ),
@@ -94,7 +114,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
       ),
     );
     return Scaffold(
-      backgroundColor: c.background,
+      backgroundColor: paperOf(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -114,10 +134,19 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                   icon: const Icon(LucideIcons.chevronLeft),
                 ),
                 Expanded(
-                  child: Text(
-                    course.track.name(app.uiLanguage),
-                    textAlign: TextAlign.center,
-                    style: displayStyle(size: 17, color: c.textPrimary),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(LucideIcons.globe, size: 17),
+                      const SizedBox(width: 9),
+                      Flexible(
+                        child: Text(
+                          course.track.name(app.uiLanguage),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: inkOf(context), fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 TextButton(onPressed: () => save(), child: Text(l.arrivalSkip)),
@@ -128,21 +157,23 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                 key: ValueKey(_goal),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
-                  if (!_goal)
+                  if (_goal || height >= 635)
                     Center(
-                      child: MeloWidget(state: MeloState.curious, courseTrackId: course.track.id, size: small ? 68 : 112),
-                    )
-                  else if (first != null && MediaQuery.sizeOf(context).height >= 650)
-                    AnimatedSceneWidget(sceneId: sceneIdForMission(first), height: small ? 86 : 132, showTimeToggle: false, showTitle: false),
+                      child: Container(
+                        margin: EdgeInsets.symmetric(vertical: small ? 2 : 10),
+                        decoration: BoxDecoration(color: lilacOf(context), shape: BoxShape.circle),
+                        child: MeloWidget(state: _goal ? MeloState.welcome : MeloState.curious, courseTrackId: course.track.id, size: small ? 72 : 114),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   Text(
-                    _goal ? l.journeyGoal : l.journeyLevel,
+                    _goal ? l.storyPick : l.journeyLevel,
                     textAlign: TextAlign.center,
-                    style: displayStyle(size: 26, color: c.textPrimary),
+                    style: displayStyle(size: small ? 24 : 29, color: inkOf(context)),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _goal ? '${l.journeyFirst} · ${first?.titleIn(course.source) ?? ''}' : l.journeyHint,
+                    _goal ? l.storyChoose : l.journeyHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, height: 1.35, color: c.textSecondary),
                   ),
@@ -159,46 +190,40 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
                   else ...[
                     for (final (i, goal) in Goal.values.indexed)
                       choice(
-                        [LucideIcons.coffee, LucideIcons.users, LucideIcons.map][i],
-                        goals[i],
+                        starts[i] == null ? [LucideIcons.coffee, LucideIcons.users, LucideIcons.map][i] : storyIcon(starts[i]!),
+                        starts[i] == null ? goals[i] : storyTitle(l, starts[i]!, course.source),
                         null,
                         _path.goal == goal,
                         () => setState(() => _path = _path.preferences(_path.level, goal, _path.minutes)),
                       ),
                     const SizedBox(height: 8),
-                    Text(l.journeyTime, style: displayStyle(size: 17, color: c.textPrimary)),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 9,
+                    Row(
                       children: [
-                        for (final minutes in [5, 10, 15])
-                          ChoiceChip(
-                            label: Text('$minutes min'),
-                            selected: _path.minutes == minutes,
-                            onSelected: (_) => setState(() => _path = _path.preferences(_path.level, _path.goal, minutes)),
+                        Icon(LucideIcons.sprout, size: 20, color: inkOf(context)),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            titles[_path.level.index],
+                            style: TextStyle(color: inkOf(context), fontWeight: FontWeight.w600),
                           ),
-                      ],
-                    ),
-                    TextButton.icon(
-                      icon: const Icon(LucideIcons.userRound, size: 17),
-                      label: Text(l.speakerFormTitle),
-                      onPressed: () => showModalBottomSheet<void>(
-                        context: context,
-                        showDragHandle: true,
-                        builder: (context) => const SafeArea(
-                          child: Padding(padding: EdgeInsets.all(18), child: SpeakerFormPicker()),
                         ),
-                      ),
+                        TextButton.icon(onPressed: () => setState(() => _goal = false), icon: const Icon(LucideIcons.chevronDown, size: 16), label: Text(l.journeyChange)),
+                      ],
                     ),
                   ],
                 ],
               ),
             ),
-            if (_goal) TextButton.icon(onPressed: () => save(start: true, tryFirst: true), icon: const Icon(LucideIcons.mic, size: 17), label: Text(l.journeyTrial)),
+            if (_goal)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(l.storyShort, style: TextStyle(fontSize: 13, color: mutedOf(context))),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: LearnPrimaryButton(
-                label: _goal ? l.journeyStart : l.next,
+                color: storyPurple,
+                label: _goal ? (city == null ? l.journeyStart : l.storyGoTo(city)) : l.next,
                 icon: LucideIcons.arrowRight,
                 onPressed: () => _goal ? save(start: true) : setState(() => _goal = true),
               ),
@@ -240,6 +265,23 @@ class JourneyCard extends ConsumerWidget {
               const SizedBox(height: 8),
               Text('${l.journeyPerformance} · $free     ${l.journeyAsked} · $repeats', style: TextStyle(color: c.textSecondary)),
               if (self > 0) Text('${l.journeySelf} · $self', style: TextStyle(color: c.textSecondary)),
+              const SizedBox(height: 10),
+              Text(l.journeyTime, style: displayStyle(size: 16, color: c.textPrimary)),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final minutes in [5, 10, 15])
+                    ChoiceChip(
+                      label: Text('$minutes min'),
+                      selected: path.minutes == minutes,
+                      onSelected: (_) {
+                        ref.read(appStateProvider.notifier).setJourney(path.preferences(path.level, path.goal, minutes));
+                        Navigator.pop(sheet);
+                      },
+                    ),
+                ],
+              ),
+              const SpeakerFormPicker(),
               for (final (i, key) in Journey.milestones.indexed)
                 for (final m in course.missions.where((m) => m.blueprintKey == key))
                   ListTile(

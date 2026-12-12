@@ -49,8 +49,8 @@ class Journey {
 
   static const _stops = {
     Goal.everyday: [
-      ['greet_and_introduce', 'cafe_order_drink', 'market_ask_price'],
-      ['cafe_order_drink', 'market_ask_price', 'restaurant_order_meal'],
+      ['cafe_order_drink', 'market_ask_price', 'greet_and_introduce'],
+      ['market_ask_price', 'cafe_order_drink', 'restaurant_order_meal'],
       ['make_weekend_plans', 'return_an_item', 'ask_for_advice'],
       ['friendly_debate', 'tell_a_story', 'rent_a_flat'],
     ],

@@ -2637,4 +2637,161 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get journeySelf => 'Réponses autoévaluées';
+
+  @override
+  String get storyPick => 'Que voulez-vous faire en premier ?';
+
+  @override
+  String get storyChoose => 'Choisissez une scène. Je vous guide.';
+
+  @override
+  String get storyCafe => 'Commander au café';
+
+  @override
+  String get storyMeet => 'Faire connaissance';
+
+  @override
+  String get storyWay => 'Trouver mon chemin';
+
+  @override
+  String get storyShort => 'Première conversation · 2 min environ';
+
+  @override
+  String storyMeetWho(Object name) {
+    return 'Rencontrer $name';
+  }
+
+  @override
+  String storyTryWho(Object name) {
+    return 'Essayer avec $name';
+  }
+
+  @override
+  String storyAt(Object name) {
+    return 'Au café avec $name';
+  }
+
+  @override
+  String storyAct(Object number) {
+    return 'Épisode $number';
+  }
+
+  @override
+  String get storyOpen => 'Écouter une réponse';
+
+  @override
+  String get storyListen => 'Écouter';
+
+  @override
+  String get storyAgain => 'Réécouter';
+
+  @override
+  String get storyVoice => 'Voix IA';
+
+  @override
+  String get storyPickDrink => 'Changer de boisson';
+
+  @override
+  String get storyReply => 'Choisir une réponse';
+
+  @override
+  String get storyStart => 'Écoutez un exemple, puis essayez.';
+
+  @override
+  String get storyNote => 'Suivez le modèle, puis répondez de mémoire.';
+
+  @override
+  String get storySwap => 'Gardez la formule de politesse, puis changez la boisson.';
+
+  @override
+  String get storyGuide => 'Le sens';
+
+  @override
+  String get storyTyped => 'À l’écrit';
+
+  @override
+  String get storyLocal => 'À l’oral · autoévaluation';
+
+  @override
+  String get storyHelped => 'Avec un indice';
+
+  @override
+  String get storySolo => 'Sans indice';
+
+  @override
+  String get storyRead => 'Avec le modèle';
+
+  @override
+  String get storyWin => 'Vous avez tenu l’échange !';
+
+  @override
+  String get storyOrderDone => 'Votre boisson est prête !';
+
+  @override
+  String get storyKey => 'Une phrase à retenir';
+
+  @override
+  String get storyTryOther => 'Une autre façon de répondre';
+
+  @override
+  String get storyRetry => 'Réessayer sans indice';
+
+  @override
+  String get storyBack => 'Continuer mon histoire';
+
+  @override
+  String get storyPrep => 'Échauffement · 30 s';
+
+  @override
+  String get storyPractice => 'Réécoutez une question et répondez sans lire.';
+
+  @override
+  String get storyLesson => 'Conversation complète';
+
+  @override
+  String get storyMismatch => 'La phrase diffère du modèle. Réessayez ou consultez les réponses.';
+
+  @override
+  String get storyModel => 'Voir la réponse';
+
+  @override
+  String get storyListenPlan => 'Commandez une boisson, puis précisez votre choix.';
+
+  @override
+  String get storyMarketPlan => 'Demandez le prix des fruits, puis décidez si vous en achetez.';
+
+  @override
+  String get storyMarket => 'Au marché';
+
+  @override
+  String get storySmallTalk => 'Dites votre prénom et apprenez à connaître la personne en face de vous.';
+
+  @override
+  String get storyReplay => 'Rejouer la scène';
+
+  @override
+  String get storyLead => 'À vous de lancer la conversation.';
+
+  @override
+  String get storyHoldTip => 'À vous de répondre';
+
+  @override
+  String get storyMute => 'Couper le son';
+
+  @override
+  String get storyUnmute => 'Activer le son';
+
+  @override
+  String storyGoTo(Object city) {
+    return 'Partir à $city';
+  }
+
+  @override
+  String get storyCityMoscow => 'Moscou';
+
+  @override
+  String get storyCityBeijing => 'Pékin';
+
+  @override
+  String get storyModelType => 'Écrivez la phrase du modèle, en alphabet latin ou dans l’écriture d’origine.';
 }

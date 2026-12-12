@@ -15,6 +15,9 @@ import 'clay_painter.dart';
 /// Decorative: whoever shows it says who it is.
 /// How a character takes what the learner just said.
 enum ClayReaction {
+  wave,
+  surprise,
+
   /// Understood, or the right reply: a nod and a smile.
   pleased,
 
@@ -22,6 +25,8 @@ enum ClayReaction {
   puzzled;
 
   ClayPose get pose => switch (this) {
+    wave => ClayPose.grin,
+    surprise => ClayPose.surprised,
     pleased => ClayPose.pleased,
     puzzled => ClayPose.puzzled,
   };
@@ -248,6 +253,7 @@ class _ClayFaceState extends State<ClayFace> with TickerProviderStateMixin {
       final amount = t < 0.14 ? Curves.easeOutBack.transform(t / 0.14) : (t > 0.8 ? 1 - Curves.easeIn.transform((t - 0.8) / 0.2) : 1.0);
       final target = _reactingPose.copyWith(
         gaze: _look,
+        open: widget.cue?.reaction == ClayReaction.wave && widget.speaking ? pose.open : null,
         waveSwing: math.sin(t * math.pi * 7) * 13,
         lift: pose.lift + math.sin((t / 0.3).clamp(0.0, 1.0) * math.pi) * 3,
         squash: pose.squash,

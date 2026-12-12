@@ -12,6 +12,8 @@ import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../adventure/journey_screen.dart';
+import '../adventure/story_stage.dart';
+import '../adventure/story_widgets.dart';
 import '../characters/clay_look.dart';
 import '../course_switcher/course_switcher_sheet.dart';
 import '../games/game_pool.dart';
@@ -44,6 +46,152 @@ class HomeScreen extends ConsumerWidget {
     final cards = appState.progress.cards.values.toList();
     final chapter = _chapterOf(course, next) ?? course.chapters.first;
     final chapterDone = chapter.missions.where((m) => appState.progress.isMissionCompleted(m.key)).length;
+
+    if (appState.learner.adventure && course.missions.isNotEmpty) {
+      final path = appState.learner.journey!;
+      final missions = path.itinerary(course);
+      final seen = path.visits.where((v) => v.startsWith('episode/')).map((s) => s.substring(8)).toSet();
+      final upcoming = missions.where((m) => !seen.contains(m.key) && !appState.progress.isMissionCompleted(m.key)).firstOrNull;
+      final episode = upcoming ?? next ?? missions.first;
+      final previous = missions.where((m) => m.key == seen.lastOrNull).firstOrNull;
+      final practice = missions.where((m) => m.expressions.any((e) => path.support.contains(e.id))).firstOrNull ?? previous ?? episode;
+      final plan = ref.watch(learnPlanProvider(episode.key));
+      final full = previous ?? episode;
+      final height = MediaQuery.sizeOf(context).height;
+      final short = height < 740;
+      final title = course.track.name(appState.uiLanguage);
+      final name = plan == null ? '' : partnerName(plan);
+      if (plan != null) {
+        final location = sceneTitle(l10n, sceneIdForMission(episode));
+        final launch = plan.exchanges.isEmpty ? '/learn/${episode.key}/scene' : '/episode/${episode.key}';
+        return Scaffold(
+          backgroundColor: paperOf(context),
+          body: SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(short ? 14 : 20, 4, short ? 14 : 20, 24),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => showCourseSwitcher(context),
+                          style: TextButton.styleFrom(foregroundColor: inkOf(context), padding: EdgeInsets.zero),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(LucideIcons.globe, size: 18),
+                              const SizedBox(width: 9),
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(LucideIcons.chevronDown, size: 15),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(onPressed: () => context.push('/account'), tooltip: l10n.settings, icon: const Icon(LucideIcons.settings, size: 21)),
+                  ],
+                ),
+                SizedBox(height: short ? 3 : 10),
+                StoryCard(
+                  padding: 0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      StoryStage(plan: plan, height: (height * .245).clamp(125.0, 245.0), radius: 0),
+                      Padding(
+                        padding: EdgeInsets.all(short ? 14 : 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text('${l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(), style: eyebrowStyle(accentOf(context), size: 12)),
+                            const SizedBox(height: 8),
+                            Text(
+                              storyTitle(l10n, episode, plan.source),
+                              style: displayStyle(size: short ? 23 : 27, color: inkOf(context)),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              storyGoal(l10n, plan),
+                              maxLines: short ? 3 : 4,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 15.5, color: mutedOf(context), height: 1.38),
+                            ),
+                            SizedBox(height: short ? 13 : 21),
+                            LearnPrimaryButton(
+                              label: name.isEmpty ? l10n.journeyStart : l10n.storyMeetWho(name),
+                              icon: LucideIcons.play,
+                              color: storyPurple,
+                              onPressed: () => context.push(launch),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: short ? 11 : 17),
+                Semantics(
+                  button: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => context.push(practice.learnerExpressions.isEmpty ? '/path/${practice.key}' : '/episode/${practice.key}?ear=1'),
+                    child: StoryCard(
+                      padding: 14,
+                      child: Row(
+                        children: [
+                          const StoryBadge(LucideIcons.ear),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l10n.storyPrep, style: displayStyle(size: 16, color: inkOf(context))),
+                                const SizedBox(height: 4),
+                                Text(l10n.storyPractice, style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35)),
+                              ],
+                            ),
+                          ),
+                          const Icon(LucideIcons.chevronRight, size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 20), label: Text(l10n.journeyExplore)),
+                const SizedBox(height: 6),
+                ActionRow(
+                  icon: LucideIcons.messagesSquare,
+                  tint: accentOf(context),
+                  title: l10n.storyLesson,
+                  subtitle: full.titleIn(plan.source) ?? l10n.journeyStart,
+                  onTap: () => context.push('/path/${full.key}'),
+                ),
+                if (previous != null)
+                  TextButton.icon(onPressed: () => context.push('/episode/${previous.key}'), icon: const Icon(LucideIcons.rotateCcw, size: 18), label: Text(l10n.storyReplay)),
+                const SizedBox(height: 12),
+                JourneyCard(course: course),
+                if (cards.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _ReviewRow(due: appState.dueCards(now).length, nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b), now: now),
+                ],
+              ],
+            ),
+          ),
+        );
+      }
+    }
 
     return Scaffold(
       backgroundColor: colors.background,

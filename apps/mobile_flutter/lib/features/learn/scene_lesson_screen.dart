@@ -19,6 +19,9 @@ import '../mascot/melo_widget.dart';
 import '../scenes/animated_scene.dart';
 import '../scenes/scene_ambience.dart';
 import '../adventure/turn_layout.dart';
+import '../adventure/story_stage.dart';
+import '../adventure/story_widgets.dart';
+import '../characters/clay_face.dart';
 import '../adventure/encounter.dart';
 import 'episode_briefing.dart';
 import 'learn_content.dart';
@@ -282,41 +285,47 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
               if (h >= 520)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: AnimatedSceneWidget(
-                    sceneId: sceneId,
-                    title: sceneTitle(l10n, sceneId),
-                    height: stage,
-                    showTimeToggle: false,
-                    titleAction: placeSound,
-                    child: AnimatedAlign(
-                      duration: context.reduceMotion ? Duration.zero : 320.ms,
-                      curve: Curves.easeOutCubic,
-                      alignment: learnerTurn ? const Alignment(-.72, .46) : const Alignment(.72, .46),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: CharacterBadge(
-                          name: learnerTurn ? l10n.you : line.speakerName,
-                          speaking: _speaking && !learnerTurn,
-                          size: (stage * .52).clamp(50.0, 106.0),
-                          look: plan.characterLook,
-                          learner: learnerTurn,
-                        ),
-                      ),
-                    ),
+                  child: Stack(
+                    children: [
+                      StoryStage(plan: plan, height: stage, speaking: _speaking && !learnerTurn, cue: _saidLine && learnerTurn ? ClayCue(ClayReaction.pleased, index) : null),
+                      if (placeSound != null) Positioned(top: 6, right: 6, child: placeSound),
+                    ],
                   ),
                 ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: TurnLayout(
-                    content: TurnLine(
+                    content: Column(
                       key: ValueKey(index),
-                      plan: plan,
-                      line: line.expression,
-                      heading: learnerTurn ? (quiet ? l10n.missionYourReply : l10n.sceneYourLine) : line.speakerName,
-                      byLearner: learnerTurn,
-                      history: plan.sceneLines.take(index + 1),
-                    ),
+                      children: [
+                        const SizedBox(height: 10),
+                        StoryDialogue(
+                          plan: plan,
+                          line: line.expression,
+                          name: learnerTurn ? (quiet ? l10n.missionYourReply : l10n.sceneYourLine) : line.speakerName,
+                          ai: ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value.aiFor(line.expression.id) ?? false,
+                          say: hasVoice ? (slow) => _speakCurrent(slow: slow) : null,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              tooltip: l10n.journeyScript,
+                              onPressed: () => dialogueSheet(context, plan, plan.sceneLines.take(index + 1)),
+                              icon: const Icon(LucideIcons.messagesSquare, size: 18),
+                            ),
+                            Flexible(
+                              child: TextButton.icon(
+                                icon: const Icon(LucideIcons.lightbulb, size: 18),
+                                label: Text(l10n.journeyMore),
+                                onPressed: () => dialogueSheet(context, plan, [line], explain: true),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ).withMotion(context, (a) => a.fadeIn(duration: 240.ms).slideX(begin: learnerTurn ? .06 : -.06, end: 0, duration: 280.ms)),
                     actions: [
                       if (learnerTurn && quiet) ResumeRecordingButton(missionKey: widget.missionKey),
                       ?microphone,

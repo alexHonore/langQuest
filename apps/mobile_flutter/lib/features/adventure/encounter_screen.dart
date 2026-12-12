@@ -16,7 +16,8 @@ import '../learn/learn_content.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
 import '../learn/record_take.dart';
-import '../scenes/animated_scene.dart';
+import 'story_stage.dart';
+import '../characters/clay_face.dart';
 import 'drink.dart';
 import 'encounter.dart';
 import 'turn_layout.dart';
@@ -79,7 +80,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
     final choice = _choice;
     final quiet = app.progress.quietMissions.contains(widget.missionKey);
     final alternate = choice?.id == script.alternate.id;
-    final stage = sceneIdForMission(plan.mission);
+
     final size = MediaQuery.sizeOf(context);
     final short = size.height < 700;
     final cue = script.cue;
@@ -159,27 +160,17 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
             if (size.height >= 550)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: AnimatedSceneWidget(
-                  sceneId: stage,
-                  title: sceneTitle(l, stage),
-                  showTimeToggle: false,
+                child: StoryStage(
+                  plan: plan,
                   height: sceneHeight,
-                  child: Stack(
-                    children: [
-                      Align(
-                        alignment: const Alignment(.74, .52),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: CharacterBadge(name: plan.characterName, speaking: _speaking && !display.byLearner, size: sceneHeight * .46, look: plan.characterLook),
-                        ),
-                      ),
-                      if (_finished)
-                        Align(
-                          alignment: const Alignment(-.65, .56),
+                  speaking: _speaking && !display.byLearner,
+                  cue: _finished ? const ClayCue(ClayReaction.pleased, 1) : null,
+                  prop: _finished
+                      ? KeyedSubtree(
+                          key: ValueKey(choice?.key),
                           child: _Result(visit: script.visit, alternate: alternate, track: plan.track.id),
-                        ),
-                    ],
-                  ),
+                        )
+                      : null,
                 ),
               ),
             Expanded(

@@ -2593,4 +2593,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journeySelf => 'Self-assessed replies';
+
+  @override
+  String get storyPick => 'What would you like to do first?';
+
+  @override
+  String get storyChoose => 'Pick a scene. I’ll guide you through it.';
+
+  @override
+  String get storyCafe => 'Order at a café';
+
+  @override
+  String get storyMeet => 'Meet someone';
+
+  @override
+  String get storyWay => 'Find my way around';
+
+  @override
+  String get storyShort => 'First conversation · About 2 minutes';
+
+  @override
+  String storyMeetWho(Object name) {
+    return 'Meet $name';
+  }
+
+  @override
+  String storyTryWho(Object name) {
+    return 'Try it with $name';
+  }
+
+  @override
+  String storyAt(Object name) {
+    return 'At the café with $name';
+  }
+
+  @override
+  String storyAct(Object number) {
+    return 'Episode $number';
+  }
+
+  @override
+  String get storyOpen => 'Hear a reply';
+
+  @override
+  String get storyListen => 'Listen';
+
+  @override
+  String get storyAgain => 'Replay';
+
+  @override
+  String get storyVoice => 'AI voice';
+
+  @override
+  String get storyPickDrink => 'Try a different drink';
+
+  @override
+  String get storyReply => 'Choose a reply';
+
+  @override
+  String get storyStart => 'Listen to an example, then try it.';
+
+  @override
+  String get storyNote => 'Follow the example, then try it from memory.';
+
+  @override
+  String get storySwap => 'Keep the polite expression and change the drink.';
+
+  @override
+  String get storyGuide => 'Meaning';
+
+  @override
+  String get storyTyped => 'Typed';
+
+  @override
+  String get storyLocal => 'Spoken · self-assessed';
+
+  @override
+  String get storyHelped => 'With a hint';
+
+  @override
+  String get storySolo => 'On your own';
+
+  @override
+  String get storyRead => 'With the example';
+
+  @override
+  String get storyWin => 'You kept the conversation going!';
+
+  @override
+  String get storyOrderDone => 'Your drink is ready!';
+
+  @override
+  String get storyKey => 'A phrase to keep';
+
+  @override
+  String get storyTryOther => 'Another way to answer';
+
+  @override
+  String get storyRetry => 'Try again without hints';
+
+  @override
+  String get storyBack => 'Continue my story';
+
+  @override
+  String get storyPrep => 'Quick warm-up · 30 sec';
+
+  @override
+  String get storyPractice => 'Listen to a question and try answering by ear.';
+
+  @override
+  String get storyLesson => 'Full conversation';
+
+  @override
+  String get storyMismatch => 'That differs from the example. Try again or check the replies.';
+
+  @override
+  String get storyModel => 'See the reply';
+
+  @override
+  String get storyListenPlan => 'Order a drink, then tell the server how you’d like it.';
+
+  @override
+  String get storyMarketPlan => 'Ask how much the fruit costs, then decide whether to buy it.';
+
+  @override
+  String get storyMarket => 'At the market';
+
+  @override
+  String get storySmallTalk => 'Introduce yourself and get to know the other person.';
+
+  @override
+  String get storyReplay => 'Replay the scene';
+
+  @override
+  String get storyLead => 'Start the conversation.';
+
+  @override
+  String get storyHoldTip => 'Your turn to reply';
+
+  @override
+  String get storyMute => 'Mute';
+
+  @override
+  String get storyUnmute => 'Unmute';
+
+  @override
+  String storyGoTo(Object city) {
+    return 'Take me to $city';
+  }
+
+  @override
+  String get storyCityMoscow => 'Moscow';
+
+  @override
+  String get storyCityBeijing => 'Beijing';
+
+  @override
+  String get storyModelType => 'Type the model phrase in Latin letters or the original script.';
 }

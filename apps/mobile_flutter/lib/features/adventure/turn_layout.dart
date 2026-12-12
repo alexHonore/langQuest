@@ -7,6 +7,7 @@ import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/typography.dart';
+import 'story_widgets.dart';
 import '../../l10n/l10n.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
@@ -14,7 +15,8 @@ import '../learn/learn_widgets.dart';
 /// Keep the active turn and controls on screen. Long transcripts and language
 /// notes live in a separate sheet. Retain access to oversized accessibility text.
 class TurnLayout extends StatelessWidget {
-  const TurnLayout({super.key, required this.content, required this.actions});
+  const TurnLayout({super.key, required this.content, required this.actions, this.top = false});
+  final bool top;
   final Widget content;
   final List<Widget> actions;
 
@@ -27,7 +29,7 @@ class TurnLayout extends StatelessWidget {
           builder: (context, size) => SingleChildScrollView(
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: size.maxHeight),
-              child: Center(child: content),
+              child: Align(alignment: top ? Alignment.topCenter : Alignment.center, child: content),
             ),
           ),
         ),
@@ -110,7 +112,7 @@ class _TurnLineState extends ConsumerState<TurnLine> {
           child: Text(
             widget.heading,
             textAlign: TextAlign.center,
-            style: displayStyle(size: 15, color: app.accent.primaryText),
+            style: displayStyle(size: 15, color: accentOf(context)),
           ),
         ),
         SizedBox(
@@ -141,7 +143,7 @@ class _TurnLineState extends ConsumerState<TurnLine> {
             child: Text(
               plan.shortMeaningOf(line),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, height: 1.3, color: app.colors.textSecondary),
+              style: TextStyle(fontSize: 16, height: 1.3, color: mutedOf(context)),
             ),
           ),
         Wrap(

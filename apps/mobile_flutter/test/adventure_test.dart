@@ -16,6 +16,9 @@ import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/adventure/encounter.dart';
+import 'package:langquest_mobile/features/adventure/episode.dart';
+import 'package:langquest_mobile/features/adventure/episode_cards.dart';
+import 'package:langquest_mobile/features/adventure/story_stage.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
@@ -104,6 +107,100 @@ void main() {
       }
       expect(visits, unorderedEquals(Visit.values), reason: track);
     }
+  });
+
+  test('French episodes use the actual dialogue, authentic script forms and coherent alternatives', () {
+    for (final track in tracks) {
+      final course = testBundle.course(track, 'fr')!;
+      for (final mission in course.missions) {
+        final plan = buildLearnPlan(mission: mission, track: course.track, source: 'fr', character: testBundle.characterOf(mission));
+        final scene = Episode.of(plan);
+        if (plan.exchanges.isEmpty) {
+          expect(scene, isNull);
+          continue;
+        }
+        for (final turn in scene!.turns) {
+          expect(turn.question?.byLearner, isNot(true));
+          expect(turn.match(''), isNull);
+          expect(turn.match('...'), isNull);
+          for (final line in turn.replies) {
+            expect(line.byLearner, isTrue);
+            expect(turn.match(line.text), line, reason: line.id);
+            if (line.romanization case final latin?) expect(turn.match(latin), line, reason: line.id);
+            expect(plan.shortMeaningOf(line), isNotEmpty);
+          }
+        }
+        if (mission.blueprintKey == 'cafe_order_drink') {
+          expect(scene.turns, hasLength(2), reason: track);
+          final order = scene.turns.first;
+          expect(order.model.slotId, 'order');
+          expect(scene.turns.last.question?.slotId, 'options');
+          expect(scene.turns.last.other, isNotNull);
+          if (const ['russian', 'chinese-simplified', 'spanish-latin-american'].contains(track)) {
+            expect(order.other, isNotNull, reason: track);
+          }
+          for (final option in order.replies) {
+            final focus = focusOf(track, option)!;
+            expect(option.text, contains(focus.native));
+            if (focus.latin != null) expect(option.romanization, contains(focus.latin!));
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('French episode on a short phone, from the wave to the next place, without awarding a full mission', (t) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await testOverrides(adventure: true),
+          takeRecorderFactoryProvider.overrideWithValue(() => FakeRecorder(take: FakeTake())),
+        ],
+        child: const LangQuestApp(),
+      ),
+    );
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr')
+      ..setJourney(path);
+    const key = 'russian_cafe_order_drink';
+    c.read(appRouterProvider).go('/episode/$key');
+    await frames(t);
+    expect(find.byType(StoryStage), findsOneWidget);
+    await t.tap(find.text('Voir la réponse'));
+    await frames(t);
+    expect(find.byType(EpisodeModel), findsOneWidget);
+    await t.tap(find.text('chyornyy chay'));
+    await frames(t);
+    await t.tap(find.text('Essayer avec Dima'));
+    await frames(t);
+    final mic = find.byKey(const ValueKey('round-microphone'));
+    final size = t.getSize(mic);
+    expect(size.width, size.height);
+    expect(size.width, greaterThan(56));
+    await t.tap(find.text('Écrire plutôt'));
+    await frames(t);
+    await t.enterText(find.byType(TextField), 'Mozhno chyornyy chay, pozhaluysta?');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await frames(t);
+    expect(find.text("Vam malen'kiy ili bol'shoy?"), findsOneWidget);
+    await t.tap(find.text('Afficher les réponses'));
+    await frames(t);
+    await t.tap(find.text('S’entraîner en silence').last);
+    await frames(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    final state = c.read(appStateProvider);
+    expect(state.learner.journey!.independent, isEmpty);
+    expect(state.learner.journey!.visits, contains('episode/$key'));
+    expect(state.progress.isMissionCompleted(key), isFalse);
+    expect(state.learner.xpByDay, isEmpty);
+    await t.tap(find.text('Continuer mon histoire'));
+    await frames(t);
+    expect(find.text('Au marché'), findsOneWidget);
   });
 
   test('a difficult answer restores guidance, even in expert mode', () {

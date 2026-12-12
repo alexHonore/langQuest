@@ -10,6 +10,7 @@ import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../call/call_portrait.dart' show roleIn;
 import '../scenes/animated_scene.dart';
+import '../adventure/story_stage.dart';
 import 'learn_content.dart';
 import 'learn_widgets.dart';
 
@@ -54,31 +55,39 @@ class EpisodeBriefing extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AnimatedSceneWidget(
-            sceneId: sceneId,
-            title: sceneTitle(l10n, sceneId),
-            height: height,
-            showTimeToggle: false,
-            titleAction: titleAction,
-            child: plan.characterName.isEmpty
-                ? null
-                : Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        // The character walks in.
-                        child: CharacterBadge(
-                          name: plan.characterName,
-                          speaking: false,
-                          size: (height * 0.46).clamp(56.0, 96.0),
-                          look: plan.characterLook,
-                        ).withMotion(context, (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic)),
+          if (appState.learner.adventure)
+            Stack(
+              children: [
+                StoryStage(plan: plan, height: height),
+                if (titleAction != null) Positioned(top: 6, right: 6, child: titleAction!),
+              ],
+            )
+          else
+            AnimatedSceneWidget(
+              sceneId: sceneId,
+              title: sceneTitle(l10n, sceneId),
+              height: height,
+              showTimeToggle: false,
+              titleAction: titleAction,
+              child: plan.characterName.isEmpty
+                  ? null
+                  : Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          // The character walks in.
+                          child: CharacterBadge(
+                            name: plan.characterName,
+                            speaking: false,
+                            size: (height * 0.46).clamp(56.0, 96.0),
+                            look: plan.characterLook,
+                          ).withMotion(context, (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic)),
+                        ),
                       ),
                     ),
-                  ),
-          ),
+            ),
           const SizedBox(height: 16),
           Semantics(
             header: true,
