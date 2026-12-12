@@ -497,7 +497,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
               child: switch (phase) {
                 CallPhase.idle => _IntroView(topic: topic, course: course, onCall: course == null ? null : () => _call(topic, course)),
                 CallPhase.connecting => _RingingView(topic: topic),
-                CallPhase.failed => _FailedView(failure: session!.failure, onRetry: course == null ? null : () => _call(topic, course)),
+                CallPhase.failed => _FailedView(
+                  failure: session!.failure,
+                  restsUntil: session.restsUntil,
+                  onRetry: course == null ? null : () => _call(topic, course),
+                ),
                 CallPhase.ending => const _EndingView(),
                 CallPhase.ended => _SummaryView(
                   session: session!,
@@ -1055,18 +1059,23 @@ class _RingingView extends ConsumerWidget {
 }
 
 class _FailedView extends ConsumerWidget {
-  const _FailedView({required this.failure, required this.onRetry});
+  const _FailedView({required this.failure, required this.restsUntil, required this.onRetry});
 
   final CallFailure? failure;
+
+  /// With [CallFailure.resting]: when LangQuest's AI is back on this account (no amount or count is shown).
+  final DateTime? restsUntil;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ref.watch(appStateProvider.select((s) => s.callColors));
     final l10n = context.l10n;
+    final restsUntil = this.restsUntil;
     final message = switch (failure) {
       CallFailure.unavailable => l10n.callFailedUnavailable,
       CallFailure.ended => l10n.callFailedEnded,
+      CallFailure.resting when restsUntil != null => l10n.aiResting(restsUntil.toLocal()),
       _ => l10n.callFailedNetwork,
     };
     return Padding(
@@ -1085,7 +1094,8 @@ class _FailedView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          if (failure != CallFailure.unavailable && onRetry != null) LearnPrimaryButton(label: l10n.callTryAgain, icon: LucideIcons.phone, onPressed: onRetry),
+          if (failure != CallFailure.unavailable && failure != CallFailure.resting && onRetry != null)
+            LearnPrimaryButton(label: l10n.callTryAgain, icon: LucideIcons.phone, onPressed: onRetry),
           TextButton(onPressed: () => context.popOrHome(), child: Text(l10n.missionBackToPath)),
         ],
       ),
@@ -1476,8 +1486,8 @@ class _CharacterBubble extends ConsumerWidget {
     final colors = appState.callColors;
     final accent = appState.callAccent;
     final l10n = context.l10n;
-    final latin = appState.learner.latinOnly && line.transliteration?.isNotEmpty == true;
-    final display = latin ? line.transliteration! : line.text!;
+    final written = writtenAs(appState.learner.scriptFor(track.id), line.text!, line.transliteration);
+    final display = written.lead;
     final still = context.reduceMotion;
     final style = TextStyle(fontSize: 18, height: 1.35, fontWeight: FontWeight.w600, color: colors.textPrimary, fontFamilyFallback: fontFallbackFor(track));
     // Arabic or Hebrew runs right to left; the script's own fonts draw it (the bundle's subsets, then the system's).
@@ -1555,11 +1565,15 @@ class _CharacterBubble extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       words,
-                      if (!latin && line.transliteration != null) ...[
+                      if (written.under case final under?) ...[
                         const SizedBox(height: 2),
                         Text(
-                          line.transliteration!,
-                          style: TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: colors.textSecondary),
+                          under,
+                          textDirection: directionOf(under),
+                          locale: written.latinLeads ? locale : null,
+                          style: written.latinLeads
+                              ? TextStyle(fontSize: 13.5, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track))
+                              : TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: colors.textSecondary),
                         ),
                       ],
                       if (showGloss && line.gloss != null) ...[

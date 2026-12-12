@@ -43,7 +43,12 @@
         "buy_ice_cream: The 'okay' line is generic because the scene gives no specific thing to grant; please check it fits.",
         "buy_ice_cream: Learner uses the 'tum' form (loge, तुम्हें) with the child and 'भैया' for the seller; confirm.",
         "buy_ice_cream: Loanwords are spelled in Devanagari (आइसक्रीम, स्कूप, चॉकलेट, फ़्लेवर); the Latin transliteration keeps English spelling for common loanwords.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two characters are called राहुल (the neighbour of mission 1, the passer-by of mission 4): consider renaming one. Ramesh is the only name the chapter's character list writes in Latin letters.",
+        "Character lines never agree with the learner's unknown gender (आपको हिंदी आती है, आपको पहले कभी नहीं देखा, -इए imperatives, लाऊँ / दूँ / रोकूँ; Rahul's हम पहली बार मिल रहे हैं is masculine because he is a man). Characters agree with themselves: Sunita लखनऊ की हूँ, Rahul रहता / चलता हूँ, Rajesh करता हूँ.",
+        "Wordings to check first: गुड मॉर्निंग (vs the bookish सुप्रभात), «ये सेब नहीं, मिठाई हैं!», मैं तो लखनऊ की हूँ, «नहीं, आपकी हिंदी तो अच्छी है!», «अच्छा, तो मैं ख़ुद पकड़ूँ?»; the prices (cold coffee ₹150; taxi quoted ₹400, ₹320 on the meter).",
+        "Corrected: क्या मुझे बिल मिल सकता है? agrees with बिल, not the speaker (the note said a woman says सकती); मैं आपका नया पड़ोसी हूँ is a man's line (a woman: आपकी नई पड़ोसन). Tips: माफ़ has फ़, no क़; महँगे has ँ, not ं. Transliteration as in chapters 1-2."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Croiser un voisin dehors"
           },
           "sceneNotes": {
-            "en": "It's morning, and a friendly neighbour on your street is rushing off but stops to say hello and chat briefly.",
-            "fr": "C'est le matin, un voisin sympathique de votre rue est pressé, mais il s'arrête pour vous saluer et bavarder un instant."
+            "en": "Morning, in your new street. Rahul, a friendly neighbour, is rushing to the office but stops to say hello: greet him, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue. Rahul, un voisin sympathique, file au bureau mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "rahul_morning",
+            "greeting",
+            "how_are_you",
+            "rahul_fine",
+            "fine",
+            "rahul_first_time",
+            "my_name",
+            "your_name",
+            "rahul_name",
+            "nice_to_meet",
+            "rahul_hurry",
+            "goodbye",
+            "rahul_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -268,29 +288,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "मेरा नाम अनिल है।",
+              "text": "मेरा नाम … है।",
               "forms": [
                 {
                   "script": "Deva",
                   "scheme": null,
-                  "text": "मेरा नाम अनिल है।"
+                  "text": "मेरा नाम … है।"
                 },
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "mera naam Anil hai."
+                  "text": "mera naam … hai."
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Anil.",
-                  "note": "Replace 'अनिल' with your own name.",
-                  "literal": "my name Anil is"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name before है. Word for word: 'my name … is'.",
+                  "literal": "my name … is"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Anil.",
-                  "note": "Remplacez « अनिल » par votre propre prénom.",
-                  "literal": "mon nom Anil est"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom avant « है ». Mot à mot : « mon nom … est ».",
+                  "literal": "mon nom … est"
                 }
               },
               "register": "polite",
@@ -541,6 +561,216 @@
               "register": "polite",
               "codeSwitchNote": "Often replaced by the English 'Have a nice day' in urban speech.",
               "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_morning",
+              "key": "rahul_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "rahul_morning",
+              "speaker": "character",
+              "text": "अरे, गुड मॉर्निंग!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "अरे, गुड मॉर्निंग!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "are, good morning!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning!",
+                  "note": "Many Delhiites greet in English: गुड मॉर्निंग is far more common than the bookish सुप्रभात. अरे is a friendly 'oh!'.",
+                  "literal": "oh, good morning"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour !",
+                  "note": "À Delhi, on salue souvent en anglais : « गुड मॉर्निंग » (good morning) est bien plus courant que le très littéraire « सुप्रभात ». « अरे » : un « oh ! » amical.",
+                  "literal": "oh, bon matin"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_fine",
+              "key": "rahul_fine",
+              "intentKey": "express_feeling",
+              "slotId": "rahul_fine",
+              "speaker": "character",
+              "text": "बढ़िया, शुक्रिया! और आप?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "बढ़िया, शुक्रिया! और आप?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "badhiya, shukriya! aur aap?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Great, thanks! And you?",
+                  "note": "बढ़िया: 'great'. और आप? ('and you?') sends the question back to you.",
+                  "literal": "great, thanks! and you?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Et vous ?",
+                  "note": "« बढ़िया » : « super ». « और आप ? » (et vous ?) vous renvoie la question. Le « ढ़ » est un r battu, langue retournée, suivi d'un souffle.",
+                  "literal": "excellent, merci ! et vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The ढ़ in बढ़िया is a quick flap of the curled-back tongue, with a puff of air."
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_first_time",
+              "key": "rahul_first_time",
+              "intentKey": "state_opinion",
+              "slotId": "rahul_first_time",
+              "speaker": "character",
+              "text": "लगता है, हम पहली बार मिल रहे हैं।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "लगता है, हम पहली बार मिल रहे हैं।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "lagta hai, hum pahli baar mil rahe hain."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I think we're meeting for the first time.",
+                  "note": "पहली बार: 'the first time'. Your cue to say your name.",
+                  "literal": "seems is, we first time meet -ing are"
+                },
+                "fr": {
+                  "meaning": "On dirait que c'est notre première rencontre.",
+                  "note": "« पहली बार » : « la première fois ». C'est le moment de dire votre prénom.",
+                  "literal": "il-semble, nous première fois rencontrant sommes"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_name",
+              "key": "rahul_name",
+              "intentKey": "say_where_from",
+              "slotId": "rahul_name",
+              "speaker": "character",
+              "text": "मैं राहुल हूँ। सामने वाली बिल्डिंग में रहता हूँ।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "मैं राहुल हूँ। सामने वाली बिल्डिंग में रहता हूँ।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "main Rahul hoon. saamne vaali building mein rahta hoon."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Rahul. I live in the building opposite.",
+                  "note": "रहता हूँ ('I live') is said by a man; a woman says रहती हूँ. सामने: 'opposite, in front'.",
+                  "literal": "I Rahul am. opposite one building in living I-am"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Rahul. J'habite l'immeuble d'en face.",
+                  "note": "« रहता हूँ » (j'habite) : c'est un homme qui parle ; une femme dirait « रहती हूँ ». « सामने » : « en face ».",
+                  "literal": "je Rahul suis. en-face celui immeuble dans habitant je-suis"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_hurry",
+              "key": "rahul_hurry",
+              "intentKey": "apologise",
+              "slotId": "rahul_hurry",
+              "speaker": "character",
+              "text": "मुझे भी! सॉरी, ऑफ़िस के लिए देर हो रही है।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "मुझे भी! सॉरी, ऑफ़िस के लिए देर हो रही है।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "mujhe bhi! sorry, office ke liye der ho rahi hai."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm running late for the office.",
+                  "note": "मुझे भी ('to me too') is the short reply to आपसे मिलकर खुशी हुई. देर हो रही है: 'it's getting late'.",
+                  "literal": "to-me also! sorry, office for lateness happen -ing is"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Pardon, je suis en retard pour le bureau.",
+                  "note": "« मुझे भी » (à moi aussi) : la réponse courte à « आपसे मिलकर खुशी हुई ». « देर हो रही है » : « il se fait tard ».",
+                  "literal": "à-moi aussi ! pardon, bureau pour retard arrivant est"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_greet_and_introduce:rahul_bye",
+              "key": "rahul_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "rahul_bye",
+              "speaker": "character",
+              "text": "ज़रूर! अपना ख़याल रखिए!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "ज़रूर! अपना ख़याल रखिए!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "zaroor! apna khayaal rakhiye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure! Take care!",
+                  "note": "अपना ख़याल रखिए ('keep care of yourself') is a warm way to part.",
+                  "literal": "surely! own care keep(polite)"
+                },
+                "fr": {
+                  "meaning": "Bien sûr ! Prenez soin de vous !",
+                  "note": "« अपना ख़याल रखिए » (gardez soin de vous) : une façon chaleureuse de se quitter. Le « ज़ » de « ज़रूर » se prononce comme le z de « zéro ».",
+                  "literal": "sûrement ! propre soin gardez(poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -556,9 +786,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You are at a busy café terrace, and the quick, friendly server comes over to take your order.",
-            "fr": "Vous êtes sur la terrasse animée d'un café, et le serveur, rapide et sympathique, vient prendre votre commande."
+            "en": "A busy café terrace in Delhi. Rohan, a quick and cheerful server, takes your order: order a cold coffee, say how you take it, then ask for the bill.",
+            "fr": "Une terrasse de café animée à Delhi. Rohan, un serveur rapide et souriant, prend votre commande : commandez un café froid, précisez pour le sucre, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "rohan_hello",
+            "order",
+            "options",
+            "choice",
+            "rohan_coffee",
+            "bill",
+            "rohan_total",
+            "thanks",
+            "rohan_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -748,12 +990,12 @@
               "meanings": {
                 "en": {
                   "meaning": "Can I get the bill?",
-                  "note": "A woman would say सकती instead of सकता.",
+                  "note": "सकता agrees with बिल (masculine), not with the speaker: men and women say it the same way.",
                   "literal": "what/question to-me bill get can is"
                 },
                 "fr": {
                   "meaning": "Puis-je avoir l'addition ?",
-                  "note": "Une femme dirait सकती à la place de सकता.",
+                  "note": "« सकता » s'accorde avec « बिल » (masculin), pas avec la personne qui parle : hommes et femmes le disent de la même façon.",
                   "literal": "quoi/question à moi addition obtenir peut est"
                 }
               },
@@ -935,6 +1177,146 @@
               "register": "casual",
               "codeSwitchNote": "English loanword used as everyday Hindi.",
               "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_cafe_order_drink:rohan_hello",
+              "key": "rohan_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "rohan_hello",
+              "speaker": "character",
+              "text": "नमस्ते जी! बताइए, क्या लाऊँ?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "नमस्ते जी! बताइए, क्या लाऊँ?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "namaste jee! bataiye, kya laoon?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Tell me, what can I get you?",
+                  "note": "जी adds respect. बताइए ('please tell') invites you to order; लाऊँ: 'shall I bring?'.",
+                  "literal": "hello (respect)! tell(polite), what shall-I-bring"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Dites-moi, qu'est-ce que je vous apporte ?",
+                  "note": "« जी » ajoute du respect. « बताइए » (dites, forme polie) vous invite à commander ; « लाऊँ » : « que j'apporte ? ».",
+                  "literal": "bonjour (respect) ! dites(poli), quoi que-j'apporte"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_cafe_order_drink:rohan_coffee",
+              "key": "rohan_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "rohan_coffee",
+              "speaker": "character",
+              "text": "यह लीजिए, आपकी कोल्ड कॉफ़ी। और कुछ?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "यह लीजिए, आपकी कोल्ड कॉफ़ी। और कुछ?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yah leejiye, aapki cold coffee. aur kuchh?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here you are, your cold coffee. Anything else?",
+                  "note": "यह लीजिए ('take this') is what you hear whenever someone hands you something. और कुछ? 'anything else?'",
+                  "literal": "this take(polite), your cold coffee. more something?"
+                },
+                "fr": {
+                  "meaning": "Voici votre café froid. Autre chose ?",
+                  "note": "« यह लीजिए » (prenez ceci) accompagne tout ce qu'on vous tend. « और कुछ ? » : « autre chose ? ». कॉफ़ी est féminin en hindi, d'où « आपकी ».",
+                  "literal": "ceci prenez(poli), votre café froid. encore quelque-chose ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_cafe_order_drink:rohan_total",
+              "key": "rohan_total",
+              "intentKey": "state_price",
+              "slotId": "rohan_total",
+              "speaker": "character",
+              "text": "जी, डेढ़ सौ रुपये हुए।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "जी, डेढ़ सौ रुपये हुए।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "jee, dedh sau rupaye hue."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure, that's a hundred and fifty rupees.",
+                  "note": "डेढ़ सौ ('one and a half hundred') is the usual way to say 150. हुए ('have become') gives a total.",
+                  "literal": "yes, one-and-a-half hundred rupees became"
+                },
+                "fr": {
+                  "meaning": "Oui, ça fait cent cinquante roupies.",
+                  "note": "« डेढ़ सौ » (une centaine et demie) : la façon courante de dire 150. « हुए » (sont devenus) annonce un total. Le « ढ़ » final est un r battu, langue retournée.",
+                  "literal": "oui, une-et-demie centaine roupies devenus"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The ढ़ at the end of डेढ़ is a quick flap of the curled-back tongue."
+            },
+            {
+              "id": "hindi_ch1:hindi_cafe_order_drink:rohan_bye",
+              "key": "rohan_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "rohan_bye",
+              "speaker": "character",
+              "text": "जी, फिर ज़रूर आइएगा!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "जी, फिर ज़रूर आइएगा!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "jee, phir zaroor aaiyega!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My pleasure, do come again!",
+                  "note": "आइएगा, the future of आइए, is an extra-polite 'please come': cafés and shops say it as you leave.",
+                  "literal": "yes, again surely come(very polite)"
+                },
+                "fr": {
+                  "meaning": "Avec plaisir, revenez nous voir !",
+                  "note": "« आइएगा », le futur de « आइए », est un « venez » encore plus poli : on vous le dit en quittant un café ou une boutique.",
+                  "literal": "oui, encore sûrement venez(très poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -950,9 +1332,23 @@
             "fr": "Demander les prix à l'étal de fruits"
           },
           "sceneNotes": {
-            "en": "You are at a busy fruit stall, and the vendor is weighing apples for you and is happy to bargain a little.",
-            "fr": "Vous êtes devant un étal de fruits très animé, et le vendeur vous pèse des pommes tout en étant prêt à marchander un peu."
+            "en": "A busy fruit stall in a Delhi market. Ramesh, a chatty vendor who loves a joke, praises his Kashmiri apples: ask the price, bargain, buy, and turn down his bananas.",
+            "fr": "Un étal de fruits animé, dans un marché de Delhi. Ramesh, vendeur bavard et blagueur, vante ses pommes du Cachemire : demandez le prix, marchandez, achetez, refusez ses bananes."
           },
+          "sceneOrder": [
+            "greeting",
+            "ramesh_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "ramesh_joke",
+            "lower",
+            "ramesh_deal",
+            "deal",
+            "ramesh_bananas",
+            "no_thanks",
+            "ramesh_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1122,7 +1518,7 @@
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "'mahange' has a nasal 'ं'; hum softly through the nose."
+              "pronunciationNote": "The ँ in महँगे makes the vowel nasal: hum softly through the nose before the g."
             },
             {
               "id": "hindi_ch1:hindi_market_ask_price:lower",
@@ -1298,6 +1694,181 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": "'थोड़ा' has a flapped 'ड़'; flick the tongue quickly."
+            },
+            {
+              "id": "hindi_ch1:hindi_market_ask_price:ramesh_hello",
+              "key": "ramesh_hello",
+              "intentKey": "express_feeling",
+              "slotId": "ramesh_hello",
+              "speaker": "character",
+              "text": "एकदम बढ़िया! आइए, ताज़े कश्मीरी सेब!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "एकदम बढ़िया! आइए, ताज़े कश्मीरी सेब!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ekdam badhiya! aaiye, taaze kashmiri seb!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Couldn't be better! Come, fresh Kashmiri apples!",
+                  "note": "एकदम: 'totally'. Kashmir grows India's best-known apples.",
+                  "literal": "totally excellent! come(polite), fresh Kashmiri apples"
+                },
+                "fr": {
+                  "meaning": "Très, très bien ! Venez voir, des pommes du Cachemire toutes fraîches !",
+                  "note": "« एकदम » : « complètement ». Le Cachemire donne les pommes les plus réputées d'Inde.",
+                  "literal": "complètement excellent ! venez(poli), fraîches du-Cachemire pommes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_market_ask_price:ramesh_joke",
+              "key": "ramesh_joke",
+              "intentKey": "give_reason",
+              "slotId": "ramesh_joke",
+              "speaker": "character",
+              "text": "महँगे? अरे, ये सेब नहीं, मिठाई हैं!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "महँगे? अरे, ये सेब नहीं, मिठाई हैं!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "mahange? are, ye seb nahin, mithaai hain!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? Come on, these aren't apples, they're sweets!",
+                  "note": "मिठाई: Indian sweets. A vendor's joke: his apples are that sweet.",
+                  "literal": "expensive? hey, these apples not, sweets are"
+                },
+                "fr": {
+                  "meaning": "Chères ? Allons, ce ne sont pas des pommes, ce sont des friandises !",
+                  "note": "« मिठाई » : les douceurs indiennes. La blague du vendeur : ses pommes sont aussi sucrées qu'un dessert.",
+                  "literal": "chères ? hé, celles-ci pommes pas, douceurs sont"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_market_ask_price:ramesh_deal",
+              "key": "ramesh_deal",
+              "intentKey": "accept_offer",
+              "slotId": "ramesh_deal",
+              "speaker": "character",
+              "text": "चलिए, आपके लिए सौ रुपये। कितने किलो दूँ?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "चलिए, आपके लिए सौ रुपये। कितने किलो दूँ?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "chaliye, aapke liye sau rupaye. kitne kilo doon?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, a hundred rupees for you. How many kilos?",
+                  "note": "चलिए ('let's go') gives in with a smile. दूँ: 'shall I give?'.",
+                  "literal": "let's-go(polite), you for hundred rupees. how-many kilo shall-I-give"
+                },
+                "fr": {
+                  "meaning": "Allez, cent roupies pour vous. Je vous en mets combien de kilos ?",
+                  "note": "« चलिए » (allons-y) : on cède avec le sourire. « दूँ » : « que je donne ? ».",
+                  "literal": "allons(poli), vous pour cent roupies. combien kilos que-je-donne"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_market_ask_price:ramesh_bananas",
+              "key": "ramesh_bananas",
+              "intentKey": "offer_options",
+              "slotId": "ramesh_bananas",
+              "speaker": "character",
+              "text": "यह लीजिए, दो किलो। साथ में केले भी?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "यह लीजिए, दो किलो। साथ में केले भी?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "yah leejiye, do kilo. saath mein kele bhi?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here you are, two kilos. Some bananas too?",
+                  "note": "साथ में: 'along with it'. केले: bananas (one banana: केला).",
+                  "literal": "this take(polite), two kilo. with in bananas also?"
+                },
+                "fr": {
+                  "meaning": "Et voilà, deux kilos. Des bananes avec ça ?",
+                  "note": "« साथ में » : « avec ça ». « केले » : des bananes (une banane : केला).",
+                  "literal": "ceci prenez(poli), deux kilos. avec dans bananes aussi ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_market_ask_price:ramesh_bye",
+              "key": "ramesh_bye",
+              "intentKey": "invite",
+              "slotId": "ramesh_bye",
+              "speaker": "character",
+              "text": "ठीक है जी! कल आइए, संतरे भी आएँगे!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "ठीक है जी! कल आइए, संतरे भी आएँगे!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "theek hai jee! kal aaiye, santre bhi aayenge!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right! Come back tomorrow, there'll be oranges too!",
+                  "note": "आएँगे ('will come'): the oranges arrive at the stall tomorrow. कल means both 'tomorrow' and 'yesterday'.",
+                  "literal": "fine is (respect)! tomorrow come(polite), oranges also will-come"
+                },
+                "fr": {
+                  "meaning": "D'accord ! Revenez demain, il y aura aussi des oranges !",
+                  "note": "« आएँगे » (viendront) : les oranges arrivent demain sur l'étal. « कल » veut dire à la fois « demain » et « hier ».",
+                  "literal": "bien est (respect) ! demain venez(poli), oranges aussi viendront"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1313,9 +1884,23 @@
             "fr": "Demander le chemin de la gare"
           },
           "sceneNotes": {
-            "en": "You are visiting a new city and stop a passer-by on the street to ask the way to the station, but he talks very fast.",
-            "fr": "Vous visitez une nouvelle ville et vous arrêtez un passant dans la rue pour demander le chemin de la gare, mais il parle très vite."
+            "en": "You're looking for the station in a new city. Rahul, a friendly passer-by in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare dans une ville inconnue. Rahul, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de ralentir."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "rahul_again",
+            "slower",
+            "rahul_slowly",
+            "far",
+            "near",
+            "thanks",
+            "rahul_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1388,7 +1973,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The क़/फ़ sound in माफ़ is like English f."
+              "pronunciationNote": "The फ़ in माफ़ is like English f."
             },
             {
               "id": "hindi_ch1:hindi_ask_directions:where_is",
@@ -1774,6 +2359,111 @@
               "register": "polite",
               "codeSwitchNote": "प्लीज़ is a natural loanword.",
               "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_ask_directions:rahul_again",
+              "key": "rahul_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "rahul_again",
+              "speaker": "character",
+              "text": "सीधे जाइए, दूसरे मोड़ पर बाएँ, बस!",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "सीधे जाइए, दूसरे मोड़ पर बाएँ, बस!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "seedhe jaaiye, doosre mod par baayen, bas!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Go straight, left at the second turn, that's it!",
+                  "note": "He says it all again, just as fast. बस: 'that's all'.",
+                  "literal": "straight go(polite), second turn at left, enough"
+                },
+                "fr": {
+                  "meaning": "Tout droit, à gauche au deuxième tournant, c'est tout !",
+                  "note": "Il répète tout, aussi vite qu'avant. « बस » : « c'est tout ».",
+                  "literal": "droit allez(poli), deuxième tournant à gauche, assez"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_ask_directions:rahul_slowly",
+              "key": "rahul_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "rahul_slowly",
+              "speaker": "character",
+              "text": "हाँ, सॉरी! पहले सीधे, फिर दूसरे मोड़ पर बाएँ।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "हाँ, सॉरी! पहले सीधे, फिर दूसरे मोड़ पर बाएँ।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "haan, sorry! pahle seedhe, phir doosre mod par baayen."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, sorry! First straight on, then left at the second turn.",
+                  "note": "पहले: 'first'; फिर: 'then'. Handy for any directions.",
+                  "literal": "yes, sorry! first straight, then second turn at left"
+                },
+                "fr": {
+                  "meaning": "Oui, pardon ! D'abord tout droit, puis à gauche au deuxième tournant.",
+                  "note": "« पहले » : « d'abord » ; « फिर » : « ensuite ». Pratique pour tout itinéraire.",
+                  "literal": "oui, pardon ! d'abord droit, ensuite deuxième tournant à gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_ask_directions:rahul_bye",
+              "key": "rahul_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "rahul_bye",
+              "speaker": "character",
+              "text": "कोई बात नहीं! अच्छा, मैं चलता हूँ।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "कोई बात नहीं! अच्छा, मैं चलता हूँ।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "koi baat nahin! achchha, main chalta hoon."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem! Right, I'm off.",
+                  "note": "मैं चलता हूँ ('I walk') is the usual way to take your leave. A woman says चलती हूँ.",
+                  "literal": "any matter not! okay, I walking am"
+                },
+                "fr": {
+                  "meaning": "Pas de quoi ! Bon, j'y vais.",
+                  "note": "« मैं चलता हूँ » (je marche) : la façon courante de prendre congé. Une femme dirait « चलती हूँ ».",
+                  "literal": "aucune affaire pas ! bon, je marchant suis"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1789,9 +2479,24 @@
             "fr": "Rencontrer votre voisine"
           },
           "sceneNotes": {
-            "en": "You run into your neighbour Sunita on the stairs of your building as she carries her shopping bags up.",
-            "fr": "Vous croisez votre voisine Sunita dans l'escalier de votre immeuble, alors qu'elle monte ses sacs de courses."
+            "en": "The stairs of your new building. Sunita, a warm, chatty neighbour from Lucknow, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble. Sunita, une voisine chaleureuse et bavarde originaire de Lucknow, monte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "sunita_hello",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "sunita_lucknow",
+            "from",
+            "sunita_far",
+            "little",
+            "speak_lang",
+            "sunita_bags",
+            "offer_help",
+            "sunita_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1849,12 +2554,12 @@
               "meanings": {
                 "en": {
                   "meaning": "I'm your new neighbour.",
-                  "note": "पड़ोसी works for any gender in speech.",
+                  "note": "Said by a man. A woman says मैं आपकी नई पड़ोसन हूँ (main aapki nai padosan hoon).",
                   "literal": "I your new neighbour am"
                 },
                 "fr": {
-                  "meaning": "Je suis votre nouveau voisin / nouvelle voisine.",
-                  "note": "पड़ोसी s'emploie à l'oral pour un homme comme pour une femme. Le ड़ de पड़ोसी est un battement rapide de la langue, pas un vrai d.",
+                  "meaning": "Je suis votre nouveau voisin.",
+                  "note": "Dit par un homme ; une femme dit « मैं आपकी नई पड़ोसन हूँ » (main aapki nai padosan hoon). Le ड़ de पड़ोसी est un battement rapide de la langue, pas un vrai d.",
                   "literal": "Je votre nouveau voisin suis"
                 }
               },
@@ -2176,6 +2881,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_meet_neighbour:sunita_hello",
+              "key": "sunita_hello",
+              "intentKey": "greet_hello",
+              "slotId": "sunita_hello",
+              "speaker": "character",
+              "text": "नमस्ते! आपको पहले कभी नहीं देखा।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "नमस्ते! आपको पहले कभी नहीं देखा।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "namaste! aapko pahle kabhi nahin dekha."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! I've never seen you before.",
+                  "note": "A neighbour notices a new face. कभी नहीं: 'never'.",
+                  "literal": "hello! you-to before ever not saw"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! C'est la première fois que je vous vois.",
+                  "note": "Une voisine remarque un nouveau visage. « कभी नहीं » : « jamais ».",
+                  "literal": "bonjour ! vous-à avant jamais pas vu"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_meet_neighbour:sunita_lucknow",
+              "key": "sunita_lucknow",
+              "intentKey": "say_where_from",
+              "slotId": "sunita_lucknow",
+              "speaker": "character",
+              "text": "मैं तो लखनऊ की हूँ। और आप?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "मैं तो लखनऊ की हूँ। और आप?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "main to lakhnau ki hoon. aur aap?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me, I'm from Lucknow. And you?",
+                  "note": "A woman says लखनऊ की हूँ ('I'm Lucknow's'); a man says लखनऊ का हूँ. तो puts the stress on 'me'.",
+                  "literal": "I (as-for) Lucknow of am. and you?"
+                },
+                "fr": {
+                  "meaning": "Moi, je suis de Lucknow. Et vous ?",
+                  "note": "Une femme dit « लखनऊ की हूँ » (je suis de Lucknow) ; un homme dit « लखनऊ का हूँ ». « तो » met l'accent sur « moi ».",
+                  "literal": "moi (quant-à) Lucknow de suis. et vous ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_meet_neighbour:sunita_far",
+              "key": "sunita_far",
+              "intentKey": "react_to_origin",
+              "slotId": "sunita_far",
+              "speaker": "character",
+              "text": "अरे वाह, इतनी दूर से! आपको हिंदी आती है?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "अरे वाह, इतनी दूर से! आपको हिंदी आती है?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "are waah, itni door se! aapko hindi aati hai?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh wow, from so far away! Do you know Hindi?",
+                  "note": "आपको हिंदी आती है? ('does Hindi come to you?') is how you ask whether someone knows a language.",
+                  "literal": "oh wow, so far from! you-to Hindi comes is?"
+                },
+                "fr": {
+                  "meaning": "Oh là là, de si loin ! Vous parlez hindi ?",
+                  "note": "« आपको हिंदी आती है ? » (le hindi vous vient-il ?) : c'est ainsi qu'on demande si quelqu'un connaît une langue.",
+                  "literal": "oh waouh, si loin de ! vous-à hindi vient est ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_meet_neighbour:sunita_bags",
+              "key": "sunita_bags",
+              "intentKey": "compliment",
+              "slotId": "sunita_bags",
+              "speaker": "character",
+              "text": "नहीं, आपकी हिंदी तो अच्छी है! उफ़, थैले भारी हैं।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "नहीं, आपकी हिंदी तो अच्छी है! उफ़, थैले भारी हैं।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "nahin, aapki hindi to achchhi hai! uf, thaile bhaari hain."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, your Hindi is good! Phew, these bags are heavy.",
+                  "note": "She'd rather hear your Hindi. उफ़! is a sigh: your cue to offer a hand.",
+                  "literal": "no, your Hindi (indeed) good is! phew, bags heavy are"
+                },
+                "fr": {
+                  "meaning": "Non, votre hindi est très bien ! Ouf, ces sacs sont lourds.",
+                  "note": "Elle préfère entendre votre hindi. « उफ़ ! » : un soupir, le moment de proposer votre aide.",
+                  "literal": "non, votre hindi (bien) bon est ! ouf, sacs lourds sont"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_meet_neighbour:sunita_tea",
+              "key": "sunita_tea",
+              "intentKey": "invite",
+              "slotId": "sunita_tea",
+              "speaker": "character",
+              "text": "हाँ, शुक्रिया! शाम को चाय पर आइए।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "हाँ, शुक्रिया! शाम को चाय पर आइए।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "haan, shukriya! shaam ko chai par aaiye."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, thank you! Come over for tea this evening.",
+                  "note": "चाय पर आइए ('come on tea') is the usual way to invite a neighbour over.",
+                  "literal": "yes, thanks! evening at tea on come(polite)"
+                },
+                "fr": {
+                  "meaning": "Oui, merci ! Passez prendre le thé ce soir.",
+                  "note": "« चाय पर आइए » (venez sur le thé) : la façon habituelle d'inviter un voisin.",
+                  "literal": "oui, merci ! soir à thé sur venez(poli)"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2191,9 +3071,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi on a busy street and ask to go to the old town, while the chatty driver quotes a price without using the meter.",
-            "fr": "Vous hélez un taxi dans une rue animée et vous demandez à aller dans la vieille ville, tandis que le chauffeur bavard annonce un prix sans utiliser le compteur."
+            "en": "A busy Delhi street. Rajesh, a talkative and slightly pushy taxi driver, names a price for the old town with the meter off: ask him to turn it on.",
+            "fr": "Une rue animée de Delhi. Rajesh, un chauffeur de taxi bavard et un peu insistant, annonce un prix pour la vieille ville sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "rajesh_price",
+            "meter",
+            "rajesh_meter",
+            "rajesh_here",
+            "stop",
+            "rajesh_total",
+            "change",
+            "rajesh_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2613,6 +3508,181 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": "ठीक: 'th' is a breathy t, not English 'th'."
+            },
+            {
+              "id": "hindi_ch1:hindi_take_taxi:rajesh_price",
+              "key": "rajesh_price",
+              "intentKey": "state_price",
+              "slotId": "rajesh_price",
+              "speaker": "character",
+              "text": "चार सौ रुपये लगेंगे, बिना मीटर के।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "चार सौ रुपये लगेंगे, बिना मीटर के।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "chaar sau rupaye lagenge, bina meter ke."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "It'll be four hundred rupees, without the meter.",
+                  "note": "लगेंगे ('will cost') is the verb of कितना लगेगा. बिना मीटर के: 'without the meter'.",
+                  "literal": "four hundred rupees will-take, without meter of"
+                },
+                "fr": {
+                  "meaning": "Ce sera quatre cents roupies, sans compteur.",
+                  "note": "« लगेंगे » (coûteront) : le verbe de « कितना लगेगा ». « बिना मीटर के » : sans compteur.",
+                  "literal": "quatre cent roupies prendront, sans compteur de"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_take_taxi:rajesh_meter",
+              "key": "rajesh_meter",
+              "intentKey": "agree",
+              "slotId": "rajesh_meter",
+              "speaker": "character",
+              "text": "अच्छा, अच्छा, मीटर चालू करता हूँ।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "अच्छा, अच्छा, मीटर चालू करता हूँ।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "achchha, achchha, meter chaalu karta hoon."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm turning the meter on.",
+                  "note": "अच्छा, अच्छा: 'OK, OK', a little reluctant. करता हूँ: a man speaking (a woman: करती हूँ).",
+                  "literal": "okay, okay, meter on doing I-am"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je mets le compteur en marche.",
+                  "note": "« अच्छा, अच्छा » : « bon, bon », un peu à contrecœur. « करता हूँ » : c'est un homme qui parle (une femme : « करती हूँ »).",
+                  "literal": "bon, bon, compteur en-marche faisant je-suis"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_take_taxi:rajesh_here",
+              "key": "rajesh_here",
+              "intentKey": "ask_clarification",
+              "slotId": "rajesh_here",
+              "speaker": "character",
+              "text": "लीजिए, पुराना शहर आ गया। कहाँ रोकूँ?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "लीजिए, पुराना शहर आ गया। कहाँ रोकूँ?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "leejiye, puraana shehar aa gaya. kahaan rokoon?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are, the old town. Where shall I stop?",
+                  "note": "आ गया ('has come'): we've arrived. रोकूँ: 'shall I stop?'.",
+                  "literal": "take(polite), old city come went. where shall-I-stop"
+                },
+                "fr": {
+                  "meaning": "Et voilà, la vieille ville. Je m'arrête où ?",
+                  "note": "« आ गया » (est venu) : nous sommes arrivés. « रोकूँ » : « que j'arrête ? ».",
+                  "literal": "prenez(poli), vieille ville venue allée. où que-j'arrête"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_take_taxi:rajesh_total",
+              "key": "rajesh_total",
+              "intentKey": "state_price",
+              "slotId": "rajesh_total",
+              "speaker": "character",
+              "text": "मीटर से तीन सौ बीस रुपये हुए।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "मीटर से तीन सौ बीस रुपये हुए।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "meter se teen sau bees rupaye hue."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "By the meter, that's three hundred and twenty rupees.",
+                  "note": "Less than his 400: asking for the meter paid off.",
+                  "literal": "meter by three hundred twenty rupees became"
+                },
+                "fr": {
+                  "meaning": "Au compteur, ça fait trois cent vingt roupies.",
+                  "note": "Moins que ses 400 : demander le compteur valait la peine.",
+                  "literal": "compteur par trois cent vingt roupies devenus"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_take_taxi:rajesh_change",
+              "key": "rajesh_change",
+              "intentKey": "give_change",
+              "slotId": "rajesh_change",
+              "speaker": "character",
+              "text": "हाँ, हैं। यह लीजिए, बाकी पैसे।",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "हाँ, हैं। यह लीजिए, बाकी पैसे।"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "haan, hain. yah leejiye, baaki paise."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, I do. Here's your change.",
+                  "note": "हैं ('there are') answers आपके पास छुट्टे हैं? बाकी पैसे: 'the rest of the money', your change.",
+                  "literal": "yes, are. this take(polite), remaining money"
+                },
+                "fr": {
+                  "meaning": "Oui, j'en ai. Voici votre monnaie.",
+                  "note": "« हैं » (il y en a) répond à « आपके पास छुट्टे हैं ? ». « बाकी पैसे » : le reste de l'argent, votre monnaie.",
+                  "literal": "oui, sont. ceci prenez(poli), restant argent"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2628,9 +3698,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants ice cream, and only two flavours are left.",
-            "fr": "Vous êtes devant le chariot de glaces à la sortie de l'école avec un enfant qui veut une glace, mais il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart. Little Aarav wants a treat; only vanilla and chocolate are left, and he will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Aarav veut une glace ; il ne reste que vanille et chocolat, et il va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "aarav_hold",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -3167,6 +4251,41 @@
               "register": "neutral",
               "codeSwitchNote": "Nearly all English words; the frame is still natural.",
               "pronunciationNote": null
+            },
+            {
+              "id": "hindi_ch1:hindi_buy_ice_cream:aarav_hold",
+              "key": "aarav_hold",
+              "intentKey": "ask_small_favour",
+              "slotId": "aarav_hold",
+              "speaker": "character",
+              "text": "अच्छा, तो मैं ख़ुद पकड़ूँ?",
+              "forms": [
+                {
+                  "script": "Deva",
+                  "scheme": null,
+                  "text": "अच्छा, तो मैं ख़ुद पकड़ूँ?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "achchha, to main khud pakdoon?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, then can I hold it myself?",
+                  "note": "He gives in and asks for something else. पकड़ूँ: 'may I hold?'; the -ऊँ ending asks permission.",
+                  "literal": "okay, then I myself shall-hold"
+                },
+                "fr": {
+                  "meaning": "Bon, alors je peux la tenir tout seul ?",
+                  "note": "Il cède et demande autre chose. « पकड़ूँ » : « est-ce que je tiens ? » ; la terminaison -ऊँ demande la permission. Le « ड़ » est un r battu, langue retournée.",
+                  "literal": "bon, alors je moi-même que-je-tienne"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The ड़ in पकड़ूँ is a flap: flick the curled-back tongue once, like a quick r."
             }
           ]
         }

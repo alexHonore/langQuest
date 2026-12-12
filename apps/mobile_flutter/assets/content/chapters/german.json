@@ -43,7 +43,12 @@
         "buy_ice_cream: Learner uses informal 'du'/'dir' with the child; the seller line stays polite with 'bitte'.",
         "buy_ice_cream: 'Waffel' is standard for a cone; 'Hörnchen' is a regional alternative; 'Eistüte' is also common.",
         "buy_ice_cream: Please check whether 'Ich möchte ein Eis, bitte!' sounds natural for a child, or if 'Ich will ein Eis!' is more typical.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two characters are called Monika, both from Köln: the market vendor (mission 3) and the neighbour (mission 5); two are called Lena: the waitress from Hamburg (mission 2) and the child (mission 7). Consider renaming one of each.",
+        "Register as in chapter 2: Sie both ways with Anna, Lena the waitress, Monika, Markus and Jürgen; du only with the child. The learner's slot line «Ich bin Ihr neuer Nachbar» is masculine (its note gives «Ihre neue Nachbarin»): consider recording the feminine.",
+        "Wordings to check first: «Moin!» from Lena (she is from Hamburg), «So, einmal Kaffee mit Milch für Sie!», «Die sind doch von unserem Hof!», «Sagen wir zwanzig Euro, ohne Taxameter?», «Menno! Darf ich wenigstens Streusel haben?»; the prices (3.50 euros a coffee; two kilos of strawberries for 8; a taxi offered at 20 that costs 14.80 on the meter).",
+        "Pronunciation tips corrected: Tag has no ch (its final g sounds like k); the chs of Wechselgeld is ks, not the ch of Bach; Altstadt is stressed on Alt; the w of Woher is v. French notes: the eu of heute is not the oi of «boîte»; the final e of Erdbeere is a schwa, not é."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Croiser une voisine dans la rue"
           },
           "sceneNotes": {
-            "en": "It's morning and you meet a friendly neighbour on the street who is in a hurry but stops to say hello.",
-            "fr": "Il est tôt le matin et vous croisez dans la rue une voisine sympathique, pressée, qui s'arrête tout de même pour vous dire bonjour."
+            "en": "Morning, in your new street. Anna, who lives next door, is hurrying to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue. Anna, qui habite à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "anna_morning",
+            "greeting",
+            "how_are_you",
+            "anna_fine",
+            "fine",
+            "anna_not_met",
+            "my_name",
+            "your_name",
+            "anna_name",
+            "nice_to_meet",
+            "anna_hurry",
+            "goodbye",
+            "anna_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -253,24 +273,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Ich heiße Sam.",
+              "text": "Ich heiße …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Ich heiße Sam."
+                  "text": "Ich heiße …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sam.",
-                  "note": "Replace Sam with your own name.",
-                  "literal": "I am-called Sam"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after heiße. Word for word: 'I am called …'.",
+                  "literal": "I am-called …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Sam.",
-                  "note": "Remplacez Sam par votre prénom. Le ß se prononce comme un s net : « HAÏ-sse ».",
-                  "literal": "je m'appelle Sam"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « heiße ». Le ß se prononce comme un s net : « HAÏ-sse ».",
+                  "literal": "je m'appelle …"
                 }
               },
               "register": "polite",
@@ -456,6 +476,186 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_morning",
+              "key": "anna_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "anna_morning",
+              "speaker": "character",
+              "text": "Oh, guten Morgen!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oh, guten Morgen!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning!",
+                  "note": "Oh! shows she has just spotted you. Between neighbours you will also hear a quick Morgen!",
+                  "literal": "oh, good morning"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour !",
+                  "note": "« Oh ! » : elle vient de vous apercevoir. Entre voisins, on entend aussi un simple « Morgen ! ».",
+                  "literal": "oh, bon matin"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_fine",
+              "key": "anna_fine",
+              "intentKey": "express_feeling",
+              "slotId": "anna_fine",
+              "speaker": "character",
+              "text": "Danke, sehr gut! Und Ihnen?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Danke, sehr gut! Und Ihnen?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thanks! And you?",
+                  "note": "Und Ihnen? (and to you?) sends the question back in the polite Sie form.",
+                  "literal": "thanks, very good! and to-you?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Et vous ?",
+                  "note": "« Und Ihnen? » (et à vous ?) vous renvoie la question, en vouvoyant. « Ihnen » : un i long, « I-nen ».",
+                  "literal": "merci, très bien ! et à-vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_not_met",
+              "key": "anna_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "anna_not_met",
+              "speaker": "character",
+              "text": "Wir kennen uns noch nicht, oder?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Wir kennen uns noch nicht, oder?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We haven't met yet, have we?",
+                  "note": "Oder? (or?) at the end asks you to agree, like 'right?'. Your cue to say your name.",
+                  "literal": "we know each-other still not, or?"
+                },
+                "fr": {
+                  "meaning": "On ne se connaît pas encore, n'est-ce pas ?",
+                  "note": "« Oder? » (ou ?) en fin de phrase demande votre accord, comme « hein ? ». C'est le moment de dire votre prénom.",
+                  "literal": "nous connaissons nous encore pas, ou ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_name",
+              "key": "anna_name",
+              "intentKey": "say_where_from",
+              "slotId": "anna_name",
+              "speaker": "character",
+              "text": "Ich bin Anna. Ich wohne gleich nebenan.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ich bin Anna. Ich wohne gleich nebenan."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Anna. I live right next door.",
+                  "note": "Nebenan: 'next door'. Gleich here means 'right, just'.",
+                  "literal": "I am Anna. I live right next-door"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Anna. J'habite juste à côté.",
+                  "note": "« Nebenan » : à côté. « Gleich » veut dire ici « juste ». Le w de « wohne » se prononce « v ».",
+                  "literal": "je suis Anna. j'habite juste à-côté"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "wohne: the w sounds like v: VOH-nuh."
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_hurry",
+              "key": "anna_hurry",
+              "intentKey": "apologise",
+              "slotId": "anna_hurry",
+              "speaker": "character",
+              "text": "Freut mich auch! Entschuldigung, ich muss zur Arbeit.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Freut mich auch! Entschuldigung, ich muss zur Arbeit."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Nice to meet you too! Sorry, I have to get to work.",
+                  "note": "Freut mich auch is the reply to Freut mich. Entschuldigung means both 'sorry' and 'excuse me'.",
+                  "literal": "pleases me too! excuse-me, I must to-the work"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Pardon, je dois filer au travail.",
+                  "note": "« Freut mich auch » répond à « Freut mich ». « Entschuldigung » veut dire à la fois « pardon » et « excusez-moi ».",
+                  "literal": "réjouit moi aussi ! pardon, je dois au travail"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_greet_and_introduce:anna_bye",
+              "key": "anna_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "anna_bye",
+              "speaker": "character",
+              "text": "Danke, gleichfalls! Bis bald!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Danke, gleichfalls! Bis bald!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! See you soon!",
+                  "note": "Gleichfalls (likewise) is the usual reply to Einen schönen Tag noch!",
+                  "literal": "thanks, likewise! until soon"
+                },
+                "fr": {
+                  "meaning": "Merci, vous aussi ! À bientôt !",
+                  "note": "« Gleichfalls » (pareillement) : la réponse habituelle à « Einen schönen Tag noch! ». « ei » se prononce « aï ».",
+                  "literal": "merci, pareillement ! jusqu'à bientôt"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "gleichfalls: ei sounds like 'eye'; the ch is the soft ch of ich."
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace, where a quick, friendly server comes over to take your order.",
-            "fr": "Vous vous installez sur la terrasse animée d'un café, où une serveuse rapide et sympathique vient prendre votre commande."
+            "en": "Lunchtime on a busy café terrace. Lena, a quick, cheerful waitress from Hamburg, takes your order: order a coffee, say how you take it, then ask for the bill.",
+            "fr": "Midi, sur une terrasse de café animée. Lena, une serveuse rapide et souriante venue de Hambourg, prend votre commande : un café, avec ou sans lait, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "lena_hello",
+            "order",
+            "options",
+            "choice",
+            "lena_coffee",
+            "bill",
+            "lena_total",
+            "thanks",
+            "lena_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -523,13 +735,13 @@
                 },
                 "fr": {
                   "meaning": "Bonjour !",
-                  "note": "Salutation polie utilisable toute la journée, à partir de la fin de matinée ; plus tôt, dites Guten Morgen. Le « ch » de « Tag » se prononce comme un k dur à la fin : « Tahk ».",
+                  "note": "Salutation polie utilisable toute la journée, à partir de la fin de matinée ; plus tôt, dites Guten Morgen. Le g final de « Tag » se prononce comme un k : « Taak ».",
                   "literal": "bon jour"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say the ch in 'Tag' as a hard g/k at the end: 'Tahk'."
+              "pronunciationNote": "The final g of Tag sounds like k: 'Tahk'."
             },
             {
               "id": "german_ch1:german_cafe_order_drink:order",
@@ -800,6 +1012,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "'schön' has the rounded ö, like the 'ur' in 'fur' said with rounded lips."
+            },
+            {
+              "id": "german_ch1:german_cafe_order_drink:lena_hello",
+              "key": "lena_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "lena_hello",
+              "speaker": "character",
+              "text": "Moin! Was möchten Sie trinken?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Moin! Was möchten Sie trinken?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! What would you like to drink?",
+                  "note": "Moin is the all-day hello of northern Germany: Lena is from Hamburg. Möchten Sie: 'would you like'.",
+                  "literal": "hi! what would-like you drink?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Que désirez-vous boire ?",
+                  "note": "« Moin » : le bonjour de toute la journée dans le nord de l'Allemagne ; Lena vient de Hambourg. « Möchten Sie » : voudriez-vous.",
+                  "literal": "salut ! quoi voudriez vous boire ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_cafe_order_drink:lena_coffee",
+              "key": "lena_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "lena_coffee",
+              "speaker": "character",
+              "text": "So, einmal Kaffee mit Milch für Sie!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "So, einmal Kaffee mit Milch für Sie!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we go: one coffee with milk for you!",
+                  "note": "Einmal (once) is how staff count an order: one coffee. So: 'right, there we are'.",
+                  "literal": "so, once coffee with milk for you!"
+                },
+                "fr": {
+                  "meaning": "Et voilà : un café avec du lait pour vous !",
+                  "note": "« Einmal » (une fois) : la façon de compter une commande, « un café ». « So » : « et voilà ».",
+                  "literal": "ainsi, une-fois café avec lait pour vous !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_cafe_order_drink:lena_total",
+              "key": "lena_total",
+              "intentKey": "state_price",
+              "slotId": "lena_total",
+              "speaker": "character",
+              "text": "Gerne. Das macht drei Euro fünfzig.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Gerne. Das macht drei Euro fünfzig."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure. That's three euros fifty.",
+                  "note": "Das macht … (that makes …) is how you hear what you owe. Gerne (gladly) answers a request.",
+                  "literal": "gladly. that makes three euro fifty"
+                },
+                "fr": {
+                  "meaning": "Volontiers. Ça fait trois euros cinquante.",
+                  "note": "« Das macht … » (ça fait …) : c'est ainsi qu'on annonce ce que vous devez. « Gerne » (volontiers) répond à une demande.",
+                  "literal": "volontiers. ça fait trois euro cinquante"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_cafe_order_drink:lena_bye",
+              "key": "lena_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "lena_bye",
+              "speaker": "character",
+              "text": "Bitte schön! Schönen Tag noch!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bitte schön! Schönen Tag noch!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a nice day!",
+                  "note": "Bitte schön answers Danke (schön). Schönen Tag noch is the short form of Einen schönen Tag noch.",
+                  "literal": "please nicely! nice day still"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! Bonne journée !",
+                  "note": "« Bitte schön » répond à « Danke (schön) ». « Schönen Tag noch » : la forme courte de « Einen schönen Tag noch ».",
+                  "literal": "s'il-vous-plaît joliment ! belle journée encore"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -815,9 +1147,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You are at a fruit stall on a German market, where prices are per kilo and the friendly vendor is happy to chat.",
-            "fr": "Vous êtes devant un étal de fruits sur un marché allemand, où les prix s'affichent au kilo et où la vendeuse sympathique aime bavarder."
+            "en": "Saturday market in Cologne. Monika, a chatty, generous fruit seller, is proud of her strawberries: ask the price, haggle a little, buy, and say no to her cherries.",
+            "fr": "Samedi, au marché de Cologne. Monika, une marchande de fruits bavarde et généreuse, est fière de ses fraises : demandez le prix, marchandez un peu, achetez, et refusez ses cerises."
           },
+          "sceneOrder": [
+            "greeting",
+            "monika_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "monika_reason",
+            "lower",
+            "monika_deal",
+            "deal",
+            "monika_cherries",
+            "no_thanks",
+            "monika_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1178,6 +1524,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "später: 'SHPAY-ter'."
+            },
+            {
+              "id": "german_ch1:german_market_ask_price:monika_hello",
+              "key": "monika_hello",
+              "intentKey": "respond_to_compliment",
+              "slotId": "monika_hello",
+              "speaker": "character",
+              "text": "Danke! Die sind ganz frisch und süß!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Danke! Die sind ganz frisch und süß!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! They're really fresh and sweet!",
+                  "note": "Die (they) stands for die Erdbeeren: in speech, der, die and das often mean 'he, she, they'.",
+                  "literal": "thanks! they are quite fresh and sweet"
+                },
+                "fr": {
+                  "meaning": "Merci ! Elles sont bien fraîches et sucrées !",
+                  "note": "« Die » reprend « die Erdbeeren » : à l'oral, l'article sert souvent de pronom. Le ü de « süß » est le u français.",
+                  "literal": "merci ! celles-là sont tout fraîches et sucrées"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_market_ask_price:monika_reason",
+              "key": "monika_reason",
+              "intentKey": "give_reason",
+              "slotId": "monika_reason",
+              "speaker": "character",
+              "text": "Teuer? Die sind doch von unserem Hof!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Teuer? Die sind doch von unserem Hof!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But they're from our own farm!",
+                  "note": "Doch adds emphasis: 'but, after all'. Hof: here a farm (short for Bauernhof).",
+                  "literal": "expensive? they are after-all from our farm"
+                },
+                "fr": {
+                  "meaning": "Cher ? Mais elles viennent de notre ferme !",
+                  "note": "« Doch » insiste : « mais enfin ». « Hof » : ici la ferme (pour « Bauernhof »).",
+                  "literal": "cher ? elles sont donc de notre ferme"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_market_ask_price:monika_deal",
+              "key": "monika_deal",
+              "intentKey": "accept_offer",
+              "slotId": "monika_deal",
+              "speaker": "character",
+              "text": "Na gut! Zwei Kilo für acht Euro?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Na gut! Zwei Kilo für acht Euro?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right! Two kilos for eight euros?",
+                  "note": "Na gut: 'oh, all right', giving in with a smile. Kilo and Euro stay singular after a number.",
+                  "literal": "well good! two kilo for eight euro?"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord ! Deux kilos pour huit euros ?",
+                  "note": "« Na gut » : « bon, d'accord », on cède avec le sourire. « Kilo » et « Euro » restent au singulier après un nombre.",
+                  "literal": "bon bien ! deux kilo pour huit euro ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_market_ask_price:monika_cherries",
+              "key": "monika_cherries",
+              "intentKey": "offer_options",
+              "slotId": "monika_cherries",
+              "speaker": "character",
+              "text": "Gerne! Möchten Sie auch Kirschen?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Gerne! Möchten Sie auch Kirschen?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My pleasure! Would you like some cherries too?",
+                  "note": "Möchten Sie …? (would you like …?) is the polite way to offer. Kirschen: cherries.",
+                  "literal": "gladly! would-like you also cherries?"
+                },
+                "fr": {
+                  "meaning": "Avec plaisir ! Vous voulez aussi des cerises ?",
+                  "note": "« Möchten Sie …? » (voudriez-vous … ?) : la façon polie de proposer. « Kirschen » : des cerises.",
+                  "literal": "volontiers ! voudriez vous aussi cerises ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_market_ask_price:monika_bye",
+              "key": "monika_bye",
+              "intentKey": "say_goodbye",
+              "slotId": "monika_bye",
+              "speaker": "character",
+              "text": "Schade! Hier, ein paar Kirschen zum Probieren. Tschüss!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Schade! Hier, ein paar Kirschen zum Probieren. Tschüss!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Too bad! Here, a few cherries to try. Bye!",
+                  "note": "Schade: 'what a pity'. Ein paar: 'a few'. Zum Probieren (for trying): a free taste.",
+                  "literal": "pity! here, a few cherries for-the trying. bye!"
+                },
+                "fr": {
+                  "meaning": "Dommage ! Tenez, quelques cerises à goûter. Au revoir !",
+                  "note": "« Schade » : dommage. « Ein paar » : quelques. « Zum Probieren » (pour goûter) : c'est offert.",
+                  "literal": "dommage ! ici, quelques cerises pour-le goûter. salut !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1193,9 +1689,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the train station, and a friendly passer-by gives you quick directions, so you need to ask them to slow down.",
-            "fr": "Vous êtes un visiteur à la recherche de la gare, et un passant sympathique vous donne rapidement le chemin : vous devrez donc lui demander de parler plus lentement."
+            "en": "You're looking for the train station. Markus, a friendly passer-by who talks very fast, explains the way: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Markus, un passant sympathique qui parle très vite, vous explique le chemin : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "markus_again",
+            "slower",
+            "markus_slowly",
+            "far",
+            "near",
+            "thanks",
+            "markus_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1594,6 +2104,96 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_ask_directions:markus_again",
+              "key": "markus_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "markus_again",
+              "speaker": "character",
+              "text": "Hier geradeaus, dann die zweite Straße links!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hier geradeaus, dann die zweite Straße links!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on here, then the second street on the left!",
+                  "note": "He says it all again, just as fast.",
+                  "literal": "here straight-ahead, then the second street left"
+                },
+                "fr": {
+                  "meaning": "Tout droit ici, puis la deuxième rue à gauche !",
+                  "note": "Il répète tout, aussi vite qu'avant.",
+                  "literal": "ici tout-droit, puis la deuxième rue gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_ask_directions:markus_slowly",
+              "key": "markus_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "markus_slowly",
+              "speaker": "character",
+              "text": "Ach so! Erst geradeaus. Dann die zweite Straße links.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ach so! Erst geradeaus. Dann die zweite Straße links."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, I see! First straight on. Then the second street on the left.",
+                  "note": "Ach so: 'oh, I see'. This time he takes it slowly. Erst: 'first'. Dann: 'then'.",
+                  "literal": "oh so! first straight-ahead. then the second street left"
+                },
+                "fr": {
+                  "meaning": "Ah, je vois ! D'abord tout droit. Puis la deuxième rue à gauche.",
+                  "note": "« Ach so » : « ah, je vois ». Cette fois, il parle lentement. « Erst » : d'abord ; « dann » : puis. Le ch de « ach » se racle au fond de la gorge.",
+                  "literal": "ah ainsi ! d'abord tout-droit. puis la deuxième rue gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ach: ch after a is the rough sound of Scottish 'loch'."
+            },
+            {
+              "id": "german_ch1:german_ask_directions:markus_bye",
+              "key": "markus_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "markus_bye",
+              "speaker": "character",
+              "text": "Gern geschehen! Gute Reise!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Gern geschehen! Gute Reise!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a good trip!",
+                  "note": "Gern geschehen (gladly done) is a warm reply to thanks. Reise: trip, journey.",
+                  "literal": "gladly happened! good journey"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! Bon voyage !",
+                  "note": "« Gern geschehen » (fait avec plaisir) : une réponse chaleureuse à un merci. « Reise » : le voyage.",
+                  "literal": "volontiers arrivé ! bon voyage"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1609,9 +2209,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You meet your neighbour in the stairwell while she carries shopping bags up the stairs.",
-            "fr": "Vous croisez votre voisine dans la cage d'escalier alors qu'elle monte ses sacs de courses."
+            "en": "The stairwell of your new building. Monika, a warm, curious neighbour born in Cologne, is carrying heavy shopping bags and wants to know who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble. Monika, une voisine chaleureuse et curieuse, née à Cologne, porte de lourds sacs de courses et veut savoir qui vous êtes."
           },
+          "sceneOrder": [
+            "monika_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "monika_born",
+            "from",
+            "monika_far",
+            "little",
+            "speak_lang",
+            "monika_bags",
+            "offer_help",
+            "monika_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1729,13 +2344,13 @@
                 },
                 "fr": {
                   "meaning": "D'où venez-vous ?",
-                  "note": "Forme de politesse « Sie », adaptée à quelqu'un que l'on vient de rencontrer. Woher : accent sur la seconde syllabe, « wo-HÈR ».",
+                  "note": "Forme de politesse « Sie », adaptée à quelqu'un que l'on vient de rencontrer. Woher : le w se prononce « v », accent sur la seconde syllabe : « vo-HÈR ».",
                   "literal": "D'où venez vous ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Woher: stress the second syllable, 'wo-HEHR'."
+              "pronunciationNote": "Woher: the w sounds like v; stress the second syllable: vo-HAIR."
             },
             {
               "id": "german_ch1:german_meet_neighbour:from",
@@ -1946,6 +2561,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_meet_neighbour:monika_who",
+              "key": "monika_who",
+              "intentKey": "greet_hello",
+              "slotId": "monika_who",
+              "speaker": "character",
+              "text": "Hallo! Wohnen Sie auch hier im Haus?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hallo! Wohnen Sie auch hier im Haus?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Do you live in the building too?",
+                  "note": "Haus (house) also means a block of flats: im Haus, 'in the building'. The w of wohnen sounds like v.",
+                  "literal": "hello! live you also here in-the house?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous habitez aussi dans l'immeuble ?",
+                  "note": "« Haus » (maison) désigne aussi l'immeuble : « im Haus », dans l'immeuble. Le w de « wohnen » se prononce « v ».",
+                  "literal": "bonjour ! habitez vous aussi ici dans-la maison ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_meet_neighbour:monika_born",
+              "key": "monika_born",
+              "intentKey": "narrate_past_event",
+              "slotId": "monika_born",
+              "speaker": "character",
+              "text": "Ich bin hier in Köln geboren. Und Sie?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ich bin hier in Köln geboren. Und Sie?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I was born here in Cologne. And you?",
+                  "note": "Ich bin … geboren: 'I was born …', with geboren at the end. Und Sie? sends the question back.",
+                  "literal": "I am here in Cologne born. and you?"
+                },
+                "fr": {
+                  "meaning": "Je suis née ici, à Cologne. Et vous ?",
+                  "note": "« Ich bin … geboren » : je suis né(e) …, avec « geboren » en fin de phrase. Le ö de « Köln » se prononce comme le « eu » de « peur ».",
+                  "literal": "je suis ici à Cologne née. et vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Köln: ö is 'e' said with rounded lips."
+            },
+            {
+              "id": "german_ch1:german_meet_neighbour:monika_far",
+              "key": "monika_far",
+              "intentKey": "react_to_origin",
+              "slotId": "monika_far",
+              "speaker": "character",
+              "text": "Oh, so weit weg! Und Sie sprechen schon Deutsch!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Oh, so weit weg! Und Sie sprechen schon Deutsch!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, so far away! And you already speak German!",
+                  "note": "Weit weg: 'far away'. Schon: 'already'. A friendly surprise: your cue to stay modest.",
+                  "literal": "oh, so far away! and you speak already German!"
+                },
+                "fr": {
+                  "meaning": "Oh, c'est loin ! Et vous parlez déjà allemand !",
+                  "note": "« Weit weg » : loin. « Schon » : déjà. Une surprise aimable : à vous de rester modeste.",
+                  "literal": "oh, si loin ! et vous parlez déjà allemand !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_meet_neighbour:monika_bags",
+              "key": "monika_bags",
+              "intentKey": "express_feeling",
+              "slotId": "monika_bags",
+              "speaker": "character",
+              "text": "Leider nicht! Puh, die Taschen sind schwer!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Leider nicht! Puh, die Taschen sind schwer!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sadly not! Phew, these bags are heavy!",
+                  "note": "Leider: 'unfortunately'. Puh! is a sigh of effort: your cue to offer a hand.",
+                  "literal": "unfortunately not! phew, the bags are heavy!"
+                },
+                "fr": {
+                  "meaning": "Malheureusement non ! Ouf, ces sacs sont lourds !",
+                  "note": "« Leider » : malheureusement. « Puh ! » : un soupir d'effort. C'est le moment de proposer votre aide.",
+                  "literal": "malheureusement pas ! ouf, les sacs sont lourds !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_meet_neighbour:monika_tea",
+              "key": "monika_tea",
+              "intentKey": "invite",
+              "slotId": "monika_tea",
+              "speaker": "character",
+              "text": "Gern, danke! Kommen Sie doch später auf einen Tee!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Gern, danke! Kommen Sie doch später auf einen Tee!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes please, thanks! Do come over for a cup of tea later!",
+                  "note": "Gern (gladly) accepts your help. Doch softens the invitation: 'do come'. Auf einen Tee: 'for a cup of tea'.",
+                  "literal": "gladly, thanks! come you after-all later on a tea!"
+                },
+                "fr": {
+                  "meaning": "Volontiers, merci ! Passez donc prendre un thé tout à l'heure !",
+                  "note": "« Gern » (volontiers) accepte votre aide. « Doch » adoucit l'invitation : « passez donc ». « Auf einen Tee » : pour une tasse de thé.",
+                  "literal": "volontiers, merci ! venez vous donc plus-tard sur un thé !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1961,9 +2726,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You wave down a taxi in a busy street and ask the talkative driver to take you to the old town, even though traffic is heavy.",
-            "fr": "Vous hélez un taxi dans une rue animée et demandez au chauffeur bavard de vous conduire à la vieille ville, malgré la circulation dense."
+            "en": "Rush hour in Cologne, on the way to the old town. Jürgen, a talkative and slightly pushy driver, offers a flat price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe à Cologne, en route vers la vieille ville. Jürgen, un chauffeur bavard et un peu insistant, propose un forfait sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "jurgen_price",
+            "meter",
+            "jurgen_meter",
+            "jurgen_here",
+            "stop",
+            "jurgen_total",
+            "change",
+            "jurgen_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2081,13 +2861,13 @@
                 },
                 "fr": {
                   "meaning": "À la vieille ville, s'il vous plaît.",
-                  "note": "Dans « Altstadt », le « st » de la seconde partie se prononce « cht » : « alt-CHTAT ».",
+                  "note": "Dans « Altstadt », le « st » de « Stadt » se prononce « cht », et l'accent tombe sur « Alt » : « ALT-chtat ».",
                   "literal": "Dans la vieille ville, s'il vous plaît"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'St' in 'Altstadt' sounds like 'sht' in the second part: 'alt-SHTAT'."
+              "pronunciationNote": "In Altstadt, the st of Stadt sounds like sht, and the stress is on Alt: ALT-shtat."
             },
             {
               "id": "german_ch1:german_take_taxi:meter",
@@ -2201,13 +2981,13 @@
                 },
                 "fr": {
                   "meaning": "Avez-vous de la monnaie ?",
-                  "note": "Utile si vous n'avez qu'un gros billet. Le « W » se prononce « v » ; le « ch » comme dans « Bach ».",
+                  "note": "Utile si vous n'avez qu'un gros billet. Le « W » se prononce « v » et « chs » se prononce « ks » : « VÈK-sel-guelt ».",
                   "literal": "Avez-vous monnaie-d'échange ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'W' is pronounced like English 'v'; 'ch' as in 'Bach'."
+              "pronunciationNote": "W sounds like v, and chs sounds like ks: VEK-sel-gelt."
             },
             {
               "id": "german_ch1:german_take_taxi:bye",
@@ -2328,6 +3108,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_take_taxi:jurgen_price",
+              "key": "jurgen_price",
+              "intentKey": "state_price",
+              "slotId": "jurgen_price",
+              "speaker": "character",
+              "text": "Sagen wir zwanzig Euro, ohne Taxameter?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sagen wir zwanzig Euro, ohne Taxameter?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Let's say twenty euros, without the meter?",
+                  "note": "Sagen wir … (let's say …) is how a flat price is offered. Ohne: 'without'.",
+                  "literal": "say we twenty euro, without taximeter?"
+                },
+                "fr": {
+                  "meaning": "Disons vingt euros, sans compteur ?",
+                  "note": "« Sagen wir … » (disons …) : la façon de proposer un forfait. « Ohne » : sans. Le z de « zwanzig » se prononce « ts ».",
+                  "literal": "disons nous vingt euro, sans taximètre ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_take_taxi:jurgen_meter",
+              "key": "jurgen_meter",
+              "intentKey": "agree",
+              "slotId": "jurgen_meter",
+              "speaker": "character",
+              "text": "Na gut, na gut. Das Taxameter läuft.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Na gut, na gut. Das Taxameter läuft."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK. The meter's running.",
+                  "note": "Na gut: 'oh, all right', a little reluctant. Laufen (to run) is also said of machines.",
+                  "literal": "well good, well good. the taximeter runs"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, d'accord. Le compteur tourne.",
+                  "note": "« Na gut » : « bon, d'accord », un peu à contrecœur. « Laufen » (courir) se dit aussi d'une machine qui tourne.",
+                  "literal": "bon bien, bon bien. le taximètre court"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_take_taxi:jurgen_here",
+              "key": "jurgen_here",
+              "intentKey": "ask_clarification",
+              "slotId": "jurgen_here",
+              "speaker": "character",
+              "text": "So, da ist die Altstadt. Wo soll ich halten?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "So, da ist die Altstadt. Wo soll ich halten?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right, here's the old town. Where shall I stop?",
+                  "note": "Soll ich …? (shall I …?) asks what you want. Halten: to stop, for a vehicle.",
+                  "literal": "so, there is the old-town. where shall I stop?"
+                },
+                "fr": {
+                  "meaning": "Voilà la vieille ville. Je m'arrête où ?",
+                  "note": "« Soll ich …? » (dois-je … ?) demande ce que vous voulez. « Halten » : s'arrêter, pour un véhicule.",
+                  "literal": "alors, là est la vieille-ville. où dois je arrêter ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_take_taxi:jurgen_total",
+              "key": "jurgen_total",
+              "intentKey": "state_price",
+              "slotId": "jurgen_total",
+              "speaker": "character",
+              "text": "Das macht vierzehn Euro achtzig.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Das macht vierzehn Euro achtzig."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's fourteen euros eighty.",
+                  "note": "Less than his twenty: the meter paid off.",
+                  "literal": "that makes fourteen euro eighty"
+                },
+                "fr": {
+                  "meaning": "Ça fait quatorze euros quatre-vingts.",
+                  "note": "Moins que ses vingt euros : le compteur valait la peine.",
+                  "literal": "ça fait quatorze euro quatre-vingts"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_take_taxi:jurgen_change",
+              "key": "jurgen_change",
+              "intentKey": "give_change",
+              "slotId": "jurgen_change",
+              "speaker": "character",
+              "text": "Ja, klar. Hier, Ihr Wechselgeld.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ja, klar. Hier, Ihr Wechselgeld."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, sure. Here's your change.",
+                  "note": "Klar (clear) is the everyday 'sure'. Ihr with a capital I is the polite 'your'.",
+                  "literal": "yes, clear. here, your change-money"
+                },
+                "fr": {
+                  "meaning": "Oui, bien sûr. Voici votre monnaie.",
+                  "note": "« Klar » (clair) : le « bien sûr » de tous les jours. « Ihr » avec une majuscule = votre (vouvoiement).",
+                  "literal": "oui, clair. ici, votre monnaie"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2343,9 +3273,23 @@
             "fr": "Acheter une glace avec un enfant"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants an ice cream, but only two flavours are left and a second scoop is not allowed.",
-            "fr": "Vous êtes à un chariot de glaces devant l'école avec une enfant qui veut une glace, mais il ne reste que deux parfums et une deuxième boule n'est pas permise."
+            "en": "After school, at the ice-cream cart with little Lena. Only chocolate and strawberry are left: buy her a scoop, and kindly say no when she asks for a second one.",
+            "fr": "À la sortie de l'école, au chariot de glaces avec la petite Lena. Il ne reste que chocolat et fraise : achetez-lui une boule, et refusez gentiment quand elle en veut une deuxième."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "lena_sprinkles",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2475,7 +3419,7 @@
                 },
                 "fr": {
                   "meaning": "De la fraise, s'il te plaît !",
-                  "note": "Erdbeere : accent sur la première syllabe, ERD-bé-ré.",
+                  "note": "Erdbeere : accent sur la première syllabe ; le e final se prononce comme celui de « le » : ERD-bé-reu.",
                   "literal": null
                 }
               },
@@ -2564,8 +3508,8 @@
                   "literal": "does to-me sorry, today only one scoop"
                 },
                 "fr": {
-                  "meaning": "Désolé, aujourd'hui, une seule boule.",
-                  "note": "Un non gentil : « Tut mir leid » adoucit le refus. heute : « eu » se prononce comme « oï » dans « boîte ».",
+                  "meaning": "Désolé(e), aujourd'hui, une seule boule.",
+                  "note": "Un non gentil : « Tut mir leid » adoucit le refus. Dans « heute », « eu » se prononce « oï », comme dans « Hanoï » : « HOÏ-teu ».",
                   "literal": "ça me fait de la peine, aujourd'hui seulement une boule"
                 }
               },
@@ -2777,6 +3721,36 @@
                   "meaning": "Plutôt pas, une boule suffit.",
                   "note": "Une autre façon de refuser, douce mais ferme.",
                   "literal": "plutôt pas, une boule suffit"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "german_ch1:german_buy_ice_cream:lena_sprinkles",
+              "key": "lena_sprinkles",
+              "intentKey": "ask_small_favour",
+              "slotId": "lena_sprinkles",
+              "speaker": "character",
+              "text": "Menno! Darf ich wenigstens Streusel haben?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Menno! Darf ich wenigstens Streusel haben?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Aww! Can I at least have sprinkles?",
+                  "note": "Menno! is a child's sulky 'aww!'. Wenigstens: 'at least'. Streusel: sprinkles.",
+                  "literal": "aww! may I at-least sprinkles have?"
+                },
+                "fr": {
+                  "meaning": "Pff ! Je peux au moins avoir des vermicelles ?",
+                  "note": "« Menno ! » : le « pff ! » boudeur d'un enfant. « Wenigstens » : au moins. « Streusel » : des vermicelles à saupoudrer.",
+                  "literal": "pff ! puis je au-moins vermicelles avoir ?"
                 }
               },
               "register": "casual",

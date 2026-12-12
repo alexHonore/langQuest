@@ -82,6 +82,10 @@ export interface Env {
   MEDIA_STREAM_SECRET?: string;
   /** Shared passcode that opens the app for testers (`POST /v1/tester/unlock`); unset, the route refuses. */
   TESTER_PASSCODE?: string;
+  /** A learner's monthly AI spend (USD) from which the cheaper models answer (default 5; `lib/ai-budget.ts`). */
+  AI_LEARNER_SOFT_USD?: string;
+  /** A learner's monthly AI spend (USD) from which the optional AI features rest until next month (default 10). */
+  AI_LEARNER_CAP_USD?: string;
   MEDIA?: R2BucketLike;
   RATE_LIMIT?: KVNamespaceLike;
   IDEMPOTENCY?: KVNamespaceLike;
@@ -117,6 +121,8 @@ export const ApiEnvSchema = z.object({
   API_ENV: z.enum(['development', 'staging', 'production']),
   MEDIA_STREAM_SECRET: z.string().min(MIN_SECRET_LENGTH).optional(),
   TESTER_PASSCODE: z.string().min(6).max(200).optional(),
+  AI_LEARNER_SOFT_USD: z.coerce.number().positive().optional(),
+  AI_LEARNER_CAP_USD: z.coerce.number().positive().optional(),
 });
 export type ApiEnv = z.infer<typeof ApiEnvSchema>;
 

@@ -65,8 +65,27 @@
       }
     }
   },
-  "latinOnlySetting": "Latin phonetics only",
-  "latinOnlyHelp": "Use Latin pronunciation in place of the original script when a reading is available.",
+  "arrivalSkip": "Skip",
+  "arrivalContinue": "Let’s go",
+  "arrivalHello": "I’m Melo, your guide on this trip. Shall we get acquainted?",
+  "arrivalOneQuestion": "One question before we start.",
+  "firstNameQuestion": "What’s your first name?",
+  "firstNameHint": "Your first name",
+  "firstNameNote": "Melo will greet you by name. It stays on this device.",
+  "firstNameIntro": "This is how you’ll introduce yourself:",
+  "firstNameSetting": "Your first name",
+  "meloHello": "Hello, {name}!",
+  "@meloHello": {"placeholders": {"name": {"type": "String"}}},
+  "scriptChoiceTitle": "How should it be written?",
+  "scriptChoiceNote": "Latin letters show how it sounds. You can change this any time in Settings.",
+  "scriptOwn": "{script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{The course’s own script}}",
+  "@scriptOwn": {"placeholders": {"script": {"type": "String"}}},
+  "scriptOwnFirst": "Both, {script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{the course’s own script}} first",
+  "@scriptOwnFirst": {"placeholders": {"script": {"type": "String"}}},
+  "scriptLatinFirst": "Both, Latin letters first",
+  "scriptLatin": "Latin letters",
+  "scriptSetting": "Writing: {course}",
+  "@scriptSetting": {"placeholders": {"course": {"type": "String"}}},
   "speakerFormTitle": "Which form do you use?",
   "speakerFormHelp": "This sets the grammar for phrases you say about yourself.",
   "speakerCourse": "Default",
@@ -332,6 +351,8 @@
   "missionRecapTitle": "What you used",
   "missionComplete": "Complete the mission",
   "missionCompleted": "Mission completed!",
+  "missionCompletedNamed": "Mission completed, {name}!",
+  "@missionCompletedNamed": {"placeholders": {"name": {"type": "String"}}},
   "missionXpOnce": "XP for a mission counts once; this replay is practice.",
   "missionJoinReview": "{count, plural, =1{1 phrase joins your review} other{{count} phrases join your review}}",
   "@missionJoinReview": {
@@ -402,6 +423,34 @@
       }
     }
   },
+  "reportAllClear": "Everything sounded clear: nothing to rework.",
+  "reportCardTitle": "Your pronunciation",
+  "aiResting": "LangQuest’s AI is resting on your account until {date}. Everything else works as usual.",
+  "@aiResting": {"description": "Shown instead of a pronunciation report or a call once the account’s AI use this month reached the monthly cap. Never show an amount or a count.", "placeholders": {"date": {"type": "DateTime", "format": "MMMMd"}}},
+  "reportFailed": "The report couldn’t be made just now. Your recordings are kept until you close the app.",
+  "reportFirstTry": "First try: {band}",
+  "@reportFirstTry": {"placeholders": {"band": {"type": "String"}}},
+  "reportListening": "{count, plural, =1{LangQuest’s AI is listening to your recording…} other{LangQuest’s AI is listening to your {count} recordings…}}",
+  "@reportListening": {"placeholders": {"count": {"type": "int"}}},
+  "reportListeningNote": "It listens once, to the whole mission. You can carry on: the report will wait for you on the mission.",
+  "reportNoSpeech": "Nothing heard",
+  "reportNone": "No report for this mission yet. Say its lines out loud, and an AI will listen to them at the end.",
+  "reportNote": "An AI listened to your recordings together, once, at the end. Its scores are estimates, not measurements, and they aren’t counted in your progress.",
+  "reportPhraseSemantics": "{phrase}: {band}",
+  "@reportPhraseSemantics": {"placeholders": {"phrase": {"type": "String"}, "band": {"type": "String"}}},
+  "reportPhrases": "Phrase by phrase",
+  "reportPractise": "{count, plural, =1{Rework this phrase} other{Rework these {count} phrases}}",
+  "@reportPractise": {"placeholders": {"count": {"type": "int"}}},
+  "reportRedoIntro": "The phrases your report picked out. Listen, then say each one again.",
+  "reportRedoSayingTitle": "Rework · {mission}",
+  "@reportRedoSayingTitle": {"placeholders": {"mission": {"type": "String"}}},
+  "reportRedoTitle": "Your second try",
+  "reportRetry": "Try again",
+  "reportSee": "See my report",
+  "reportSeeResult": "See how it went",
+  "reportTitle": "Pronunciation report",
+  "reportToWork": "To work on",
+  "reportWentWell": "What went well",
   "removeCourseBody": "Its progress and reviews on this device are deleted. Your other courses are not touched.",
   "yourData": "Your data",
   "yourDataBody": "Everything is saved on this device only. There is no account in this version.",
@@ -803,7 +852,7 @@
   "callFreeBody": "A free conversation, in the language you’re learning, about everyday things. Answer out loud, or type. When you hang up, LangQuest tells you how it went.",
   "callFreeBodyText": "A free chat, in the language you’re learning, about everyday things. When you end it, LangQuest tells you how it went.",
   "missionAnswerOutLoud": "Answer out loud",
-  "missionAnswerOutLoudHint": "Say your reply: LangQuest checks it. Or choose it below.",
+  "missionAnswerOutLoudHint": "Say your reply: LangQuest checks it. Or choose it above.",
   "missionAnsweredOutLoud": "Answered out loud",
   "reviewSayItChecked": "Say it out loud: LangQuest checks it, then shows the answer. Or show it yourself.",
   "reviewSuggested": "suggested",
@@ -913,9 +962,6 @@
   "micHelpAndroid": "On Android (Chrome): tap the icon at the left of the address (padlock or sliders), then Permissions › Microphone › Allow. Then tap Record again.",
   "micHelpDesktop": "On a computer: click the icon at the left of the address (padlock or sliders), set Microphone to Allow, then try again.",
   "callMicBlocked": "The microphone is blocked, so you can write your answers. Allow it to speak.",
-  "pronunciationButton": "Pronunciation (AI)",
-  "pronunciationButtonSemantics": "Get AI feedback on your pronunciation",
-  "pronunciationListening": "LangQuest’s AI is listening to your take…",
   "pronunciationScore": "{score}/100",
   "@pronunciationScore": {
     "placeholders": {
@@ -956,10 +1002,15 @@
     }
   },
   "pronunciationNote": "An AI’s estimate from listening to your take, not a measurement. It isn’t counted in your progress.",
-  "pronunciationFailed": "Couldn’t get pronunciation feedback this time.",
   "readAloud": "Read aloud",
   "readAloudSetting": "Read exercises aloud",
   "readAloudSettingBody": "As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course's voice.",
+  "soundEffectsSetting": "Sound effects",
+  "soundEffectsSettingBody": "Short sounds when you answer, match cards or finish a mission. Never while you record.",
+  "placeSoundsSetting": "Sound of the place",
+  "placeSoundsSettingBody": "The quiet sound of each place during a conversation: a café, a street, a station. Softer while someone speaks, and never while you record.",
+  "placeSoundsMute": "Turn off the sound of the place",
+  "placeSoundsUnmute": "Turn on the sound of the place",
   "realExamplesButton": "Real examples",
   "realExamplesButtonSemantics": "Real examples of this phrase, from Tatoeba",
   "realExamplesTitle": "Real examples",
@@ -1465,5 +1516,30 @@
   "testerAccessTitle": "Test access on this device",
   "testerAccessBody": "This device has its own test account, opened with the passcode. Your progress is saved to it.",
   "testerLock": "Lock the app on this device",
-  "testerLockBody": "The passcode will be needed again. A new test account starts then; what you learned stays on this device."
+  "testerLockBody": "The passcode will be needed again. A new test account starts then; what you learned stays on this device.",
+  "briefingMeet": "Who you’ll meet",
+  "@briefingMeet": {
+    "description": "Before an episode: the heading over the character the learner is about to meet."
+  },
+  "briefingYouWillSay": "What you’ll be able to say",
+  "@briefingYouWillSay": {
+    "description": "Before an episode: the heading over the replies the learner will be able to say by its end."
+  },
+  "briefingEnter": "Enter the scene",
+  "@briefingEnter": {
+    "description": "Before an episode: the button that starts its first line."
+  },
+  "homeComingUp": "Coming up",
+  "@homeComingUp": {
+    "description": "Home: the heading over the story’s next missions, after the one to do now."
+  },
+  "homeWithCharacter": "with {name}",
+  "@homeWithCharacter": {
+    "description": "Home: who the learner meets in a coming mission.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

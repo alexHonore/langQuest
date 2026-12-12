@@ -41,6 +41,7 @@ void main() {
     final notifier = container.read(appStateProvider.notifier)..enroll('spanish-spain', 'en');
     notifier.completeStop('es_greet_and_introduce', PathStop.learn);
     for (final route in [
+      '/arrival?next=%2Fwarmup&name=1',
       '/warmup',
       '/',
       '/missions',

@@ -254,6 +254,15 @@ export class FakePostgrest {
   /** Per-request latency in ms, keyed `${METHOD} ${table or rpc:name}`. */
   readonly delays = new Map<string, number>();
   readonly rpcs: Record<string, RpcHandler> = {
+    // Migration 172: the learner's estimated AI spend since the start of the month (UTC).
+    ai_spend_this_month: (args, ctx) => {
+      const now = new Date();
+      const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+      return ctx.db
+        .rows('ai_requests')
+        .filter((r) => r.user_id === args.p_user_id && Date.parse(String(r.created_at)) >= monthStart)
+        .reduce((sum, r) => sum + Number(r.estimated_cost_usd ?? 0), 0);
+    },
     enqueue_processing_job: (args, ctx) => {
       const key = String(args.p_idempotency_key);
       const existing = ctx.db.rows('processing_jobs').find((j) => j.idempotency_key === key);

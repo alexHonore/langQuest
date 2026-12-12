@@ -7,6 +7,7 @@ import '../../core/content/content_models.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/theme/glass.dart';
 import '../../l10n/l10n.dart';
+import '../onboarding/script_choice.dart';
 
 enum _Theme { dark, light, device }
 
@@ -116,7 +117,27 @@ class DisplaySettings extends ConsumerWidget {
             ),
           ),
         ),
-        toggle(icon: LucideIcons.languages, label: l10n.latinOnlySetting, body: l10n.latinOnlyHelp, value: learner.latinOnly, onChanged: notifier.setLatinOnly),
+        // How the active course is written, when its script is not Latin.
+        if (appState.activeCourse?.track case final track? when hasScriptChoice(track))
+          card(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(LucideIcons.languages, size: 20, color: colors.textSecondary),
+                      const SizedBox(width: 16),
+                      Expanded(child: Text(l10n.scriptSetting(track.name(appState.uiLanguage)), style: title)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                ],
+              ),
+            ),
+          ),
         const Padding(
           padding: EdgeInsets.only(bottom: 10),
           child: SurfaceCard(padding: EdgeInsets.fromLTRB(14, 14, 14, 12), child: SpeakerFormPicker()),
@@ -135,6 +156,20 @@ class DisplaySettings extends ConsumerWidget {
           body: l10n.readAloudSettingBody,
           value: learner.readAloud,
           onChanged: notifier.setReadAloud,
+        ),
+        toggle(
+          icon: LucideIcons.volume2,
+          label: l10n.soundEffectsSetting,
+          body: l10n.soundEffectsSettingBody,
+          value: learner.soundEffects,
+          onChanged: notifier.setSoundEffects,
+        ),
+        toggle(
+          icon: LucideIcons.volume1,
+          label: l10n.placeSoundsSetting,
+          body: l10n.placeSoundsSettingBody,
+          value: learner.placeSounds,
+          onChanged: notifier.setPlaceSounds,
         ),
       ],
     );

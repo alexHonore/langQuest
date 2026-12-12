@@ -399,6 +399,21 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('while LangQuest’s AI rests on the account, a call says until when, and offers no retry', (t) async {
+    final semantics = t.ensureSemantics();
+    // Midday UTC: the 1st wherever the test runs.
+    await pump(
+      t,
+      server: FakeConversationServer(restsUntil: '2027-01-01T12:00:00.000Z'),
+      player: FakeClipPlayer(),
+    );
+    await tapLabel(t, 'Call', ms: 1500);
+    expect(find.text('LangQuest’s AI is resting on your account until January 1. Everything else works as usual.'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(find.textContaining(r'$'), findsNothing, reason: 'no amount, ever');
+    semantics.dispose();
+  });
+
   group('signed out, on a course with live calls', () {
     Future<ProviderContainer> containerWith(AccountState account, {bool liveCalls = true}) async {
       final c = ProviderContainer(

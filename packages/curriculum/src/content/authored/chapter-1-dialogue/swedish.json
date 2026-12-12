@@ -1,0 +1,498 @@
+{
+  "track": "swedish",
+  "notes": [
+    "Two characters are called Emma, both from Stockholm: the waitress (mission 2) and the passer-by (mission 4). Consider renaming one. Following the characters' home towns, missions 1, 3, 5 and 7 are set in Göteborg, missions 2, 4 and 6 in Stockholm.",
+    "Du with everyone, as in chapter 2 and everyday Swedish. The French meanings say vous to the seller, the passer-by, the neighbour and the driver, and tu to Anna (mission 1, as the chapter's own «Comment vas-tu ?») and to the child. The waitress's new lines avoid the pronoun, since her slot line says «Tu veux une grande ou une petite ?».",
+    "Wordings to check first: «Vi har inte träffats förut, eller hur?», «Nåja, trettiofem kronor, bara för dig!», «Ja, visst! Men jag har lite bråttom.», «Kom in på en kopp te sen!», «Åh! Får jag strössel på, då?»; the prices (a latte at 50 kronor; strawberries at 40, then 35 a kilo; a taxi offered at 300 that costs 220 on the meter).",
+    "Corrected tips: kilo begins with the soft tj sound (SHEE-lo); fyrtio is said with an ö ('FUR-tee'); the å of långsammare is short; upprepa is stressed on upp, eftermiddag on ef; the long å of mår is a closed o; Gamla stan takes a capital G as a name (the texts keep gamla stan, 'the old town'). French: Enchanté(e), désolé(e), nouveau voisin / nouvelle voisine."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street in Gothenburg. Anna, who lives next door, is in a hurry but stops for a quick hello: greet her, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue à Göteborg. Anna, qui habite à côté, est pressée mais s'arrête pour un petit bonjour : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": ["anna_morning", "greeting", "how_are_you", "anna_fine", "fine", "anna_not_met", "my_name", "your_name", "anna_name", "nice_to_meet", "anna_hurry", "goodbye", "anna_bye"],
+      "lines": [
+        {
+          "key": "anna_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "God morgon! Vilket härligt väder!",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "Härligt sounds like 'HAIR-lit': the g is silent.",
+          "en": { "m": "Good morning! What lovely weather!", "n": "Vilket … ! (what a …!) starts an exclamation; it ends in -t because väder (weather) is an ett-word. Swedes love to talk about the weather.", "l": "good morning! which lovely weather!" },
+          "fr": { "m": "Bonjour ! Quel temps magnifique !", "n": "« Vilket … ! » (quel … !) lance une exclamation ; il prend un -t car « väder » (le temps) est un nom en « ett ». Le g de « härligt » est muet : « HÈR-lit ».", "l": "bon matin ! quel magnifique temps !" }
+        },
+        {
+          "key": "anna_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Bara bra, tack! Och du?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "All good, thanks! And you?", "n": "Bara bra (just good) is the classic Swedish answer: all is well. Och du? (and you?) sends the question back.", "l": "only good, thanks! and you?" },
+          "fr": { "m": "Ça va très bien, merci ! Et toi ?", "n": "« Bara bra » (juste bien) : la réponse typique des Suédois, tout va bien. « Och du? » (et toi ?) vous renvoie la question.", "l": "seulement bien, merci ! et toi ?" }
+        },
+        {
+          "key": "anna_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Vi har inte träffats förut, eller hur?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "We haven't met before, have we?", "n": "Eller hur? (or how?) turns a sentence into a question: 'have we?', 'right?'. Träffats: 'met', as in Trevligt att träffas. Your cue to say your name.", "l": "we have not met before, or how?" },
+          "fr": { "m": "On ne se connaît pas encore, hein ?", "n": "« Eller hur? » (ou comment ?) transforme la phrase en question, comme « hein ? ». « Träffats » : (s'être) rencontrés, comme dans « Trevligt att träffas ». C'est le moment de dire votre prénom.", "l": "nous avons pas rencontré avant, ou comment ?" }
+        },
+        {
+          "key": "anna_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Jag heter Anna. Jag bor här bredvid.",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Bredvid is stressed at the end: breh-VEED.",
+          "en": { "m": "I'm Anna. I live right next door.", "n": "Bredvid: 'next to, next door'. Här bredvid (here next to): right next door.", "l": "I am-called Anna. I live here beside" },
+          "fr": { "m": "Je m'appelle Anna. J'habite juste à côté.", "n": "« Bredvid » : à côté ; « här bredvid » (ici à côté) : juste à côté. « Bredvid » est accentué à la fin : « bré-VID ».", "l": "je m'appelle Anna. j'habite ici à-côté" }
+        },
+        {
+          "key": "anna_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "Likaså! Förlåt, men jag måste till jobbet.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Förlåt is stressed at the end: fur-LOAT.",
+          "en": { "m": "Likewise! Sorry, but I have to get to work.", "n": "Likaså (likewise) answers Trevligt att träffas. After måste (must), Swedish often drops the verb 'go': jag måste till jobbet.", "l": "likewise! sorry, but I must to job-the" },
+          "fr": { "m": "Moi de même ! Pardon, mais je dois filer au travail.", "n": "« Likaså » (de même) répond à « Trevligt att träffas ». Après « måste » (devoir), le suédois omet souvent le verbe « aller » : « jag måste till jobbet ».", "l": "de-même ! pardon, mais je dois au travail-le" }
+        },
+        {
+          "key": "anna_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "casual",
+          "text": "Tack, detsamma! Vi ses!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Thanks, you too! See you!", "n": "Detsamma (the same) returns a wish: the usual reply to Ha en bra dag! Vi ses (we see each other): 'see you'.", "l": "thanks, the-same! we see-each-other" },
+          "fr": { "m": "Merci, toi aussi ! À bientôt !", "n": "« Detsamma » (la même chose) renvoie un souhait : la réponse habituelle à « Ha en bra dag! ». « Vi ses » (on se voit) : à bientôt.", "l": "merci, la-même-chose ! nous nous-voyons" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Jag heter …",
+          "en": { "m": "My name is …", "n": "Say your own first name after heter. Word for word: 'I am called …'.", "l": "I am-called …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « heter ». À l'oral, « jag » se prononce souvent « ya ».", "l": "je m'appelle …" }
+        },
+        "how_are_you": {
+          "fr": { "m": "Comment vas-tu ?", "n": "Assez amical et neutre pour un voisin. Le « å » de « mår » est un o fermé et long, comme celui de « côte » : « môr ».", "l": "comment te sens tu" }
+        },
+        "nice_to_meet": {
+          "fr": { "m": "Enchanté(e) !", "n": "Se dit après avoir entendu le nom de l'autre personne. Dans « träffas », on entend bien t + r ; le « ä » est proche du è de « mère » en plus court.", "l": "agréable de se rencontrer" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A sunny café terrace in Stockholm. Emma, a quick, cheerful waitress, serves the tables: order a latte, pick a size, then ask for the bill.",
+        "fr": "Une terrasse de café ensoleillée à Stockholm. Emma, une serveuse rapide et souriante, sert en terrasse : commandez un latte, choisissez la taille, puis demandez l'addition."
+      },
+      "order": ["greeting", "emma_hello", "order", "options", "choice", "emma_coffee", "bill", "emma_total", "thanks", "emma_bye"],
+      "lines": [
+        {
+          "key": "emma_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "Hej! Vad får det lov att vara?",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Lov sounds like 'loov'; vad is usually just 'va'.",
+          "en": { "m": "Hi! What can I get you?", "n": "Vad får det lov att vara? (what may it be?) is the classic way staff take an order. Staff greet with a plain Hej, like everyone else.", "l": "hi! what gets it leave to be?" },
+          "fr": { "m": "Bonjour ! Qu'est-ce que ce sera ?", "n": "« Vad får det lov att vara? » (qu'est-ce que ça a la permission d'être ?) : la formule classique du personnel pour prendre une commande. Le personnel salue d'un simple « Hej », comme tout le monde.", "l": "salut ! quoi obtient ça permission de être ?" }
+        },
+        {
+          "key": "emma_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "Varsågod, en liten latte!",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "Varsågod: VA-sho-good; the rs blends into an 'sh' sound.",
+          "en": { "m": "Here you are, a small latte!", "n": "Varsågod (be so good) is said whenever you hand something over. En liten: 'a small one'.", "l": "be-so-good, a small latte!" },
+          "fr": { "m": "Voilà, un petit latte !", "n": "« Varsågod » (sois si bon) se dit chaque fois qu'on tend quelque chose. Le « rs » se prononce « ch » : « VA-cho-goud ».", "l": "sois-si-bon, un petit latte !" }
+        },
+        {
+          "key": "emma_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Det blir femtio kronor.",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Femtio: FEM-tee; the final o is often dropped.",
+          "en": { "m": "That'll be fifty kronor.", "n": "Det blir … (it becomes …) announces a total. Swedes pay by card or with Swish, a phone app; cash is rare.", "l": "it becomes fifty kronor" },
+          "fr": { "m": "Ça fera cinquante couronnes.", "n": "« Det blir … » (ça devient …) annonce un total. En Suède, on paie par carte ou avec Swish, une appli de paiement mobile ; les espèces sont rares.", "l": "ça devient cinquante couronnes" }
+        },
+        {
+          "key": "emma_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Tack själv! Välkommen åter!",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Själv: 'shelv', with the soft Swedish sj sound.",
+          "en": { "m": "Thank you! Come again!", "n": "Tack själv (thanks yourself) is the usual reply to tack. Välkommen åter (welcome again) is what staff say as you leave.", "l": "thanks self! welcome again!" },
+          "fr": { "m": "Merci ! Et au plaisir !", "n": "« Tack själv » (merci toi-même) : la réponse habituelle à « tack ». « Välkommen åter » (bienvenue à nouveau) : ce que dit le personnel quand on s'en va.", "l": "merci toi-même ! bienvenue de-nouveau !" }
+        }
+      ],
+      "rewrite": {
+        "greeting": {
+          "pron": "Eftermiddag is stressed on ef: EF-ter-mid-dahg. The g in god is hard."
+        }
+      }
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A Saturday fruit market in Gothenburg. Lena, a chatty, quick-witted seller, is proud of her Swedish strawberries: ask the price, haggle, buy a kilo and say no to her cherries.",
+        "fr": "Un marché aux fruits, le samedi, à Göteborg. Lena, une vendeuse bavarde et pleine d'esprit, vante ses fraises suédoises : demandez le prix, marchandez, achetez un kilo, refusez ses cerises."
+      },
+      "order": ["greeting", "lena_hello", "how_much", "price", "expensive", "lena_reason", "lower", "lena_deal", "deal", "lena_more", "no_thanks", "lena_bye"],
+      "lines": [
+        {
+          "key": "lena_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "Jo tack, bra! Titta vilka fina jordgubbar!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Fine, thanks! Look at these lovely strawberries!", "n": "Jo tack (yes, thanks) is the usual answer to Hur står det till? Vilka fina …! (what fine …!) is an exclamation; fina is plural.", "l": "yes thanks, good! look which fine strawberries!" },
+          "fr": { "m": "Bien, merci ! Regardez-moi ces belles fraises !", "n": "« Jo tack » (si, merci) : la réponse habituelle à « Hur står det till? ». « Vilka fina … ! » (quelles belles … !) est une exclamation ; « fina » est au pluriel.", "l": "si merci, bien ! regarde quelles belles fraises !" }
+        },
+        {
+          "key": "lena_reason",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Dyrt? Det är svenska jordgubbar! Smaka, så får du se!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Expensive? These are Swedish strawberries! Have a taste and you'll see!", "n": "Swedes are proud of their own strawberries, the star of every midsummer table. Smaka: 'taste'. Så får du se: 'and you'll see'.", "l": "expensive? it is Swedish strawberries! taste, so get you see!" },
+          "fr": { "m": "Cher ? Ce sont des fraises suédoises ! Goûtez, vous verrez !", "n": "Les Suédois sont fiers de leurs fraises, reines de la table de la Saint-Jean (« midsommar »). « Smaka » : goûter. « Så får du se » : et tu verras.", "l": "cher ? c'est suédoises fraises ! goûte, ainsi obtiens tu voir !" }
+        },
+        {
+          "key": "lena_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Nåja, trettiofem kronor, bara för dig!",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Trettiofem: TRET-tee-fem; the o is usually dropped.",
+          "en": { "m": "Oh, all right: thirty-five kronor, just for you!", "n": "Nåja: 'oh well', a sigh of giving in. Bara för dig: 'just for you'. Trettiofem is 35.", "l": "well-well, thirty-five kronor, only for you!" },
+          "fr": { "m": "Bon, d'accord : trente-cinq couronnes, rien que pour vous !", "n": "« Nåja » : bon, allez, le soupir de qui cède. « Bara för dig » : rien que pour toi. « Trettiofem » (35) se dit « TRET-ti-fèm » : le o tombe.", "l": "bon-bon, trente-cinq couronnes, seulement pour toi !" }
+        },
+        {
+          "key": "lena_more",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "Vill du ha lite körsbär också?",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Körsbär: SHURSH-bair; k before ö is a soft 'sh' sound.",
+          "en": { "m": "Would you like some cherries too?", "n": "Vill du ha …? (do you want …?) is how sellers offer more. Lite: 'some, a little'. Körsbär: cherries.", "l": "want you have a-little cherries also?" },
+          "fr": { "m": "Vous voulez aussi des cerises ?", "n": "« Vill du ha …? » (veux-tu avoir … ?) : la façon de proposer. « Lite » : un peu, quelques. Devant « ö », le k se prononce comme un « ch » doux : « CHEUCH-bèr ».", "l": "veux tu avoir un-peu cerises aussi ?" }
+        },
+        {
+          "key": "lena_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_goodbye",
+          "register": "casual",
+          "text": "Synd! Nästa gång, då. Ha det så bra!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Shame! Next time, then. Take care!", "n": "Synd: 'a pity'. Ha det så bra (have it so good) is a warm way to part.", "l": "pity! next time, then. have it so good!" },
+          "fr": { "m": "Dommage ! La prochaine fois, alors. Bonne continuation !", "n": "« Synd » : dommage. « Ha det så bra » (aie-le si bien) : une façon chaleureuse de se quitter.", "l": "dommage ! prochaine fois, alors. aie ça si bien !" }
+        }
+      ],
+      "rewrite": {
+        "price": {
+          "pron": "Fyrtio is said 'FUR-tee': here the y sounds like ö, and the final o is usually dropped.",
+          "fr": { "m": "Ça fait quarante couronnes le kilo.", "n": "Les vendeurs ajoutent souvent « kilot » (le kilo) après le prix. « Fyrtio » se dit à peu près « FEUR-ti » : ici, le y se prononce comme un « ö », et le o final tombe souvent.", "l": "Ça devient quarante couronnes le-kilo." }
+        },
+        "deal": {
+          "pron": "Kilo starts with the soft 'sh'-like sound k has before i: SHEE-lo."
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station in Stockholm. Emma, a friendly passer-by in a hurry, explains the way very fast: ask her to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare à Stockholm. Emma, une passante sympathique mais pressée, vous explique le chemin très vite : demandez-lui de répéter, puis de ralentir."
+      },
+      "order": ["excuse_me", "emma_yes", "where_is", "straight", "turn", "repeat", "emma_again", "slower", "emma_slowly", "far", "near", "thanks"],
+      "lines": [
+        {
+          "key": "emma_yes",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "neutral",
+          "text": "Ja, visst! Men jag har lite bråttom.",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Bråttom: BROT-tom; the å is short here.",
+          "en": { "m": "Yes, sure! But I'm in a bit of a hurry.", "n": "Visst: 'sure'. Ha bråttom (have hurry): 'to be in a hurry'. Expect her to talk fast!", "l": "yes, sure! but I have a-little hurry" },
+          "fr": { "m": "Oui, bien sûr ! Mais je suis un peu pressée.", "n": "« Visst » : bien sûr. « Ha bråttom » (avoir hâte) : être pressé(e). Attendez-vous à ce qu'elle parle vite ! Le « å » de « bråttom » est bref, comme le « o » de « botte ».", "l": "oui, sûr ! mais j'ai un-peu hâte" }
+        },
+        {
+          "key": "emma_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Rakt fram, sen vänster vid ljusen!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Straight on, then left at the lights!", "n": "She says it all again, just as fast.", "l": "straight forward, then left at lights-the!" },
+          "fr": { "m": "Tout droit, puis à gauche au feu !", "n": "Elle répète tout, aussi vite qu'avant.", "l": "droit devant, ensuite gauche aux lumières-les !" }
+        },
+        {
+          "key": "emma_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Förlåt! Först rakt fram. Sen vänster vid trafikljusen.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "In ljus the l is silent: ljusen sounds like 'YOO-sen'.",
+          "en": { "m": "Sorry! First straight on. Then left at the traffic lights.", "n": "This time she takes it slowly. Först: 'first'. Ljusen (the lights) is short for trafikljusen, the traffic lights.", "l": "sorry! first straight forward. then left at traffic-lights-the" },
+          "fr": { "m": "Pardon ! D'abord tout droit. Puis à gauche au feu.", "n": "Cette fois, elle parle lentement. « Först » : d'abord. « Ljusen » (les lumières) abrège « trafikljusen », les feux. Le l de « ljus » est muet : « yus ».", "l": "pardon ! d'abord droit devant. ensuite gauche aux feux-de-circulation-les" }
+        }
+      ],
+      "rewrite": {
+        "repeat": {
+          "pron": "Upprepa is stressed on upp: UPP-reh-pa.",
+          "fr": { "m": "Pouvez-vous répéter, s'il vous plaît ?", "n": "« Upprepa » est accentué sur « upp » : « UPP-ré-pa ».", "l": "Peux-tu le répéter, merci ?" }
+        },
+        "slower": {
+          "pron": "Långsammare: LONG-sam-ma-reh; the å is short, as in långt.",
+          "fr": { "m": "Pouvez-vous parler un peu plus lentement ?", "n": "Phrase clé de cette scène, puisque la passante parle vite. Dans « långsammare », le « å » est bref, comme le « o » de « botte », et le m double se tient un peu.", "l": "Peux-tu parler un peu plus lentement ?" }
+        }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building in Gothenburg. Karin, a warm, chatty neighbour who has lived here for years, is carrying heavy shopping bags and wants to know who you are.",
+        "fr": "L'escalier de votre nouvel immeuble à Göteborg. Karin, une voisine chaleureuse et bavarde qui vit ici depuis des années, porte de lourds sacs de courses et veut savoir qui vous êtes."
+      },
+      "order": ["karin_who", "new_neighbour", "welcome", "where_from_q", "karin_born", "from", "karin_wow", "little", "speak_lang", "karin_bags", "offer_help", "karin_tea", "thanks"],
+      "lines": [
+        {
+          "key": "karin_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "Hej! Bor du också här i huset?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Hi! Do you live in the building too?", "n": "Huset (the house) also means a whole block of flats. Bo: 'to live (somewhere)'.", "l": "hi! live you also here in house-the?" },
+          "fr": { "m": "Bonjour ! Vous habitez aussi dans l'immeuble ?", "n": "« Huset » (la maison) désigne aussi tout un immeuble. « Bo » : habiter.", "l": "salut ! habites tu aussi ici dans maison-la ?" }
+        },
+        {
+          "key": "karin_born",
+          "slot": "+",
+          "by": "character",
+          "intent": "narrate_past_event",
+          "register": "neutral",
+          "text": "Jag är född här i Göteborg. Och du?",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Göteborg: roughly 'yuh-teh-BORY'; before ö, g sounds like y.",
+          "en": { "m": "I was born here in Gothenburg. And you?", "n": "Född: 'born'. Göteborg is Gothenburg, Sweden's second city. Och du? sends the question back.", "l": "I am born here in Gothenburg. and you?" },
+          "fr": { "m": "Je suis née ici, à Göteborg. Et vous ?", "n": "« Född » : né(e). Göteborg est la deuxième ville de Suède ; devant « ö », le g se prononce « y » : à peu près « yeu-té-BORY ».", "l": "je suis née ici à Göteborg. et toi ?" }
+        },
+        {
+          "key": "karin_wow",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "Vad spännande! Och du pratar redan svenska!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "How exciting! And you already speak Swedish!", "n": "Vad …! (what …!) makes an exclamation: vad spännande, how exciting. Redan: 'already'. Your cue to stay modest.", "l": "what exciting! and you speak already Swedish!" },
+          "fr": { "m": "Comme c'est passionnant ! Et vous parlez déjà suédois !", "n": "« Vad … ! » (quoi … !) sert à s'exclamer : « vad spännande », comme c'est passionnant. « Redan » : déjà. À vous de rester modeste.", "l": "quoi passionnant ! et tu parles déjà suédois !" }
+        },
+        {
+          "key": "karin_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Ja, lite grann. Puh, vad tunga kassarna är!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Yes, a little bit. Phew, these bags are heavy!", "n": "Lite grann: 'a little bit'. Puh! is a sigh of effort. Kassarna: the bags. Your cue to offer a hand.", "l": "yes, a-little bit. phew, what heavy bags-the are!" },
+          "fr": { "m": "Oui, un petit peu. Ouf, qu'ils sont lourds, ces sacs !", "n": "« Lite grann » : un petit peu. « Puh ! » : un soupir d'effort. « Kassarna » : les sacs. C'est le moment de proposer votre aide.", "l": "oui, un-peu grain. ouf, quels lourds sacs-les sont !" }
+        },
+        {
+          "key": "karin_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Ja, gärna! Kom in på en kopp te sen!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Gärna: YAIR-na; before ä, g sounds like y.",
+          "en": { "m": "Yes, please! Come in for a cup of tea later!", "n": "Gärna (gladly) is how Swedes accept an offer. Kom in på en kopp te: 'come in for a cup of tea'. Sen: 'later'.", "l": "yes, gladly! come in on a cup tea later!" },
+          "fr": { "m": "Oui, volontiers ! Passez prendre une tasse de thé tout à l'heure !", "n": "« Gärna » (volontiers) : la façon d'accepter une offre. « Kom in på en kopp te » : venez prendre une tasse de thé chez moi. Devant « ä », le g se dit « y » : « YÈR-na ».", "l": "oui, volontiers ! viens dedans sur une tasse thé plus-tard !" }
+        }
+      ],
+      "rewrite": {
+        "new_neighbour": {
+          "fr": { "m": "Bonjour ! Je suis votre nouveau voisin / votre nouvelle voisine.", "n": "Une façon naturelle de se présenter dans l'escalier. Dans « granne », le g est dur, comme dans « gare ».", "l": "salut ! je suis ton nouveau voisin / ta nouvelle voisine" }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Stockholm, on the way to Gamla stan, the old town. Lars, a chatty and slightly pushy driver, offers a flat price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe à Stockholm, en route vers Gamla stan, la vieille ville. Lars, un chauffeur bavard et un peu insistant, propose un forfait sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "lars_price", "meter", "lars_meter", "lars_here", "stop", "lars_total", "change", "lars_change", "bye"],
+      "lines": [
+        {
+          "key": "lars_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Ska vi säga trehundra, utan taxameter?",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Säga is often said 'SAY-ya' in everyday speech.",
+          "en": { "m": "Shall we say three hundred, without the meter?", "n": "Ska vi säga …? (shall we say …?) is how a flat price is offered. Utan: 'without'.", "l": "shall we say three-hundred, without taximeter?" },
+          "fr": { "m": "On dit trois cents, sans compteur ?", "n": "« Ska vi säga …? » (on dit … ?) : la façon de proposer un forfait. « Utan » : sans.", "l": "devons nous dire trois-cents, sans taximètre ?" }
+        },
+        {
+          "key": "lars_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Ja, ja, okej då. Nu går taxametern.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Yeah, yeah, OK then. The meter's running now.", "n": "Ja, ja: 'yeah, yeah', a little reluctant. Gå (to walk) is also used for a machine that runs.", "l": "yes, yes, okay then. now goes taximeter-the" },
+          "fr": { "m": "Oui, oui, d'accord. Le compteur tourne.", "n": "« Ja, ja » : oui, oui, un peu à contrecœur. « Gå » (marcher) se dit aussi d'une machine qui tourne. Après « nu » (maintenant), le verbe passe avant le sujet.", "l": "oui, oui, d'accord alors. maintenant marche taximètre-le" }
+        },
+        {
+          "key": "lars_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "Så, då är vi framme! Var ska jag stanna?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Right, here we are! Where shall I stop?", "n": "Framme: 'there, arrived'. Ska jag …? (shall I …?) asks what you want.", "l": "so, then are we there! where shall I stop?" },
+          "fr": { "m": "Nous y voilà ! Je m'arrête où ?", "n": "« Framme » : arrivé, à destination. « Ska jag …? » (dois-je … ?) demande ce que vous voulez.", "l": "bon, alors sommes nous arrivés ! où dois je arrêter ?" }
+        },
+        {
+          "key": "lars_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Det blir tvåhundratjugo kronor.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Tjugo starts with the soft tj sound, close to 'sh'.",
+          "en": { "m": "That'll be two hundred and twenty kronor.", "n": "Less than his three hundred: the meter paid off. Swedish writes numbers as one word.", "l": "it becomes two-hundred-twenty kronor" },
+          "fr": { "m": "Ça fera deux cent vingt couronnes.", "n": "Moins que ses trois cents : le compteur valait la peine. En suédois, les nombres s'écrivent en un seul mot. Le « tj » de « tjugo » (vingt) est un « ch » doux.", "l": "ça devient deux-cent-vingt couronnes" }
+        },
+        {
+          "key": "lars_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Javisst. Varsågod, här är växeln!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Of course. Here you are, your change!", "n": "Javisst: 'yes, of course'. Varsågod: 'here you are'. Växeln: the change (växel + -n, 'the').", "l": "yes-sure. be-so-good, here is change-the!" },
+          "fr": { "m": "Bien sûr. Tenez, voici votre monnaie !", "n": "« Javisst » : mais oui, bien sûr. « Varsågod » : tenez, voilà. « Växeln » : la monnaie (växel + -n, l'article).", "l": "oui-sûr. sois-si-bon, ici est monnaie-la !" }
+        }
+      ],
+      "rewrite": {
+        "destination": {
+          "en": { "m": "To the old town, please.", "n": "Gamla stan, Stockholm's old town, is a name and takes a capital G; with a small g, gamla stan simply means 'the old town'.", "l": "To old town, thanks" },
+          "fr": { "m": "À la vieille ville, s'il vous plaît.", "n": "« Gamla stan », la vieille ville de Stockholm, est un nom propre et prend une majuscule ; avec une minuscule, « gamla stan » veut simplement dire « la vieille ville ». Le « a » de « stan » est long.", "l": "Vers vieille ville, merci" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart with little Elsa. Only chocolate and strawberry are left, and she will try her luck for a second scoop.",
+        "fr": "À la sortie de l'école, au chariot de glaces avec la petite Elsa. Il ne reste que chocolat et fraise, et elle va tenter sa chance pour une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "elsa_sprinkles", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "elsa_sprinkles",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Åh! Får jag strössel på, då?",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Strössel: STRUSS-el, with a short ö.",
+          "en": { "m": "Aw! Can I have sprinkles on it, then?", "n": "Får jag …? (may I …?) is another way to ask. Strössel: sprinkles. Då at the end: 'then, in that case'. Her next try!", "l": "oh! get I sprinkles on, then?" },
+          "fr": { "m": "Oh ! Je peux avoir des vermicelles dessus, alors ?", "n": "« Får jag …? » (puis-je … ?) : une autre façon de demander. « Strössel » : des vermicelles de sucre. « Då » en fin de phrase : alors, dans ce cas. Elle tente sa chance autrement !", "l": "oh ! obtiens je vermicelles dessus, alors ?" }
+        }
+      ],
+      "rewrite": {
+        "just_one": {
+          "fr": { "m": "Non, désolé(e), une seule aujourd'hui.", "n": "Un refus gentil mais ferme : « tyvärr » adoucit le non. Le « y » est arrondi (lèvres comme pour « ou », en disant « i ») et le « rr » est long.", "l": "Non, malheureusement, seulement une aujourd'hui." }
+        }
+      }
+    }
+  ]
+}

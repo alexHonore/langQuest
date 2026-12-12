@@ -26,6 +26,9 @@ class AnimatedSceneWidget extends StatefulWidget {
   /// The corner badge with the scene's name (off for a thumbnail).
   final bool showTitle;
 
+  /// A small control right after the scene's name (the place's sound button).
+  final Widget? titleAction;
+
   /// The scene's slow loop of life, and its answers to a touch. Off for a thumbnail: a still picture.
   final bool animate;
   final double radius;
@@ -40,6 +43,7 @@ class AnimatedSceneWidget extends StatefulWidget {
     this.child,
     this.showTimeToggle = true,
     this.showTitle = true,
+    this.titleAction,
     this.animate = true,
     this.radius = 20,
   });
@@ -182,33 +186,38 @@ class _AnimatedSceneWidgetState extends State<AnimatedSceneWidget> with TickerPr
           children: [
             RepaintBoundary(child: picture),
 
-            // The scene's name.
+            // The scene's name, and what goes with it. The action's finger-sized target is centred on the name's line.
             if (widget.showTitle)
               Positioned(
-                top: 10,
+                top: widget.titleAction == null ? 10 : 0,
                 left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: evening ? const Color(0xCC19172A) : const Color(0xE6FFFFFF),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: evening ? null : const [BoxShadow(color: Color(0x1F1B1640), blurRadius: 8, offset: Offset(0, 2))],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        evening ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
-                        size: 13,
-                        color: evening ? const Color(0xFFFFB547) : const Color(0xFFE39A00),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: evening ? const Color(0xCC19172A) : const Color(0xE6FFFFFF),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: evening ? null : const [BoxShadow(color: Color(0x1F1B1640), blurRadius: 8, offset: Offset(0, 2))],
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        widget.title ?? sceneDef.title,
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: evening ? Colors.white : const Color(0xFF2E2A4A)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            evening ? Icons.nights_stay_rounded : Icons.wb_sunny_rounded,
+                            size: 13,
+                            color: evening ? const Color(0xFFFFB547) : const Color(0xFFE39A00),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            widget.title ?? sceneDef.title,
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: evening ? Colors.white : const Color(0xFF2E2A4A)),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    ?widget.titleAction,
+                  ],
                 ),
               ),
 

@@ -12,7 +12,7 @@
  * enough distinct phrases to practise with); `content/authored.test.ts` runs it on every authored chapter.
  */
 import { z } from 'zod';
-import { CourseTrackIdSchema, KeySchema, RegisterSchema, buildLanguageContext, getCourseTrack, type CourseTrackId, type SourceLanguageCode } from '@langquest/contracts';
+import { CourseTrackIdSchema, KeySchema, RegisterSchema, buildLanguageContext, getCourseTrack, type CourseTrack, type CourseTrackId, type SourceLanguageCode } from '@langquest/contracts';
 import { isIntentKey } from '../intents';
 import { realise } from '../missions/realise';
 import { findBlueprint } from '../missions/scenarios';
@@ -40,11 +40,15 @@ export const AuthoredLineSchema = z.object({
   forms: z.record(z.string(), z.string().min(1)).default({}),
   en: AuthoredMeaningSchema.optional(),
   fr: AuthoredMeaningSchema.optional(),
+  /** For the one course also taught from Russian (English, chapter 1). */
+  ru: AuthoredMeaningSchema.optional(),
   /** A pronunciation tip for learners taught from English (the French one is part of the French note). */
   pron: z.string().nullable().default(null),
   difficulty: z.number().min(0).max(1).default(0.3),
 });
 export type AuthoredLine = z.infer<typeof AuthoredLineSchema>;
+/** The instruction languages an authored line can be explained in. */
+export type AuthoredSource = 'en' | 'fr' | 'ru';
 
 export const AuthoredChapterSchema = z.object({
   track: CourseTrackIdSchema,
@@ -118,7 +122,6 @@ export function expandAuthoredChapter(input: AuthoredChapterInput, chapterIndex 
   const chapter = AuthoredChapterSchema.parse(input);
   const track = getCourseTrack(chapter.track);
   const sources = authoredSources(chapter.track);
-  const primary = track.scriptFocus ?? track.scripts.primary;
   const prefix = missionPrefix(chapter.track);
   const titlesFor = (titles: { en?: string; fr?: string }) => Object.fromEntries(sources.filter((s) => titles[s as 'en' | 'fr']).map((s) => [s, titles[s as 'en' | 'fr']!]));
   const seed: SeedChapterInput = {
@@ -135,32 +138,7 @@ export function expandAuthoredChapter(input: AuthoredChapterInput, chapterIndex 
       characterKey: characterKey(prefix, chapterIndex, m.character),
       titles: titlesFor(m.titles),
       sceneNotes: titlesFor(m.scene),
-      expressions: m.lines.map(
-        (line): SeedExpressionInput => ({
-          key: line.key,
-          intentKey: line.intent,
-          slotId: slotIdOf(line),
-          speaker: line.by,
-          targetText: line.text,
-          forms: [
-            { script: primary, transliterationScheme: null, text: line.text },
-            ...track.scripts.transliterations.filter((scheme) => line.forms[scheme]).map((scheme) => ({ script: schemeScript(scheme, primary), transliterationScheme: scheme, text: line.forms[scheme]! })),
-          ] as SeedExpressionInput['forms'],
-          meanings: Object.fromEntries(
-            sources.filter((s) => line[s as 'en' | 'fr']).map((s) => {
-              const meaning = line[s as 'en' | 'fr']!;
-              return [s, { meaning: meaning.m, contextNote: meaning.n, literalGloss: meaning.l }];
-            }),
-          ),
-          register: line.register,
-          codeSwitchNote: null,
-          pronunciationNote: line.pron,
-          nativeReviewed: false,
-          reviewStatus: 'review_needed',
-          provenance: 'ai_draft',
-          difficulty: line.difficulty,
-        }),
-      ),
+      expressions: m.lines.map((line) => authoredLineToSeed(line, track, sources)),
     })),
     provenance: 'ai_draft',
     nativeReviewed: false,
@@ -169,6 +147,35 @@ export function expandAuthoredChapter(input: AuthoredChapterInput, chapterIndex 
     notes: [`AI-assisted draft of chapter ${chapterIndex} for ${track.displayName} (${track.targetVarietyId}); native review required before publishing.`, ...chapter.notes],
   };
   return defineSeedChapter(seed);
+}
+
+/** A compact line as a seed expression of [track], with its meanings for learners taught from [sources]. */
+export function authoredLineToSeed(line: AuthoredLine, track: CourseTrack, sources: readonly SourceLanguageCode[]): SeedExpressionInput {
+  const primary = track.scriptFocus ?? track.scripts.primary;
+  return {
+    key: line.key,
+    intentKey: line.intent,
+    slotId: slotIdOf(line),
+    speaker: line.by,
+    targetText: line.text,
+    forms: [
+      { script: primary, transliterationScheme: null, text: line.text },
+      ...track.scripts.transliterations.filter((scheme) => line.forms[scheme]).map((scheme) => ({ script: schemeScript(scheme, primary), transliterationScheme: scheme, text: line.forms[scheme]! })),
+    ] as SeedExpressionInput['forms'],
+    meanings: Object.fromEntries(
+      sources.filter((s) => line[s as AuthoredSource]).map((s) => {
+        const meaning = line[s as AuthoredSource]!;
+        return [s, { meaning: meaning.m, contextNote: meaning.n, literalGloss: meaning.l }];
+      }),
+    ),
+    register: line.register,
+    codeSwitchNote: null,
+    pronunciationNote: line.pron,
+    nativeReviewed: false,
+    reviewStatus: 'review_needed',
+    provenance: 'ai_draft',
+    difficulty: line.difficulty,
+  };
 }
 
 /** The same chapter for a track that shares another's language assets (Chinese Simplified ← Mandarin). */
@@ -203,6 +210,56 @@ const normalize = (text: string): string =>
     .replace(/[\p{P}\p{S}]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+
+/**
+ * What is wrong with how [line] is written for [track] taught from [sources] (empty: nothing): its length, the course's
+ * script and every transliteration, no placeholder (unless [allowBlank]: the learner's name left blank), a meaning in
+ * each source language and only those, the French not a copy of the English.
+ */
+export function linePhrasingProblems(
+  line: Pick<AuthoredLine, 'text' | 'forms' | 'en' | 'fr' | 'pron'> & { ru?: AuthoredLine['ru'] },
+  track: CourseTrack,
+  sources: readonly SourceLanguageCode[],
+  { allowBlank = false }: { allowBlank?: boolean } = {},
+): string[] {
+  const problems: string[] = [];
+  const primary = track.scriptFocus ?? track.scripts.primary;
+  const schemes = track.scripts.transliterations;
+  const placeholder = (text: string) => (allowBlank ? PLACEHOLDER.test(text.replace(/…|\.\.\./gu, '')) : PLACEHOLDER.test(text));
+  // The course's script and transliterations.
+  if (line.text.length > AUTHORED_LIMITS.text) problems.push(`text longer than ${AUTHORED_LIMITS.text} characters`);
+  if (placeholder(line.text)) problems.push('the text has a placeholder (write a concrete example instead)');
+  const pattern = SCRIPT_PATTERN[primary];
+  if (pattern ? !pattern.test(line.text) : !LATIN_ONLY.test(line.text)) problems.push(`the text is not written in ${primary}`);
+  for (const scheme of schemes) {
+    const form = line.forms[scheme];
+    if (!form) problems.push(`missing the ${scheme} form`);
+    else if (schemeScript(scheme, primary) === 'Latn' && !LATIN_ONLY.test(form)) problems.push(`the ${scheme} form must be in Latin letters`);
+    else if (scheme === 'furigana' && KANJI.test(form)) problems.push('the furigana form must be kana only');
+    else if (scheme === 'niqqud' && !NIQQUD.test(form)) problems.push('the niqqud form has no vowel points');
+  }
+  for (const scheme of Object.keys(line.forms)) if (!schemes.includes(scheme as never)) problems.push(`"${scheme}" is not a transliteration of this course (${schemes.join(', ') || 'none'})`);
+
+  // Learner text in every source language.
+  for (const s of sources as readonly AuthoredSource[]) {
+    const meaning = line[s];
+    if (!meaning) {
+      problems.push(`missing the ${s} meaning`);
+      continue;
+    }
+    if (meaning.m.length > AUTHORED_LIMITS.meaning) problems.push(`${s} meaning longer than ${AUTHORED_LIMITS.meaning} characters`);
+    if (meaning.n && meaning.n.length > AUTHORED_LIMITS.note) problems.push(`${s} note longer than ${AUTHORED_LIMITS.note} characters`);
+    if (meaning.l && meaning.l.length > AUTHORED_LIMITS.literal) problems.push(`${s} literal gloss longer than ${AUTHORED_LIMITS.literal} characters`);
+    if (placeholder(meaning.m)) problems.push(`the ${s} meaning has a placeholder`);
+  }
+  for (const s of ['en', 'fr', 'ru'] as const) if (line[s] && !sources.includes(s)) problems.push(`this course is not taught from ${s}: remove "${s}"`);
+  if (line.en && line.fr) {
+    if (line.en.m === line.fr.m && tokens(line.en.m).length > 1) problems.push('the French meaning is the English one');
+    if (line.en.n && line.en.n === line.fr.n) problems.push('the French note is the English one');
+  }
+  if (line.pron && !sources.includes('en')) problems.push('"pron" is for learners taught from English: put the tip in the French note');
+  return problems;
+}
 
 /** The longest a line, a meaning or a note may be for the screens that show them. */
 export const AUTHORED_LIMITS = { text: 70, meaning: 90, note: 240, literal: 110, title: 48, scene: 190 } as const;
@@ -269,38 +326,7 @@ export function checkAuthoredChapter(input: unknown, chapterIndex = 2, blueprint
       } else if (!learnerSlotIntents.has(line.intent)) say(where, `a variant (slot: null) says one of the learner's slot lines another way: its intent must be one of ${[...learnerSlotIntents].join(', ')}`);
       else if (line.by !== 'learner') say(where, 'variants are learner lines');
 
-      // The course's script and transliterations.
-      if (line.text.length > AUTHORED_LIMITS.text) say(where, `text longer than ${AUTHORED_LIMITS.text} characters`);
-      if (PLACEHOLDER.test(line.text)) say(where, 'the text has a placeholder (write a concrete example instead)');
-      const pattern = SCRIPT_PATTERN[primary];
-      if (pattern ? !pattern.test(line.text) : !LATIN_ONLY.test(line.text)) say(where, `the text is not written in ${primary}`);
-      for (const scheme of schemes) {
-        const form = line.forms[scheme];
-        if (!form) say(where, `missing the ${scheme} form`);
-        else if (schemeScript(scheme, primary) === 'Latn' && !LATIN_ONLY.test(form)) say(where, `the ${scheme} form must be in Latin letters`);
-        else if (scheme === 'furigana' && KANJI.test(form)) say(where, 'the furigana form must be kana only');
-        else if (scheme === 'niqqud' && !NIQQUD.test(form)) say(where, 'the niqqud form has no vowel points');
-      }
-      for (const scheme of Object.keys(line.forms)) if (!schemes.includes(scheme as never)) say(where, `"${scheme}" is not a transliteration of this course (${schemes.join(', ') || 'none'})`);
-
-      // Learner text in every source language.
-      for (const s of sources) {
-        const meaning = line[s];
-        if (!meaning) {
-          say(where, `missing the ${s} meaning`);
-          continue;
-        }
-        if (meaning.m.length > AUTHORED_LIMITS.meaning) say(where, `${s} meaning longer than ${AUTHORED_LIMITS.meaning} characters`);
-        if (meaning.n && meaning.n.length > AUTHORED_LIMITS.note) say(where, `${s} note longer than ${AUTHORED_LIMITS.note} characters`);
-        if (meaning.l && meaning.l.length > AUTHORED_LIMITS.literal) say(where, `${s} literal gloss longer than ${AUTHORED_LIMITS.literal} characters`);
-        if (PLACEHOLDER.test(meaning.m)) say(where, `the ${s} meaning has a placeholder`);
-      }
-      for (const s of ['en', 'fr'] as const) if (line[s] && !sources.includes(s)) say(where, `this course is not taught from ${s}: remove "${s}"`);
-      if (line.en && line.fr) {
-        if (line.en.m === line.fr.m && tokens(line.en.m).length > 1) say(where, 'the French meaning is the English one');
-        if (line.en.n && line.en.n === line.fr.n) say(where, 'the French note is the English one');
-      }
-      if (line.pron && !sources.includes('en')) say(where, '"pron" is for learners taught from English: put the tip in the French note');
+      for (const problem of linePhrasingProblems(line, track, sources)) say(where, problem);
     }
 
     // Every slot has its line (optional ones too: they are what the mission teaches).

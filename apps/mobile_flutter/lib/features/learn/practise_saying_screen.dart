@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
@@ -9,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
 import 'learn_providers.dart';
 import 'learn_widgets.dart';
+import 'pronunciation_report_screen.dart';
 import 'real_examples_sheet.dart';
 import 'record_take.dart';
 
@@ -16,10 +21,16 @@ import 'record_take.dart';
 /// listen / record / compare coach of ADR-006 — no pronunciation score (no acoustic assessor here), nothing credited on
 /// this device; a signed-in learner whose course the server can check is told whether each take was understood.
 /// Opened from the mission path once its Learn stop is done, only where the device can record.
+///
+/// With [focus], it is a focused redo: only the phrases a pronunciation report picked out, whose takes are kept for the
+/// redo's own report, asked for at the end ("See how it went").
 class PractiseSayingScreen extends ConsumerStatefulWidget {
   final String missionKey;
 
-  const PractiseSayingScreen({super.key, required this.missionKey});
+  /// The phrases of a focused redo (bundle ids); empty for all the mission's phrases.
+  final List<String> focus;
+
+  const PractiseSayingScreen({super.key, required this.missionKey, this.focus = const []});
 
   @override
   ConsumerState<PractiseSayingScreen> createState() => _PractiseSayingScreenState();
@@ -49,13 +60,20 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
   @override
   Widget build(BuildContext context) {
     final plan = ref.watch(learnPlanProvider(widget.missionKey));
-    if (plan == null || plan.phrases.isEmpty) return const MissionUnavailable();
+    if (plan == null) return const MissionUnavailable();
+    final redo = widget.focus.isNotEmpty;
+    final phrases = redo ? {for (final id in widget.focus) ?plan.expressionOf(id)}.toList() : plan.phrases;
+    if (phrases.isEmpty) return const MissionUnavailable();
     final colors = ref.watch(appStateProvider.select((s) => s.colors));
     final l10n = context.l10n;
-    final index = _index.clamp(0, plan.phrases.length - 1);
-    final phrase = plan.phrases[index];
-    final last = index == plan.phrases.length - 1;
+    final index = _index.clamp(0, phrases.length - 1);
+    final phrase = phrases[index];
+    final last = index == phrases.length - 1;
     final note = plan.noteOf(phrase);
+    final redoKey = reportKeyOf(widget.missionKey, redo: true);
+    // A redo ends on its report once something was said; otherwise it just closes.
+    final redoSaid = redo && ref.watch(missionTakesProvider.select((s) => s[redoKey]?.isNotEmpty ?? false));
+    final missionTitle = plan.mission.titleIn(plan.source) ?? '';
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -63,9 +81,9 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
         child: Column(
           children: [
             LearnTopBar(
-              title: l10n.practiseSayingTitle(plan.mission.titleIn(plan.source) ?? ''),
+              title: redo ? l10n.reportRedoSayingTitle(missionTitle) : l10n.practiseSayingTitle(missionTitle),
               step: index + 1,
-              total: plan.phrases.length,
+              total: phrases.length,
               onClose: () => context.popOrHome(),
             ),
             Expanded(
@@ -74,6 +92,12 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (redo)
+                      Text(
+                        l10n.reportRedoIntro,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary),
+                      ),
                     Padding(
                       key: ValueKey('phrase-$index'),
                       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
@@ -104,6 +128,7 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
                             voiceLocale: plan.voiceLocale,
                             centered: true,
                             check: SpeechTarget(expressionId: phrase.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+                            report: redo ? TakeReport.redo : TakeReport.mission,
                           ),
                         ],
                       ),
@@ -128,9 +153,24 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
                   ],
                   Expanded(
                     child: LearnPrimaryButton(
-                      label: last ? l10n.practiseSayingDone : l10n.cardsNextPhrase,
+                      label: !last
+                          ? l10n.cardsNextPhrase
+                          : redoSaid
+                          ? l10n.reportSeeResult
+                          : l10n.practiseSayingDone,
                       icon: last ? LucideIcons.check : LucideIcons.chevronRight,
-                      onPressed: last ? () => context.popOrHome() : () => _go(index + 1),
+                      onPressed: !last
+                          ? () => _go(index + 1)
+                          : redoSaid
+                          ? () {
+                              unawaited(
+                                ref
+                                    .read(reportRequestsProvider.notifier)
+                                    .request(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey, redo: true),
+                              );
+                              context.pushReplacement(reportRoute(widget.missionKey, redo: true));
+                            }
+                          : () => context.popOrHome(),
                     ),
                   ),
                 ],

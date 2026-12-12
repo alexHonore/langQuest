@@ -34,6 +34,18 @@
       "file": "assets/audio/lines/russian-puck-a8148a8c2d7bb6c1.mp3",
       "voice": "russian-puck"
     },
+    "russian_ch1:russian_ask_directions:dmitry_again": {
+      "file": "assets/audio/lines/russian-orus-9668649437d0ecfe.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_ask_directions:dmitry_bye": {
+      "file": "assets/audio/lines/russian-orus-7f82e97e9fd73534.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_ask_directions:dmitry_slowly": {
+      "file": "assets/audio/lines/russian-orus-eff5c665d9f1c883.mp3",
+      "voice": "russian-orus"
+    },
     "russian_ch1:russian_ask_directions:excuse_me": {
       "file": "assets/audio/lines/russian-puck-b50b185f83e699bb.mp3",
       "voice": "russian-puck"
@@ -81,6 +93,10 @@
     "russian_ch1:russian_buy_ice_cream:just_one": {
       "file": "assets/audio/lines/russian-puck-a82e2418385c0bcb.mp3",
       "voice": "russian-puck"
+    },
+    "russian_ch1:russian_buy_ice_cream:masha_please": {
+      "file": "assets/audio/lines/russian-aoede-761c80e434500661.mp3",
+      "voice": "russian-aoede"
     },
     "russian_ch1:russian_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/russian-puck-8714091ee479d437.mp3",
@@ -138,6 +154,22 @@
       "file": "assets/audio/lines/russian-puck-632772f5d979679c.mp3",
       "voice": "russian-puck"
     },
+    "russian_ch1:russian_cafe_order_drink:dima_bye": {
+      "file": "assets/audio/lines/russian-orus-c26e062c3f0f8857.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_cafe_order_drink:dima_coffee": {
+      "file": "assets/audio/lines/russian-orus-c67855459d388217.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_cafe_order_drink:dima_hello": {
+      "file": "assets/audio/lines/russian-orus-131dd0739649d158.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_cafe_order_drink:dima_total": {
+      "file": "assets/audio/lines/russian-orus-8ab2114714eb3da9.mp3",
+      "voice": "russian-orus"
+    },
     "russian_ch1:russian_cafe_order_drink:greeting": {
       "file": "assets/audio/lines/russian-puck-a4eccb0d1bab6f37.mp3",
       "voice": "russian-puck"
@@ -179,12 +211,36 @@
       "voice": "russian-puck"
     },
     "russian_ch1:russian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/russian-puck-7df2bc60b3b71a89.mp3",
+      "file": "assets/audio/lines/russian-puck-b34c162df690a4ba.mp3",
       "voice": "russian-puck"
     },
     "russian_ch1:russian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/russian-puck-4ebca8e103492a70.mp3",
       "voice": "russian-puck"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_bye": {
+      "file": "assets/audio/lines/russian-aoede-95718ce1b8aa37c5.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_fine": {
+      "file": "assets/audio/lines/russian-aoede-4472e58861f4f6f7.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_hurry": {
+      "file": "assets/audio/lines/russian-aoede-b58756a6af8e2b4f.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_morning": {
+      "file": "assets/audio/lines/russian-aoede-75e9fe4ff84961ed.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_name": {
+      "file": "assets/audio/lines/russian-aoede-458e777bb8071692.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_greet_and_introduce:olga_not_met": {
+      "file": "assets/audio/lines/russian-aoede-808e4570b64ff210.mp3",
+      "voice": "russian-aoede"
     },
     "russian_ch1:russian_greet_and_introduce:say_goodbye_variant_9": {
       "file": "assets/audio/lines/russian-puck-c42e25fdd8d06d11.mp3",
@@ -230,6 +286,26 @@
       "file": "assets/audio/lines/russian-aoede-a1a81b1483f79dfb.mp3",
       "voice": "russian-aoede"
     },
+    "russian_ch1:russian_market_ask_price:valya_bye": {
+      "file": "assets/audio/lines/russian-aoede-0c78b78dbf754bb8.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_market_ask_price:valya_deal": {
+      "file": "assets/audio/lines/russian-aoede-5b700fa671266394.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_market_ask_price:valya_hello": {
+      "file": "assets/audio/lines/russian-aoede-1410290622c522d8.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_market_ask_price:valya_homegrown": {
+      "file": "assets/audio/lines/russian-aoede-ecfaec774c2f0876.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_market_ask_price:valya_pears": {
+      "file": "assets/audio/lines/russian-aoede-4b79587c52cb4709.mp3",
+      "voice": "russian-aoede"
+    },
     "russian_ch1:russian_meet_neighbour:from": {
       "file": "assets/audio/lines/russian-puck-35ca90a66ef0bf33.mp3",
       "voice": "russian-puck"
@@ -249,6 +325,26 @@
     "russian_ch1:russian_meet_neighbour:offer_help_variant_10": {
       "file": "assets/audio/lines/russian-puck-45fb08fe4a157245.mp3",
       "voice": "russian-puck"
+    },
+    "russian_ch1:russian_meet_neighbour:olga_bags": {
+      "file": "assets/audio/lines/russian-aoede-0610a4c94ade54e5.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_meet_neighbour:olga_far": {
+      "file": "assets/audio/lines/russian-aoede-eadcc4e895a8ff46.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_meet_neighbour:olga_samara": {
+      "file": "assets/audio/lines/russian-aoede-d3f7cd43a6962b16.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_meet_neighbour:olga_tea": {
+      "file": "assets/audio/lines/russian-aoede-dafc51831aa5f2d7.mp3",
+      "voice": "russian-aoede"
+    },
+    "russian_ch1:russian_meet_neighbour:olga_who": {
+      "file": "assets/audio/lines/russian-aoede-465f81f871fe59cd.mp3",
+      "voice": "russian-aoede"
     },
     "russian_ch1:russian_meet_neighbour:say_new_neighbour_variant_9": {
       "file": "assets/audio/lines/russian-puck-31021c9786fc324f.mp3",
@@ -301,6 +397,26 @@
     "russian_ch1:russian_take_taxi:say_stop_here_variant_10": {
       "file": "assets/audio/lines/russian-puck-291f20435b3faaf9.mp3",
       "voice": "russian-puck"
+    },
+    "russian_ch1:russian_take_taxi:sergei_change": {
+      "file": "assets/audio/lines/russian-orus-5b76d85789c4a726.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_take_taxi:sergei_here": {
+      "file": "assets/audio/lines/russian-orus-08360bbb167d8ec3.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_take_taxi:sergei_meter": {
+      "file": "assets/audio/lines/russian-orus-b8bc9d7ae3f950ed.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_take_taxi:sergei_price": {
+      "file": "assets/audio/lines/russian-orus-e00f049d89332a9b.mp3",
+      "voice": "russian-orus"
+    },
+    "russian_ch1:russian_take_taxi:sergei_total": {
+      "file": "assets/audio/lines/russian-orus-19d76196d0013fad.mp3",
+      "voice": "russian-orus"
     },
     "russian_ch1:russian_take_taxi:stop": {
       "file": "assets/audio/lines/russian-puck-9ac50885ddda3283.mp3",

@@ -43,7 +43,12 @@
         "buy_ice_cream: The child is a boy (Tiago), so \"obrigado\" is used; please check whether a gender-neutral alternative would be better.",
         "buy_ice_cream: \"Se faz favor\" is used in the polite scoop line and \"por favor\" in the child's lines. Please confirm both fit a real ice-cream stand.",
         "buy_ice_cream: \"Bola\" for a scoop and \"gelado\" for ice cream are used. Please confirm that \"bola\" is the natural everyday word.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two characters are called Marta (the acquaintance of mission 1 and the passer-by of mission 4), and Fernando (the fruit seller) is close to Fernanda (the neighbour). Consider renaming.",
+        "Address without gender: strangers speak to the learner in the third person with no pronoun (E de onde é?, Leva também umas maçãs?) or with consigo, para si, lhe; never o senhor or a senhora. The slot lines «Sou o novo vizinho» and «Seja bem-vindo ao prédio!» stay masculine (feminine in their notes). Spelling as in chapter 2 (AO90: ótimo, chegámos).",
+        "Wordings to check first: «Ainda não nos conhecemos, pois não?», «Obrigada, para si também! Até à próxima!», «Sim, diga! Estou com um bocadinho de pressa», «nos semáforos», «Ah, que giro!», «Faço-lhe quinze euros, sem taxímetro. Pode ser?»; the prices (80 cents a coffee, oranges from 2 to 1.50 euros a kilo, a taxi quoted at 15 that costs 10).",
+        "Pronunciation fixes: pequeno is stressed on que (the tips said 'ne'); the x of taxímetro is ks, not ss; the garbled English tips on queria and obrigado (café) rewritten. Tiago asks to sit on the bench, as the note of buy_ice_cream/okay suggests, so that «Claro que sim!» follows the refusal."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Rencontrer une voisine dehors"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a neighbour on the street who is in a hurry but friendly, so you greet each other, introduce yourselves and say a quick goodbye.",
-            "fr": "C'est le matin et vous croisez dans la rue une voisine pressée mais aimable : vous vous saluez, vous vous présentez et vous vous dites rapidement au revoir."
+            "en": "Morning, in your new street in Porto. Marta, who lives in the next building, is late for work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "Le matin, dans votre nouvelle rue à Porto. Marta, qui habite l'immeuble d'à côté, est en retard au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "marta_morning",
+            "greeting",
+            "how_are_you",
+            "marta_fine",
+            "fine",
+            "marta_not_met",
+            "my_name",
+            "your_name",
+            "marta_name",
+            "nice_to_meet",
+            "marta_hurry",
+            "goodbye",
+            "marta_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -253,24 +273,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Chamo-me Daniel.",
+              "text": "Chamo-me …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Chamo-me Daniel."
+                  "text": "Chamo-me …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Daniel.",
-                  "note": "Replace 'Daniel' with your own name. The pronoun 'me' attaches to the verb with a hyphen.",
-                  "literal": "I call myself Daniel"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after Chamo-me. Word for word: 'I call myself …'. In Portugal the pronoun me comes after the verb, with a hyphen.",
+                  "literal": "I-call myself …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Daniel.",
-                  "note": "Remplacez « Daniel » par votre prénom. Le pronom « me » se rattache au verbe par un trait d'union. « Chamo » commence par « ch » comme dans « chat ».",
-                  "literal": "je m'appelle Daniel"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « Chamo-me ». Mot à mot : « j'appelle-me … » : au Portugal, le pronom « me » suit le verbe, avec un trait d'union. « Ch » se prononce comme dans « chat ».",
+                  "literal": "j'appelle-me …"
                 }
               },
               "register": "polite",
@@ -456,6 +476,186 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_morning",
+              "key": "marta_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "marta_morning",
+              "speaker": "character",
+              "text": "Olá, bom dia! Que dia tão bonito!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Olá, bom dia! Que dia tão bonito!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello, good morning! What a lovely day!",
+                  "note": "Olá is the everyday hello in Portugal. Que dia tão bonito: 'what a lovely day', with tão (so) for emphasis.",
+                  "literal": "hello, good day! what day so pretty"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Quelle belle journée !",
+                  "note": "« Olá » est le bonjour de tous les jours au Portugal. « Que dia tão bonito » : quelle belle journée, avec « tão » (si) pour insister.",
+                  "literal": "salut, bon jour ! quel jour si joli"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_fine",
+              "key": "marta_fine",
+              "intentKey": "express_feeling",
+              "slotId": "marta_fine",
+              "speaker": "character",
+              "text": "Muito bem, obrigada! E consigo?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Muito bem, obrigada! E consigo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thanks! And you?",
+                  "note": "Marta says obrigada: she is a woman. E consigo? ('and with you?') politely sends the question back, with no o senhor or a senhora.",
+                  "literal": "very well, obliged! and with-you?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Et vous ?",
+                  "note": "Marta dit « obrigada » : c'est une femme. « E consigo? » (et avec vous ?) renvoie poliment la question, sans « o senhor » ni « a senhora ».",
+                  "literal": "très bien, obligée ! et avec-vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_not_met",
+              "key": "marta_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "marta_not_met",
+              "speaker": "character",
+              "text": "Ainda não nos conhecemos, pois não?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ainda não nos conhecemos, pois não?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We haven't met yet, have we?",
+                  "note": "Pois não? is the tag Portugal adds to a negative sentence: 'have we?'. Your cue to say your name.",
+                  "literal": "still not each-other we-know, well no?"
+                },
+                "fr": {
+                  "meaning": "On ne se connaît pas encore, n'est-ce pas ?",
+                  "note": "« Pois não? » se place après une phrase négative, comme « n'est-ce pas ? ». C'est le moment de dire votre prénom.",
+                  "literal": "encore ne nous connaissons, donc non ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_name",
+              "key": "marta_name",
+              "intentKey": "say_where_from",
+              "slotId": "marta_name",
+              "speaker": "character",
+              "text": "Marta. Moro no prédio ao lado.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Marta. Moro no prédio ao lado."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Marta. I live in the building next door.",
+                  "note": "Moro: 'I live' (morar). Um prédio is a block of flats; ao lado: 'next door'.",
+                  "literal": "Marta. I-live in-the building at-the side"
+                },
+                "fr": {
+                  "meaning": "Marta. J'habite dans l'immeuble d'à côté.",
+                  "note": "« Moro » : j'habite (verbe « morar »). « Prédio » : l'immeuble ; « ao lado » : à côté. Le -o final se dit « ou » : « MO-rou ».",
+                  "literal": "Marta. j'habite dans-l' immeuble au côté"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_hurry",
+              "key": "marta_hurry",
+              "intentKey": "apologise",
+              "slotId": "marta_hurry",
+              "speaker": "character",
+              "text": "Igualmente! Desculpe, estou atrasada para o trabalho.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Igualmente! Desculpe, estou atrasada para o trabalho."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise! Sorry, I'm late for work.",
+                  "note": "Igualmente answers Muito prazer. Desculpe is the polite 'sorry'. Marta says atrasada; a man would say atrasado.",
+                  "literal": "equally! excuse(me), I-am late for the work"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Pardon, je suis en retard au travail.",
+                  "note": "« Igualmente » (également) répond à « Muito prazer ». « Desculpe » : pardon, poli. Marta dit « atrasada » ; un homme dirait « atrasado ».",
+                  "literal": "également ! excusez, je-suis en-retard pour le travail"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_greet_and_introduce:marta_bye",
+              "key": "marta_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "marta_bye",
+              "speaker": "character",
+              "text": "Obrigada, para si também! Até à próxima!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Obrigada, para si também! Até à próxima!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! Until next time!",
+                  "note": "Para si ('for yourself') is Portugal's polite 'for you', with no o senhor or a senhora. Até à próxima: 'until next time'.",
+                  "literal": "obliged, for you also! until to-the next"
+                },
+                "fr": {
+                  "meaning": "Merci, à vous aussi ! À la prochaine !",
+                  "note": "« Para si » (pour vous) : le « vous » de politesse portugais, sans « o senhor » ni « a senhora ». « Até à próxima » : à la prochaine. Le x de « próxima » se dit « s ».",
+                  "literal": "obligée, pour vous aussi ! jusqu'à la prochaine"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down at a busy café terrace in Portugal, where a quick, friendly server comes over to take your order.",
-            "fr": "Vous vous installez à la terrasse d'un café animé au Portugal, où une serveuse rapide et aimable vient prendre votre commande."
+            "en": "Afternoon on a busy café terrace in Lisbon. Sofia, a quick and cheerful waitress, takes your order: order a coffee, choose the size, then ask for the bill.",
+            "fr": "L'après-midi, sur une terrasse animée de Lisbonne. Sofia, une serveuse rapide et souriante, prend votre commande : commandez un café, choisissez la taille, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "sofia_hello",
+            "order",
+            "options",
+            "choice",
+            "sofia_coffee",
+            "bill",
+            "sofia_total",
+            "thanks",
+            "sofia_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -559,7 +771,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'ão'-free 'queria' starts with a 'k' sound: 'kuh-REE-ah'."
+              "pronunciationNote": "Queria starts with a k sound, and its e is very short: kuh-REE-uh."
             },
             {
               "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:options",
@@ -613,13 +825,13 @@
                 },
                 "fr": {
                   "meaning": "Petit, s'il vous plaît.",
-                  "note": "Remplacez par « grande » pour un grand. L'accent tombe sur « ne » : « pe-KE-nou ».",
+                  "note": "Remplacez par « grande » pour un grand. L'accent tombe sur « que » : « p'-KÉ-nou », le premier e presque muet.",
                   "literal": "petit, s'il vous plaît"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Stress falls on 'ne': 'peh-KEH-noo'."
+              "pronunciationNote": "Pequeno is stressed on que: puh-KEH-noo."
             },
             {
               "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:bill",
@@ -679,7 +891,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'lh'-free but note 'g' in 'obrigado' is a soft 'ee-GAH-doo'."
+              "pronunciationNote": "In obrigado the g between vowels is soft, and the final o sounds like oo: oo-bree-GAH-doo."
             },
             {
               "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:request_drink_variant_7",
@@ -740,6 +952,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "The ç is a plain 's' sound: 'ah-SOO-kar'."
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_hello",
+              "key": "sofia_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "sofia_hello",
+              "speaker": "character",
+              "text": "Boa tarde! O que deseja?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Boa tarde! O que deseja?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! What would you like?",
+                  "note": "O que deseja? ('what do you wish?') is how staff in Portugal take your order: deseja is the polite 'you' form, with no pronoun.",
+                  "literal": "good afternoon! the what (you)wish?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que je vous sers ?",
+                  "note": "« O que deseja? » (que désirez-vous ?) : la question des serveurs au Portugal ; « deseja », à la 3e personne et sans pronom, sert à vouvoyer.",
+                  "literal": "bon après-midi ! le quoi désire ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_coffee",
+              "key": "sofia_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "sofia_coffee",
+              "speaker": "character",
+              "text": "Aqui tem o seu café. Mais alguma coisa?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Aqui tem o seu café. Mais alguma coisa?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your coffee. Anything else?",
+                  "note": "Aqui tem ('here you have') is Portugal's 'here you are'. Mais alguma coisa? is asked in every café and shop.",
+                  "literal": "here (you)have the your coffee. more some thing?"
+                },
+                "fr": {
+                  "meaning": "Voici votre café. Autre chose ?",
+                  "note": "« Aqui tem » (ici vous avez) : le « voici » portugais. « Mais alguma coisa? » (encore quelque chose ?) : la question de tous les cafés et magasins.",
+                  "literal": "ici a le votre café. plus quelque chose ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_total",
+              "key": "sofia_total",
+              "intentKey": "state_price",
+              "slotId": "sofia_total",
+              "speaker": "character",
+              "text": "Com certeza! São oitenta cêntimos.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Com certeza! São oitenta cêntimos."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Certainly! That's eighty cents.",
+                  "note": "Com certeza ('with certainty') is the courteous 'certainly'. A euro has cem cêntimos (a hundred cents).",
+                  "literal": "with certainty! they-are eighty cents"
+                },
+                "fr": {
+                  "meaning": "Bien sûr ! Ça fait quatre-vingts centimes.",
+                  "note": "« Com certeza » (avec certitude) : le « bien sûr » courtois. Un euro vaut « cem cêntimos » (cent centimes). Le s final de « cêntimos » se dit « ch ».",
+                  "literal": "avec certitude ! sont quatre-vingts centimes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_cafe_order_drink:sofia_bye",
+              "key": "sofia_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "sofia_bye",
+              "speaker": "character",
+              "text": "De nada! Bom resto de tarde!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "De nada! Bom resto de tarde!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Enjoy the rest of your afternoon!",
+                  "note": "De nada ('of nothing') answers obrigado. Bom resto de tarde ('good rest of afternoon') is a favourite Portuguese goodbye.",
+                  "literal": "of nothing! good rest of afternoon"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bonne fin d'après-midi !",
+                  "note": "« De nada » répond à « obrigado ». « Bom resto de tarde » (bon reste d'après-midi) : un au revoir très portugais.",
+                  "literal": "de rien ! bon reste d'après-midi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -755,9 +1087,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall at the market, where prices are per kilo and a little friendly haggling is normal.",
-            "fr": "Vous vous arrêtez devant un étal de fruits au marché, où les prix sont au kilo et où un peu de marchandage amical est tout à fait normal."
+            "en": "An afternoon at a market in Porto. Fernando, a chatty, quick-witted fruit seller, is praising his oranges: ask the price, haggle a little, buy, and say no to his apples.",
+            "fr": "Un après-midi au marché, à Porto. Fernando, un marchand de fruits bavard et plein d'esprit, vante ses oranges : demandez le prix, marchandez un peu, achetez, et refusez ses pommes."
           },
+          "sceneOrder": [
+            "greeting",
+            "fernando_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "fernando_algarve",
+            "lower",
+            "fernando_deal",
+            "deal",
+            "fernando_apples",
+            "no_thanks",
+            "fernando_gift"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1058,6 +1404,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_hello",
+              "key": "fernando_hello",
+              "intentKey": "reply_fine",
+              "slotId": "fernando_hello",
+              "speaker": "character",
+              "text": "Muito bem, obrigado! Já provou estas laranjas?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Muito bem, obrigado! Já provou estas laranjas?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thanks! Have you tried these oranges?",
+                  "note": "Fernando says obrigado: he is a man. Provar: to taste, to try. Provou is the polite 'you' form, with no pronoun.",
+                  "literal": "very well, obliged! already (you)tasted these oranges?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Vous avez goûté ces oranges ?",
+                  "note": "Fernando dit « obrigado » : c'est un homme. « Provar » : goûter. « Provou », à la 3e personne et sans pronom, sert à vouvoyer.",
+                  "literal": "très bien, obligé ! déjà goûta ces oranges ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_algarve",
+              "key": "fernando_algarve",
+              "intentKey": "give_reason",
+              "slotId": "fernando_algarve",
+              "speaker": "character",
+              "text": "Caro? São laranjas do Algarve, doces como mel!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Caro? São laranjas do Algarve, doces como mel!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? They're oranges from the Algarve, sweet as honey!",
+                  "note": "The Algarve, in the far south, is famous for its oranges. Doce como mel: 'sweet as honey'.",
+                  "literal": "expensive? they-are oranges of-the Algarve, sweet like honey"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont des oranges de l'Algarve, douces comme le miel !",
+                  "note": "L'Algarve, tout au sud, est réputé pour ses oranges. « Doce como mel » : doux comme le miel. Le -e final de « Algarve » s'entend à peine.",
+                  "literal": "cher ? sont oranges de-l' Algarve, douces comme miel"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_deal",
+              "key": "fernando_deal",
+              "intentKey": "accept_offer",
+              "slotId": "fernando_deal",
+              "speaker": "character",
+              "text": "Pronto, para si é um euro e meio!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Pronto, para si é um euro e meio!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, for you it's one euro fifty!",
+                  "note": "Pronto ('ready') is Portugal's 'all right then'. Para si: the polite 'for you'. Um euro e meio: one and a half euros.",
+                  "literal": "ready, for you is one euro and half"
+                },
+                "fr": {
+                  "meaning": "Bon, pour vous, ce sera un euro cinquante !",
+                  "note": "« Pronto » (prêt) : le « bon, d'accord » portugais. « Para si » : pour vous, poli. « Um euro e meio » : un euro et demi.",
+                  "literal": "prêt, pour vous est un euro et demi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_apples",
+              "key": "fernando_apples",
+              "intentKey": "offer_options",
+              "slotId": "fernando_apples",
+              "speaker": "character",
+              "text": "Leva também umas maçãs de Alcobaça?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Leva também umas maçãs de Alcobaça?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Will you take some Alcobaça apples too?",
+                  "note": "Leva? ('do you take?') is the polite 'you', with no pronoun. Apples from Alcobaça, north of Lisbon, are among Portugal's best known.",
+                  "literal": "(you)take also some apples of Alcobaça?"
+                },
+                "fr": {
+                  "meaning": "Vous prenez aussi des pommes d'Alcobaça ?",
+                  "note": "« Leva? » (vous prenez ?) : 3e personne de politesse, sans pronom. Les pommes d'Alcobaça, au nord de Lisbonne, sont parmi les plus réputées du Portugal. « ç » se dit « s ».",
+                  "literal": "prend aussi quelques pommes d'Alcobaça ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_market_ask_price:fernando_gift",
+              "key": "fernando_gift",
+              "intentKey": "wish_good_day",
+              "slotId": "fernando_gift",
+              "speaker": "character",
+              "text": "Então leve uma laranja de oferta! Boa tarde!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Então leve uma laranja de oferta! Boa tarde!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Then take an orange as a gift! Good afternoon!",
+                  "note": "Leve (take) is the polite command form of levar. De oferta: 'as a gift, on the house'.",
+                  "literal": "then take an orange of offer! good afternoon!"
+                },
+                "fr": {
+                  "meaning": "Alors prenez une orange en cadeau ! Bon après-midi !",
+                  "note": "« Leve » (prenez) : l'impératif de politesse de « levar ». « De oferta » : en cadeau, offert.",
+                  "literal": "alors emportez une orange d'offre ! bon après-midi !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1073,9 +1569,23 @@
             "fr": "À la recherche de la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor in a Portuguese town looking for the train station, and a passer-by gives you directions very quickly.",
-            "fr": "Vous êtes en visite dans une ville portugaise et cherchez la gare ; une passante vous explique le chemin très vite."
+            "en": "You're looking for the train station. Marta, a friendly passer-by in a hurry, explains the way far too fast: ask her to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Marta, une passante aimable mais pressée, vous explique le chemin beaucoup trop vite : demandez-lui de répéter, puis de ralentir."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "marta_yes",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "marta_again",
+            "slower",
+            "marta_slowly",
+            "far",
+            "near",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1474,6 +1984,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_ask_directions:marta_yes",
+              "key": "marta_yes",
+              "intentKey": "offer_help",
+              "slotId": "marta_yes",
+              "speaker": "character",
+              "text": "Sim, diga! Estou com um bocadinho de pressa.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sim, diga! Estou com um bocadinho de pressa."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, go ahead! I'm in a bit of a hurry.",
+                  "note": "Diga! ('say!') is how Portugal answers an 'excuse me': go ahead. Estar com pressa: to be in a hurry.",
+                  "literal": "yes, say! I-am with a little-bit of hurry"
+                },
+                "fr": {
+                  "meaning": "Oui, je vous écoute ! Je suis un peu pressée.",
+                  "note": "« Diga! » (dites !) : la réponse portugaise à un « excusez-moi ». « Estar com pressa » (être avec hâte) : être pressé.",
+                  "literal": "oui, dites ! je-suis avec un petit-peu de hâte"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_ask_directions:marta_again",
+              "key": "marta_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "marta_again",
+              "speaker": "character",
+              "text": "É sempre em frente e depois à esquerda nos semáforos!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "É sempre em frente e depois à esquerda nos semáforos!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "It's straight on and then left at the traffic lights!",
+                  "note": "She says it all again, just as fast. Nos semáforos: 'at the traffic lights' (Portugal often uses the plural).",
+                  "literal": "it-is always in front and then to-the left at-the traffic-lights"
+                },
+                "fr": {
+                  "meaning": "C'est tout droit, puis à gauche aux feux !",
+                  "note": "Elle répète tout, aussi vite qu'avant. « Nos semáforos » : aux feux ; au Portugal, on emploie souvent le pluriel.",
+                  "literal": "est toujours en face et après à-la gauche aux feux"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_ask_directions:marta_slowly",
+              "key": "marta_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "marta_slowly",
+              "speaker": "character",
+              "text": "Desculpe! Primeiro, sempre em frente. Depois, à esquerda.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Desculpe! Primeiro, sempre em frente. Depois, à esquerda."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry! First, straight on. Then, left.",
+                  "note": "This time she takes it slowly. Primeiro: 'first'. Depois: 'then'.",
+                  "literal": "excuse(me)! first, always in front. then, to-the left"
+                },
+                "fr": {
+                  "meaning": "Pardon ! D'abord, tout droit. Ensuite, à gauche.",
+                  "note": "Cette fois, elle parle lentement. « Primeiro » : d'abord ; « depois » : ensuite, avec un s final qui se dit « ch » : « d'-POÏCH ».",
+                  "literal": "excusez ! premier, toujours en face. après, à-la gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Depois ends in sh: duh-POYSH."
             }
           ]
         },
@@ -1489,9 +2089,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You bump into a neighbour carrying shopping bags in the stairwell of your new building and introduce yourself.",
-            "fr": "Vous croisez une voisine chargée de sacs de courses dans la cage d'escalier de votre nouvel immeuble et vous vous présentez."
+            "en": "The stairwell of your new building in Porto. Fernanda, a warm, chatty neighbour, comes up with heavy shopping bags: introduce yourself, chat a little and offer to help.",
+            "fr": "L'escalier de votre nouvel immeuble, à Porto. Fernanda, une voisine chaleureuse et bavarde, monte avec de lourds sacs : présentez-vous, bavardez un peu, proposez votre aide."
           },
+          "sceneOrder": [
+            "fernanda_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "fernanda_from",
+            "from",
+            "fernanda_far",
+            "little",
+            "speak_lang",
+            "fernanda_bags",
+            "offer_help",
+            "fernanda_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1826,6 +2441,156 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_who",
+              "key": "fernanda_who",
+              "intentKey": "greet_hello",
+              "slotId": "fernanda_who",
+              "speaker": "character",
+              "text": "Boa tarde! Está à procura de alguém?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Boa tarde! Está à procura de alguém?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! Are you looking for someone?",
+                  "note": "What residents ask a face they don't know. Estar à procura de: to be looking for.",
+                  "literal": "good afternoon! (you)are at-the search of someone?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous cherchez quelqu'un ?",
+                  "note": "Ce que demandent les habitants à un visage inconnu. « Estar à procura de » (être à la recherche de) : chercher.",
+                  "literal": "bon après-midi ! êtes à-la recherche de quelqu'un ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_from",
+              "key": "fernanda_from",
+              "intentKey": "say_where_from",
+              "slotId": "fernanda_from",
+              "speaker": "character",
+              "text": "Eu? Sou cá do Porto! E de onde é?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Eu? Sou cá do Porto! E de onde é?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? I'm from right here in Porto! And where are you from?",
+                  "note": "Cá is Portugal's everyday 'here'. Porto keeps its article: do Porto (of the Porto). E de onde é? asks back politely, with no pronoun.",
+                  "literal": "I? I-am here of-the Porto! and from where (you)are?"
+                },
+                "fr": {
+                  "meaning": "Moi ? Je suis d'ici, de Porto ! Et vous, vous êtes d'où ?",
+                  "note": "« Cá » : ici, très courant au Portugal. Porto garde son article : do Porto (du Porto). « E de onde é? » renvoie la question poliment, sans pronom.",
+                  "literal": "moi ? suis ici du Porto ! et d'où est ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_far",
+              "key": "fernanda_far",
+              "intentKey": "react_to_origin",
+              "slotId": "fernanda_far",
+              "speaker": "character",
+              "text": "Ah, que giro! E já fala português?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ah, que giro! E já fala português?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, how lovely! And do you already speak Portuguese?",
+                  "note": "Que giro! is Portugal's everyday 'how nice, how cool!'. Já: 'already'. Fala, with no pronoun, is the polite 'you speak'.",
+                  "literal": "ah, what cool! and already (you)speak Portuguese?"
+                },
+                "fr": {
+                  "meaning": "Ah, c'est chouette ! Et vous parlez déjà portugais ?",
+                  "note": "« Que giro! » : « que c'est chouette ! », très courant au Portugal. « Já » : déjà. « Fala », sans pronom : « vous parlez ».",
+                  "literal": "ah, que chouette ! et déjà parle portugais ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_bags",
+              "key": "fernanda_bags",
+              "intentKey": "express_feeling",
+              "slotId": "fernanda_bags",
+              "speaker": "character",
+              "text": "Não, só português! Ai, estes sacos pesam tanto!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Não, só português! Ai, estes sacos pesam tanto!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, only Portuguese! Oof, these bags are so heavy!",
+                  "note": "Ai! is a sigh of effort. Pesar: to weigh; pesam tanto: 'they weigh so much'. Your cue to offer a hand.",
+                  "literal": "no, only Portuguese! ai, these bags weigh so-much!"
+                },
+                "fr": {
+                  "meaning": "Non, seulement le portugais ! Ouf, ces sacs sont si lourds !",
+                  "note": "« Ai ! » : un soupir d'effort. « Pesar » : peser ; « pesam tanto » : ils pèsent tellement. C'est le moment de proposer votre aide.",
+                  "literal": "non, seulement portugais ! aïe, ces sacs pèsent tant !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_meet_neighbour:fernanda_tea",
+              "key": "fernanda_tea",
+              "intentKey": "invite",
+              "slotId": "fernanda_tea",
+              "speaker": "character",
+              "text": "Obrigada! Apareça lá em casa para um chá!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Obrigada! Apareça lá em casa para um chá!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! Do come round to my place for a cup of tea!",
+                  "note": "Apareça (show up) is the polite command form: a warm way to invite. Lá em casa: 'at my place'.",
+                  "literal": "obliged! appear there in house for a tea!"
+                },
+                "fr": {
+                  "meaning": "Merci ! Passez donc prendre un thé chez moi !",
+                  "note": "« Apareça » (apparaissez) : impératif de politesse, pour une invitation chaleureuse. « Lá em casa » : chez moi. Fernanda dit « obrigada » : c'est une femme.",
+                  "literal": "obligée ! apparaissez là en maison pour un thé !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1841,9 +2606,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi in heavy traffic to reach the old town, and the chatty driver quotes a price without using the meter.",
-            "fr": "Vous hélez un taxi dans la circulation dense pour rejoindre la vieille ville, et le chauffeur bavard annonce un prix sans mettre le compteur."
+            "en": "Afternoon traffic in Lisbon, on the way to Alfama, the old town. Rui, a chatty and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Circulation de l'après-midi à Lisbonne, en route vers l'Alfama. Rui, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "rui_price",
+            "meter",
+            "rui_meter",
+            "rui_here",
+            "stop",
+            "rui_total",
+            "change",
+            "rui_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1991,13 +2771,13 @@
                 },
                 "fr": {
                   "meaning": "Pouvez-vous mettre le compteur, s'il vous plaît ?",
-                  "note": "Utile quand le chauffeur annonce un prix fixe sans compteur. « Taxímetro » est accentué sur « xí » : ta-SSÍ-me-tru.",
+                  "note": "Utile quand le chauffeur annonce un prix fixe sans compteur. « Taxímetro » est accentué sur « xí », et le x se dit « ks », comme dans « taxi » : ta-KSI-me-trou.",
                   "literal": "Pouvez-(vous) allumer le taximètre, s'il vous plaît ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'Taxímetro' is stressed on 'xí': ta-SSÍ-me-tru."
+              "pronunciationNote": "Taxímetro is stressed on xí, and its x is ks, as in 'taxi': tuh-KSEE-muh-troo."
             },
             {
               "id": "portuguese_european_ch1:portuguese_european_take_taxi:fare",
@@ -2208,6 +2988,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_take_taxi:rui_price",
+              "key": "rui_price",
+              "intentKey": "state_price",
+              "slotId": "rui_price",
+              "speaker": "character",
+              "text": "Faço-lhe quinze euros, sem taxímetro. Pode ser?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Faço-lhe quinze euros, sem taxímetro. Pode ser?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'll do it for fifteen euros, no meter. OK?",
+                  "note": "Faço-lhe ('I make you'): in Portugal the pronoun comes after the verb. Pode ser? ('can it be?') means 'OK?'. A flat fare: your cue to ask for the meter.",
+                  "literal": "I-make-you fifteen euros, without taximeter. can be?"
+                },
+                "fr": {
+                  "meaning": "Je vous le fais à quinze euros, sans compteur. Ça vous va ?",
+                  "note": "« Faço-lhe » (je vous fais) : au Portugal, le pronom suit le verbe. « Pode ser? » (ça peut être ?) : ça vous va ? Un forfait sans compteur : à vous de demander le taxímetro.",
+                  "literal": "je-fais-vous quinze euros, sans taximètre. peut être ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_take_taxi:rui_meter",
+              "key": "rui_meter",
+              "intentKey": "agree",
+              "slotId": "rui_meter",
+              "speaker": "character",
+              "text": "Está bem, está bem, eu ligo.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Está bem, está bem, eu ligo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'll turn it on.",
+                  "note": "Está bem twice: he gives in, a little reluctantly. Ligar: to switch on (and to phone).",
+                  "literal": "is well, is well, I switch-on"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je l'allume.",
+                  "note": "« Está bem » répété : il cède, un peu à contrecœur. « Ligar » : allumer (et aussi téléphoner).",
+                  "literal": "est bien, est bien, j'allume"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_take_taxi:rui_here",
+              "key": "rui_here",
+              "intentKey": "ask_clarification",
+              "slotId": "rui_here",
+              "speaker": "character",
+              "text": "Chegámos a Alfama! Onde é que paro?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Chegámos a Alfama! Onde é que paro?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are in Alfama! Where shall I stop?",
+                  "note": "Alfama is Lisbon's oldest quarter. Chegámos (we've arrived) has an accent in Portugal. Onde é que: 'where', a very common question form.",
+                  "literal": "we-arrived to Alfama! where is it that I-stop?"
+                },
+                "fr": {
+                  "meaning": "Nous voilà à l'Alfama ! Je m'arrête où ?",
+                  "note": "L'Alfama est le plus vieux quartier de Lisbonne. « Chegámos » (nous sommes arrivés) prend un accent au Portugal. « Onde é que » (où est-ce que) : tournure très courante.",
+                  "literal": "arrivâmes à Alfama ! où est-ce que je-m'arrête ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_take_taxi:rui_total",
+              "key": "rui_total",
+              "intentKey": "state_price",
+              "slotId": "rui_total",
+              "speaker": "character",
+              "text": "São dez euros, se faz favor.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "São dez euros, se faz favor."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's ten euros, please.",
+                  "note": "Five less than his fifteen: the meter paid off.",
+                  "literal": "they-are ten euros, if (it)does favour"
+                },
+                "fr": {
+                  "meaning": "Ça fait dix euros, s'il vous plaît.",
+                  "note": "Cinq de moins que ses quinze : le compteur valait la peine. « Dez » se dit « dèch ».",
+                  "literal": "sont dix euros, si fait faveur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Dez sounds like 'desh'."
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_take_taxi:rui_change",
+              "key": "rui_change",
+              "intentKey": "give_change",
+              "slotId": "rui_change",
+              "speaker": "character",
+              "text": "Tenho, sim. Aqui tem dez euros de troco.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tenho, sim. Aqui tem dez euros de troco."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, I do. Here's ten euros change.",
+                  "note": "To say yes, repeat the verb: Tem? Tenho, sim. Aqui tem: 'here you are'. Troco: change.",
+                  "literal": "I-have, yes. here (you)have ten euros of change"
+                },
+                "fr": {
+                  "meaning": "Oui. Voici dix euros de monnaie.",
+                  "note": "Pour dire oui, on reprend le verbe : « Tem? — Tenho, sim. » « Aqui tem » : voici. « Troco » : la monnaie rendue.",
+                  "literal": "j'ai, oui. ici a dix euros de monnaie"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2223,9 +3153,23 @@
             "fr": "Acheter une glace"
           },
           "sceneNotes": {
-            "en": "You are at the ice-cream cart outside the school with a child who wants a gelado, but only two flavours are left and the child will ask for more.",
-            "fr": "Vous êtes au chariot de glaces devant l'école avec un enfant qui veut un gelado, mais il ne reste que deux parfums et l'enfant va en demander plus."
+            "en": "After school, at the ice-cream cart. Little Tiago wants a gelado; only strawberry and chocolate are left, and he will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Tiago veut un gelado ; il ne reste que fraise et chocolat, et il va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "tiago_bench",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2657,6 +3601,36 @@
                   "meaning": "Tu préfères laquelle : fraise ou chocolat ?",
                   "note": "Variante qui demande l'avis de l'enfant.",
                   "literal": "Laquelle tu-préfères : fraise ou chocolat ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "portuguese_european_ch1:portuguese_european_buy_ice_cream:tiago_bench",
+              "key": "tiago_bench",
+              "intentKey": "ask_small_favour",
+              "slotId": "tiago_bench",
+              "speaker": "character",
+              "text": "Está bem! Podemos sentar-nos ali no banco?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Está bem! Podemos sentar-nos ali no banco?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK! Can we sit down on that bench?",
+                  "note": "Sentar-nos: in Portugal the pronoun (nos, ourselves) is hooked on after the verb. Banco: a bench (and a bank).",
+                  "literal": "is well! we-can sit-ourselves there on-the bench?"
+                },
+                "fr": {
+                  "meaning": "D'accord ! On peut s'asseoir sur le banc, là-bas ?",
+                  "note": "« Sentar-nos » : au Portugal, le pronom (nos, nous) s'accroche après le verbe. « Banco » : le banc (et la banque).",
+                  "literal": "est bien ! pouvons asseoir-nous là sur-le banc ?"
                 }
               },
               "register": "casual",

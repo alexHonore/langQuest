@@ -128,7 +128,12 @@ void main() {
   });
 
   test('a conversation where the learner says every line has no part to take: three parts', () {
-    final plan = planOf('es_greet_and_introduce');
+    // Every mission of the bundle now has a character who answers: this one keeps only the learner's lines, as the
+    // missions written before the conversations had.
+    final mission = testBundle.mission('es_greet_and_introduce')!;
+    final solo = mission.withExpressions([for (final e in mission.expressions) if (e.byLearner) e]);
+    final plan = buildLearnPlan(mission: solo, track: testBundle.track('spanish-spain')!, source: 'en', character: testBundle.characterOf(solo));
+    expect(plan.sceneLines.length, greaterThanOrEqualTo(2));
     expect(plan.sceneLines.every((l) => l.byLearner), isTrue);
     final lesson = buildAudioLesson(plan, narration);
     expect(lesson.sections, [AudioSection.conversation, AudioSection.phraseByPhrase, AudioSection.recall]);

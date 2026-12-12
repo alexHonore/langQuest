@@ -1,0 +1,466 @@
+{
+  "track": "italian",
+  "notes": [
+    "Four characters are called Giulia (the acquaintance of mission 1, the café waitress, the fruit seller and the child) and two Marco (the passer-by and the taxi driver, the only one from Rome). Consider renaming some. Marta fits chapter 2, where Franca is her mother.",
+    "Register as in chapter 2: Lei both ways between the learner and strangers or staff, tu with the child. The waitress's slot line «Lo vuoi con zucchero o senza?» says tu: her new lines take neither tu nor Lei («Cosa prendiamo?», «Serve altro?»), so «Lo vuole» could replace it alone.",
+    "Wordings to check first: «Scusi, devo scappare al lavoro», «Mi vuole rovinare? Per due chili, sì!» (li in «Va bene, li prendo» now means the two kilos), «Allora tenga: una prugna in regalo!», «Facciamo quindici euro, senza tassametro?», «Uffa! Allora una, ma grande!»; the prices (2 euros for a coffee at a table; 8.50 on the meter, so that «Ha da cambiare dieci euro?» fits).",
+    "Pronunciation tips corrected: Buongiorno has no gn (gi = j); piacere has no ch (c before e); the rr of arrivederci is long, not short; zucchero has one z (dz) and a double c; the z of grazie is neither rolled nor double; the gl of inglese is g + l. The French note on the market greeting compares gi to «djihad»: another example may be better."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street. Giulia, who lives in the next building, is dashing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue. Giulia, qui habite l'immeuble d'à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": ["giulia_morning", "greeting", "how_are_you", "giulia_fine", "fine", "giulia_not_met", "my_name", "your_name", "giulia_name", "nice_to_meet", "giulia_hurry", "goodbye", "giulia_bye"],
+      "lines": [
+        {
+          "key": "giulia_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "Oh, buongiorno! Che bella giornata!",
+          "forms": {},
+          "difficulty": 0.25,
+          "en": { "m": "Oh, good morning! What a lovely day!", "n": "Giornata is the day as it goes by: you will say it again in buona giornata (have a good day).", "l": "oh, good-day! what beautiful day" },
+          "fr": { "m": "Oh, bonjour ! Quelle belle journée !", "n": "« Giornata », la journée qui passe, revient dans « buona giornata » (bonne journée).", "l": "oh, bon-jour ! quelle belle journée" }
+        },
+        {
+          "key": "giulia_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "polite",
+          "text": "Benissimo, grazie! E Lei?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Very well, thanks! And you?", "n": "E Lei? (and you?) politely sends the question back. Benissimo is bene + -issimo, 'very'.", "l": "very-well, thanks! and you(formal)?" },
+          "fr": { "m": "Très bien, merci ! Et vous ?", "n": "« E Lei? » (et vous ?) vous renvoie poliment la question. « Benissimo » : bene + -issimo (très).", "l": "très-bien, merci ! et vous ?" }
+        },
+        {
+          "key": "giulia_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "polite",
+          "text": "Non ci conosciamo ancora, vero?",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Conosciamo: sci is 'sh', ko-no-SHAH-mo.",
+          "en": { "m": "We haven't met yet, have we?", "n": "Vero? (true?) at the end asks you to agree. Your cue to say your name.", "l": "not each-other we-know yet, true?" },
+          "fr": { "m": "On ne se connaît pas encore, n'est-ce pas ?", "n": "« Vero? » (vrai ?) en fin de phrase = « n'est-ce pas ? ». C'est le moment de dire votre prénom. « sci » se prononce « ch » : co-no-CHA-mo.", "l": "ne nous connaissons encore, vrai ?" }
+        },
+        {
+          "key": "giulia_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "polite",
+          "text": "Giulia. Abito nel palazzo accanto.",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Giulia: gi is a soft j, JOO-lyah.",
+          "en": { "m": "Giulia. I live in the building next door.", "n": "Palazzo is any block of flats, not only a palace. Accanto: 'next door'.", "l": "Giulia. I-live in-the building beside" },
+          "fr": { "m": "Giulia. J'habite dans l'immeuble d'à côté.", "n": "Faux ami : « palazzo » désigne tout immeuble, pas seulement un palais. « Accanto » = à côté. « Giulia » se dit « DJOU-lia ».", "l": "Giulia. j'habite dans-l' immeuble à-côté" }
+        },
+        {
+          "key": "giulia_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "Piacere mio! Scusi, devo scappare al lavoro.",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "The pleasure's mine! Sorry, I must dash to work.", "n": "Piacere mio is the reply to Piacere. Scappare (to escape) also means 'to dash off'.", "l": "pleasure mine! excuse, I-must escape to-the work" },
+          "fr": { "m": "Moi de même ! Pardon, je dois filer au travail.", "n": "« Piacere mio » (plaisir mien) répond à « Piacere ». « Scappare » (s'échapper) veut aussi dire « filer ».", "l": "plaisir mien ! excusez, je-dois m'échapper au travail" }
+        },
+        {
+          "key": "giulia_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "Grazie, altrettanto! A presto!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Thanks, you too! See you soon!", "n": "Altrettanto (likewise) is the usual reply to Buona giornata!", "l": "thanks, likewise! to soon" },
+          "fr": { "m": "Merci, vous aussi ! À bientôt !", "n": "« Altrettanto » (pareillement) : la réponse habituelle à « Buona giornata ! ».", "l": "merci, pareillement ! à bientôt" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Mi chiamo …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "Say your own first name after chiamo. Word for word: 'I call myself …'.", "l": "myself (I) call …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « chiamo ». Même tournure qu'en français : « mi » = me. « chi » se prononce « ki » : KIA-mo.", "l": "moi (je) appelle …" }
+        },
+        "greeting": {
+          "pron": "Buongiorno: gi is a soft j (the i is silent), bwon-JOR-no.",
+          "fr": { "m": "Bonjour !", "n": "S'emploie jusqu'au début de l'après-midi ; convient avec toute personne que l'on connaît peu. « gi » se prononce « dj », sans faire entendre le i : bouon-DJOR-no.", "l": "bon jour" }
+        },
+        "nice_to_meet": { "pron": "In piacere, c before e sounds like English 'ch': pya-CHEH-reh." },
+        "goodbye": {
+          "pron": "Arrivederci: the double r is a longer roll than a single r, and ci is 'chee': ar-ree-veh-DEHR-chee.",
+          "fr": { "m": "Au revoir, bonne journée !", "n": "Parfait pour une voisine qui part en vitesse. Le double r de « arrivederci » se roule plus longtemps qu'un r simple ; « ci » se dit « tchi » : ar-ri-vé-DÈR-tchi.", "l": "jusqu'à nous revoir, bonne journée" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Early evening on a busy café terrace. Giulia, a quick and cheerful waitress, takes your order: order a coffee, say how you take it, then ask for the bill.",
+        "fr": "Début de soirée, sur une terrasse animée. Giulia, une serveuse rapide et souriante, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez l'addition."
+      },
+      "order": ["greeting", "giulia_hello", "order", "options", "choice", "giulia_coffee", "bill", "giulia_total", "thanks", "giulia_bye"],
+      "lines": [
+        {
+          "key": "giulia_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "Buonasera! Allora, cosa prendiamo?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Good evening! So, what are we having?", "n": "Waiters often say 'we' (prendiamo, we take) to sound friendly. Allora: 'so, well then'.", "l": "good-evening! so, what we-take?" },
+          "fr": { "m": "Bonsoir ! Alors, qu'est-ce qu'on prend ?", "n": "Les serveurs disent volontiers « nous » (prendiamo, nous prenons) pour être aimables. « Allora » = alors.", "l": "bonsoir ! alors, quoi prenons ?" }
+        },
+        {
+          "key": "giulia_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "Ecco il caffè! Serve altro?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Here's your coffee! Anything else?", "n": "Ecco: 'here is, here you are'. Serve altro? (is anything else needed?) is asked in every bar and shop.", "l": "here-is the coffee! is-needed other?" },
+          "fr": { "m": "Voici votre café ! Autre chose ?", "n": "« Ecco » = voici, voilà. « Serve altro? » (il faut autre chose ?) : la question de tous les bars et magasins.", "l": "voici le café ! sert autre ?" }
+        },
+        {
+          "key": "giulia_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Subito! Sono due euro.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Right away! That's two euros.", "n": "Subito: 'right away', a busy waiter's favourite word. Euro never changes in the plural: due euro.", "l": "immediately! they-are two euro" },
+          "fr": { "m": "Tout de suite ! Ça fait deux euros.", "n": "« Subito » : « tout de suite », le mot préféré des serveurs pressés. « Euro » est invariable : due euro.", "l": "tout-de-suite ! sont deux euro" }
+        },
+        {
+          "key": "giulia_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Prego! Buona serata e a presto!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Have a nice evening, see you soon!", "n": "Prego answers grazie. Buona serata is the evening's buona giornata.", "l": "I-pray! good evening and to soon" },
+          "fr": { "m": "Je vous en prie ! Bonne soirée, à bientôt !", "n": "« Prego » répond à « grazie ». « Buona serata » : la version du soir de « buona giornata ».", "l": "je-prie ! bonne soirée et à bientôt" }
+        }
+      ],
+      "rewrite": {
+        "choice": {
+          "pron": "Zucchero has one z, said 'dz' (or 'ts' in some regions), and a long k sound: DZOOK-keh-ro.",
+          "fr": { "m": "Sans sucre, merci.", "n": "« Zucchero » n'a qu'un z, prononcé « dz » (« ts » dans certaines régions), et un double c bien appuyé : DZOUK-ké-ro.", "l": "sans sucre, merci" }
+        },
+        "thanks": { "pron": "In grazie the z is 'ts'; hold the double l of mille: GRAH-tsyeh MEEL-leh." }
+      }
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A morning market. Giulia, a chatty fruit seller who loves a joke, is praising her peaches: ask the price, haggle a little, buy, and say no to her strawberries.",
+        "fr": "Un marché, le matin. Giulia, une marchande de fruits bavarde et blagueuse, vante ses pêches : demandez le prix, marchandez un peu, achetez, et refusez ses fraises."
+      },
+      "order": ["greeting", "giulia_peaches", "how_much", "price", "expensive", "giulia_romagna", "lower", "giulia_two_kilos", "deal", "giulia_strawberries", "no_thanks", "giulia_gift"],
+      "lines": [
+        {
+          "key": "giulia_peaches",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "Benone, grazie! Guardi che belle pesche!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Great, thanks! Look at these lovely peaches!", "n": "Benone: a cheerful 'very well'. Guardi (look) is the polite Lei form of guardare.", "l": "very-well, thanks! look what beautiful peaches" },
+          "fr": { "m": "Très bien, merci ! Regardez-moi ces belles pêches !", "n": "« Benone » : un « très bien » enjoué. « Guardi » (regardez) : impératif de politesse (Lei) de « guardare ».", "l": "très-bien, merci ! regardez quelles belles pêches" }
+        },
+        {
+          "key": "giulia_romagna",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Caro? Sono pesche di Romagna!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Romagna: gn as in 'canyon', ro-MAH-nyah.",
+          "en": { "m": "Expensive? These are peaches from Romagna!", "n": "Romagna, east of Bologna, is famous for its peaches. Caro means both 'dear' and 'expensive'.", "l": "dear? they-are peaches of Romagna" },
+          "fr": { "m": "Cher ? Ce sont des pêches de Romagne !", "n": "La Romagne, à l'est de Bologne, est réputée pour ses pêches. « Caro » veut dire « cher » dans les deux sens. « gn » comme dans « agneau » : ro-MA-gna.", "l": "cher ? sont pêches de Romagne" }
+        },
+        {
+          "key": "giulia_two_kilos",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "polite",
+          "text": "Mi vuole rovinare? Per due chili, sì!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Do you want to ruin me? For two kilos, yes!", "n": "A joke, then a deal: a lower price if you buy more. Chilo is masculine (due chili), so 'I'll take them' is li prendo.", "l": "me you-want to-ruin? for two kilos, yes!" },
+          "fr": { "m": "Vous voulez me ruiner ? Pour deux kilos, oui !", "n": "Une plaisanterie, puis un marché : moins cher si on en prend plus. « Chilo » est masculin (due chili), d'où « li prendo » (je les prends).", "l": "me voulez ruiner ? pour deux kilos, oui !" }
+        },
+        {
+          "key": "giulia_strawberries",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "polite",
+          "text": "Ecco qua! Vuole anche delle fragole?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Here you go! Would you like some strawberries too?", "n": "Ecco qua: 'here you go'. Vuole (do you want) is the polite Lei form of volere.", "l": "here-is here! you-want also some strawberries?" },
+          "fr": { "m": "Et voilà ! Vous voulez aussi des fraises ?", "n": "« Ecco qua » : « et voilà ». « Vuole » (vous voulez) : forme de politesse (Lei) de « volere ».", "l": "voici ici ! voulez aussi des fraises ?" }
+        },
+        {
+          "key": "giulia_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "Allora tenga: una prugna in regalo! Buona giornata!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Then take this: a free plum! Have a good day!", "n": "Tenga (here, take it) is the polite Lei form of tenere. In regalo: 'as a gift'.", "l": "then hold: a plum in gift! good day!" },
+          "fr": { "m": "Alors tenez : une prune en cadeau ! Bonne journée !", "n": "« Tenga » (tenez) : impératif de politesse (Lei) de « tenere ». « In regalo » = en cadeau.", "l": "alors tenez : une prune en cadeau ! bonne journée !" }
+        }
+      ]
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the train station. Marco, a friendly passer-by who talks far too fast, explains the way: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Marco, un passant sympathique qui parle beaucoup trop vite, vous explique le chemin : demandez-lui de répéter, puis de ralentir."
+      },
+      "order": ["excuse_me", "marco_yes", "where_is", "straight", "turn", "repeat", "marco_again", "slower", "marco_slowly", "far", "near", "thanks"],
+      "lines": [
+        {
+          "key": "marco_yes",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_help",
+          "register": "polite",
+          "text": "Sì, mi dica pure!",
+          "forms": {},
+          "difficulty": 0.25,
+          "en": { "m": "Yes, go ahead!", "n": "Mi dica (tell me), the polite Lei form, is the usual answer to a stranger's Scusi!", "l": "yes, to-me tell go-ahead!" },
+          "fr": { "m": "Oui, je vous écoute !", "n": "« Mi dica » (dites-moi), forme de politesse (Lei) : la réponse habituelle à un « Scusi ! ». « Pure » = allez-y.", "l": "oui, me dites donc !" }
+        },
+        {
+          "key": "marco_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Sempre dritto, poi a sinistra al semaforo!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Straight on, then left at the traffic light!", "n": "He says it all again, just as fast. Sempre dritto: 'keep going straight'.", "l": "always straight, then to left at-the traffic-light!" },
+          "fr": { "m": "Tout droit, puis à gauche au feu !", "n": "Il répète tout, aussi vite qu'avant. « Sempre dritto » : « continuez tout droit ».", "l": "toujours droit, puis à gauche au feu !" }
+        },
+        {
+          "key": "marco_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "Certo! Prima dritto, poi a sinistra al semaforo.",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Certo: c before e is 'ch', CHER-toh.",
+          "en": { "m": "Of course! First straight on, then left at the traffic light.", "n": "This time he takes it slowly. Prima: 'first'. Poi: 'then'.", "l": "certain! first straight, then to left at-the traffic-light" },
+          "fr": { "m": "Bien sûr ! D'abord tout droit, puis à gauche au feu.", "n": "Cette fois, il parle lentement. « Prima » : « d'abord » ; « poi » : « ensuite ». « Certo » se dit « TCHÈR-to ».", "l": "certes ! d'abord droit, puis à gauche au feu" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Marta, a warm neighbour, is back from the market with heavy bags: introduce yourself, chat a little and offer to help.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Marta, une voisine chaleureuse, rentre du marché avec de lourds sacs : présentez-vous, bavardez un peu et proposez votre aide."
+      },
+      "order": ["marta_who", "new_neighbour", "welcome", "where_from_q", "marta_name", "from", "marta_far", "little", "speak_lang", "marta_bags", "offer_help", "marta_tea", "thanks"],
+      "lines": [
+        {
+          "key": "marta_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "polite",
+          "text": "Buongiorno! Scusi, cerca qualcuno?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Good morning! Excuse me, are you looking for someone?", "n": "What residents ask a face they don't know. Cerca is the polite Lei form of cercare (to look for).", "l": "good-day! excuse, you-seek someone?" },
+          "fr": { "m": "Bonjour ! Pardon, vous cherchez quelqu'un ?", "n": "Ce que demandent les habitants à un visage inconnu. « Cerca » : forme de politesse (Lei) de « cercare » (chercher).", "l": "bonjour ! excusez, cherchez quelqu'un ?" }
+        },
+        {
+          "key": "marta_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "introduce_name",
+          "register": "polite",
+          "text": "Sono Marta, di Bologna. E Lei?",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Bologna: gn as in 'canyon', bo-LOH-nyah.",
+          "en": { "m": "I'm Marta, from Bologna. And you?", "n": "Di + a city says where someone is from: di Bologna, di Boston.", "l": "I-am Marta, of Bologna. and you(formal)?" },
+          "fr": { "m": "Moi, c'est Marta, de Bologne. Et vous ?", "n": "« Di » + ville indique l'origine : di Bologna, di Boston. « gn » comme dans « agneau » : bo-LO-gna.", "l": "suis Marta, de Bologne. et vous ?" }
+        },
+        {
+          "key": "marta_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "polite",
+          "text": "Da così lontano! E parla italiano?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "From so far away! And do you speak Italian?", "n": "Lontano: 'far' (vicino: 'near'). Parla is the polite Lei form: 'you speak'.", "l": "from so far! and you-speak Italian?" },
+          "fr": { "m": "De si loin ! Et vous parlez italien ?", "n": "« Lontano » : loin (« vicino » : près). « Parla » : forme de politesse (Lei), « vous parlez ».", "l": "de si loin ! et parlez italien ?" }
+        },
+        {
+          "key": "marta_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Purtroppo no! Uff, queste borse pesano!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Sadly not! Phew, these bags are heavy!", "n": "Uff! is a sigh of effort. Pesano: 'they weigh (a lot)'. Your cue to offer a hand.", "l": "unfortunately no! uff, these bags weigh!" },
+          "fr": { "m": "Hélas non ! Ouf, ces sacs sont lourds !", "n": "« Uff ! » : un soupir d'effort. « Pesano » : ils pèsent (lourd). C'est le moment de proposer votre aide.", "l": "malheureusement non ! ouf, ces sacs pèsent !" }
+        },
+        {
+          "key": "marta_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "polite",
+          "text": "Grazie! Venga a prendere un tè da me!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Thank you! Come over for a cup of tea!", "n": "Venga (come) is the polite Lei form of venire. Da me: 'at my place'.", "l": "thanks! come to take a tea at me!" },
+          "fr": { "m": "Merci ! Venez prendre un thé chez moi !", "n": "« Venga » (venez) : forme de politesse (Lei) de « venire ». « Da » + personne = chez : da me, chez moi.", "l": "merci ! venez à prendre un thé chez moi !" }
+        }
+      ],
+      "rewrite": {
+        "speak_lang": {
+          "pron": "Inglese: gl here is a plain g + l, as in 'glad', not the lli sound of gli.",
+          "fr": { "m": "Est-ce que vous parlez anglais, par hasard ?", "n": "Dans « inglese », « gl » se prononce « g » + « l », comme dans « glisser », et non « lli » comme dans « gli ».", "l": "Parle anglais, par hasard ?" }
+        },
+        "thanks": { "pron": "Grazie: the z sounds like 'ts': GRAH-tsee-eh." }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Morning rush hour, on the way to the old town. Marco, a chatty and slightly pushy driver, offers a flat fare with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe, le matin, en route vers le centre historique. Marco, un chauffeur bavard et un peu insistant, propose un forfait sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "marco_price", "meter", "marco_meter", "marco_here", "stop", "marco_total", "change", "marco_change", "bye"],
+      "lines": [
+        {
+          "key": "marco_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Facciamo quindici euro, senza tassametro?",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Facciamo: cci is 'ch', fah-CHAH-mo. Quindici is KWEEN-dee-chee.",
+          "en": { "m": "Let's say fifteen euros, no meter?", "n": "Facciamo (let's make) + a price is how a flat fare is offered. Senza: 'without'.", "l": "we-make fifteen euros, without meter?" },
+          "fr": { "m": "On dit quinze euros, sans compteur ?", "n": "« Facciamo » (faisons) + un prix : la façon de proposer un forfait. « Senza » = sans. « ccia » se prononce « tcha » : fat-TCHA-mo.", "l": "faisons quinze euros, sans compteur ?" }
+        },
+        {
+          "key": "marco_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Va bene, va bene, lo accendo.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK, I'll turn it on.", "n": "Va bene twice: giving in, a little reluctantly. Lo (it) stands for il tassametro.", "l": "goes well, goes well, it I-switch-on" },
+          "fr": { "m": "D'accord, d'accord, je l'allume.", "n": "« Va bene » répété : on cède, un peu à contrecœur. « Lo » (le) remplace « il tassametro ».", "l": "va bien, va bien, le j'allume" }
+        },
+        {
+          "key": "marco_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "polite",
+          "text": "Ecco il centro storico. Dove la lascio?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Here's the old town. Where shall I drop you off?", "n": "La is the polite 'you' as an object, as in Dove la porto? Lasciare: 'to leave, to drop off'.", "l": "here-is the center historic. where you I-leave?" },
+          "fr": { "m": "Voilà le centre historique. Je vous dépose où ?", "n": "« La » : le « vous » de politesse complément, comme dans « Dove la porto? ». « Lasciare » = laisser, déposer.", "l": "voici le centre historique. où vous je-laisse ?" }
+        },
+        {
+          "key": "marco_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Sono otto euro e cinquanta.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "That's eight euros fifty.", "n": "Much less than his fifteen: the meter paid off.", "l": "they-are eight euros and fifty" },
+          "fr": { "m": "Ça fait huit euros cinquante.", "n": "Bien moins que ses quinze euros : le compteur valait la peine.", "l": "sont huit euros et cinquante" }
+        },
+        {
+          "key": "marco_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Sì, ecco il resto: un euro e cinquanta.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Yes, here's your change: one euro fifty.", "n": "Il resto (the rest) is the change you get back.", "l": "yes, here-is the rest: one euro and fifty" },
+          "fr": { "m": "Oui, voici votre monnaie : un euro cinquante.", "n": "« Il resto » (le reste) : la monnaie qu'on vous rend.", "l": "oui, voici le reste : un euro et cinquante" }
+        }
+      ]
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart with little Giulia. Only chocolate and strawberry are left: buy her a scoop, and kindly say no when she asks for two.",
+        "fr": "À la sortie de l'école, au chariot de glaces avec la petite Giulia. Il ne reste que chocolat et fraise : achetez-lui une boule, et refusez gentiment quand elle en veut deux."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "giulia_one_big", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "giulia_one_big",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "casual",
+          "text": "Uffa! Allora una, ma grande!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Oh, come on! One, then, but a big one!", "n": "Uffa! is the sigh of a child who doesn't get her way. Una stands for una pallina (one scoop).", "l": "uff! then one, but big!" },
+          "fr": { "m": "Pff ! Alors une, mais une grosse !", "n": "« Uffa ! » : le soupir d'un enfant contrarié. « Una » sous-entend « una pallina » (une boule).", "l": "pff ! alors une, mais grande !" }
+        }
+      ]
+    }
+  ]
+}

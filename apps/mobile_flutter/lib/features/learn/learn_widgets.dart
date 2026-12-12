@@ -94,8 +94,9 @@ String stopLabel(AppLocalizations l10n, PathStop stop) => switch (stop) {
   PathStop.talk => l10n.stopTalk,
 };
 
-/// An expression in the target language: native script (right-to-left when the script is), then the reading aid
-/// (Japanese kana) and the Latin romanization underneath when they differ from it.
+/// An expression in the target language, written as the learner chose for the course ([ScriptDisplay]): its own script
+/// (right-to-left when the script is) with the reading aid (Japanese kana) and the Latin romanization under it, the
+/// Latin letters with the script under them, or either alone. A line without a romanization is written as it is.
 class TargetText extends ConsumerWidget {
   final Expression expression;
   final CourseTrackInfo track;
@@ -111,32 +112,39 @@ class TargetText extends ConsumerWidget {
     final align = textAlign == TextAlign.center ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final reading = expression.reading;
     final romanization = expression.romanization;
-    final latin = ref.watch(appStateProvider.select((s) => s.learner.latinOnly)) && romanization != null;
-    return Column(
-      crossAxisAlignment: align,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Semantics(
-          localeForSubtree: contentLanguageOf(track),
-          child: Text(
-            latin ? romanization : expression.text,
-            // Picks the font for characters that differ by language (Japanese kanji are not drawn with Chinese
-            // forms on iOS and Android, whatever the interface language).
-            locale: contentLocaleOf(track),
-            textAlign: textAlign,
-            textDirection: !latin && track.rtl ? TextDirection.rtl : TextDirection.ltr,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w700,
-              height: 1.3,
-              color: color ?? colors.textPrimary,
-              fontFamilyFallback: fontFallbackFor(track),
-            ),
-          ),
-        ),
-        if (!latin && reading != null) ...[
-          const SizedBox(height: 2),
-          Semantics(
+    final script = ref.watch(appStateProvider.select((s) => s.learner.scriptFor(track.id)));
+    final latinLeads = romanization != null && script.latinLeads;
+    final showsNative = romanization == null || script.showsNative;
+    final showsLatin = romanization != null && script.showsLatin;
+    final lead = TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w700,
+      height: 1.3,
+      color: color ?? colors.textPrimary,
+      fontFamilyFallback: fontFallbackFor(track),
+    );
+    final under = (fontSize * 0.68).clamp(12.0, double.infinity);
+
+    Widget native({required bool leads}) => Semantics(
+      localeForSubtree: contentLanguageOf(track),
+      child: Text(
+        expression.text,
+        // Picks the font for characters that differ by language (Japanese kanji are not drawn with Chinese
+        // forms on iOS and Android, whatever the interface language).
+        locale: contentLocaleOf(track),
+        textAlign: textAlign,
+        textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
+        style: leads ? lead : TextStyle(fontSize: under, height: 1.3, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
+      ),
+    );
+    Widget latin({required bool leads}) => Text(
+      romanization!,
+      textAlign: textAlign,
+      style: leads ? lead : TextStyle(fontSize: under, fontStyle: FontStyle.italic, color: colors.textMuted),
+    );
+    final readingAid = reading == null
+        ? null
+        : Semantics(
             localeForSubtree: contentLanguageOf(track),
             child: Text(
               reading,
@@ -144,22 +152,28 @@ class TargetText extends ConsumerWidget {
               textAlign: textAlign,
               style: TextStyle(fontSize: fontSize * 0.6, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
             ),
-          ),
-        ],
-        if (!latin && romanization != null) ...[
-          const SizedBox(height: 2),
-          Text(
-            romanization,
-            textAlign: textAlign,
-            style: TextStyle(fontSize: (fontSize * 0.68).clamp(12.0, double.infinity), fontStyle: FontStyle.italic, color: colors.textMuted),
-          ),
-        ],
-      ],
+          );
+    const gap = SizedBox(height: 2);
+    return Column(
+      crossAxisAlignment: align,
+      mainAxisSize: MainAxisSize.min,
+      children: latinLeads
+          ? [
+              latin(leads: true),
+              // The Latin letters already say how it sounds: no reading aid under the script.
+              if (showsNative) ...[gap, native(leads: false)],
+            ]
+          : [
+              native(leads: true),
+              if (readingAid != null) ...[gap, readingAid],
+              if (showsLatin) ...[gap, latin(leads: false)],
+            ],
     );
   }
 }
 
-/// Word banks use Latin tokens. Show the matching native sentence alongside them in the dual-script display.
+/// Word banks of a non-Latin course use Latin tokens (unless the learner reads its script alone and it has word tiles):
+/// the matching sentence in the script is shown beside them while the learner reads the script.
 class NativeTilePrompt extends ConsumerWidget {
   const NativeTilePrompt({super.key, required this.expression, required this.track, this.gap, this.wordCount});
   final Expression expression;
@@ -169,7 +183,9 @@ class NativeTilePrompt extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (expression.romanization == null || ref.watch(appStateProvider.select((s) => s.learner.latinOnly))) return const SizedBox.shrink();
+    final script = ref.watch(appStateProvider.select((s) => s.scriptDisplay));
+    // Shown beside Latin tiles only: a learner who reads the script alone builds from its own words.
+    if (expression.romanization == null || !script.showsNative || tilesInOwnScript(track.primaryScript, script)) return const SizedBox.shrink();
     final words = expression.text.split(RegExp(r'\s+'));
     if (gap != null && words.length == wordCount && gap! < words.length) words[gap!] = '…';
     return Padding(
@@ -397,6 +413,9 @@ class CharacterBadge extends ConsumerWidget {
   /// touch.
   final bool idle;
 
+  /// How the character takes the learner's reply (each new cue plays once).
+  final ClayCue? cue;
+
   const CharacterBadge({
     super.key,
     required this.name,
@@ -406,6 +425,7 @@ class CharacterBadge extends ConsumerWidget {
     this.look,
     this.learner = false,
     this.idle = true,
+    this.cue,
   });
 
   @override
@@ -417,7 +437,7 @@ class CharacterBadge extends ConsumerWidget {
     final Widget inside;
     if (look != null) {
       inside = ClipOval(
-        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle),
+        child: ClayFace(look: look, size: size - edge * 2, speaking: speaking, idle: idle, cue: cue),
       );
     } else if (learner) {
       inside = Icon(LucideIcons.user, size: size * 0.5, color: Colors.white);
@@ -613,6 +633,83 @@ class MissionUnavailable extends ConsumerWidget {
                 LearnPrimaryButton(label: context.l10n.backHome, onPressed: () => context.go('/')),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The scene's sound button, in a corner of the stage: turns the quiet sound of the place on or off. The choice is the
+/// learner's setting (Settings › Sound of the place), so it holds for the next scenes too.
+class PlaceSoundButton extends StatelessWidget {
+  const PlaceSoundButton({super.key, required this.on, required this.onChanged});
+
+  final bool on;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The stage follows the theme: daylight in the light theme, evening in the dark one, as the scene's name does.
+    final evening = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: l10n.placeSoundsSetting,
+      onTap: () => onChanged(!on),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: on ? l10n.placeSoundsMute : l10n.placeSoundsUnmute,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(!on),
+          // A finger-sized target around a small round button.
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: evening ? const Color(0xCC19172A) : const Color(0xE6FFFFFF),
+                  shape: BoxShape.circle,
+                  boxShadow: evening ? null : const [BoxShadow(color: Color(0x1F1B1640), blurRadius: 8, offset: Offset(0, 2))],
+                ),
+                child: Icon(on ? LucideIcons.volume2 : LucideIcons.volumeX, size: 15, color: evening ? Colors.white : const Color(0xFF2E2A4A)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The foot of a conversation: the microphone and the way on, always in the same place while the lines above scroll.
+/// It scrolls itself only when the text is very large.
+class ConversationDock extends ConsumerWidget {
+  const ConversationDock({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 10, bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, child) in children.indexed) ...[if (i > 0) const SizedBox(height: 10), child],
+            ],
           ),
         ),
       ),

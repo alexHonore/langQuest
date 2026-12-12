@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/audio/sound_effects.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_bundle.dart' show Course;
 import '../../core/content/content_models.dart';
@@ -68,6 +69,12 @@ mixin _GameHost<T extends GameScreen> on ConsumerState<T> {
   /// Rounds finished on this screen (a mission's round is seeded by it: its first is the same for everyone).
   int _rounds = 0;
 
+  /// The phrase being said, if any: a round's last sound waits for it.
+  Future<void>? _saying;
+
+  /// A phrase to be said once the sound before it has played.
+  Timer? _sayLater;
+
   @override
   void initState() {
     super.initState();
@@ -94,11 +101,40 @@ mixin _GameHost<T extends GameScreen> on ConsumerState<T> {
     final id = course?.id;
     if (id == null) return null;
     final mission = missionKey;
-    if (mission == null) return ref.read(gameStatsProvider.notifier).finished(id, kind, score, variant: variant);
+    if (mission == null) return _ended(ref.read(gameStatsProvider.notifier).finished(id, kind, score, variant: variant));
     _rounds++;
     final first = !ref.read(appStateProvider).stopsDone(mission).contains(PathStop.play);
     ref.read(appStateProvider.notifier).completeStop(mission, PathStop.play);
-    return (record: false, xp: first);
+    return _ended((record: false, xp: first));
+  }
+
+  /// The end of a round is heard once the last phrase has been said: a new record rings, any other end chimes.
+  GameOutcome _ended(GameOutcome outcome) {
+    final cue = outcome.record ? Sfx.reward : Sfx.complete;
+    final saying = _saying;
+    if (saying == null) {
+      sound(cue);
+    } else {
+      saying.timeout(const Duration(seconds: 4), onTimeout: () {}).whenComplete(() {
+        if (mounted) sound(cue);
+      });
+    }
+    return outcome;
+  }
+
+  /// Plays [sfx] when the learner has sounds on (`SoundEffects`); whether it is heard.
+  bool sound(Sfx sfx) => ref.read(soundEffectsProvider).play(sfx);
+
+  /// Says [e] once a sound that was [heard] has played (the two never overlap); at once otherwise.
+  void sayAfter(bool heard, Expression e) {
+    _sayLater?.cancel();
+    if (!heard) {
+      say(e);
+      return;
+    }
+    _sayLater = Timer(SoundEffects.pauseAfter, () {
+      if (mounted) say(e);
+    });
   }
 
   /// After a mission's round: on to the mission itself.
@@ -108,9 +144,10 @@ mixin _GameHost<T extends GameScreen> on ConsumerState<T> {
   }
 
   /// Says a phrase with the course's voice (its bundled clip first), when one can.
-  Future<void> say(Expression e) async {
+  Future<void> say(Expression e) {
     final voice = ref.read(lineVoiceNowProvider(course?.track.voiceLocale));
-    if (voice != null && voice.canSay(expressionId: e.id)) await voice.say(text: e.text, expressionId: e.id);
+    if (voice == null || !voice.canSay(expressionId: e.id)) return Future.value();
+    return _saying = voice.say(text: e.text, expressionId: e.id);
   }
 
   /// A new seed for each round of [kind]: the number of rounds played so far.
@@ -123,6 +160,7 @@ mixin _GameHost<T extends GameScreen> on ConsumerState<T> {
 
   @override
   void dispose() {
+    _sayLater?.cancel();
     speech.stop();
     super.dispose();
   }
@@ -179,7 +217,19 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
     final next = board.flip(index);
     if (identical(next, board)) return;
     final card = next.cards[index];
-    if (card.side == MemorySide.phrase) say(_phrases[card.pairId]!.expression);
+    // A pair found or missed is heard; a meaning turned clicks (a phrase turned is said instead). The last pair
+    // leaves the round's end to be heard.
+    final cue = next.finished
+        ? null
+        : next.mismatch
+            ? Sfx.wrong
+            : next.matched.length > board.matched.length
+                ? Sfx.match
+                : card.side == MemorySide.meaning
+                    ? Sfx.flip
+                    : null;
+    final heard = cue != null && sound(cue);
+    if (card.side == MemorySide.phrase) sayAfter(heard, _phrases[card.pairId]!.expression);
     setState(() => _board = next);
     if (next.mismatch) {
       _closing = Timer(const Duration(milliseconds: 1100), () {
@@ -226,7 +276,7 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
       final isPhrase = card.side == MemorySide.phrase;
       final wrong = open && board.mismatch;
       final expression = _phrases[card.pairId]!.expression;
-      final label = isPhrase ? expression.displayLabel(latinOnly: appState.learner.latinOnly) : card.label;
+      final label = isPhrase ? expression.displayLabel(display: appState.scriptDisplay) : card.label;
       final face = shown
           ? Container(
               key: ValueKey('up-$index-$matched-$wrong'),
@@ -422,6 +472,7 @@ class _QuickGameScreenState extends ConsumerState<QuickGameScreen> with _GameHos
     if (round == null || _answered != null || _outcome != null) return;
     final statement = round.statementAt(_index);
     final correct = yes == statement.isTrue;
+    sound(correct ? Sfx.correct : Sfx.wrong);
     setState(() {
       _answered = correct;
       _score = _score.answer(correct);
@@ -688,6 +739,7 @@ class _EarGameScreenState extends ConsumerState<EarGameScreen> with _GameHost {
   void _pick(EarQuestion question, int index) {
     if (_picked != null) return;
     final correct = index == question.answerIndex;
+    sound(correct ? Sfx.correct : Sfx.wrong);
     setState(() {
       _picked = index;
       if (correct) {
@@ -781,7 +833,7 @@ class _EarGameScreenState extends ConsumerState<EarGameScreen> with _GameHost {
                   const SizedBox(height: 18),
                   for (final (i, option) in question.options.indexed)
                     OptionTile(
-                      semantics: _phrases[option.id]!.expression.displayLabel(latinOnly: appState.learner.latinOnly),
+                      semantics: _phrases[option.id]!.expression.displayLabel(display: appState.scriptDisplay),
                       locale: contentLanguageOf(track),
                       state: optionState(i, picked: picked, answer: question.answerIndex),
                       onTap: picked == null ? () => _pick(question, i) : null,
@@ -861,9 +913,13 @@ class _DashGameScreenState extends ConsumerState<DashGameScreen> with _GameHost 
     final sentences = _sentences!;
     final checked = _tiles!.check();
     setState(() => _tiles = checked);
-    if (checked.verdict != TilesVerdict.correct) return;
+    if (checked.verdict != TilesVerdict.correct) {
+      sound(Sfx.wrong);
+      return;
+    }
+    final heard = sound(Sfx.correct);
     final phrase = _phrases[sentences[_index].item.id];
-    if (phrase != null) say(phrase.expression);
+    if (phrase != null) sayAfter(heard, phrase.expression);
     if (_index >= sentences.length - 1) {
       _clock?.cancel();
       // The sentence stays in view a moment before the result.

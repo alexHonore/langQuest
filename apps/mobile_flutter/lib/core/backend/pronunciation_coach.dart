@@ -1,15 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../audio/take_recorder.dart';
-import '../services/app_state.dart';
-import 'account.dart';
-import 'api_client.dart';
-import 'curriculum_ids.dart';
-import 'server_course.dart';
-import 'speech_check.dart';
 
 /// How a take sounded, in the AI's estimate.
 enum PronunciationBand { nativeLike, clearAccent, hardToUnderstand, offTarget, noSpeech }
@@ -28,8 +17,9 @@ class FeedbackWord {
   final String? tip;
 }
 
-/// AI pronunciation feedback on a take (`POST /v1/speech/pronunciation-feedback`): a listening model's estimate, never
-/// an acoustic measurement, and not counted as progress.
+/// How one phrase of a mission sounded, in its pronunciation report (`POST /v1/speech/pronunciation-report`; the
+/// fields are those of `pronunciation-feedback`'s answer): a listening model's estimate, never an acoustic measurement,
+/// and not counted as progress (ADR-006).
 @immutable
 class PronunciationFeedback {
   const PronunciationFeedback({
@@ -89,56 +79,3 @@ class PronunciationFeedback {
   final String summary;
   final String tip;
 }
-
-class PronunciationFeedbackUnavailable implements Exception {
-  const PronunciationFeedbackUnavailable(this.reason);
-  final String reason;
-
-  @override
-  String toString() => 'PronunciationFeedbackUnavailable($reason)';
-}
-
-/// Listens to a take of a phrase and says how it sounded.
-abstract class PronunciationCoach {
-  Future<PronunciationFeedback> listen(RecordedTake take, SpeechTarget target);
-}
-
-class ApiPronunciationCoach implements PronunciationCoach {
-  ApiPronunciationCoach({required this.api, required this.course, String Function()? newId}) : _newId = newId ?? randomUuid;
-
-  final LangQuestApi api;
-  final ServerCourse course;
-  final String Function() _newId;
-
-  @override
-  Future<PronunciationFeedback> listen(RecordedTake take, SpeechTarget target) async {
-    // Listening models take WAV (not WebM or MP4): the take is decoded and resampled here.
-    final wav = await take.wav();
-    if (wav == null || wav.length <= 44) throw const PronunciationFeedbackUnavailable('the take could not be decoded');
-    // About 8 MB of base64 at most on the API: 15 s of 16 kHz mono is under 0.5 MB.
-    if (wav.length > 5900000) throw const PronunciationFeedbackUnavailable('too long');
-    try {
-      final data = await api.pronunciationFeedback(
-        enrollmentId: course.enrollmentId,
-        targetVarietyId: course.targetVarietyId,
-        expressionId: expressionServerId(target.expressionId),
-        wavBase64: base64Encode(wav),
-        clientRequestId: _newId(),
-        peakLevelDb: take.peakLevelDb,
-      );
-      return PronunciationFeedback.fromResponse(data);
-    } on ApiException catch (e) {
-      throw PronunciationFeedbackUnavailable('${e.status} ${e.code}');
-    }
-  }
-}
-
-/// AI pronunciation feedback for the active course: offered where its takes can be checked by the server (signed in,
-/// the course on the account, its speech checks on), since the same AI listens.
-final pronunciationCoachProvider = Provider<PronunciationCoach?>((ref) {
-  final api = ref.watch(apiProvider);
-  final courseId = ref.watch(appStateProvider.select((s) => s.activeCourse?.id));
-  final course = ref.watch(accountProvider).serverCourse(courseId);
-  if (api == null || course == null || !course.speechCheck) return null;
-  return ApiPronunciationCoach(api: api, course: course);
-});

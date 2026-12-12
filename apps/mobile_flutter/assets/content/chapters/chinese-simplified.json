@@ -44,7 +44,12 @@
         "buy_ice_cream: The child's 谢谢你 could be swapped for 谢谢叔叔/阿姨 depending on the learner's role.",
         "buy_ice_cream: Taiwan variant would use 冰淇淋 and traditional characters; Hans only is provided here.",
         "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
-        "Shares the chinese-mandarin chapter (same variety and script)."
+        "Shares the chinese-mandarin chapter (same variety and script).",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two characters are called 李明: the neighbour of mission 1, who says his name, and the café waiter of mission 2 (left unnamed in his scene). Consider renaming the waiter; 李芳 (market) and 王芳 (neighbour) are close too.",
+        "Wordings to check first: 我们还不认识吧？, 交个朋友 as a seller's discount, 一路顺风 from a passer-by to someone heading for the station, 我是从成都搬来的 as the answer to 您是哪里人？; the prices (28 yuan for an iced latte, 15 yuan for two jin of apples, a taxi quoted at 50 that costs 37 on the meter).",
+        "Pronunciation tips corrected: in 好，我买两斤 it is 买 (and 我 in quick speech) that becomes rising, not 好; 快 and 慢 share the same falling tone. A stray 様 removed from the French note of 我是新搬来的邻居.",
+        "New lines follow chapter 2's pinyin: 一 and 不 tone changes written, third-tone sandhi not, neutral tones unmarked, sentences capitalised (the existing lines of missions 3, 4, 6 and 7 start in lower case). Waiter, vendor and driver say 您; the neighbours and the child say 你; 儿 only for the Beijing characters."
       ],
       "characters": [
         {
@@ -124,9 +129,24 @@
             "fr": "Rencontrer un voisin dehors"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a friendly neighbour on the street who is in a hurry but stops to say hello.",
-            "fr": "C'est le matin et vous croisez dans la rue un voisin sympathique, pressé, qui s'arrête tout de même pour vous saluer."
+            "en": "Morning, in your new street. Li Ming, who lives next door, is hurrying to work but stops to say hello: greet him, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue. Li Ming, votre voisin d'à côté, file au travail mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "liming_morning",
+            "greeting",
+            "how_are_you",
+            "liming_fine",
+            "fine",
+            "liming_not_met",
+            "my_name",
+            "your_name",
+            "liming_name",
+            "nice_to_meet",
+            "liming_hurry",
+            "goodbye",
+            "liming_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -269,29 +289,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "我叫安娜。",
+              "text": "我叫…。",
               "forms": [
                 {
                   "script": "Hans",
                   "scheme": null,
-                  "text": "我叫安娜。"
+                  "text": "我叫…。"
                 },
                 {
                   "script": "Latn",
                   "scheme": "pinyin",
-                  "text": "Wǒ jiào Ānnà."
+                  "text": "Wǒ jiào …."
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Anna.",
-                  "note": "Replace 安娜 with your own name, or say it in your own language.",
-                  "literal": "I am called Anna"
+                  "meaning": "My name is ….",
+                  "note": "Say your own name after 叫 (jiào, 'to be called'): as it is, or a Chinese name if you have one.",
+                  "literal": "I am-called …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Anna.",
-                  "note": "Remplacez 安娜 par votre prénom, ou dites-le tel quel dans votre langue. 叫 (jiào) se prononce un peu comme « dyiao », avec un ton descendant.",
-                  "literal": "je m'appelle Anna"
+                  "meaning": "Je m'appelle ….",
+                  "note": "Dites votre prénom après 叫 (jiào, « s'appeler ») : tel quel, ou un nom chinois si vous en avez un. 叫 se prononce un peu comme « dyiao », avec un ton descendant.",
+                  "literal": "je m'appelle …"
                 }
               },
               "register": "polite",
@@ -472,6 +492,216 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_morning",
+              "key": "liming_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "liming_morning",
+              "speaker": "character",
+              "text": "哎，早啊！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "哎，早啊！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Āi, zǎo a!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, morning!",
+                  "note": "早 ('early') on its own is the casual 'morning!' between neighbours. 哎 is a small 'oh!' of surprise.",
+                  "literal": "oh, early a!"
+                },
+                "fr": {
+                  "meaning": "Tiens, bonjour !",
+                  "note": "« 早 » (tôt), tout seul, est le « bonjour » familier du matin entre voisins. « 哎 » marque une petite surprise. Le z de zǎo se dit « dz », sans souffle.",
+                  "literal": "tiens, tôt a !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The z of zǎo sounds like the ds of 'kids', with no puff of air."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_fine",
+              "key": "liming_fine",
+              "intentKey": "express_feeling",
+              "slotId": "liming_fine",
+              "speaker": "character",
+              "text": "挺好的，谢谢！你呢？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "挺好的，谢谢！你呢？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Tǐng hǎo de, xièxie! Nǐ ne?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Pretty good, thanks! And you?",
+                  "note": "挺…的 = 'pretty, quite'. 你呢？ ('and you?') sends the question back to you.",
+                  "literal": "quite good de, thanks! you ne?"
+                },
+                "fr": {
+                  "meaning": "Plutôt bien, merci ! Et toi ?",
+                  "note": "« 挺…的 » : « plutôt, assez ». « 你呢？ » (et toi ?) vous renvoie la question.",
+                  "literal": "assez bien de, merci ! toi ne ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_not_met",
+              "key": "liming_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "liming_not_met",
+              "speaker": "character",
+              "text": "我们还不认识吧？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "我们还不认识吧？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǒmen hái bú rènshi ba?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We haven't met yet, have we?",
+                  "note": "认识 (rènshi): to know someone, as in 很高兴认识你. 吧 asks you to confirm. Your cue to say your name.",
+                  "literal": "we still not know ba?"
+                },
+                "fr": {
+                  "meaning": "On ne se connaît pas encore, non ?",
+                  "note": "« 认识 » (rènshi) : connaître quelqu'un, comme dans 很高兴认识你. « 吧 » demande confirmation. C'est le moment de dire votre prénom. 不 se dit bú devant le 4e ton de 认.",
+                  "literal": "nous encore pas connaître ba ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_name",
+              "key": "liming_name",
+              "intentKey": "say_where_from",
+              "slotId": "liming_name",
+              "speaker": "character",
+              "text": "我叫李明，就住隔壁。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "我叫李明，就住隔壁。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǒ jiào Lǐ Míng, jiù zhù gébì."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Li Ming, I live right next door.",
+                  "note": "李 (Lǐ) is the family name: it comes first. 隔壁 (gébì) = next door; 就 = 'right, just'.",
+                  "literal": "I am-called Li Ming, just live next-door"
+                },
+                "fr": {
+                  "meaning": "Je m'appelle Li Ming, j'habite juste à côté.",
+                  "note": "« 李 » (Lǐ) est le nom de famille : il vient en premier. « 隔壁 » (gébì) : la porte ou l'immeuble d'à côté ; « 就 » : « juste ».",
+                  "literal": "je m'appelle Li Ming, juste habiter à-côté"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_hurry",
+              "key": "liming_hurry",
+              "intentKey": "apologise",
+              "slotId": "liming_hurry",
+              "speaker": "character",
+              "text": "我也是！不好意思，我上班要迟到了！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "我也是！不好意思，我上班要迟到了！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǒ yě shì! Bù hǎoyìsi, wǒ shàngbān yào chídào le!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm going to be late for work!",
+                  "note": "我也是 ('I also am') is the short reply to 很高兴认识你. 不好意思: 'sorry', for small things. 要…了: 'about to'.",
+                  "literal": "I also am! not-good-meaning, I go-to-work will be-late le!"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Désolé, je vais être en retard au travail !",
+                  "note": "« 我也是 » (moi aussi) : la réponse courte à 很高兴认识你. « 不好意思 » : « désolé », pour les petites choses. « 要…了 » : « être sur le point de ».",
+                  "literal": "je aussi être ! pas-bon-sens, je travailler aller être-en-retard le !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_bye",
+              "key": "liming_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "liming_bye",
+              "speaker": "character",
+              "text": "谢谢，你也是！回头见！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "谢谢，你也是！回头见！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Xièxie, nǐ yě shì! Huítóu jiàn!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! See you!",
+                  "note": "你也是 ('you also are') returns a wish. 回头见 ('turn-head see') is a casual 'see you later'.",
+                  "literal": "thanks, you also are! turn-head see!"
+                },
+                "fr": {
+                  "meaning": "Merci, toi aussi ! À plus tard !",
+                  "note": "« 你也是 » (toi aussi) renvoie un souhait. « 回头见 » (tourner-la-tête voir) : un « à plus tard » familier.",
+                  "literal": "merci, toi aussi être ! tourner-tête voir !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -487,9 +717,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You step up to the counter on a busy café terrace, where a quick, friendly server is ready to take your order.",
-            "fr": "Vous vous approchez du comptoir d'une terrasse de café animée, où un serveur rapide et aimable est prêt à prendre votre commande."
+            "en": "A busy café terrace. A quick, cheerful waiter takes your order: order a drink, choose hot or iced, then ask for the bill.",
+            "fr": "Une terrasse de café animée. Un serveur rapide et souriant prend votre commande : commandez une boisson, choisissez chaud ou glacé, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "waiter_hello",
+            "order",
+            "options",
+            "choice",
+            "waiter_latte",
+            "bill",
+            "waiter_total",
+            "thanks",
+            "waiter_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -796,6 +1038,146 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_hello",
+              "key": "waiter_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "waiter_hello",
+              "speaker": "character",
+              "text": "您好！想喝点儿什么？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "您好！想喝点儿什么？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Nín hǎo! Xiǎng hē diǎnr shénme?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! What would you like to drink?",
+                  "note": "想 + verb: 'would like to'. 点儿 ('a little') softens the question; the -r ending is typical of Beijing.",
+                  "literal": "you(polite) good! want drink a-bit what?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que vous voulez boire ?",
+                  "note": "« 想 » + verbe : « avoir envie de ». « 点儿 » (un peu) adoucit la question ; ce « r » final est typique de Pékin. Le h de hē se souffle du fond de la gorge.",
+                  "literal": "vous(poli) bien ! vouloir boire un-peu quoi ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The h of hē is rough, from the back of the throat, like the ch of Scottish 'loch'."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_latte",
+              "key": "waiter_latte",
+              "intentKey": "confirm_order",
+              "slotId": "waiter_latte",
+              "speaker": "character",
+              "text": "您的冰拿铁。还要别的吗？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "您的冰拿铁。还要别的吗？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Nín de bīng nátiě. Hái yào bié de ma?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your iced latte. Anything else?",
+                  "note": "冰 (bīng, 'ice') makes it iced: 冰拿铁. 还要 = 'still want'; 别的 = 'something else'.",
+                  "literal": "you(polite) de iced latte. still want other de ma?"
+                },
+                "fr": {
+                  "meaning": "Voici votre latte glacé. Autre chose ?",
+                  "note": "« 冰 » (bīng, glace) : 冰拿铁, un latte glacé. « 还要 » : « vouloir encore » ; « 别的 » : « autre chose ».",
+                  "literal": "vous(poli) de glacé latte. encore vouloir autre de ma ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_total",
+              "key": "waiter_total",
+              "intentKey": "state_price",
+              "slotId": "waiter_total",
+              "speaker": "character",
+              "text": "可以，一共二十八块。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "可以，一共二十八块。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Kěyǐ, yígòng èrshíbā kuài."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sure, that's twenty-eight yuan altogether.",
+                  "note": "There is no word for 'yes': he answers 可以吗 with 可以. 一共 = altogether; 块 (kuài) is the spoken word for yuan.",
+                  "literal": "can, altogether two-ten-eight yuan"
+                },
+                "fr": {
+                  "meaning": "Bien sûr, ça fait vingt-huit yuans en tout.",
+                  "note": "Pas de mot pour « oui » : il répond à 可以吗 par 可以. « 一共 » : en tout ; « 块 » (kuài) : le mot courant pour « yuan » à l'oral.",
+                  "literal": "pouvoir, en-tout deux-dix-huit yuans"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_bye",
+              "key": "waiter_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "waiter_bye",
+              "speaker": "character",
+              "text": "不辛苦！欢迎下次再来！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "不辛苦！欢迎下次再来！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Bù xīnkǔ! Huānyíng xiàcì zài lái!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No trouble at all! Do come again!",
+                  "note": "不辛苦 ('not hard') is the modest reply to 辛苦了. 欢迎 ('welcome') + verb invites you to do it.",
+                  "literal": "not hard-work! welcome next-time again come!"
+                },
+                "fr": {
+                  "meaning": "Ce n'est rien ! Revenez quand vous voulez !",
+                  "note": "« 不辛苦 » (pas pénible) : la réponse modeste à 辛苦了. « 欢迎 » (bienvenue) + verbe invite à revenir. 不 reste bù devant le 1er ton de xīn.",
+                  "literal": "pas peine ! bienvenue prochaine-fois encore venir !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -811,9 +1193,23 @@
             "fr": "Demander les prix à l'étal de fruits"
           },
           "sceneNotes": {
-            "en": "You stop at a busy fruit stall, ask what the apples cost per jin, and the friendly vendor might toss in something extra for free.",
-            "fr": "Vous vous arrêtez devant un étal de fruits très fréquenté, vous demandez le prix des pommes à la livre chinoise (jin), et la vendeuse sympathique pourrait vous offrir un petit extra."
+            "en": "A busy fruit stall at the market. Li Fang, a chatty stallholder who loves a joke, is praising her apples: ask the price, haggle a little, buy, then turn down her tangerines.",
+            "fr": "Un étal de fruits animé, au marché. Li Fang, une marchande bavarde et blagueuse, vante ses pommes : demandez le prix, marchandez un peu, achetez, puis refusez ses mandarines."
           },
+          "sceneOrder": [
+            "greeting",
+            "lifang_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "lifang_taste",
+            "lower",
+            "lifang_deal",
+            "deal",
+            "lifang_tangerines",
+            "no_thanks",
+            "lifang_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1047,13 +1443,13 @@
                 },
                 "fr": {
                   "meaning": "D'accord, j'en prends deux livres.",
-                  "note": "Employez 两 (liǎng), et non 二, devant un classificateur. Hǎo, wǒ et mǎi sont tous au 3e ton ; à l'oral rapide, les deux premiers passent au 2e ton.",
+                  "note": "Employez 两 (liǎng), et non 二, devant un classificateur. 我买两 (wǒ mǎi liǎng) enchaîne trois 3es tons : 买 passe au 2e ton (mái), et 我 aussi à l'oral rapide. 好, suivi d'une pause, ne change pas.",
                   "literal": "bien, je achète deux jin"
                 }
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "Hǎo, wǒ and mǎi are all third tones; the first two shift to rising tones in fast speech."
+              "pronunciationNote": "我买两 (wǒ mǎi liǎng) are three third tones in a row: 买 becomes rising (mái), and in quick speech 我 does too. 好 is followed by a pause and keeps its tone."
             },
             {
               "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:no_thanks",
@@ -1159,6 +1555,181 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_hello",
+              "key": "lifang_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "lifang_hello",
+              "speaker": "character",
+              "text": "来，看看吧！苹果特别新鲜！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "来，看看吧！苹果特别新鲜！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Lái, kànkan ba! Píngguǒ tèbié xīnxiān!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Come and have a look! The apples are really fresh!",
+                  "note": "来 ('come') calls you over. Doubling a verb (看看) makes it light: 'have a look'. 特别 = especially, really.",
+                  "literal": "come, look-look ba! apples especially fresh!"
+                },
+                "fr": {
+                  "meaning": "Approchez, regardez ! Les pommes sont toutes fraîches !",
+                  "note": "« 来 » (venir) vous invite à approcher. Redoubler le verbe (看看) l'allège : « jeter un œil ». « 特别 » : « vraiment ». Le x de xīnxiān : un « s » chuinté, la langue à plat.",
+                  "literal": "venir, regarder-regarder ba ! pommes particulièrement fraîches !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The x of xīnxiān is a soft 'sh' with the tongue flat behind the lower teeth."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_taste",
+              "key": "lifang_taste",
+              "intentKey": "disagree_politely",
+              "slotId": "lifang_taste",
+              "speaker": "character",
+              "text": "不贵不贵！您尝一个就知道了！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "不贵不贵！您尝一个就知道了！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Bú guì bú guì! Nín cháng yí ge jiù zhīdào le!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Not expensive at all! Try one and you'll see!",
+                  "note": "Saying 不贵 twice insists: 'not at all!'. 尝 (cháng) = to taste. 就知道了: 'then you'll know'.",
+                  "literal": "not expensive not expensive! you(polite) taste one then know le!"
+                },
+                "fr": {
+                  "meaning": "Mais non, pas cher du tout ! Goûtez-en une, vous verrez !",
+                  "note": "Répéter « 不贵 » insiste : « pas cher du tout ! ». « 尝 » (cháng) : goûter. « 就知道了 » : « et vous saurez ». 不 se dit bú devant le 4e ton de 贵 (guì).",
+                  "literal": "pas cher pas cher ! vous(poli) goûter un alors savoir le !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_deal",
+              "key": "lifang_deal",
+              "intentKey": "accept_offer",
+              "slotId": "lifang_deal",
+              "speaker": "character",
+              "text": "行，十五块两斤，交个朋友！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "行，十五块两斤，交个朋友！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Xíng, shíwǔ kuài liǎng jīn, jiāo ge péngyou!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right: fifteen yuan for two jin, a friend's price!",
+                  "note": "行 = 'OK, fine'. 交个朋友 ('make a friend') is what sellers say as they lower the price: here 7.50 instead of 8 yuan a jin.",
+                  "literal": "OK, fifteen yuan two jin, make a friend!"
+                },
+                "fr": {
+                  "meaning": "D'accord : quinze yuans les deux jin, prix d'ami !",
+                  "note": "« 行 » : « d'accord, ça marche ». « 交个朋友 » (se faire un ami) : ce que disent les marchands en baissant le prix, ici 7,50 au lieu de 8 yuans le jin.",
+                  "literal": "ça-va, quinze yuans deux jin, faire un ami !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_tangerines",
+              "key": "lifang_tangerines",
+              "intentKey": "offer_options",
+              "slotId": "lifang_tangerines",
+              "speaker": "character",
+              "text": "好嘞！要不要再来点儿橘子？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "好嘞！要不要再来点儿橘子？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Hǎo lei! Yào bu yào zài lái diǎnr júzi?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right you are! How about some tangerines too?",
+                  "note": "要不要 ('want, not want?') makes an offer. 来 ('come') + amount is the everyday way to take something. 好嘞 is a cheerful Beijing 'right!'.",
+                  "literal": "good lei! want not want again come a-bit tangerines?"
+                },
+                "fr": {
+                  "meaning": "Ça marche ! Et avec ça, des mandarines ?",
+                  "note": "« 要不要 » (vouloir ou pas ?) sert à proposer. « 来 » (venir) + quantité : la façon courante de prendre quelque chose. « 好嘞 » : un « ça marche ! » enjoué, typique de Pékin.",
+                  "literal": "bien lei ! vouloir pas vouloir encore venir un-peu mandarines ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_bye",
+              "key": "lifang_bye",
+              "intentKey": "say_goodbye",
+              "slotId": "lifang_bye",
+              "speaker": "character",
+              "text": "给您，拿好了！慢走啊！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "给您，拿好了！慢走啊！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Gěi nín, ná hǎo le! Màn zǒu a!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here you are, hold on tight! Take care!",
+                  "note": "给您 ('give you') is said as you hand something over. 慢走 ('walk slowly') is what shopkeepers say as you leave: 'take care'.",
+                  "literal": "give you(polite), hold well le! slow walk a!"
+                },
+                "fr": {
+                  "meaning": "Voilà pour vous, tenez bien ! Bonne journée !",
+                  "note": "« 给您 » (donner à vous) : ce qu'on dit en tendant quelque chose. « 慢走 » (marchez lentement) : la formule des commerçants quand vous partez.",
+                  "literal": "donner vous(poli), tenir bien le ! lent marcher a !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1174,9 +1745,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are visiting a new city and stop a passer-by to ask the way to the station, but they talk fast, so you will need to ask them to slow down.",
-            "fr": "Vous visitez une nouvelle ville et vous arrêtez un passant pour demander le chemin de la gare, mais il parle vite : vous devrez donc lui demander de ralentir."
+            "en": "You're looking for the train station. Wang Lei, a friendly local who talks very fast, explains the way: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Wang Lei, un passant aimable qui parle très vite, vous explique le chemin : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "wanglei_again",
+            "slower",
+            "wanglei_slowly",
+            "far",
+            "near",
+            "thanks",
+            "wanglei_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1494,7 +2079,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "快 (kuài) and 慢 (màn): practise the different tones and vowels."
+              "pronunciationNote": "快 (kuài) and 慢 (màn) are both falling tones: start high and drop sharply. Only their vowels differ."
             },
             {
               "id": "chinese_simplified_ch1:chinese_simplified_ask_directions:thanks",
@@ -1635,6 +2220,111 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "The second 谢 is neutral tone (xie)."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_again",
+              "key": "wanglei_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "wanglei_again",
+              "speaker": "character",
+              "text": "一直走，到红绿灯右拐，再左拐！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "一直走，到红绿灯右拐，再左拐！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Yìzhí zǒu, dào hónglǜdēng yòu guǎi, zài zuǒ guǎi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, right at the lights, then left!",
+                  "note": "He says it all again, just as fast, and drops 往 ('towards'): 右拐 = turn right, 左拐 = turn left.",
+                  "literal": "straight walk, reach traffic-light right turn, again left turn!"
+                },
+                "fr": {
+                  "meaning": "Tout droit, à droite au feu, puis à gauche !",
+                  "note": "Il répète tout, aussi vite, sans « 往 » (vers) : « 右拐 » = tourner à droite, « 左拐 » = tourner à gauche.",
+                  "literal": "tout-droit marcher, arriver feu droite tourner, encore gauche tourner !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_slowly",
+              "key": "wanglei_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "wanglei_slowly",
+              "speaker": "character",
+              "text": "好的。先一直走，到红绿灯往右拐，再往左拐。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "好的。先一直走，到红绿灯往右拐，再往左拐。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Hǎo de. Xiān yìzhí zǒu, dào hónglǜdēng wǎng yòu guǎi, zài wǎng zuǒ guǎi."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK. First go straight, turn right at the lights, then left.",
+                  "note": "先…再… = 'first… then…'. 往 ('towards') + 右 or 左 (right or left) + 拐 (turn).",
+                  "literal": "good de. first straight walk, reach traffic-light toward right turn, again toward left turn"
+                },
+                "fr": {
+                  "meaning": "D'accord. D'abord tout droit, à droite au feu, puis à gauche.",
+                  "note": "« 先…再… » : « d'abord… puis… ». « 往 » (vers) + « 右 » ou « 左 » (droite ou gauche) + « 拐 » (tourner). Ne confondez pas les tons : yòu (droite) descend, zuǒ (gauche) reste bas.",
+                  "literal": "bien de. d'abord tout-droit marcher, arriver feu vers droite tourner, encore vers gauche tourner"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Keep yòu (right) and zuǒ (left) apart: yòu falls sharply, zuǒ stays low."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_bye",
+              "key": "wanglei_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "wanglei_bye",
+              "speaker": "character",
+              "text": "不客气！一路顺风！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "不客气！一路顺风！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Bú kèqi! Yílù shùnfēng!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a good trip!",
+                  "note": "不客气 is the everyday reply to thanks. 一路顺风 ('a following wind all the way') wishes someone a good journey.",
+                  "literal": "not polite-formal! whole-way following-wind!"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bon voyage !",
+                  "note": "« 不客气 » : la réponse courante à un merci. « 一路顺风 » (vent favorable tout le long du chemin) souhaite bon voyage. 一 se lit yí devant le 4e ton de 路 (lù).",
+                  "literal": "pas poli-cérémonieux ! tout-le-chemin vent-favorable !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1650,9 +2340,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You run into your neighbour in the stairwell as they carry shopping bags up, and you introduce yourself.",
-            "fr": "Vous croisez votre voisine dans la cage d'escalier alors qu'elle monte ses sacs de courses, et vous vous présentez."
+            "en": "The stairwell of your new building. Wang Fang, a warm, chatty neighbour who has lived here for years, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "L'escalier de votre nouvel immeuble. Wang Fang, une voisine chaleureuse et bavarde qui vit là depuis des années, porte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "wangfang_hello",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "wangfang_chengdu",
+            "from",
+            "wangfang_far",
+            "little",
+            "speak_lang",
+            "wangfang_bags",
+            "offer_help",
+            "wangfang_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1715,7 +2420,7 @@
                 },
                 "fr": {
                   "meaning": "Bonjour, je suis votre nouveau voisin / nouvelle voisine.",
-                  "note": "様 : 您 est poli ; avec quelqu'un de votre âge ou plus jeune, employez 你. Pour 邻居, prononcez lín-jū avec le ü de jū (lèvres arrondies).",
+                  "note": "您 est poli ; avec quelqu'un de votre âge ou plus jeune, employez 你. Pour 邻居, prononcez lín-jū avec le ü de jū (lèvres arrondies).",
                   "literal": "bonjour, je suis récemment emménagé(e) de voisin"
                 }
               },
@@ -2037,6 +2742,181 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_hello",
+              "key": "wangfang_hello",
+              "intentKey": "greet_hello",
+              "slotId": "wangfang_hello",
+              "speaker": "character",
+              "text": "哎，你好！以前没见过你呀。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "哎，你好！以前没见过你呀。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Āi, nǐ hǎo! Yǐqián méi jiàn guo nǐ ya."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, hello! I haven't seen you here before.",
+                  "note": "没 + verb + 过: 'have never…'. 呀 keeps it friendly, not suspicious. An older neighbour says 你 to a newcomer; you answer with 您.",
+                  "literal": "oh, you good! before not see guo you ya"
+                },
+                "fr": {
+                  "meaning": "Tiens, bonjour ! Je ne t'avais jamais vu(e) ici.",
+                  "note": "« 没 » + verbe + « 过 » : « n'avoir jamais… ». « 呀 » rend la remarque amicale, pas méfiante. Une voisine plus âgée dit 你 (tu) à un nouveau venu ; vous lui répondez avec 您.",
+                  "literal": "tiens, toi bien ! avant pas voir guo toi ya"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_chengdu",
+              "key": "wangfang_chengdu",
+              "intentKey": "narrate_past_event",
+              "slotId": "wangfang_chengdu",
+              "speaker": "character",
+              "text": "我是从成都搬来的。你呢？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "我是从成都搬来的。你呢？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǒ shì cóng Chéngdū bān lái de. Nǐ ne?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I moved here from Chengdu. And you?",
+                  "note": "是…的 stresses a detail of something past, here where from: 从 = from. Chengdu, capital of Sichuan, is famous for spicy food and pandas.",
+                  "literal": "I am from Chengdu move come de. you ne?"
+                },
+                "fr": {
+                  "meaning": "Moi, je suis venue de Chengdu. Et toi ?",
+                  "note": "« 是…的 » met en relief un détail d'un fait passé, ici le lieu : « 从 » = de, depuis. Chengdu, capitale du Sichuan, est célèbre pour sa cuisine épicée et ses pandas.",
+                  "literal": "je être depuis Chengdu déménager venir de. toi ne ?"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_far",
+              "key": "wangfang_far",
+              "intentKey": "react_to_origin",
+              "slotId": "wangfang_far",
+              "speaker": "character",
+              "text": "哇，那么远！你汉语说得真不错！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "哇，那么远！你汉语说得真不错！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wā, nàme yuǎn! Nǐ Hànyǔ shuō de zhēn búcuò!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wow, that's far! Your Chinese is really good!",
+                  "note": "不错 ('not wrong') means 'good'. Verb + 得 + adjective says how it is done: 说得不错 = 'speak well'. Your cue to be modest.",
+                  "literal": "wow, that far! you Chinese speak de really not-wrong!"
+                },
+                "fr": {
+                  "meaning": "Ouah, c'est loin ! Tu parles drôlement bien chinois !",
+                  "note": "« 不错 » (pas faux) : « bien, pas mal ». Verbe + 得 + adjectif dit comment on fait l'action : 说得不错 = « bien parler ». C'est le moment d'être modeste. 不 se dit bú devant le 4e ton de 错.",
+                  "literal": "ouah, si loin ! toi chinois parler de vraiment pas-faux !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_bags",
+              "key": "wangfang_bags",
+              "intentKey": "express_feeling",
+              "slotId": "wangfang_bags",
+              "speaker": "character",
+              "text": "我？一点也不会！哎哟，这袋子真重！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "我？一点也不会！哎哟，这袋子真重！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǒ? Yìdiǎn yě bú huì! Āiyō, zhè dàizi zhēn zhòng!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? Not a word! Oof, this bag is so heavy!",
+                  "note": "一点也不 + verb = 'not at all'. 哎哟 is a sigh or a cry of effort. Your cue to offer a hand.",
+                  "literal": "me? a-little also not can! aiyo, this bag really heavy!"
+                },
+                "fr": {
+                  "meaning": "Moi ? Pas un mot ! Ouf, ce sac est vraiment lourd !",
+                  "note": "« 一点也不 » + verbe : « pas du tout ». « 哎哟 » : un soupir, un cri d'effort. C'est le moment de proposer votre aide. Le zh de zhòng se dit « dj », langue recourbée.",
+                  "literal": "moi ? un-peu aussi pas savoir ! aïe, ce sac vraiment lourd !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "zh in zhòng is like the j of 'jump', with the tongue curled back."
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_tea",
+              "key": "wangfang_tea",
+              "intentKey": "invite",
+              "slotId": "wangfang_tea",
+              "speaker": "character",
+              "text": "你真好！晚上来我家喝茶吧！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "你真好！晚上来我家喝茶吧！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Nǐ zhēn hǎo! Wǎnshang lái wǒ jiā hē chá ba!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "How kind of you! Come over for tea this evening!",
+                  "note": "你真好 ('you really good'): 'how kind of you'. 吧 makes it a warm invitation. 我家 = my home.",
+                  "literal": "you really good! evening come I home drink tea ba!"
+                },
+                "fr": {
+                  "meaning": "Que c'est gentil ! Viens prendre le thé ce soir !",
+                  "note": "« 你真好 » (toi vraiment bien) : « que c'est gentil ! ». « 吧 » en fait une invitation chaleureuse. « 我家 » : chez moi. Chá (thé) monte, comme une question.",
+                  "literal": "toi vraiment bien ! soir venir je maison boire thé ba !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2052,9 +2932,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You wave down a taxi in heavy traffic and ask the chatty driver to take you to the old town, but he quotes a price without using the meter.",
-            "fr": "Vous hélez un taxi dans la circulation dense et demandez au chauffeur bavard de vous emmener dans la vieille ville, mais il annonce un prix sans utiliser le compteur."
+            "en": "Rush hour, on the way to the old town. Mr Wang, a chatty and slightly pushy taxi driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe, en route vers la vieille ville. M. Wang, un chauffeur de taxi bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de le mettre."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "shifu_price",
+            "meter",
+            "shifu_meter",
+            "shifu_here",
+            "stop",
+            "shifu_total",
+            "change",
+            "shifu_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2439,6 +3334,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_price",
+              "key": "shifu_price",
+              "intentKey": "state_price",
+              "slotId": "shifu_price",
+              "speaker": "character",
+              "text": "五十块，不用打表！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "五十块，不用打表！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Wǔshí kuài, bú yòng dǎ biǎo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fifty yuan, no need for the meter!",
+                  "note": "A flat price with the meter off usually costs more. 不用 = 'no need'; 打表 ('hit the meter') = run the meter.",
+                  "literal": "fifty yuan, not need hit meter!"
+                },
+                "fr": {
+                  "meaning": "Cinquante yuans, pas besoin de compteur !",
+                  "note": "Un prix fixe sans compteur revient souvent plus cher. « 不用 » : « pas besoin » ; « 打表 » (frapper le compteur) : mettre le compteur. 不 se dit bú devant le 4e ton de 用.",
+                  "literal": "cinquante yuans, pas besoin frapper compteur !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_meter",
+              "key": "shifu_meter",
+              "intentKey": "agree",
+              "slotId": "shifu_meter",
+              "speaker": "character",
+              "text": "好吧好吧，给您打表。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "好吧好吧，给您打表。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Hǎo ba hǎo ba, gěi nín dǎ biǎo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, all right, I'll run the meter.",
+                  "note": "好吧 ('fine') gives in, a little reluctantly. 给您 + verb: 'for you'.",
+                  "literal": "good ba good ba, for you(polite) hit meter"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je mets le compteur.",
+                  "note": "« 好吧 » : « bon, d'accord », on cède un peu à contrecœur. « 给您 » + verbe : « pour vous ».",
+                  "literal": "bien ba bien ba, pour vous(poli) frapper compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_here",
+              "key": "shifu_here",
+              "intentKey": "ask_clarification",
+              "slotId": "shifu_here",
+              "speaker": "character",
+              "text": "老城区到了。您在哪儿下车？",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "老城区到了。您在哪儿下车？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Lǎo chéngqū dào le. Nín zài nǎr xiàchē?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the old town. Where would you like to get out?",
+                  "note": "到了 = 'we're here'. 下车 ('get off the vehicle') = get out. The place, with 在, comes before the verb.",
+                  "literal": "old city-district arrive le. you(polite) at where get-off-car?"
+                },
+                "fr": {
+                  "meaning": "Voilà la vieille ville. Je vous dépose où ?",
+                  "note": "« 到了 » : « on est arrivés ». « 下车 » (descendre du véhicule) : sortir de la voiture. Le lieu, avec « 在 », se place avant le verbe.",
+                  "literal": "vieux quartier-de-ville arriver le. vous(poli) à où descendre-voiture ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_total",
+              "key": "shifu_total",
+              "intentKey": "state_price",
+              "slotId": "shifu_total",
+              "speaker": "character",
+              "text": "好嘞，一共三十七块。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "好嘞，一共三十七块。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Hǎo lei, yígòng sānshíqī kuài."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right, that's thirty-seven yuan altogether.",
+                  "note": "Less than his fifty: the meter paid off. 一共 (yígòng) = altogether.",
+                  "literal": "good lei, altogether three-ten-seven yuan"
+                },
+                "fr": {
+                  "meaning": "Voilà, ça fait trente-sept yuans en tout.",
+                  "note": "Moins que ses cinquante : le compteur valait la peine. « 一共 » (yígòng) : en tout. Le q de qī (sept) se dit « tch », avec un souffle.",
+                  "literal": "bien lei, en-tout trois-dix-sept yuans"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_change",
+              "key": "shifu_change",
+              "intentKey": "give_change",
+              "slotId": "shifu_change",
+              "speaker": "character",
+              "text": "没问题，找您六十三。",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "没问题，找您六十三。"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Méi wèntí, zhǎo nín liùshísān."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem, sixty-three back to you.",
+                  "note": "You paid with a 100-yuan note. 找 = to give change; 块 is often left out after the amount.",
+                  "literal": "no problem, give-back you(polite) six-ten-three"
+                },
+                "fr": {
+                  "meaning": "Pas de problème, je vous rends soixante-trois.",
+                  "note": "Vous avez payé avec un billet de 100 yuans. « 找 » : rendre la monnaie ; on omet souvent « 块 » après la somme.",
+                  "literal": "pas problème, rendre vous(poli) six-dix-trois"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2454,9 +3524,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You take a child to an ice-cream cart outside the school, where only two flavours are left, and the child asks for a second scoop.",
-            "fr": "Vous accompagnez un enfant à la charrette de glaces devant l'école : il ne reste que deux parfums, et l'enfant réclame une deuxième boule."
+            "en": "After school, at the ice-cream cart. Little Xiaoming wants a treat; only chocolate and vanilla are left, and he will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Xiaoming veut une glace ; il ne reste que chocolat et vanille, et il va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "xiaoming_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2958,6 +4042,41 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "chinese_simplified_ch1:chinese_simplified_buy_ice_cream:xiaoming_please",
+              "key": "xiaoming_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "xiaoming_please",
+              "speaker": "character",
+              "text": "求求你了！就一个小的！",
+              "forms": [
+                {
+                  "script": "Hans",
+                  "scheme": null,
+                  "text": "求求你了！就一个小的！"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "pinyin",
+                  "text": "Qiúqiu nǐ le! Jiù yí ge xiǎo de!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Please, please! Just a little one!",
+                  "note": "求求你了 ('beg-beg you') is how a child pleads. 就 = 'just'. 小的 = 'a small one'.",
+                  "literal": "beg-beg you le! just one small de!"
+                },
+                "fr": {
+                  "meaning": "S'il te plaît, s'il te plaît ! Juste une petite !",
+                  "note": "« 求求你了 » (je t'en supplie) : la supplication typique d'un enfant. « 就 » : « juste ». « 小的 » : « une petite ». Le q de qiú se dit « tch », avec un souffle.",
+                  "literal": "supplier-supplier toi le ! juste un petit de !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "The q of qiú is like the ch of 'cheese', with a puff of air."
             }
           ]
         }

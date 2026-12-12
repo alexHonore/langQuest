@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:langquest_mobile/core/audio/take_recorder.dart';
 import 'package:langquest_mobile/core/audio/wav.dart';
-import 'package:langquest_mobile/core/backend/pronunciation_coach.dart';
+import 'package:langquest_mobile/core/backend/pronunciation_report.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 
 class FakeTake implements RecordedTake {
@@ -101,18 +101,21 @@ class FakeChecker implements SpeechChecker {
   }
 }
 
-/// Answers each listen with the next of [feedback] (null = the feedback could not be had).
-class FakeCoach implements PronunciationCoach {
-  FakeCoach(this.feedback);
+/// Makes each pronunciation report with the next of [answers], from what was sent (an answer returning null: the
+/// report could not be made), once [gate] opens when one is given.
+class FakeReporter implements PronunciationReporter {
+  FakeReporter(this.answers);
 
-  final List<PronunciationFeedback?> feedback;
-  final listened = <(RecordedTake, SpeechTarget)>[];
+  final List<PronunciationReport? Function(String missionKey, List<KeptTake> takes, bool redo)> answers;
+  final calls = <({String chapterKey, String missionKey, List<KeptTake> takes, bool redo})>[];
+  Completer<void>? gate;
 
   @override
-  Future<PronunciationFeedback> listen(RecordedTake take, SpeechTarget target) async {
-    listened.add((take, target));
-    final next = feedback.removeAt(0);
-    if (next == null) throw const PronunciationFeedbackUnavailable('offline');
+  Future<PronunciationReport> report({required String chapterKey, required String missionKey, required List<KeptTake> takes, bool redo = false}) async {
+    calls.add((chapterKey: chapterKey, missionKey: missionKey, takes: takes, redo: redo));
+    if (gate != null) await gate!.future;
+    final next = answers.removeAt(0)(missionKey, takes, redo);
+    if (next == null) throw const PronunciationReportUnavailable('offline');
     return next;
   }
 }

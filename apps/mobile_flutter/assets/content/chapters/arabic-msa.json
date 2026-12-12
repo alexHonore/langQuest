@@ -43,7 +43,12 @@
         "buy_ice_cream: The Latin transliteration of 'ayy nakha tureed' in the variant uses a non-standard spelling, so please normalise it (ayyu nakhatin turid)—and check that the tashkeel-free forms read naturally.",
         "buy_ice_cream: بوظة is Levantine-flavoured vocabulary but understood in MSA contexts; آيس كريم is an alternative if you prefer.",
         "buy_ice_cream: Gender: آسف/آسفة and تريد/تريدين depend on the speaker and child; please check the chosen defaults.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Six of the seven characters are called Khalid (acquaintance, waiter, vendor, passer-by, neighbour, driver): consider renaming some. Jordan has no regular passenger trains (see chapter 2): the station of mission 4 could be Amman's old Hejaz Railway station.",
+        "Learner's gender unknown: new lines use forms that stay the same for a man or a woman (we-forms, kayfa al-hal, the polite plural lakum, pausal min fadlik) or no 'you' at all; only wa anta (neighbour) is read masculine as in chapter 1, with wa anti in the notes. Existing lines still address a man: يا جاري (neighbour), تريد (driver), عليك أن تمشي, تنعطف (passer-by).",
+        "Wordings to check first: كيف الحال؟, لكننا لم نتعارف بعد, ماذا نقدّم لكم؟, هذا واجبنا, تفاح من الشوبك, لا بأس, وجه جديد في البناية, العداد معطّل اليوم!, ها هو يعمل الآن; prices in Jordanian dinars (coffee 2, apples 2 then 1.5 a kilo, taxi quoted 5, 3 on the meter, paid with a 5-dinar note).",
+        "New lines follow chapter 2's transliteration (3 for ع, an apostrophe for hamza, pausal endings). Fixes: meter and the ice-cream welcome had lost their ع (al-3addad, 3afwan, 3ala); how_much's tip called the ع of si'r a pause; speak_lang's tip ('q-less ending') and form (injliziyya) were garbled."
       ],
       "characters": [
         {
@@ -123,9 +128,23 @@
             "fr": "Rencontre avec un voisin dehors"
           },
           "sceneNotes": {
-            "en": "It is morning and you meet a friendly neighbour on the street who is in a hurry but stops to say hello.",
-            "fr": "C'est le matin et vous croisez dans la rue un voisin sympathique, pressé, qui s'arrête pourtant pour vous saluer."
+            "en": "Morning, on a street in Amman. Khalid, a kind neighbour in a hurry, stops to say hello: greet him, ask how he is, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans une rue d'Amman. Khalid, un voisin aimable mais pressé, s'arrête pour vous saluer : saluez-le, prenez de ses nouvelles, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "greeting",
+            "khalid_morning",
+            "fine",
+            "how_are_you",
+            "khalid_fine",
+            "my_name",
+            "your_name",
+            "khalid_name",
+            "nice_to_meet",
+            "khalid_honour",
+            "goodbye",
+            "khalid_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -268,29 +287,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "اسمي سارة.",
+              "text": "اسمي …",
               "forms": [
                 {
                   "script": "Arab",
                   "scheme": null,
-                  "text": "اسمي سارة."
+                  "text": "اسمي …"
                 },
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "ismi sara."
+                  "text": "ismi …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sara.",
-                  "note": "Replace سارة with your own name.",
-                  "literal": "name-my Sara"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after ismi (my name): the ending -i means 'my'.",
+                  "literal": "name-my …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Sara.",
-                  "note": "Remplacez سارة par votre propre prénom.",
-                  "literal": "nom-mon Sara"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « ismi » (mon nom) : la terminaison -i veut dire « mon ».",
+                  "literal": "nom-mon …"
                 }
               },
               "register": "polite",
@@ -506,6 +525,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_greet_and_introduce:khalid_morning",
+              "key": "khalid_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "khalid_morning",
+              "speaker": "character",
+              "text": "صباح النور! كيف الحال؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "صباح النور! كيف الحال؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "sabah an-nur! kayfa al-hal?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! How are things?",
+                  "note": "Sabah an-nur ('morning of light') is the reply to sabah al-khayr. Kayfa al-hal? 'how are things?', suits a man or a woman alike.",
+                  "literal": "morning of-the-light! how the-state"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Comment ça va ?",
+                  "note": "« Sabah an-nur » (matin de lumière) répond à « sabah al-khayr ». « Kayfa al-hal ? » (comment vont les choses ?) convient à un homme comme à une femme.",
+                  "literal": "matin de-la-lumière ! comment l'état"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_greet_and_introduce:khalid_fine",
+              "key": "khalid_fine",
+              "intentKey": "express_feeling",
+              "slotId": "khalid_fine",
+              "speaker": "character",
+              "text": "بخير، والحمد لله! لكننا لم نتعارف بعد.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "بخير، والحمد لله! لكننا لم نتعارف بعد."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "bi-khayr, wa-l-hamdu lillah! lakinnana lam nata3araf ba3d."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fine, thank God! But we haven't met yet.",
+                  "note": "Lam + verb = did not: lam nata3araf, we have not got to know each other. Your cue to give your name.",
+                  "literal": "in-good, and-the-praise to-God! but-we not we-got-acquainted yet"
+                },
+                "fr": {
+                  "meaning": "Bien, Dieu merci ! Mais on ne se connaît pas encore.",
+                  "note": "« Lam » + verbe nie le passé : « lam nata3araf », nous n'avons pas fait connaissance. C'est le moment de dire votre prénom. Le 3 (ع) se forme au fond de la gorge.",
+                  "literal": "en-bien, et-la-louange à-Dieu ! mais-nous ne nous-sommes-connus encore"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_greet_and_introduce:khalid_name",
+              "key": "khalid_name",
+              "intentKey": "say_where_from",
+              "slotId": "khalid_name",
+              "speaker": "character",
+              "text": "اسمي خالد. أسكن في البناية المجاورة.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "اسمي خالد. أسكن في البناية المجاورة."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ismi khalid. askun fi al-binaya al-mujawira."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My name is Khalid. I live in the building next door.",
+                  "note": "Askun: I live (somewhere). Al-mujawira: the one next door, from the same root as jar, neighbour.",
+                  "literal": "name-my Khalid. I-live in the-building the-neighbouring"
+                },
+                "fr": {
+                  "meaning": "Je m'appelle Khalid. J'habite l'immeuble d'à côté.",
+                  "note": "« Askun » : j'habite. « Al-mujawira » : celle d'à côté, de la même racine que « jar » (voisin). Le kh se prononce comme la jota espagnole.",
+                  "literal": "nom-mon Khalid. j'habite dans l'immeuble le-voisin"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_greet_and_introduce:khalid_honour",
+              "key": "khalid_honour",
+              "intentKey": "apologise",
+              "slotId": "khalid_honour",
+              "speaker": "character",
+              "text": "الشرف لي! آسف، يجب أن أذهب الآن.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "الشرف لي! آسف، يجب أن أذهب الآن."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ash-sharaf li! asif, yajib an adhhaba al-an."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "The honour is mine! Sorry, I have to go now.",
+                  "note": "Ash-sharaf li ('the honour is mine') answers tasharrafna. Yajib an + verb: must, have to.",
+                  "literal": "the-honour to-me! sorry, it-is-necessary that I-go now"
+                },
+                "fr": {
+                  "meaning": "Tout l'honneur est pour moi ! Désolé, je dois partir maintenant.",
+                  "note": "« Ash-sharaf li » (l'honneur est pour moi) répond à « tasharrafna ». « Yajib an » + verbe : il faut. Le dh se prononce comme le th anglais de « this ».",
+                  "literal": "l'honneur à-moi ! désolé, il-faut que je-parte maintenant"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_greet_and_introduce:khalid_bye",
+              "key": "khalid_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "khalid_bye",
+              "speaker": "character",
+              "text": "في أمان الله! يوماً سعيداً!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "في أمان الله! يوماً سعيداً!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "fi aman allah! yawman sa3idan!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Take care! Have a nice day!",
+                  "note": "Fi aman allah ('in God's safekeeping') is a warm reply to ma3a as-salama. Yawman sa3idan: (have) a happy day.",
+                  "literal": "in safekeeping-of God! day happy"
+                },
+                "fr": {
+                  "meaning": "Que Dieu vous garde ! Bonne journée !",
+                  "note": "« Fi aman allah » (sous la garde de Dieu) répond chaleureusement à « ma3a as-salama ». « Yawman sa3idan » : (passez) une bonne journée.",
+                  "literal": "dans garde-de Dieu ! jour heureux"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -521,9 +715,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace where a quick, friendly server comes to take your order and asks you to choose an option.",
-            "fr": "Vous vous asseyez à la terrasse animée d'un café, où un serveur rapide et sympathique vient prendre votre commande et vous demande de choisir une option."
+            "en": "A busy café terrace in Amman. Khalid, a quick and cheerful waiter, takes your order: ask for a coffee, say how you take it, then ask for the bill.",
+            "fr": "Une terrasse de café animée, à Amman. Khalid, un serveur rapide et souriant, prend votre commande : demandez un café, dites comment vous le prenez, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "waiter_hello",
+            "order",
+            "options",
+            "choice",
+            "waiter_coffee",
+            "bill",
+            "waiter_total",
+            "thanks",
+            "waiter_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -865,6 +1071,146 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_cafe_order_drink:waiter_hello",
+              "key": "waiter_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "waiter_hello",
+              "speaker": "character",
+              "text": "أهلاً وسهلاً! ماذا نقدّم لكم؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "أهلاً وسهلاً! ماذا نقدّم لكم؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ahlan wa sahlan! madha nuqaddim lakum?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome! What can we get you?",
+                  "note": "Lakum, 'to you', is plural: a polite way to address one customer, man or woman alike.",
+                  "literal": "family and-ease! what we-offer to-you(pl)"
+                },
+                "fr": {
+                  "meaning": "Bienvenue ! Que puis-je vous servir ?",
+                  "note": "« Lakum » (à vous) est un pluriel de politesse : il convient à un seul client, homme ou femme. Le q de nuqaddim se dit tout au fond de la gorge.",
+                  "literal": "famille et-aisance ! quoi nous-offrons à-vous"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_cafe_order_drink:waiter_coffee",
+              "key": "waiter_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "waiter_coffee",
+              "speaker": "character",
+              "text": "ها هي القهوة! أي شيء آخر؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "ها هي القهوة! أي شيء آخر؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ha hiya al-qahwa! ayy shay' akhar?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the coffee! Anything else?",
+                  "note": "Ha hiya: here it is, for a feminine word like qahwa (coffee); ha huwa for a masculine one.",
+                  "literal": "here she the-coffee! any thing other"
+                },
+                "fr": {
+                  "meaning": "Voici le café ! Autre chose ?",
+                  "note": "« Ha hiya » : la voici, pour un mot féminin comme qahwa (café) ; « ha huwa » pour un mot masculin.",
+                  "literal": "voici elle le-café ! quelque chose autre"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_cafe_order_drink:waiter_total",
+              "key": "waiter_total",
+              "intentKey": "state_price",
+              "slotId": "waiter_total",
+              "speaker": "character",
+              "text": "الحساب ديناران.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "الحساب ديناران."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "al-hisab dinaran."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "The bill is two dinars.",
+                  "note": "Dinaran: two dinars. The dual ends in -an here, but in -ayn after bi- (bidinarayn).",
+                  "literal": "the-bill two-dinars"
+                },
+                "fr": {
+                  "meaning": "L'addition fait deux dinars.",
+                  "note": "« Dinaran » : deux dinars. Le duel finit en -an ici, mais en -ayn après « bi- » (bidinarayn).",
+                  "literal": "l'addition deux-dinars"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_cafe_order_drink:waiter_bye",
+              "key": "waiter_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "waiter_bye",
+              "speaker": "character",
+              "text": "العفو! هذا واجبنا.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "العفو! هذا واجبنا."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "al-3afw! hadha wajibuna."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! It's our pleasure.",
+                  "note": "Hadha wajibuna, 'this is our duty', is a common, modest answer to thanks.",
+                  "literal": "the-pardon! this duty-our"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! C'est la moindre des choses.",
+                  "note": "« Hadha wajibuna » (c'est notre devoir) : une réponse modeste et courante à un merci. Le 3 de al-3afw se forme au fond de la gorge.",
+                  "literal": "le-pardon ! ceci devoir-notre"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -880,9 +1226,22 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall in a busy market, where the vendor sells apples and oranges by the kilo and is happy to chat about the price.",
-            "fr": "Vous vous arrêtez devant un étal de fruits dans un marché animé, où le vendeur propose des pommes et des oranges au kilo et aime discuter du prix."
+            "en": "A fruit stall in an Amman market. Khalid, a chatty and generous vendor, sells apples and oranges by the kilo: ask the price, haggle a little, buy, then say no to more.",
+            "fr": "Un étal de fruits dans un marché d'Amman. Khalid, marchand bavard et généreux, vend pommes et oranges au kilo : demandez le prix, marchandez, achetez, puis refusez la suite."
           },
+          "sceneOrder": [
+            "greeting",
+            "vendor_options",
+            "how_much",
+            "price",
+            "expensive",
+            "vendor_reason",
+            "lower",
+            "vendor_deal",
+            "deal",
+            "vendor_gift",
+            "no_thanks"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1011,13 +1370,13 @@
                 },
                 "fr": {
                   "meaning": "Combien coûte un kilo de pommes, s'il vous plaît ?",
-                  "note": "Remplacez التفاح par البرتقال (les oranges) ou الموز (les bananes). Le ' de si'r est une brève pause, proche du son « ayn ».",
+                  "note": "Remplacez التفاح par البرتقال (les oranges) ou الموز (les bananes). Le ' de si'r note le ع (ayn), un son serré du fond de la gorge.",
                   "literal": "combien prix kilo-de les-pommes, de ta faveur"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The ' in si'r is a short pause (ayn-like sound)."
+              "pronunciationNote": "The ' in si'r stands for ع (ayn), a tight sound squeezed deep in the throat."
             },
             {
               "id": "arabic_msa_ch1:arabic_msa_market_ask_price:ask_price_variant_4",
@@ -1333,6 +1692,146 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_market_ask_price:vendor_options",
+              "key": "vendor_options",
+              "intentKey": "offer_options",
+              "slotId": "vendor_options",
+              "speaker": "character",
+              "text": "أهلاً! تفاح أم برتقال؟ كله طازج اليوم!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "أهلاً! تفاح أم برتقال؟ كله طازج اليوم!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ahlan! tuffah am burtuqal? kulluhu tazaj al-yawm!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Apples or oranges? It's all fresh today!",
+                  "note": "Am means 'or' in a question offering a choice. Kulluhu: all of it.",
+                  "literal": "hello! apples or oranges? all-of-it fresh the-day"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Pommes ou oranges ? Tout est frais aujourd'hui !",
+                  "note": "« Am » veut dire « ou » dans une question qui propose un choix. « Kulluhu » : tout (cela).",
+                  "literal": "bonjour ! pommes ou oranges ? tout-de-lui frais le-jour"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_market_ask_price:vendor_reason",
+              "key": "vendor_reason",
+              "intentKey": "give_reason",
+              "slotId": "vendor_reason",
+              "speaker": "character",
+              "text": "غالٍ؟ هذا تفاح من الشوبك، الأفضل في الأردن!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "غالٍ؟ هذا تفاح من الشوبك، الأفضل في الأردن!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ghali? hadha tuffah min ash-shawbak, al-afdal fi al-urdun!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? These are apples from Shobak, the best in Jordan!",
+                  "note": "Shobak, a highland town in southern Jordan, is famous for its apples. Al-afdal: the best.",
+                  "literal": "expensive? this apples from the-Shobak, the-best in the-Jordan"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont des pommes de Shobak, les meilleures de Jordanie !",
+                  "note": "Shobak, une petite ville des hauts plateaux du sud de la Jordanie, est réputée pour ses pommes. « Al-afdal » : le meilleur.",
+                  "literal": "cher ? ceci pommes de le-Shobak, le-meilleur en la-Jordanie"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_market_ask_price:vendor_deal",
+              "key": "vendor_deal",
+              "intentKey": "accept_offer",
+              "slotId": "vendor_deal",
+              "speaker": "character",
+              "text": "لا بأس، الكيلو بدينار ونصف.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "لا بأس، الكيلو بدينار ونصف."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "la ba's, al-kilu bidinar wa nisf."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, a kilo for a dinar and a half.",
+                  "note": "La ba's ('no harm') means 'all right, fine'. Nisf: half.",
+                  "literal": "no harm, the-kilo for-dinar and-half"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord : le kilo à un dinar et demi.",
+                  "note": "« La ba's » (pas de mal) veut dire « d'accord, ça va ». « Nisf » : la moitié. Le ' de ba's est un petit coup de glotte.",
+                  "literal": "pas de-mal, le-kilo pour-dinar et-moitié"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_market_ask_price:vendor_gift",
+              "key": "vendor_gift",
+              "intentKey": "offer_options",
+              "slotId": "vendor_gift",
+              "speaker": "character",
+              "text": "ممتاز! وهذه برتقالة هدية. وكيلو برتقال أيضاً؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "ممتاز! وهذه برتقالة هدية. وكيلو برتقال أيضاً؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "mumtaz! wa hadhihi burtuqala hadiyya. wa kilu burtuqal aydan?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Great! And here's an orange as a gift. A kilo of oranges too?",
+                  "note": "Burtuqala: one orange; burtuqal: oranges in general. Hadiyya: a gift.",
+                  "literal": "excellent! and-this orange gift. and-kilo oranges also"
+                },
+                "fr": {
+                  "meaning": "Parfait ! Et voici une orange en cadeau. Un kilo d'oranges aussi ?",
+                  "note": "« Burtuqala » : une orange ; « burtuqal » : les oranges en général. « Hadiyya » : un cadeau.",
+                  "literal": "excellent ! et-celle-ci orange cadeau. et-kilo oranges aussi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1348,9 +1847,23 @@
             "fr": "Demander le chemin de la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor outside a busy street looking for the train station, and a passer-by who talks very fast stops to help you.",
-            "fr": "Vous êtes en visite dans une rue animée et vous cherchez la gare ; un passant qui parle très vite s'arrête pour vous aider."
+            "en": "You're looking for the train station in Amman. Khalid, a helpful passer-by in a hurry, talks very fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare d'Amman. Khalid, un passant serviable et pressé, parle très vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "khalid_again",
+            "slower",
+            "khalid_slowly",
+            "far",
+            "near",
+            "thanks",
+            "khalid_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1809,6 +2322,111 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_ask_directions:khalid_again",
+              "key": "khalid_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "khalid_again",
+              "speaker": "character",
+              "text": "إلى الأمام مباشرةً، ثم يساراً عند الإشارة!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "إلى الأمام مباشرةً، ثم يساراً عند الإشارة!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ila al-amam mubasharatan, thumma yasaran 3inda al-ishara!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight ahead, then left at the lights!",
+                  "note": "He repeats it, just as fast. Yasaran: to the left; yaminan: to the right.",
+                  "literal": "to the-front directly, then left at the-signal"
+                },
+                "fr": {
+                  "meaning": "Tout droit, puis à gauche au feu !",
+                  "note": "Il répète, toujours aussi vite. « Yasaran » : à gauche ; « yaminan » : à droite.",
+                  "literal": "vers l'avant directement, puis gauche au le-signal"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_ask_directions:khalid_slowly",
+              "key": "khalid_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "khalid_slowly",
+              "speaker": "character",
+              "text": "آسف! أولاً إلى الأمام، ثم إلى اليسار.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "آسف! أولاً إلى الأمام، ثم إلى اليسار."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "asif! awwalan ila al-amam, thumma ila al-yasar."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry! First straight ahead, then to the left.",
+                  "note": "Asif (sorry) is masculine; a woman says asifa. Awwalan: first; thumma: then.",
+                  "literal": "sorry! first to the-front, then to the-left"
+                },
+                "fr": {
+                  "meaning": "Pardon ! D'abord tout droit, ensuite à gauche.",
+                  "note": "« Asif » (désolé) est au masculin ; une femme dit asifa. « Awwalan » : d'abord ; « thumma » : ensuite. Le th se dit comme le th anglais de « think ».",
+                  "literal": "désolé ! d'abord vers l'avant, puis vers la-gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_ask_directions:khalid_bye",
+              "key": "khalid_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "khalid_bye",
+              "speaker": "character",
+              "text": "العفو! بالتوفيق، مع السلامة!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "العفو! بالتوفيق، مع السلامة!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "al-3afw! bit-tawfiq, ma3a as-salama!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Good luck, goodbye!",
+                  "note": "Bit-tawfiq ('with success') wishes someone luck with what they are doing.",
+                  "literal": "the-pardon! with-the-success, with the-safety"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bonne chance, au revoir !",
+                  "note": "« Bit-tawfiq » (avec réussite) souhaite bonne chance pour ce qu'on entreprend.",
+                  "literal": "le-pardon ! avec-la-réussite, avec la-sécurité"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1824,9 +2442,24 @@
             "fr": "Rencontrer votre nouveau voisin"
           },
           "sceneNotes": {
-            "en": "You meet an older neighbour in the stairwell of your new building, carrying shopping bags, and he welcomes you.",
-            "fr": "Vous croisez un voisin plus âgé dans la cage d'escalier de votre nouvel immeuble ; il porte des sacs de courses et vous souhaite la bienvenue."
+            "en": "The stairwell of your new building in Amman. Khalid, a warm older neighbour, is carrying heavy shopping bags and wants to know all about you.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Amman. Khalid, un voisin âgé et chaleureux, porte de lourds sacs de courses et veut tout savoir de vous."
           },
+          "sceneOrder": [
+            "khalid_hello",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "khalid_from",
+            "from",
+            "khalid_far",
+            "little",
+            "speak_lang",
+            "khalid_bags",
+            "offer_help",
+            "khalid_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -2018,7 +2651,7 @@
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "hal tatakallam al-injliziyya?"
+                  "text": "hal tatakallam al-injiliziyya?"
                 }
               ],
               "meanings": {
@@ -2035,7 +2668,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The q-less ending -iyya: stress the double y."
+              "pronunciationNote": "In the ending -iyya, hold the doubled y."
             },
             {
               "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:little",
@@ -2211,6 +2844,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:khalid_hello",
+              "key": "khalid_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "khalid_hello",
+              "speaker": "character",
+              "text": "مساء الخير! وجه جديد في البناية!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "مساء الخير! وجه جديد في البناية!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "masa' al-khayr! wajh jadid fi al-binaya!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good evening! A new face in the building!",
+                  "note": "Masa' al-khayr: good evening; the reply is masa' an-nur. Wajh: face.",
+                  "literal": "evening of-the-good! face new in the-building"
+                },
+                "fr": {
+                  "meaning": "Bonsoir ! Un nouveau visage dans l'immeuble !",
+                  "note": "« Masa' al-khayr » : bonsoir ; on répond « masa' an-nur ». « Wajh » : visage. Le kh se prononce comme la jota espagnole.",
+                  "literal": "soir du-bien ! visage nouveau dans l'immeuble"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:khalid_from",
+              "key": "khalid_from",
+              "intentKey": "introduce_name",
+              "slotId": "khalid_from",
+              "speaker": "character",
+              "text": "أنا خالد، من عمّان. وأنت؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "أنا خالد، من عمّان. وأنت؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ana khalid, min 3amman. wa anta?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Khalid, from Amman. And you?",
+                  "note": "Wa anta? 'and you?', to a man; to a woman: wa anti, written the same.",
+                  "literal": "I Khalid, from Amman. and-you"
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Khalid, d'Amman. Et vous ?",
+                  "note": "« Wa anta ? » (et toi ?) se dit à un homme ; à une femme : « wa anti », écrit pareil. Le 3 de 3amman se forme au fond de la gorge.",
+                  "literal": "moi Khalid, de Amman. et-toi"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:khalid_far",
+              "key": "khalid_far",
+              "intentKey": "react_to_origin",
+              "slotId": "khalid_far",
+              "speaker": "character",
+              "text": "ما شاء الله، من بلد بعيد! والعربية؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "ما شاء الله، من بلد بعيد! والعربية؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ma sha'a allah, min balad ba3id! wa al-3arabiyya?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My, from a faraway country! And Arabic?",
+                  "note": "Ma sha'a allah ('what God has willed') expresses admiration. Wa al-3arabiyya? asks about your Arabic without saying 'you'.",
+                  "literal": "what willed God, from country far! and-the-Arabic"
+                },
+                "fr": {
+                  "meaning": "Ma parole, d'un pays lointain ! Et l'arabe ?",
+                  "note": "« Ma sha'a allah » (ce que Dieu a voulu) exprime l'admiration. « Wa al-3arabiyya ? » (et l'arabe ?) : une façon courte de demander si vous parlez arabe.",
+                  "literal": "ce-que voulu Dieu, de pays lointain ! et-l'arabe"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:khalid_bags",
+              "key": "khalid_bags",
+              "intentKey": "express_feeling",
+              "slotId": "khalid_bags",
+              "speaker": "character",
+              "text": "قليلاً جداً! آه، هذه الأكياس ثقيلة!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "قليلاً جداً! آه، هذه الأكياس ثقيلة!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "qalilan jiddan! ah, hadhihi al-akyas thaqila!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very little! Oof, these bags are heavy!",
+                  "note": "Hadhihi (this, these) goes with feminine nouns and with plurals of things: hadhihi al-akyas. Your cue to offer help.",
+                  "literal": "little very! ah, these the-bags heavy"
+                },
+                "fr": {
+                  "meaning": "Très peu ! Ouf, ces sacs sont lourds !",
+                  "note": "« Hadhihi » (cette, ces) va avec les noms féminins et les pluriels de choses : « hadhihi al-akyas ». Le th de thaqila se dit comme le th anglais de « think ».",
+                  "literal": "peu très ! ah, ces les-sacs lourde"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_meet_neighbour:khalid_tea",
+              "key": "khalid_tea",
+              "intentKey": "invite",
+              "slotId": "khalid_tea",
+              "speaker": "character",
+              "text": "نعم، من فضلك! وبعدها نشرب الشاي معاً؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "نعم، من فضلك! وبعدها نشرب الشاي معاً؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "na3am, min fadlik! wa ba3daha nashrab ash-shay ma3an?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, please! And afterwards, shall we have tea together?",
+                  "note": "Nashrab: we drink. A question with 'we' makes a friendly invitation. Ma3an: together.",
+                  "literal": "yes, from favour-your! and-after-it we-drink the-tea together"
+                },
+                "fr": {
+                  "meaning": "Oui, s'il vous plaît ! Et après, on prend un thé ensemble ?",
+                  "note": "« Nashrab » : nous buvons ; une question avec « nous » fait une invitation amicale. « Ma3an » : ensemble.",
+                  "literal": "oui, de faveur-ta ! et-après-cela nous-buvons le-thé ensemble"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2226,9 +3034,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You are in heavy traffic and hail a talkative taxi driver to go to the old town, but he quotes a price without using the meter.",
-            "fr": "Vous êtes pris dans un embouteillage et vous hélez un chauffeur de taxi bavard pour aller à la vieille ville, mais il annonce un prix sans utiliser le compteur."
+            "en": "Rush hour in Amman, on the way to the old town. Khalid, a talkative and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe à Amman, en route vers la vieille ville. Khalid, chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "driver_price",
+            "meter",
+            "driver_meter",
+            "driver_here",
+            "stop",
+            "driver_total",
+            "change",
+            "driver_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2385,7 +3208,7 @@
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "hal yumkinuka tashghil al-addad, min fadlik?"
+                  "text": "hal yumkinuka tashghil al-3addad, min fadlik?"
                 }
               ],
               "meanings": {
@@ -2648,6 +3471,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_take_taxi:driver_price",
+              "key": "driver_price",
+              "intentKey": "state_price",
+              "slotId": "driver_price",
+              "speaker": "character",
+              "text": "خمسة دنانير. العداد معطّل اليوم!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "خمسة دنانير. العداد معطّل اليوم!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "khamsat dananir. al-3addad mu3attal al-yawm!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Five dinars. The meter's broken today!",
+                  "note": "From three to ten, the counted noun is plural: khamsat dananir. Mu3attal: out of order.",
+                  "literal": "five dinars. the-meter broken the-day"
+                },
+                "fr": {
+                  "meaning": "Cinq dinars. Le compteur est en panne aujourd'hui !",
+                  "note": "De trois à dix, le nom compté est au pluriel : « khamsat dananir ». « Mu3attal » : en panne.",
+                  "literal": "cinq dinars. le-compteur en-panne le-jour"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_take_taxi:driver_meter",
+              "key": "driver_meter",
+              "intentKey": "agree",
+              "slotId": "driver_meter",
+              "speaker": "character",
+              "text": "حسناً، حسناً! ها هو يعمل الآن.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "حسناً، حسناً! ها هو يعمل الآن."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "hasanan, hasanan! ha huwa ya3mal al-an."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK! There, it's working now.",
+                  "note": "So the 'broken' meter works after all. Ya3mal: it works.",
+                  "literal": "well, well! here it works now"
+                },
+                "fr": {
+                  "meaning": "Bon, bon ! Voilà, il marche maintenant.",
+                  "note": "Le compteur « en panne » marche donc très bien. « Ya3mal » : il fonctionne.",
+                  "literal": "bien, bien ! voici il fonctionne maintenant"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_take_taxi:driver_here",
+              "key": "driver_here",
+              "intentKey": "ask_clarification",
+              "slotId": "driver_here",
+              "speaker": "character",
+              "text": "وصلنا إلى المدينة القديمة. أين أتوقف؟",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "وصلنا إلى المدينة القديمة. أين أتوقف؟"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "wasalna ila al-madina al-qadima. ayna atawaqqaf?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We've reached the old town. Where shall I stop?",
+                  "note": "Atawaqqaf: I stop, the same verb as your tatawaqqafa (you stop).",
+                  "literal": "we-arrived to the-city the-old. where I-stop"
+                },
+                "fr": {
+                  "meaning": "Nous voilà dans la vieille ville. Je m'arrête où ?",
+                  "note": "« Atawaqqaf » : je m'arrête, le même verbe que votre « tatawaqqafa » (vous vous arrêtez). Doublez le q, prononcé au fond de la gorge.",
+                  "literal": "nous-sommes-arrivés à la-ville la-vieille. où je-m'arrête"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_take_taxi:driver_total",
+              "key": "driver_total",
+              "intentKey": "state_price",
+              "slotId": "driver_total",
+              "speaker": "character",
+              "text": "طبعاً. الأجرة ثلاثة دنانير.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "طبعاً. الأجرة ثلاثة دنانير."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "tab3an. al-ujra thalathat dananir."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. The fare is three dinars.",
+                  "note": "Two dinars less than his first price: the meter was worth it.",
+                  "literal": "naturally. the-fare three dinars"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. La course fait trois dinars.",
+                  "note": "Deux dinars de moins que son premier prix : le compteur valait la peine. Le th de thalathat se dit comme le th anglais de « think ».",
+                  "literal": "naturellement. le-tarif trois dinars"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_take_taxi:driver_change",
+              "key": "driver_change",
+              "intentKey": "give_change",
+              "slotId": "driver_change",
+              "speaker": "character",
+              "text": "ها هو الباقي، ديناران.",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "ها هو الباقي، ديناران."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "ha huwa al-baqi, dinaran."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your change, two dinars.",
+                  "note": "Al-baqi, 'the rest', is the word for change. Ha huwa: here it is.",
+                  "literal": "here it the-remainder, two-dinars"
+                },
+                "fr": {
+                  "meaning": "Voici votre monnaie : deux dinars.",
+                  "note": "« Al-baqi » (le reste) désigne la monnaie. « Ha huwa » : le voici.",
+                  "literal": "voici lui le-reste, deux-dinars"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2663,9 +3661,23 @@
             "fr": "Une glace après l'école"
           },
           "sceneNotes": {
-            "en": "You are taking a child to the ice-cream cart outside the school, where only two flavours are left, and the child will ask for a second scoop.",
-            "fr": "Vous accompagnez un enfant au chariot de glaces devant l'école ; il ne reste que deux parfums, et l'enfant va réclamer une seconde boule."
+            "en": "After school, at the ice-cream cart. Youssef wants a treat; only chocolate and vanilla are left, and he will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. Youssef veut une glace ; il ne reste que chocolat et vanille, et il va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "youssef_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -3079,7 +4091,7 @@
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "afwan, la shukra ala wajib."
+                  "text": "3afwan, la shukra 3ala wajib."
                 }
               ],
               "meanings": {
@@ -3165,6 +4177,41 @@
                 }
               },
               "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "arabic_msa_ch1:arabic_msa_buy_ice_cream:youssef_please",
+              "key": "youssef_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "youssef_please",
+              "speaker": "character",
+              "text": "من فضلك، من فضلك! كرة صغيرة فقط!",
+              "forms": [
+                {
+                  "script": "Arab",
+                  "scheme": null,
+                  "text": "من فضلك، من فضلك! كرة صغيرة فقط!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "min fadlik, min fadlik! kura saghira faqat!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Please, please! Just a small scoop!",
+                  "note": "Saghira (small) is feminine to agree with kura (scoop).",
+                  "literal": "from favour-your, from favour-your! scoop small only"
+                },
+                "fr": {
+                  "meaning": "S'il vous plaît, s'il vous plaît ! Juste une petite boule !",
+                  "note": "« Saghira » (petite) est au féminin pour s'accorder avec « kura » (boule). Le gh se prononce comme le r de « Paris ».",
+                  "literal": "de ta faveur, de ta faveur ! boule petite seulement"
+                }
+              },
+              "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
             }

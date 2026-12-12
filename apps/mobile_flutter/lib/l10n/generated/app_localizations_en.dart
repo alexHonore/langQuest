@@ -102,10 +102,87 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get latinOnlySetting => 'Latin phonetics only';
+  String get arrivalSkip => 'Skip';
 
   @override
-  String get latinOnlyHelp => 'Use Latin pronunciation in place of the original script when a reading is available.';
+  String get arrivalContinue => 'Let’s go';
+
+  @override
+  String get arrivalHello => 'I’m Melo, your guide on this trip. Shall we get acquainted?';
+
+  @override
+  String get arrivalOneQuestion => 'One question before we start.';
+
+  @override
+  String get firstNameQuestion => 'What’s your first name?';
+
+  @override
+  String get firstNameHint => 'Your first name';
+
+  @override
+  String get firstNameNote => 'Melo will greet you by name. It stays on this device.';
+
+  @override
+  String get firstNameIntro => 'This is how you’ll introduce yourself:';
+
+  @override
+  String get firstNameSetting => 'Your first name';
+
+  @override
+  String meloHello(String name) {
+    return 'Hello, $name!';
+  }
+
+  @override
+  String get scriptChoiceTitle => 'How should it be written?';
+
+  @override
+  String get scriptChoiceNote => 'Latin letters show how it sounds. You can change this any time in Settings.';
+
+  @override
+  String scriptOwn(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Cyrillic letters',
+      'Arab': 'Arabic script',
+      'Hans': 'Chinese characters',
+      'Hant': 'Chinese characters',
+      'Jpan': 'Japanese script',
+      'Kore': 'Hangul',
+      'Grek': 'Greek letters',
+      'Hebr': 'Hebrew letters',
+      'Deva': 'Devanagari',
+      'other': 'The course’s own script',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scriptOwnFirst(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Cyrillic letters',
+      'Arab': 'Arabic script',
+      'Hans': 'Chinese characters',
+      'Hant': 'Chinese characters',
+      'Jpan': 'Japanese script',
+      'Kore': 'Hangul',
+      'Grek': 'Greek letters',
+      'Hebr': 'Hebrew letters',
+      'Deva': 'Devanagari',
+      'other': 'the course’s own script',
+    });
+    return 'Both, $_temp0 first';
+  }
+
+  @override
+  String get scriptLatinFirst => 'Both, Latin letters first';
+
+  @override
+  String get scriptLatin => 'Latin letters';
+
+  @override
+  String scriptSetting(String course) {
+    return 'Writing: $course';
+  }
 
   @override
   String get speakerFormTitle => 'Which form do you use?';
@@ -439,6 +516,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get missionCompleted => 'Mission completed!';
 
   @override
+  String missionCompletedNamed(String name) {
+    return 'Mission completed, $name!';
+  }
+
+  @override
   String get missionXpOnce => 'XP for a mission counts once; this replay is practice.';
 
   @override
@@ -564,6 +646,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String removeCourseTitle(String course) {
     return 'Remove $course?';
   }
+
+  @override
+  String get reportAllClear => 'Everything sounded clear: nothing to rework.';
+
+  @override
+  String get reportCardTitle => 'Your pronunciation';
+
+  @override
+  String aiResting(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'LangQuest’s AI is resting on your account until $dateString. Everything else works as usual.';
+  }
+
+  @override
+  String get reportFailed => 'The report couldn’t be made just now. Your recordings are kept until you close the app.';
+
+  @override
+  String reportFirstTry(String band) {
+    return 'First try: $band';
+  }
+
+  @override
+  String reportListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'LangQuest’s AI is listening to your $count recordings…',
+      one: 'LangQuest’s AI is listening to your recording…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportListeningNote => 'It listens once, to the whole mission. You can carry on: the report will wait for you on the mission.';
+
+  @override
+  String get reportNoSpeech => 'Nothing heard';
+
+  @override
+  String get reportNone => 'No report for this mission yet. Say its lines out loud, and an AI will listen to them at the end.';
+
+  @override
+  String get reportNote =>
+      'An AI listened to your recordings together, once, at the end. Its scores are estimates, not measurements, and they aren’t counted in your progress.';
+
+  @override
+  String reportPhraseSemantics(String phrase, String band) {
+    return '$phrase: $band';
+  }
+
+  @override
+  String get reportPhrases => 'Phrase by phrase';
+
+  @override
+  String reportPractise(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Rework these $count phrases', one: 'Rework this phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String get reportRedoIntro => 'The phrases your report picked out. Listen, then say each one again.';
+
+  @override
+  String reportRedoSayingTitle(String mission) {
+    return 'Rework · $mission';
+  }
+
+  @override
+  String get reportRedoTitle => 'Your second try';
+
+  @override
+  String get reportRetry => 'Try again';
+
+  @override
+  String get reportSee => 'See my report';
+
+  @override
+  String get reportSeeResult => 'See how it went';
+
+  @override
+  String get reportTitle => 'Pronunciation report';
+
+  @override
+  String get reportToWork => 'To work on';
+
+  @override
+  String get reportWentWell => 'What went well';
 
   @override
   String get removeCourseBody => 'Its progress and reviews on this device are deleted. Your other courses are not touched.';
@@ -1271,7 +1442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get missionAnswerOutLoud => 'Answer out loud';
 
   @override
-  String get missionAnswerOutLoudHint => 'Say your reply: LangQuest checks it. Or choose it below.';
+  String get missionAnswerOutLoudHint => 'Say your reply: LangQuest checks it. Or choose it above.';
 
   @override
   String get missionAnsweredOutLoud => 'Answered out loud';
@@ -1438,15 +1609,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callMicBlocked => 'The microphone is blocked, so you can write your answers. Allow it to speak.';
 
   @override
-  String get pronunciationButton => 'Pronunciation (AI)';
-
-  @override
-  String get pronunciationButtonSemantics => 'Get AI feedback on your pronunciation';
-
-  @override
-  String get pronunciationListening => 'LangQuest’s AI is listening to your take…';
-
-  @override
   String pronunciationScore(int score) {
     return '$score/100';
   }
@@ -1492,9 +1654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pronunciationNote => 'An AI’s estimate from listening to your take, not a measurement. It isn’t counted in your progress.';
 
   @override
-  String get pronunciationFailed => 'Couldn’t get pronunciation feedback this time.';
-
-  @override
   String get readAloud => 'Read aloud';
 
   @override
@@ -1503,6 +1662,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get readAloudSettingBody =>
       'As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course\'s voice.';
+
+  @override
+  String get soundEffectsSetting => 'Sound effects';
+
+  @override
+  String get soundEffectsSettingBody => 'Short sounds when you answer, match cards or finish a mission. Never while you record.';
+
+  @override
+  String get placeSoundsSetting => 'Sound of the place';
+
+  @override
+  String get placeSoundsSettingBody =>
+      'The quiet sound of each place during a conversation: a café, a street, a station. Softer while someone speaks, and never while you record.';
+
+  @override
+  String get placeSoundsMute => 'Turn off the sound of the place';
+
+  @override
+  String get placeSoundsUnmute => 'Turn on the sound of the place';
 
   @override
   String get realExamplesButton => 'Real examples';
@@ -2142,4 +2320,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testerLockBody => 'The passcode will be needed again. A new test account starts then; what you learned stays on this device.';
+
+  @override
+  String get briefingMeet => 'Who you’ll meet';
+
+  @override
+  String get briefingYouWillSay => 'What you’ll be able to say';
+
+  @override
+  String get briefingEnter => 'Enter the scene';
+
+  @override
+  String get homeComingUp => 'Coming up';
+
+  @override
+  String homeWithCharacter(String name) {
+    return 'with $name';
+  }
 }

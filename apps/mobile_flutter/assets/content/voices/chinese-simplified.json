@@ -62,6 +62,18 @@
       "file": "assets/audio/lines/chinese-mandarin-orus-d004e7a405ba1076.mp3",
       "voice": "chinese-mandarin-orus"
     },
+    "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_again": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-2d6afd77b03b023c.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_bye": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-151b59f1a6ceb23f.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_ask_directions:wanglei_slowly": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-508bdd45d7493a28.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
     "chinese_simplified_ch1:chinese_simplified_ask_directions:where_is": {
       "file": "assets/audio/lines/chinese-mandarin-puck-d49fd46d2bef11cc.mp3",
       "voice": "chinese-mandarin-puck"
@@ -114,6 +126,10 @@
       "file": "assets/audio/lines/chinese-mandarin-puck-c7102354c79ff52e.mp3",
       "voice": "chinese-mandarin-puck"
     },
+    "chinese_simplified_ch1:chinese_simplified_buy_ice_cream:xiaoming_please": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-5fdf6d49372f3956.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
     "chinese_simplified_ch1:chinese_simplified_buy_ice_cream:yummy": {
       "file": "assets/audio/lines/chinese-mandarin-orus-9453e18bbfd5f100.mp3",
       "voice": "chinese-mandarin-orus"
@@ -150,6 +166,22 @@
       "file": "assets/audio/lines/chinese-mandarin-puck-f49403b38f709ab0.mp3",
       "voice": "chinese-mandarin-puck"
     },
+    "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_bye": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-3ec297063c5ddb80.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_hello": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-e3617b76e2b051b2.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_latte": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-8dbaf58c90d3eb36.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_cafe_order_drink:waiter_total": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-87f16af79bd14f13.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
     "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:fine": {
       "file": "assets/audio/lines/chinese-mandarin-puck-4f39a3ff1bbacf48.mp3",
       "voice": "chinese-mandarin-puck"
@@ -170,8 +202,32 @@
       "file": "assets/audio/lines/chinese-mandarin-puck-507670ca331cf92d.mp3",
       "voice": "chinese-mandarin-puck"
     },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_bye": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-24aa0728406bbb78.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_fine": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-bf8db4c2a6198873.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_hurry": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-662530c9ab903c13.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_morning": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-9df37d8904d1e465.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_name": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-376d387179739b4c.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:liming_not_met": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-174a72ce2050e987.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
     "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/chinese-mandarin-puck-88e3357852b96296.mp3",
+      "file": "assets/audio/lines/chinese-mandarin-puck-1a281a54cde49dce.mp3",
       "voice": "chinese-mandarin-puck"
     },
     "chinese_simplified_ch1:chinese_simplified_greet_and_introduce:nice_to_meet": {
@@ -205,6 +261,26 @@
     "chinese_simplified_ch1:chinese_simplified_market_ask_price:how_much": {
       "file": "assets/audio/lines/chinese-mandarin-puck-a2259c11f5bb27ae.mp3",
       "voice": "chinese-mandarin-puck"
+    },
+    "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_bye": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-457f3794fd0dd439.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_deal": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-d082e4803df9c966.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_hello": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-dcdf37803ef04e63.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_tangerines": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-ffaa74baf481b8aa.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_market_ask_price:lifang_taste": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-f2a4c3f5db3b5477.mp3",
+      "voice": "chinese-mandarin-aoede"
     },
     "chinese_simplified_ch1:chinese_simplified_market_ask_price:lower": {
       "file": "assets/audio/lines/chinese-mandarin-puck-a648396b6b691ced.mp3",
@@ -254,6 +330,26 @@
       "file": "assets/audio/lines/chinese-mandarin-puck-54f2c46512337d99.mp3",
       "voice": "chinese-mandarin-puck"
     },
+    "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_bags": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-2fb4d16d7d504fd1.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_chengdu": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-1d4f3125bdc37a62.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_far": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-6333e8a40b3e9902.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_hello": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-e162ba198f100e88.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
+    "chinese_simplified_ch1:chinese_simplified_meet_neighbour:wangfang_tea": {
+      "file": "assets/audio/lines/chinese-mandarin-aoede-075e94fb4b4a918a.mp3",
+      "voice": "chinese-mandarin-aoede"
+    },
     "chinese_simplified_ch1:chinese_simplified_meet_neighbour:welcome": {
       "file": "assets/audio/lines/chinese-mandarin-aoede-7ba2aa6e0d96905b.mp3",
       "voice": "chinese-mandarin-aoede"
@@ -293,6 +389,26 @@
     "chinese_simplified_ch1:chinese_simplified_take_taxi:meter": {
       "file": "assets/audio/lines/chinese-mandarin-puck-892e0daa2ebf3480.mp3",
       "voice": "chinese-mandarin-puck"
+    },
+    "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_change": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-d4de78d80fe55a00.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_here": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-87dd621c9f2332fa.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_meter": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-ebfa588df5ba364b.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_price": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-d52a2e897bcf51f1.mp3",
+      "voice": "chinese-mandarin-orus"
+    },
+    "chinese_simplified_ch1:chinese_simplified_take_taxi:shifu_total": {
+      "file": "assets/audio/lines/chinese-mandarin-orus-f995d13f78048e38.mp3",
+      "voice": "chinese-mandarin-orus"
     },
     "chinese_simplified_ch1:chinese_simplified_take_taxi:stop": {
       "file": "assets/audio/lines/chinese-mandarin-puck-e955b64162428361.mp3",

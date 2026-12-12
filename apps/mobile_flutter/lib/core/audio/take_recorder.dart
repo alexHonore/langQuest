@@ -4,7 +4,8 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 /// Why the microphone could not be used.
 enum RecorderFailure {
@@ -25,6 +26,10 @@ class RecorderException implements Exception {
   @override
   String toString() => 'RecorderException(${failure.name})';
 }
+
+/// How many takes are being recorded now. The interface plays no sound meanwhile (`core/audio/sound_effects.dart`):
+/// the microphone would hear it.
+final recordingsInProgress = ValueNotifier<int>(0);
 
 /// Records one take at a time from the microphone.
 abstract class TakeRecorder {

@@ -18,6 +18,18 @@
     }
   },
   "lines": {
+    "ukrainian_ch1:ukrainian_ask_directions:andrii_again": {
+      "file": "assets/audio/lines/ukrainian-orus-3333d83459d0b79f.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_ask_directions:andrii_bye": {
+      "file": "assets/audio/lines/ukrainian-orus-18f4ea2480ad8806.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_ask_directions:andrii_slowly": {
+      "file": "assets/audio/lines/ukrainian-orus-3a9271c130ac2b00.mp3",
+      "voice": "ukrainian-orus"
+    },
     "ukrainian_ch1:ukrainian_ask_directions:ask_slow_down_variant_12": {
       "file": "assets/audio/lines/ukrainian-puck-a1a550e11eecd686.mp3",
       "voice": "ukrainian-puck"
@@ -73,6 +85,10 @@
     "ukrainian_ch1:ukrainian_buy_ice_cream:just_one": {
       "file": "assets/audio/lines/ukrainian-puck-c7e757cd70533a3e.mp3",
       "voice": "ukrainian-puck"
+    },
+    "ukrainian_ch1:ukrainian_buy_ice_cream:maksym_please": {
+      "file": "assets/audio/lines/ukrainian-orus-a0a4af8f43118786.mp3",
+      "voice": "ukrainian-orus"
     },
     "ukrainian_ch1:ukrainian_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/ukrainian-puck-c109eb84d92f4a31.mp3",
@@ -142,6 +158,22 @@
       "file": "assets/audio/lines/ukrainian-puck-d952aba7f4c27301.mp3",
       "voice": "ukrainian-puck"
     },
+    "ukrainian_ch1:ukrainian_cafe_order_drink:oksana_bye": {
+      "file": "assets/audio/lines/ukrainian-aoede-3bdecf2ade00a439.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_cafe_order_drink:oksana_coffee": {
+      "file": "assets/audio/lines/ukrainian-aoede-456c17c0bbcf4800.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_cafe_order_drink:oksana_hello": {
+      "file": "assets/audio/lines/ukrainian-aoede-1af7ffa424ba7140.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_cafe_order_drink:oksana_total": {
+      "file": "assets/audio/lines/ukrainian-aoede-553a29781c1ae1e2.mp3",
+      "voice": "ukrainian-aoede"
+    },
     "ukrainian_ch1:ukrainian_cafe_order_drink:options": {
       "file": "assets/audio/lines/ukrainian-aoede-02a7e64a543bd0e9.mp3",
       "voice": "ukrainian-aoede"
@@ -191,12 +223,36 @@
       "voice": "ukrainian-puck"
     },
     "ukrainian_ch1:ukrainian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/ukrainian-puck-1bb979340e4ae033.mp3",
+      "file": "assets/audio/lines/ukrainian-puck-b1fa5a5253c33176.mp3",
       "voice": "ukrainian-puck"
     },
     "ukrainian_ch1:ukrainian_greet_and_introduce:nice_to_meet": {
       "file": "assets/audio/lines/ukrainian-puck-46181e691089a24d.mp3",
       "voice": "ukrainian-puck"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_bye": {
+      "file": "assets/audio/lines/ukrainian-aoede-65a17b11a5e7159b.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_fine": {
+      "file": "assets/audio/lines/ukrainian-aoede-374c3ad5b72fa79f.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_hurry": {
+      "file": "assets/audio/lines/ukrainian-aoede-3c0a757190997785.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_morning": {
+      "file": "assets/audio/lines/ukrainian-aoede-da867dff35076f43.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_name": {
+      "file": "assets/audio/lines/ukrainian-aoede-2d4f050373f31702.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_greet_and_introduce:oksana_not_met": {
+      "file": "assets/audio/lines/ukrainian-aoede-db34de1ac01db2f3.mp3",
+      "voice": "ukrainian-aoede"
     },
     "ukrainian_ch1:ukrainian_greet_and_introduce:reply_fine_variant_10": {
       "file": "assets/audio/lines/ukrainian-puck-0f99000c576149ed.mp3",
@@ -242,6 +298,26 @@
       "file": "assets/audio/lines/ukrainian-puck-99ebd7f10f516951.mp3",
       "voice": "ukrainian-puck"
     },
+    "ukrainian_ch1:ukrainian_market_ask_price:oksana_bye": {
+      "file": "assets/audio/lines/ukrainian-aoede-488247ae7612654e.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_market_ask_price:oksana_deal": {
+      "file": "assets/audio/lines/ukrainian-aoede-f35a55cd7e7e2f09.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_market_ask_price:oksana_hello": {
+      "file": "assets/audio/lines/ukrainian-aoede-8cf4cd2762a9c19f.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_market_ask_price:oksana_honey": {
+      "file": "assets/audio/lines/ukrainian-aoede-e1103fc35cef09a2.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_market_ask_price:oksana_plums": {
+      "file": "assets/audio/lines/ukrainian-aoede-54d4b21ca7bd26b8.mp3",
+      "voice": "ukrainian-aoede"
+    },
     "ukrainian_ch1:ukrainian_market_ask_price:price": {
       "file": "assets/audio/lines/ukrainian-aoede-919408e8804de149.mp3",
       "voice": "ukrainian-aoede"
@@ -270,6 +346,26 @@
       "file": "assets/audio/lines/ukrainian-puck-09939e2abd9dc74f.mp3",
       "voice": "ukrainian-puck"
     },
+    "ukrainian_ch1:ukrainian_meet_neighbour:oksana_bags": {
+      "file": "assets/audio/lines/ukrainian-aoede-3ab679d29f6ca28b.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_meet_neighbour:oksana_far": {
+      "file": "assets/audio/lines/ukrainian-aoede-8e8f9968fc290ed4.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_meet_neighbour:oksana_lviv": {
+      "file": "assets/audio/lines/ukrainian-aoede-f9a0ecb5acdb0011.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_meet_neighbour:oksana_tea": {
+      "file": "assets/audio/lines/ukrainian-aoede-0ab6b5a54d7fa41d.mp3",
+      "voice": "ukrainian-aoede"
+    },
+    "ukrainian_ch1:ukrainian_meet_neighbour:oksana_who": {
+      "file": "assets/audio/lines/ukrainian-aoede-d5f4691b1243c860.mp3",
+      "voice": "ukrainian-aoede"
+    },
     "ukrainian_ch1:ukrainian_meet_neighbour:say_new_neighbour_variant_2": {
       "file": "assets/audio/lines/ukrainian-puck-cf9bd59ef08e44e1.mp3",
       "voice": "ukrainian-puck"
@@ -291,7 +387,7 @@
       "voice": "ukrainian-puck"
     },
     "ukrainian_ch1:ukrainian_meet_neighbour:welcome": {
-      "file": "assets/audio/lines/ukrainian-aoede-a9b1420c0f05a215.mp3",
+      "file": "assets/audio/lines/ukrainian-aoede-3c133bdb60840ffc.mp3",
       "voice": "ukrainian-aoede"
     },
     "ukrainian_ch1:ukrainian_meet_neighbour:where_from_q": {
@@ -329,6 +425,26 @@
     "ukrainian_ch1:ukrainian_take_taxi:meter": {
       "file": "assets/audio/lines/ukrainian-puck-13e33920bafcb8d8.mp3",
       "voice": "ukrainian-puck"
+    },
+    "ukrainian_ch1:ukrainian_take_taxi:oleh_change": {
+      "file": "assets/audio/lines/ukrainian-orus-64ced4ca2cfe99a9.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_take_taxi:oleh_here": {
+      "file": "assets/audio/lines/ukrainian-orus-0af74b048ffc7dff.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_take_taxi:oleh_meter": {
+      "file": "assets/audio/lines/ukrainian-orus-c3335becb84f0e4b.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_take_taxi:oleh_price": {
+      "file": "assets/audio/lines/ukrainian-orus-c6fba0dc9eb2ac8b.mp3",
+      "voice": "ukrainian-orus"
+    },
+    "ukrainian_ch1:ukrainian_take_taxi:oleh_total": {
+      "file": "assets/audio/lines/ukrainian-orus-73cf6ea963f92c46.mp3",
+      "voice": "ukrainian-orus"
     },
     "ukrainian_ch1:ukrainian_take_taxi:stop": {
       "file": "assets/audio/lines/ukrainian-puck-abbffe1fe673c62a.mp3",

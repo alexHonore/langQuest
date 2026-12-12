@@ -7,6 +7,8 @@ import { COURSE_TRACKS, SOURCE_LANGUAGES, type CourseTrackId, type CoverageMetri
 import { DEFAULT_STORY_ARC } from '../missions/story';
 import { ARABIC_MOROCCAN_CHAPTER_1 } from './arabic-moroccan';
 import { AUTHORED_CHAPTERS } from './authored/index';
+import { liveChapterOneDialogueOf } from './authored/chapter-1-dialogue/index';
+import { withChapterOneDialogue } from './chapter-one-dialogue';
 import { ENGLISH_CHAPTER_1 } from './english';
 import { JAPANESE_CHAPTER_1 } from './japanese';
 import { GENERATED_CHAPTERS } from './generated';
@@ -19,14 +21,17 @@ import type { SeedChapter } from './types';
 export const HAND_AUTHORED_CHAPTERS: readonly SeedChapter[] = [ARABIC_MOROCCAN_CHAPTER_1, SPANISH_SPAIN_CHAPTER_1, JAPANESE_CHAPTER_1, ENGLISH_CHAPTER_1];
 
 /**
- * Every draft chapter (never published as reviewed: all are `review_needed` AI drafts): chapter 1 of every course
- * (hand-authored, then generated), then chapters 2, 3 and 4 (authored). A course's chapters come in story order.
+ * Chapter 1 of every course as written before its conversations (`content/authored/chapter-1-dialogue/`):
+ * hand-authored, then generated. What each overlay is checked against.
  */
-export const DRAFT_CHAPTERS: readonly SeedChapter[] = [
-  ...HAND_AUTHORED_CHAPTERS,
-  ...GENERATED_CHAPTERS.map((chapter) => withEgyptianGreetingDialogue(chapter, AUTHORED_CHAPTERS)),
-  ...AUTHORED_CHAPTERS,
-];
+export const CHAPTER_ONE_BASES: readonly SeedChapter[] = [...HAND_AUTHORED_CHAPTERS, ...GENERATED_CHAPTERS.map((chapter) => withEgyptianGreetingDialogue(chapter, AUTHORED_CHAPTERS))];
+
+/**
+ * Every draft chapter (never published as reviewed: all are `review_needed` AI drafts): chapter 1 of every course
+ * (hand-authored, then generated, each with its conversations once they are live), then chapters 2, 3 and 4
+ * (authored). A course's chapters come in story order.
+ */
+export const DRAFT_CHAPTERS: readonly SeedChapter[] = [...CHAPTER_ONE_BASES.map((chapter) => withChapterOneDialogue(chapter, liveChapterOneDialogueOf(chapter.courseTrackId))), ...AUTHORED_CHAPTERS];
 
 /** Missions the default story arc plans in its chapters 1 to [chapterIndex]: what a course's drafts are measured against. */
 export function arcMissionsThrough(chapterIndex: number): number {

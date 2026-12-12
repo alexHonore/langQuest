@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/theme/typography.dart';
@@ -17,6 +18,7 @@ import 'learn_content.dart';
 import 'learn_logic.dart';
 import 'learn_providers.dart';
 import 'learn_widgets.dart';
+import 'pronunciation_report_screen.dart';
 import 'record_take.dart';
 
 /// N2 — one mission node: learn → practise → play → mission → talk, as numbered steps under the mission's place. The
@@ -92,6 +94,10 @@ class MissionPathScreen extends ConsumerWidget {
       if (canPractiseSaying && learned) (icon: LucideIcons.mic, label: l10n.practiseSayingEntry, route: '/speak/$missionKey'),
       if (learned && ref.watch(audioLessonAudibleProvider(missionKey)))
         (icon: LucideIcons.headphones, label: l10n.pathAudioLesson, route: '/audio/$missionKey'),
+      // The mission's last pronunciation report (or the one being made): readable again, without another AI listen.
+      if (ref.watch(missionReportsProvider.select((r) => r.containsKey(missionKey))) ||
+          ref.watch(reportRequestsProvider.select((r) => r.containsKey(missionKey))))
+        (icon: LucideIcons.fileAudio, label: l10n.reportTitle, route: reportRoute(missionKey)),
     ];
 
     return Scaffold(

@@ -1,0 +1,434 @@
+{
+  "track": "arabic-egyptian",
+  "notes": [
+    "Four characters are called Mahmoud: the café waiter (mission 2), Am Mahmoud the fruit seller (3), the neighbour (5) and the taxi driver (6). Consider renaming some.",
+    "Learner's gender unknown: new lines avoid it where Cairene can (first person, 'we', ya fandem, عدي علينا), else use حضرتك or -k, written alike for both, read 7adretak, eedak as in chapter 1, with 7adretek, eedek in the notes. Existing lines still address a man: Mona's شكلك تعبان, بتشتغل; نورت العمارة يا جاري. The learner's slot lines speak to Mona as to a man: عامل إيه, اتشرفت بيك.",
+    "Wordings to check first: أهلاً وسهلاً في الحتة! بس إحنا لسه ما اتعرفناش, الشاي أهو! أحلى شاي في مصر, يا خسارة! ماشي، نخليها خمستاشر, عدي علينا بكرة, يا سلام، من بعيد! والعربي؟, لازم نشرب شاي سوا; the prices (a mint tea for 20 pounds, oranges at 20 then 15 a kilo, a taxi quoted at 150 that costs 70 on the meter, paid with a 100 note).",
+    "Transliterations corrected: new_neighbour read gartak (جارتك, the feminine) for جارك, now garak; slower wrote bel-raha while its tip spoke of a 7, now bel-ra7a; near's de2ayes is now da2aye2; change's el-baqi is now el-ba2i, the Cairo glottal stop chapter 2 writes for every ق. New lines follow chapter 2 (3, 7, 2, kh, gh, el- with assimilation)."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, on your street in Cairo. Mona, a chatty neighbour from across the street, is off to work: greet her, say what you do, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre rue au Caire. Mona, une voisine bavarde d'en face, part au travail : saluez-la, dites ce que vous faites, présentez-vous, dites au revoir."
+      },
+      "order": ["greeting", "mona_morning", "fine", "how_are_you", "mona_good", "mona_ask_about_work", "work_in_design", "mona_welcome", "my_name", "your_name", "mona_name", "nice_to_meet", "mona_late", "goodbye"],
+      "lines": [
+        {
+          "key": "mona_good",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "كويسة، الحمد لله! رايحة الشغل.",
+          "forms": { "translit-latn": "kwayyesa, el-7amdulillah! ray7a esh-shoghl." },
+          "difficulty": 0.3,
+          "en": { "m": "I'm good, thank God! I'm off to work.", "n": "Kwayyesa (good) and ray7a (going) are feminine: Mona is speaking. A man says kwayyes, raye7.", "l": "good, the-praise to-God! going the-work" },
+          "fr": { "m": "Ça va bien, Dieu merci ! Je pars au travail.", "n": "« Kwayyesa » (bien) et « ray7a » (allant) sont au féminin : c'est Mona qui parle. Un homme dit kwayyes, raye7. Le 7 est un h soufflé, du fond de la gorge.", "l": "bien, la-louange à-Dieu ! allant le-travail" }
+        },
+        {
+          "key": "mona_welcome",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "neutral",
+          "text": "أهلاً وسهلاً في الحتة! بس إحنا لسه ما اتعرفناش.",
+          "forms": { "translit-latn": "ahlan wa sahlan fel-7etta! bas e7na lessa ma-t3arrafnash." },
+          "difficulty": 0.45,
+          "en": { "m": "Welcome to the neighbourhood! But we haven't been introduced yet.", "n": "El-7etta: the area, the neighbourhood. Ma- and -sh around a verb make it negative: ma-t3arrafnash, we haven't met. Your cue to say your name.", "l": "welcome in the-neighbourhood! but we still not-we-got-acquainted" },
+          "fr": { "m": "Bienvenue dans le quartier ! Mais on ne se connaît pas encore.", "n": "« El-7etta » : le coin, le quartier. Ma- et -sh autour du verbe font la négation : ma-t3arrafnash, on ne s'est pas présentés. C'est le moment de dire votre prénom.", "l": "bienvenue dans le-quartier ! mais nous encore ne-nous-sommes-pas-connus" }
+        },
+        {
+          "key": "mona_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "منى. ساكنة في العمارة اللي هناك.",
+          "forms": { "translit-latn": "Mona. sakna fel-3emara elli henak." },
+          "difficulty": 0.4,
+          "en": { "m": "Mona. I live in the building over there.", "n": "Sakna (living) is feminine; a man says saken. El-3emara: the block of flats. Elli: that, which.", "l": "Mona. living in-the-building that there" },
+          "fr": { "m": "Mona. J'habite l'immeuble, là-bas.", "n": "« Sakna » (habitant) est au féminin ; un homme dit saken. « El-3emara » : l'immeuble. Le 3 (ع) est un son serré, tout au fond de la gorge.", "l": "Mona. habitante dans-l'immeuble qui là-bas" }
+        },
+        {
+          "key": "mona_late",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "الشرف ليا! معلش، أنا متأخرة. سلام!",
+          "forms": { "translit-latn": "esh-sharaf leyya! ma3lesh, ana met2akhkhara. salam!" },
+          "difficulty": 0.45,
+          "en": { "m": "The pleasure's mine! Sorry, I'm late. Bye!", "n": "Esh-sharaf leyya ('the honour is mine') answers etsharraft. Met2akhkhara (late) is feminine; a man says met2akhkhar.", "l": "the-honour to-me! never-mind, I late. peace" },
+          "fr": { "m": "Tout le plaisir est pour moi ! Désolée, je suis en retard. Salut !", "n": "« Esh-sharaf leyya » (l'honneur est à moi) répond à etsharraft. « Met2akhkhara » (en retard) est au féminin ; un homme dit met2akhkhar. Le 2 est un coup de glotte.", "l": "l'honneur à-moi ! pas-grave, moi en-retard. paix" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "أنا اسمي …",
+          "forms": { "translit-latn": "ana ismi …" },
+          "en": { "m": "My name is …", "n": "Say your own first name after ismi (my name). You can leave out ana (I): ismi alone works too.", "l": "I my-name …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « ismi » (mon nom). On peut laisser tomber « ana » (moi) : « ismi » seul suffit.", "l": "moi mon-nom …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Evening, on a busy café terrace in Cairo. Mahmoud, a quick waiter who loves a joke, takes your order: ask for a mint tea, say how sweet, then ask for the bill.",
+        "fr": "Le soir, à la terrasse animée d'un café du Caire. Mahmoud, un serveur rapide et blagueur, prend votre commande : un thé à la menthe, plus ou moins sucré, puis l'addition."
+      },
+      "order": ["greeting", "mahmoud_hello", "order", "options", "choice", "mahmoud_tea", "bill", "mahmoud_total", "thanks", "mahmoud_bye"],
+      "lines": [
+        {
+          "key": "mahmoud_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "مساء النور يا فندم! أجيب لحضرتك إيه؟",
+          "forms": { "translit-latn": "masa2 en-noor ya fandem! ageeb le-7adretak eih?" },
+          "difficulty": 0.35,
+          "en": { "m": "Good evening! What can I get you?", "n": "Masa2 en-noor ('evening of light') answers masa2 el-kheir. Le-7adretak: for you, politely; said le-7adretek to a woman, written the same.", "l": "evening of-the-light O sir/madam! I-bring for-your-presence what" },
+          "fr": { "m": "Bonsoir ! Qu'est-ce que je vous sers ?", "n": "« Masa2 en-noor » (soir de lumière) répond à masa2 el-kheir. « Le-7adretak » : pour vous ; à une femme, on prononce le-7adretek, écrit de la même façon.", "l": "soir de-la-lumière ô monsieur/madame ! j'apporte pour-votre-présence quoi" }
+        },
+        {
+          "key": "mahmoud_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "neutral",
+          "text": "الشاي أهو! أحلى شاي في مصر. أي خدمة تانية؟",
+          "forms": { "translit-latn": "esh-shai aho! a7la shai fi masr. ayy khedma tanya?" },
+          "difficulty": 0.4,
+          "en": { "m": "Here's your tea! The best tea in Egypt. Anything else?", "n": "Aho: here it is. Ayy khedma tanya? ('any other service?') is what waiters ask. Masr is Egypt, and Cairo too.", "l": "the-tea here-it-is! sweetest tea in Egypt. any service other" },
+          "fr": { "m": "Voilà votre thé ! Le meilleur thé d'Égypte. Autre chose ?", "n": "« Aho » : le voilà. « Ayy khedma tanya ? » (un autre service ?) : la question rituelle du serveur. « Masr », c'est l'Égypte, et aussi Le Caire.", "l": "le-thé le-voilà ! plus-doux thé en Égypte. quelque service autre" }
+        },
+        {
+          "key": "mahmoud_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "الحساب عشرين جنيه يا فندم.",
+          "forms": { "translit-latn": "el-7esab 3eshreen geneih ya fandem." },
+          "difficulty": 0.35,
+          "en": { "m": "The bill is twenty pounds.", "n": "Geneih: the Egyptian pound. Ya fandem is a polite word for a man or a woman.", "l": "the-bill twenty pound O sir/madam" },
+          "fr": { "m": "Ça fait vingt livres.", "n": "« Geneih » : la livre égyptienne ; son g est dur, comme dans « gare ». « Ya fandem » s'adresse poliment à un homme comme à une femme.", "l": "l'addition vingt livre ô monsieur/madame" }
+        },
+        {
+          "key": "mahmoud_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "العفو يا فندم، ده واجبنا!",
+          "forms": { "translit-latn": "el-3afw ya fandem, da wagebna!" },
+          "difficulty": 0.35,
+          "en": { "m": "You're welcome, it's our pleasure!", "n": "El-3afw is the everyday reply to thanks. Da wagebna, 'that's our duty', is a waiter's modest touch.", "l": "the-pardon O sir/madam, this duty-our" },
+          "fr": { "m": "Je vous en prie, c'est la moindre des choses !", "n": "« El-3afw » : la réponse habituelle à un merci. « Da wagebna » (c'est notre devoir) : la modestie du serveur. Le 3 (ع) se forme tout au fond de la gorge.", "l": "le-pardon ô monsieur/madame, ceci devoir-notre" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A busy fruit stall in a Cairo market. Am Mahmoud, a warm vendor who loves a joke, praises his oranges: ask the price, haggle a little, buy, and say no to his guavas.",
+        "fr": "Un étal de fruits animé, dans un marché du Caire. Am Mahmoud, marchand chaleureux et blagueur, vante ses oranges : demandez le prix, marchandez, achetez, et refusez ses goyaves."
+      },
+      "order": ["greeting", "mahmoud_oranges", "how_much", "price", "expensive", "mahmoud_orchard", "lower", "mahmoud_deal", "deal", "mahmoud_guavas", "no_thanks", "mahmoud_tomorrow"],
+      "lines": [
+        {
+          "key": "mahmoud_oranges",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "وعليكم السلام، الحمد لله! البرتقان زي العسل!",
+          "forms": { "translit-latn": "we 3alaykum es-salam, el-7amdulillah! el-bortu2an zayy el-3asal!" },
+          "difficulty": 0.4,
+          "en": { "m": "And peace be upon you, fine, thank God! The oranges are sweet as honey!", "n": "We 3alaykum es-salam is the set reply to es-salamu 3alaykum. Zayy el-3asal, 'like honey', is a market cry.", "l": "and upon-you the-peace, the-praise to-God! the-oranges like the-honey" },
+          "fr": { "m": "Et sur vous la paix, ça va, Dieu merci ! Les oranges sont douces comme le miel !", "n": "« We 3alaykum es-salam » répond toujours à « es-salamu 3alaykum ». « Zayy el-3asal » (comme le miel) : un cri de marchand. Le 2 de bortu2an est un coup de glotte.", "l": "et sur-vous la-paix, la-louange à-Dieu ! les-oranges comme le-miel" }
+        },
+        {
+          "key": "mahmoud_orchard",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "غالي؟ ده من الجنينة على طول!",
+          "forms": { "translit-latn": "ghaly? da min el-geneina 3ala tool!" },
+          "difficulty": 0.4,
+          "en": { "m": "Expensive? They're straight from the orchard!", "n": "Geneina: garden, orchard. 3ala tool: straight, directly. Da (this) stands for the oranges.", "l": "expensive? this from the-garden on length" },
+          "fr": { "m": "Cher ? Elles viennent tout droit du verger !", "n": "« Geneina » : jardin, verger. « 3ala tool » : tout droit, directement. Le g du Caire est dur, comme dans « gare ».", "l": "cher ? ceci de le-jardin sur longueur" }
+        },
+        {
+          "key": "mahmoud_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "يا خسارة! ماشي، نخليها خمستاشر.",
+          "forms": { "translit-latn": "ya khosara! mashi, nekhalleeha khamastashar." },
+          "difficulty": 0.45,
+          "en": { "m": "What a loss! All right, let's make it fifteen.", "n": "Ya khosara ('oh, the loss!') is his joke: he gives in all the same. Nekhalleeha: we'll make it, we'll leave it at.", "l": "O loss! okay, we-let-it fifteen" },
+          "fr": { "m": "Quelle perte ! Bon, va pour quinze.", "n": "« Ya khosara » (quelle perte !) : il plaisante, et cède quand même. « Nekhalleeha » : on la laisse à. Le kh se prononce comme la jota espagnole.", "l": "ô perte ! d'accord, nous-la-laissons quinze" }
+        },
+        {
+          "key": "mahmoud_guavas",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "polite",
+          "text": "أوزن لحضرتك جوافة كمان؟",
+          "forms": { "translit-latn": "awzen le-7adretak gawafa kaman?" },
+          "difficulty": 0.4,
+          "en": { "m": "Shall I weigh you some guavas too?", "n": "Awzen: I weigh. Le-7adretak: for you, politely (le-7adretek to a woman, written the same). Kaman: too.", "l": "I-weigh for-your-presence guava also" },
+          "fr": { "m": "Je vous pèse aussi des goyaves ?", "n": "« Awzen » : je pèse. « Le-7adretak » : pour vous (le-7adretek à une femme, écrit pareil). « Kaman » : aussi.", "l": "je-pèse pour-votre-présence goyave aussi" }
+        },
+        {
+          "key": "mahmoud_tomorrow",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "مفيش مشكلة! عدي علينا بكرة، هيبقى فيه مانجة.",
+          "forms": { "translit-latn": "mafeesh moshkela! 3addi 3aleina bokra, hayeb2a fih manga." },
+          "difficulty": 0.45,
+          "en": { "m": "No problem! Drop by tomorrow, there'll be mangoes.", "n": "3addi 3aleina ('pass by us') is the same for a man or a woman. Ha- marks the future: hayeb2a fih, there will be.", "l": "there-isn't problem! pass on-us tomorrow, it-will-become there-is mango" },
+          "fr": { "m": "Pas de problème ! Repassez demain, il y aura des mangues.", "n": "« 3addi 3aleina » (passe chez nous) se dit pareil à un homme ou à une femme. Le préfixe ha- marque le futur : hayeb2a fih, il y aura.", "l": "il-n'y-a-pas problème ! passe sur-nous demain, ça-deviendra il-y-a mangue" }
+        }
+      ]
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station in Cairo. Ahmed, a friendly passer-by in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare, au Caire. Ahmed, un passant aimable mais pressé, vous explique le chemin bien trop vite : demandez-lui de répéter, puis de ralentir."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "ahmed_again", "slower", "ahmed_slowly", "far", "near", "thanks", "ahmed_bye"],
+      "lines": [
+        {
+          "key": "ahmed_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "دوغري لحد الناصية، وشمال عند الإشارة!",
+          "forms": { "translit-latn": "dogri la7ad en-nasya, we shimal 3and el-eshara!" },
+          "difficulty": 0.45,
+          "en": { "m": "Straight to the corner, and left at the lights!", "n": "He says it all again, just as fast.", "l": "straight until the-corner, and-left at the-signal" },
+          "fr": { "m": "Tout droit jusqu'au coin, et à gauche au feu !", "n": "Il répète tout, aussi vite qu'avant.", "l": "tout-droit jusqu'à le-coin, et-gauche à le-feu" }
+        },
+        {
+          "key": "ahmed_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "حاضر. الأول دوغري، وبعدين شمال.",
+          "forms": { "translit-latn": "7ader. el-awwel dogri, we ba3dein shimal." },
+          "difficulty": 0.4,
+          "pron": "7 is a breathy h from deep in the throat: 7ader.",
+          "en": { "m": "Sure. First straight on, then left.", "n": "7ader ('present!') is a willing 'sure'. El-awwel: first. We ba3dein: and then.", "l": "present. the-first straight, and-then left" },
+          "fr": { "m": "D'accord. D'abord tout droit, puis à gauche.", "n": "« 7ader » (présent !) : un « bien sûr » plein de bonne volonté. « El-awwel » : d'abord ; « we ba3dein » : et ensuite. Le 7 est un h soufflé, du fond de la gorge.", "l": "présent. le-premier tout-droit, et-ensuite gauche" }
+        },
+        {
+          "key": "ahmed_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "العفو! يلا، أنا ماشي. سلام!",
+          "forms": { "translit-latn": "el-3afw! yalla, ana mashi. salam!" },
+          "difficulty": 0.3,
+          "en": { "m": "You're welcome! Right, I'm off. Bye!", "n": "Mashi here means 'on my way' (a woman says mashya); it also means 'OK'. Yalla: come on, right.", "l": "the-pardon! come-on, I walking. peace" },
+          "fr": { "m": "De rien ! Allez, j'y vais. Salut !", "n": "« Mashi » veut dire ici « je m'en vais » (une femme dit mashya) ; c'est aussi « d'accord ». « Yalla » : allez !", "l": "le-pardon ! allez, moi marchant. paix" }
+        }
+      ],
+      "rewrite": {
+        "slower": {
+          "forms": { "translit-latn": "momken bel-ra7a shwayya law sama7t?" },
+          "pron": "The 7 in ra7a is a breathy h from the throat.",
+          "fr": { "m": "Pourriez-vous parler un peu plus doucement, s'il vous plaît ?", "n": "Convient à tout le monde ; بالراحة signifie « doucement, calmement ». Le 7 de ra7a est un h soufflé, du fond de la gorge.", "l": "possible avec-le-calme un-peu si-vous-permettez" }
+        },
+        "near": {
+          "forms": { "translit-latn": "la2, mish be3eeda, 7awaly 3ashar da2aye2 mashy" }
+        }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Mahmoud, a warm, chatty neighbour from Shubra, is carrying heavy shopping bags and wonders who you are.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Mahmoud, un voisin chaleureux et bavard, originaire de Choubra, porte de lourds sacs de courses et se demande qui vous êtes."
+      },
+      "order": ["mahmoud_first", "new_neighbour", "welcome", "where_from_q", "mahmoud_shubra", "from", "mahmoud_far", "little", "speak_lang", "mahmoud_bags", "offer_help", "mahmoud_tea", "thanks"],
+      "lines": [
+        {
+          "key": "mahmoud_first",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "polite",
+          "text": "أهلاً! أول مرة أشوف حضرتك هنا.",
+          "forms": { "translit-latn": "ahlan! awwel marra ashoof 7adretak hena." },
+          "difficulty": 0.35,
+          "en": { "m": "Hello! I've never seen you here before.", "n": "Awwel marra: (the) first time. 7adretak, the polite 'you', is said 7adretek to a woman and written the same.", "l": "hello! first time I-see your-presence here" },
+          "fr": { "m": "Bonjour ! C'est la première fois que je vous vois ici.", "n": "« Awwel marra » : la première fois. « 7adretak », le « vous » de politesse, se dit 7adretek à une femme et s'écrit pareil.", "l": "bonjour ! première fois je-vois votre-présence ici" }
+        },
+        {
+          "key": "mahmoud_shubra",
+          "slot": "+",
+          "by": "character",
+          "intent": "introduce_name",
+          "register": "polite",
+          "text": "أنا محمود، من شبرا. وحضرتك؟",
+          "forms": { "translit-latn": "ana Ma7moud, min shobra. we 7adretak?" },
+          "difficulty": 0.4,
+          "en": { "m": "I'm Mahmoud, from Shubra. And you?", "n": "Shubra is a big, lively district in the north of Cairo. We 7adretak? (we 7adretek to a woman) sends the question back.", "l": "I Mahmoud, from Shubra. and your-presence" },
+          "fr": { "m": "Moi, c'est Mahmoud, de Choubra. Et vous ?", "n": "Choubra : un grand quartier populaire du nord du Caire. « We 7adretak ? » (we 7adretek à une femme) vous renvoie la question.", "l": "moi Mahmoud, de Choubra. et votre-présence" }
+        },
+        {
+          "key": "mahmoud_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "يا سلام، من بعيد! والعربي؟",
+          "forms": { "translit-latn": "ya salam, min be3eed! wel-3araby?" },
+          "difficulty": 0.4,
+          "en": { "m": "Wow, from far away! And your Arabic?", "n": "Ya salam! is a happy 'wow!'. Wel-3araby? ('and the Arabic?') asks how much Arabic you speak.", "l": "O peace, from far! and-the-Arabic" },
+          "fr": { "m": "Oh là là, de si loin ! Et l'arabe, alors ?", "n": "« Ya salam ! » : un « oh là là ! » ravi. « Wel-3araby ? » (et l'arabe ?) demande si vous parlez arabe. Le 3 (ع) se forme tout au fond de la gorge.", "l": "ô paix, de loin ! et-l'arabe" }
+        },
+        {
+          "key": "mahmoud_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "لأ، عربي بس! أوف، الشنط دي تقيلة!",
+          "forms": { "translit-latn": "la2, 3araby bas! oof, esh-shonat di te2eela!" },
+          "difficulty": 0.4,
+          "en": { "m": "No, only Arabic! Phew, these bags are heavy!", "n": "Di (this, these) comes after the noun: esh-shonat di. Your cue to offer a hand.", "l": "no, Arabic only! phew, the-bags these heavy" },
+          "fr": { "m": "Non, seulement l'arabe ! Ouf, ces sacs sont lourds !", "n": "« Di » (ce, ces) se place après le nom : esh-shonat di. C'est le moment de proposer votre aide. Le 2 de te2eela est un coup de glotte.", "l": "non, arabe seulement ! ouf, les-sacs ces lourds" }
+        },
+        {
+          "key": "mahmoud_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "تسلم إيدك! لازم نشرب شاي سوا.",
+          "forms": { "translit-latn": "teslam eedak! lazem neshrab shai sawa." },
+          "difficulty": 0.45,
+          "en": { "m": "Bless your hands! We must have tea together.", "n": "Teslam eedak ('may your hand be safe') thanks a helping hand; eedek to a woman, written the same. Lazem: must.", "l": "it-is-safe hand-your! must we-drink tea together" },
+          "fr": { "m": "Merci, c'est gentil ! Il faut qu'on prenne un thé ensemble.", "n": "« Teslam eedak » (que ta main soit préservée) remercie d'un coup de main ; eedek à une femme, écrit pareil. « Lazem » : il faut.", "l": "soit-sauve main-ta ! il-faut nous-buvons thé ensemble" }
+        }
+      ],
+      "rewrite": {
+        "new_neighbour": {
+          "forms": { "translit-latn": "ana garak el-gedeed." }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Cairo, on the way to Al-Hussein in the old town. Mahmoud, a chatty, slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe au Caire, direction Al-Hussein, dans la vieille ville. Mahmoud, chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "mahmoud_price", "meter", "mahmoud_meter", "mahmoud_here", "stop", "mahmoud_total", "change", "mahmoud_change", "bye"],
+      "lines": [
+        {
+          "key": "mahmoud_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "مية وخمسين جنيه، من غير عداد.",
+          "forms": { "translit-latn": "meyya we khamseen geneih, min gheir 3addad." },
+          "difficulty": 0.45,
+          "en": { "m": "A hundred and fifty pounds, no meter.", "n": "Min gheir: without. Meyya: a hundred.", "l": "hundred and-fifty pound, from without meter" },
+          "fr": { "m": "Cent cinquante livres, sans compteur.", "n": "« Min gheir » : sans. « Meyya » : cent. Le gh de gheir se prononce comme le r français.", "l": "cent et-cinquante livre, de sans compteur" }
+        },
+        {
+          "key": "mahmoud_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "ماشي، ماشي، أهو شغال.",
+          "forms": { "translit-latn": "mashi, mashi, aho shaghghal." },
+          "difficulty": 0.35,
+          "en": { "m": "OK, OK, there, it's on.", "n": "Aho: there it is. Shaghghal: running, switched on, from the same root as teshaghghal (you turn on).", "l": "okay, okay, here-it-is working" },
+          "fr": { "m": "Bon, bon, voilà, il tourne.", "n": "« Aho » : le voilà. « Shaghghal » : en marche ; même racine que teshaghghal (tu mets en marche).", "l": "d'accord, d'accord, le-voilà marchant" }
+        },
+        {
+          "key": "mahmoud_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "وصلنا الحسين. أقف فين؟",
+          "forms": { "translit-latn": "weselna el-7oseen. a2af fein?" },
+          "difficulty": 0.4,
+          "en": { "m": "Here's Al-Hussein. Where shall I stop?", "n": "Weselna: we've arrived. A2af: I stop, with the Cairo glottal stop for ق.", "l": "we-arrived the-Hussein. I-stop where" },
+          "fr": { "m": "On est à Al-Hussein. Je m'arrête où ?", "n": "« Weselna » : nous sommes arrivés. « A2af » : je m'arrête ; le ق s'y prononce en coup de glotte, à la cairote.", "l": "nous-sommes-arrivés le-Hussein. je-m'arrête où" }
+        },
+        {
+          "key": "mahmoud_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "حاضر. سبعين جنيه يا فندم.",
+          "forms": { "translit-latn": "7ader. sab3een geneih ya fandem." },
+          "difficulty": 0.4,
+          "en": { "m": "Sure. That's seventy pounds.", "n": "Less than his 150: the meter paid off.", "l": "present. seventy pound O sir/madam" },
+          "fr": { "m": "D'accord. Ça fait soixante-dix livres.", "n": "Moins que ses 150 : le compteur valait la peine.", "l": "présent. soixante-dix livre ô monsieur/madame" }
+        },
+        {
+          "key": "mahmoud_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "أهو الباقي، تلاتين جنيه.",
+          "forms": { "translit-latn": "aho el-ba2i, talateen geneih." },
+          "difficulty": 0.35,
+          "en": { "m": "Here's your change, thirty pounds.", "n": "From your hundred-pound note. Aho: here it is.", "l": "here-it-is the-rest, thirty pound" },
+          "fr": { "m": "Voilà votre monnaie : trente livres.", "n": "La monnaie de votre billet de cent livres. « Aho » : le voilà.", "l": "le-voilà le-reste, trente livre" }
+        }
+      ],
+      "rewrite": {
+        "change": {
+          "forms": { "translit-latn": "momken el-ba2i law sama7t?" }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Youssef wants a treat; only strawberry and chocolate are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Youssef veut une glace ; il ne reste que fraise et chocolat, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "youssef_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "youssef_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "عشان خاطري! سكوب صغير خالص!",
+          "forms": { "translit-latn": "3ashan khatri! sekoop soghayyar khales!" },
+          "difficulty": 0.35,
+          "en": { "m": "Please, for me! Just a teeny scoop!", "n": "3ashan khatri ('for my sake') is how Egyptian children plead. Soghayyar khales: really tiny.", "l": "for sake-my! scoop small totally" },
+          "fr": { "m": "Allez, pour me faire plaisir ! Une toute petite boule !", "n": "« 3ashan khatri » (pour l'amour de moi) : la supplique de tous les enfants égyptiens. « Soghayyar khales » : tout petit.", "l": "pour égard-mon ! boule petite totalement" }
+        }
+      ]
+    }
+  ]
+}

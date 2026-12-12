@@ -1,0 +1,825 @@
+{
+  "track": "haitian-creole",
+  "notes": [
+    "Names: Marie is both the acquaintance next door (mission 1) and the neighbour in your building (mission 5, whom chapter 2 knows as Madan Yolande's daughter); Rose is both the waitress and the fruit seller; Jan (4) and Jean (6) are one name in two spellings. Consider renaming.",
+    "Wordings to check first: «M la, m ap kouri kòm dabitid! E ou menm?» (it leaves the learner's own «E ou menm?» something to ask), «Men nou poko fè konesans», «Bon, pou ou, se san goud!», «Tou dwat jis nan kafou a, epi a goch, se la!», «Ki kote pou m depoze w?», «Ay! Enben, yon gwo bòl, tanpri!».",
+    "Official orthography as in chapters 1-2 (m, w, l, n with a space, no apostrophe); no character calls the learner madanm, mesye, cheri, frè or sè. The learner's meter line writes konte: kontè (compteur) may be the word, so Jean says «m ap mete l». Prices: coffee 200 gourdes; mangoes 150, then 100 a kilo; taxi 2,000 quoted, 1,500 on the meter.",
+    "Fixed: in desann the double n is sounded (nasal an, then n), not silent; the an of estasyon an is the an of French dans, not on; the n of mwen is silent, not 'barely heard'; bon in Bonjou is nasal, not a pure o. new_neighbour's notes now give vwazin, the form a woman may use."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your new street in Pétion-Ville. Marie, who lives next door, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+        "fr": "Le matin, dans votre nouvelle rue à Pétion-Ville. Marie, qui habite à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": [
+        "marie_morning",
+        "greeting",
+        "how_are_you",
+        "marie_rushing",
+        "fine",
+        "marie_not_met",
+        "my_name",
+        "your_name",
+        "marie_name",
+        "nice_to_meet",
+        "marie_hurry",
+        "goodbye",
+        "marie_bye"
+      ],
+      "lines": [
+        {
+          "key": "marie_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "O, bonjou! Ala yon bèl jounen!",
+          "forms": {},
+          "difficulty": 0.2,
+          "en": {
+            "m": "Oh, good morning! What a lovely day!",
+            "n": "Bonjou is said until about midday, then bonswa. Ala starts an exclamation: ala yon bèl jounen, what a lovely day.",
+            "l": "oh, good-day! what a beautiful day"
+          },
+          "fr": {
+            "m": "Oh, bonjour ! Quelle belle journée !",
+            "n": "« Bonjou » se dit jusque vers midi ; ensuite, « bonswa ». « Ala » ouvre une exclamation : quelle belle journée ! « Jounen » (journée) revient dans « Bòn jounen ».",
+            "l": "oh, bonjour ! quelle une belle journée"
+          }
+        },
+        {
+          "key": "marie_rushing",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "polite",
+          "text": "M la, m ap kouri kòm dabitid! E ou menm?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "I'm OK, rushing about as usual! And you?",
+            "n": "M la ('I'm here') is a very common answer to Kijan ou ye?. Ap before a verb marks what is going on: m ap kouri, I'm running.",
+            "l": "I there, I [progressive] run as usual! and you yourself"
+          },
+          "fr": {
+            "m": "Ça va, je cours partout, comme d'habitude ! Et vous ?",
+            "n": "« M la » (je suis là) est une réponse très courante à « Kijan ou ye ? ». « Ap » devant le verbe marque l'action en cours : m ap kouri, je cours. « Kòm dabitid » vient de « comme d'habitude ».",
+            "l": "je là, je [progressif] courir comme d'habitude ! et toi même"
+          }
+        },
+        {
+          "key": "marie_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "polite",
+          "text": "M byen tou, mèsi! Men nou poko fè konesans.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "I'm fine too, thanks! But we haven't met yet.",
+            "n": "Poko = not yet. Fè konesans (make acquaintance) is also in Mwen kontan fè konesans ou. Your cue to say your name.",
+            "l": "I well too, thanks! but we not-yet make acquaintance"
+          },
+          "fr": {
+            "m": "Moi aussi, merci ! Mais on ne se connaît pas encore.",
+            "n": "« Poko » (de « pa ankò ») = pas encore. « Fè konesans », faire connaissance, revient dans « Mwen kontan fè konesans ou ». C'est le moment de dire votre prénom.",
+            "l": "je bien aussi, merci ! mais nous pas-encore faire connaissance"
+          }
+        },
+        {
+          "key": "marie_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "polite",
+          "text": "Marie. M rete nan kay ki akote a.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Marie. I live in the house next door.",
+            "n": "Rete means to live (somewhere) and also to stay. Akote = next to: kay ki akote a, 'the house that is next door'.",
+            "l": "Marie. I live in house that beside the"
+          },
+          "fr": {
+            "m": "Marie. J'habite la maison d'à côté.",
+            "n": "« Rete » = habiter, et aussi rester. « Akote » vient de « à côté » : kay ki akote a, « la maison qui est à côté ».",
+            "l": "Marie. je rester dans maison qui à-côté la"
+          }
+        },
+        {
+          "key": "marie_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "polite",
+          "text": "Mwen menm tou! Eskize m, m an reta pou travay.",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "An is 'ahn' said through the nose; travay rhymes with 'eye': tra-VAI.",
+          "en": {
+            "m": "Me too! Sorry, I'm late for work.",
+            "n": "Mwen menm tou: me too. Eskize m (excuse me) is also how you say sorry. An reta comes from French en retard.",
+            "l": "I myself too! excuse me, I in late for work"
+          },
+          "fr": {
+            "m": "Moi aussi ! Excusez-moi, je suis en retard pour le travail.",
+            "n": "« Mwen menm tou » = moi aussi. « Eskize m » sert aussi à s'excuser. « An reta » vient de « en retard » ; « travay » se dit « tra-vaï ».",
+            "l": "moi même aussi ! excuser moi, je en retard pour travail"
+          }
+        },
+        {
+          "key": "marie_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "polite",
+          "text": "Ou menm tou! Babay!",
+          "forms": {},
+          "difficulty": 0.2,
+          "en": {
+            "m": "You too! Bye!",
+            "n": "Ou menm tou (you too) answers a wish such as Bòn jounen. Babay, from 'bye-bye', is warm and casual.",
+            "l": "you yourself too! bye-bye"
+          },
+          "fr": {
+            "m": "Vous aussi ! Salut !",
+            "n": "« Ou menm tou » (vous aussi) répond à un souhait comme « Bòn jounen ». « Babay », de l'anglais « bye-bye », est familier et chaleureux.",
+            "l": "toi même aussi ! bye-bye"
+          }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Mwen rele …",
+          "forms": {},
+          "en": {
+            "m": "My name is …",
+            "n": "Say your own first name after rele. Word for word: 'I am-called …'. The same for men and women.",
+            "l": "I am-called …"
+          },
+          "fr": {
+            "m": "Je m'appelle …",
+            "n": "Dites votre prénom après « rele ». Mot à mot : « moi m'appelle … ». « Rele » veut aussi dire « appeler » ; il vient de « héler ». Identique pour un homme et pour une femme.",
+            "l": "moi m'appelle …"
+          }
+        },
+        "greeting": {
+          "pron": "Say j like the s in 'measure'; bon is 'boh' said through the nose, as in French bonjour.",
+          "fr": {
+            "m": "Bonjour, madame !",
+            "n": "Bonjou s'emploie jusqu'à midi environ. Madanm est une façon polie de s'adresser à une femme ; pour un homme, on dit mesye. Bonjou se dit comme « bonjour » sans le r : le « on » reste nasal.",
+            "l": "bon-jour, madame"
+          }
+        },
+        "fine": {
+          "pron": "Mwen is one syllable, 'mweh' said through the nose; the n itself is not sounded.",
+          "fr": {
+            "m": "Je vais bien, merci. Et vous ?",
+            "n": "Ajouter « E ou menm ? » permet de retourner poliment la question. « Mwen » se dit en une syllabe, avec le « en » nasal de « vin » : le n ne se prononce pas.",
+            "l": "moi bien, merci. Et toi-même ?"
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "Late morning on a busy café terrace in Pétion-Ville. Rose, a quick and cheerful waitress, takes your order: order a coffee, say how you take it, then ask what you owe.",
+        "fr": "Fin de matinée, terrasse animée à Pétion-Ville. Rose, serveuse vive et souriante, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez combien vous devez."
+      },
+      "order": [
+        "greeting",
+        "rose_hello",
+        "order",
+        "options",
+        "choice",
+        "rose_coffee",
+        "bill",
+        "rose_total",
+        "thanks",
+        "rose_bye"
+      ],
+      "lines": [
+        {
+          "key": "rose_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "polite",
+          "text": "M byen, mèsi! Kisa w ap bwè?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": {
+            "m": "I'm fine, thanks! What would you like to drink?",
+            "n": "W ap is short for ou ap: kisa w ap bwè, 'what are you drinking', is how a waiter takes your order.",
+            "l": "I well, thanks! what you [progressive] drink"
+          },
+          "fr": {
+            "m": "Bien, merci ! Qu'est-ce que vous buvez ?",
+            "n": "« W ap » = « ou ap » : « kisa w ap bwè », qu'est-ce que vous buvez. C'est ainsi qu'une serveuse prend la commande. « Bwè » (boire) se dit « bouè ».",
+            "l": "je bien, merci ! quoi tu [progressif] boire"
+          }
+        },
+        {
+          "key": "rose_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "polite",
+          "text": "Men kafe ou, san sik. Ou vle yon lòt bagay?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "Here's your coffee, no sugar. Would you like anything else?",
+            "n": "Men + a thing = here is. Kafe ou: your coffee, the owner after the noun. Yon lòt bagay: another thing, anything else.",
+            "l": "here coffee your, without sugar. you want an other thing"
+          },
+          "fr": {
+            "m": "Voici votre café, sans sucre. Vous désirez autre chose ?",
+            "n": "« Men » = voici. Le possessif suit le nom : kafe ou, votre café. « Lòt » vient de « l'autre », article soudé ; « bagay » = chose.",
+            "l": "voici café toi, sans sucre. tu vouloir une autre chose"
+          }
+        },
+        {
+          "key": "rose_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Sa fè de san goud.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": {
+            "m": "That's two hundred gourdes.",
+            "n": "San is 'hundred' here (de san, 200) but 'without' in san sik. The gourde (goud) is Haiti's currency.",
+            "l": "that makes two hundred gourdes"
+          },
+          "fr": {
+            "m": "Ça fait deux cents gourdes.",
+            "n": "« San » veut dire « cent » (de san, deux cents), mais aussi « sans », comme dans « san sik ». La gourde (goud) est la monnaie d'Haïti.",
+            "l": "ça faire deux cent gourdes"
+          }
+        },
+        {
+          "key": "rose_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "Pa dekwa! Tounen ankò, wi!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": {
+            "m": "You're welcome! Do come again!",
+            "n": "Pa dekwa, from French pas de quoi: you're welcome. Wi (yes) at the end of a sentence adds warmth.",
+            "l": "not of-what! return again, yes"
+          },
+          "fr": {
+            "m": "De rien ! Revenez nous voir !",
+            "n": "« Pa dekwa » vient de « (il n'y a) pas de quoi ». En fin de phrase, « wi » n'est pas un « oui » : il insiste avec chaleur. « Tounen » = revenir.",
+            "l": "pas de-quoi ! retourner encore, oui"
+          }
+        }
+      ],
+      "rewrite": {}
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A morning market in Port-au-Prince. Rose, a chatty fruit seller, is praising her mangoes: ask the price, haggle a little, buy, and say no to her avocados.",
+        "fr": "Un marché du matin à Port-au-Prince. Rose, une marchande de fruits bavarde, vante ses mangues : demandez le prix, marchandez un peu, achetez, puis refusez ses avocats."
+      },
+      "order": [
+        "greeting",
+        "rose_mangoes",
+        "how_much",
+        "price",
+        "expensive",
+        "rose_sweet",
+        "lower",
+        "rose_deal",
+        "deal",
+        "rose_avocado",
+        "no_thanks",
+        "rose_bye"
+      ],
+      "lines": [
+        {
+          "key": "rose_mangoes",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "neutral",
+          "text": "Bonjou! Gade bèl mango fransik sa yo!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Good morning! Look at these lovely Francis mangoes!",
+            "n": "Fransik (Francis) is Haiti's best-known mango, sweet and juicy. Sa yo after a noun = these.",
+            "l": "good-day! look beautiful mango Francis these"
+          },
+          "fr": {
+            "m": "Bonjour ! Regardez ces belles mangues francisques !",
+            "n": "La mangue « fransik » (francisque) est la plus réputée d'Haïti. « Sa yo » après le nom = ces : mango sa yo, ces mangues. « Bèl » se place devant le nom, comme « belle ».",
+            "l": "bonjour ! regarder belle mangue francisque ces"
+          }
+        },
+        {
+          "key": "rose_sweet",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Chè? Men yo dous tankou siwo!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "Expensive? But they're as sweet as syrup!",
+            "n": "Men means 'but' here. Tankou = like, as. No verb 'to be' before an adjective: yo dous, 'they sweet'.",
+            "l": "expensive? but they sweet like syrup"
+          },
+          "fr": {
+            "m": "Chères ? Mais elles sont sucrées comme du sirop !",
+            "n": "Ici « men » veut dire « mais ». « Tankou » = comme. Pas de verbe « être » devant l'adjectif : yo dous, « elles douces ».",
+            "l": "cher ? mais elles douces comme sirop"
+          }
+        },
+        {
+          "key": "rose_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Bon, pou ou, se san goud!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "All right, for you, it's a hundred gourdes!",
+            "n": "Down from san senkant (150) to san (100). Bon (well, all right) often opens a concession.",
+            "l": "well, for you, it-is hundred gourdes"
+          },
+          "fr": {
+            "m": "Bon, pour vous, ce sera cent gourdes !",
+            "n": "De « san senkant » (cent cinquante) à « san » (cent). « Bon » ouvre souvent une concession ; « se » (de « c'est ») présente le prix.",
+            "l": "bon, pour toi, c'est cent gourdes"
+          }
+        },
+        {
+          "key": "rose_avocado",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "Ou pa vle kèk zaboka tou?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Wouldn't you like some avocados too?",
+            "n": "Zaboka: avocado. Kèk = some. Pa before the verb makes it negative: ou pa vle, don't you want.",
+            "l": "you not want some avocado too"
+          },
+          "fr": {
+            "m": "Vous ne voulez pas quelques avocats aussi ?",
+            "n": "« Zaboka » garde le z de liaison de « les avocats ». « Kèk » = quelques. « Pa » se place devant le verbe : ou pa vle, vous ne voulez pas.",
+            "l": "tu pas vouloir quelque avocat aussi"
+          }
+        },
+        {
+          "key": "rose_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Enben, pase demen: m ap gen kenèp!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "Well then, drop by tomorrow: I'll have kenèp!",
+            "n": "Kenèp (Spanish limes) are small green fruits sold by the bunch in summer. Ap also marks the near future: m ap gen, I'll have.",
+            "l": "well-then, pass tomorrow: I [progressive] have kenèp"
+          },
+          "fr": {
+            "m": "Eh bien, passez demain : j'aurai des quenettes !",
+            "n": "Les « kenèp » (quenettes) : petits fruits verts et sucrés, vendus en grappes l'été. « Ap » marque aussi le futur proche : m ap gen, j'aurai. « Enben » vient de « eh bien ».",
+            "l": "eh-bien, passer demain : je [progressif] avoir quenettes"
+          }
+        }
+      ],
+      "rewrite": {}
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "In Cap-Haïtien, you are looking for the bus station. Jan, a friendly man who talks very fast, explains the way: ask him to repeat, then to slow down.",
+        "fr": "Au Cap-Haïtien, vous cherchez la gare routière. Jan, un passant aimable qui parle très vite, vous explique le chemin : faites-le répéter, puis ralentir."
+      },
+      "order": [
+        "excuse_me",
+        "where_is",
+        "straight",
+        "turn",
+        "repeat",
+        "jan_again",
+        "slower",
+        "jan_slowly",
+        "far",
+        "near",
+        "thanks",
+        "jan_bye"
+      ],
+      "lines": [
+        {
+          "key": "jan_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Tou dwat jis nan kafou a, epi a goch, se la!",
+          "forms": {},
+          "difficulty": 0.5,
+          "en": {
+            "m": "Straight on to the crossroads, then left, and you're there!",
+            "n": "Jan says it again, just as fast. Kafou: crossroads (French carrefour). Jis = up to; epi = and then.",
+            "l": "straight until in crossroads the, then at left, it-is there"
+          },
+          "fr": {
+            "m": "Tout droit jusqu'au carrefour, puis à gauche, et vous y êtes !",
+            "n": "Jan répète, toujours aussi vite. « Kafou » vient de « carrefour », « jis » de « jusque » ; « epi » = et puis.",
+            "l": "tout droit jusque dans carrefour le, et-puis à gauche, c'est là"
+          }
+        },
+        {
+          "key": "jan_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "polite",
+          "text": "Eskize m! Ale tou dwat. Nan kafou a, vire a goch.",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": {
+            "m": "Sorry! Go straight on. At the crossroads, turn left.",
+            "n": "Short sentences this time. Nan = in, at, on: nan kafou a, at the crossroads.",
+            "l": "excuse me! go straight. in crossroads the, turn at left"
+          },
+          "fr": {
+            "m": "Pardon ! Allez tout droit. Au carrefour, tournez à gauche.",
+            "n": "Des phrases courtes, cette fois. « Nan » (de « dans ») sert pour dans, à, au : nan kafou a, au carrefour. « Vire » = tourner.",
+            "l": "excuser moi ! aller tout droit. dans carrefour le, virer à gauche"
+          }
+        },
+        {
+          "key": "jan_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Pa gen pwoblèm! Bon vwayaj!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": {
+            "m": "No problem! Have a good trip!",
+            "n": "Pa gen pwoblèm, 'there's no problem', is a common answer to thanks. Bon vwayaj: have a good journey.",
+            "l": "not there-is problem! good journey"
+          },
+          "fr": {
+            "m": "Pas de problème ! Bon voyage !",
+            "n": "« Pa gen pwoblèm » (il n'y a pas de problème) répond souvent à un merci. Le « oi » français s'écrit « wa » en créole : vwayaj, voyage.",
+            "l": "pas avoir problème ! bon voyage"
+          }
+        }
+      ],
+      "rewrite": {
+        "where_is": {
+          "pron": "The article an is 'ahn' said through the nose, as in French 'dans'; its n is not sounded.",
+          "fr": {
+            "m": "Où est la gare, s'il vous plaît ?",
+            "n": "« Kote » (où) en tête, « ye » (être) à la fin : c'est la façon habituelle de demander où se trouve quelque chose. Le « an » de « estasyon an » est le « an » nasal de « dans ».",
+            "l": "Où gare la est, s'il vous plaît"
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "Late afternoon, on the stairs of your new building. Marie, a warm, curious neighbour from Cap-Haïtien, comes up with heavy shopping bags and wonders who you are.",
+        "fr": "Fin d'après-midi, dans l'escalier de votre nouvel immeuble. Marie, une voisine chaleureuse et curieuse venue du Cap-Haïtien, monte avec de lourds sacs et se demande qui vous êtes."
+      },
+      "order": [
+        "marie_who",
+        "new_neighbour",
+        "welcome",
+        "where_from_q",
+        "marie_okap",
+        "from",
+        "marie_far",
+        "little",
+        "speak_lang",
+        "marie_bags",
+        "offer_help",
+        "marie_tea",
+        "thanks"
+      ],
+      "lines": [
+        {
+          "key": "marie_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "Bonswa! W ap chèche yon moun?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Good evening! Are you looking for someone?",
+            "n": "Bonswa is used from about midday on. W ap = ou ap: are you (doing). Moun = person, people.",
+            "l": "good-evening! you [progressive] look-for a person"
+          },
+          "fr": {
+            "m": "Bonsoir ! Vous cherchez quelqu'un ?",
+            "n": "« Bonswa » s'emploie dès le début de l'après-midi. « W ap chèche » = vous êtes en train de chercher ; « moun » (de « monde ») = personne.",
+            "l": "bonsoir ! tu [progressif] chercher une personne"
+          }
+        },
+        {
+          "key": "marie_okap",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Mwen? M se moun Okap. E ou menm?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "Me? I'm from Cap-Haïtien. And you?",
+            "n": "Moun + a place: someone from there. Okap is the everyday name of Cap-Haïtien, the big city of the north.",
+            "l": "me? I am person Cap-Haïtien. and you yourself"
+          },
+          "fr": {
+            "m": "Moi ? Je suis du Cap-Haïtien. Et vous ?",
+            "n": "« Moun » + un lieu = quelqu'un de là-bas : moun Okap, une Capoise. « Okap » (de « au Cap ») est le nom courant du Cap-Haïtien, la grande ville du Nord.",
+            "l": "moi ? je c'est monde Au-Cap. et toi même"
+          }
+        },
+        {
+          "key": "marie_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "polite",
+          "text": "O, ou soti byen lwen! Ou pale kreyòl?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": {
+            "m": "Oh, you've come a long way! Do you speak Creole?",
+            "n": "Soti = to come from (and to go out). A yes/no question can be a plain sentence said with a rising voice; èske is optional.",
+            "l": "oh, you come-from well far! you speak Creole"
+          },
+          "fr": {
+            "m": "Oh, vous venez de loin ! Vous parlez créole ?",
+            "n": "« Soti » = venir de, et aussi sortir. Pour poser une question, il suffit de monter la voix à la fin ; « èske » est facultatif.",
+            "l": "oh, tu sortir bien loin ! tu parler créole"
+          }
+        },
+        {
+          "key": "marie_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Non, kreyòl sèlman. Ay, sak yo lou anpil!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": {
+            "m": "No, only Creole. Oh, these bags are so heavy!",
+            "n": "Sèlman = only. Lou = heavy. Yo after a noun is the plural 'the': sak yo, the bags.",
+            "l": "no, Creole only. oh, bag the(plural) heavy a-lot"
+          },
+          "fr": {
+            "m": "Non, seulement le créole. Aïe, ces sacs sont lourds !",
+            "n": "« Sèlman » = seulement. « Lou » = lourd. « Yo » après le nom marque le pluriel : sak yo, les sacs. « Ay » se dit « aïe ».",
+            "l": "non, créole seulement. aïe, sac les lourd beaucoup"
+          }
+        },
+        {
+          "key": "marie_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "polite",
+          "text": "Ou janti! Vin bwè yon ti te lakay mwen aswè a!",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Lakay rhymes with 'sky': la-KAI; aswè is ah-SWEH.",
+          "en": {
+            "m": "That's kind of you! Come and have a little tea at my place this evening!",
+            "n": "Vin + verb = come and do. Lakay mwen: my place, my home. Ti (little) makes the invitation friendly.",
+            "l": "you kind! come drink a little tea home my evening the"
+          },
+          "fr": {
+            "m": "C'est gentil ! Venez prendre un petit thé chez moi ce soir !",
+            "n": "« Janti » = gentil. « Vin » + verbe = venir faire quelque chose. « Lakay » (de « la case ») = chez soi : lakay mwen, chez moi. « Aswè a » = ce soir.",
+            "l": "toi gentil ! venir boire un petit thé la-case moi soir le"
+          }
+        }
+      ],
+      "rewrite": {
+        "new_neighbour": {
+          "en": {
+            "m": "I am your new neighbour.",
+            "n": "Said with a smile when meeting someone in the building for the first time. A woman may also say vwazin, the feminine form.",
+            "l": "I am new neighbour your the"
+          },
+          "fr": {
+            "m": "Je suis votre nouveau voisin.",
+            "n": "À dire avec le sourire en rencontrant quelqu'un de l'immeuble pour la première fois. Une femme peut dire « vwazin » (voisine). Dans « vwazen », « vw » se prononce comme dans « voilà » et le « en » final est nasal.",
+            "l": "Je suis nouveau voisin ton le"
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Morning rush hour in Port-au-Prince, on the way to the old town. Jean, a chatty, slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+        "fr": "Heure de pointe, le matin, à Port-au-Prince : direction la vieille ville. Jean, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de le mettre."
+      },
+      "order": [
+        "hail",
+        "where_to",
+        "destination",
+        "fare",
+        "jean_price",
+        "meter",
+        "jean_meter",
+        "jean_here",
+        "stop",
+        "jean_total",
+        "change",
+        "jean_change",
+        "bye"
+      ],
+      "lines": [
+        {
+          "key": "jean_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "De mil goud. Se yon bon pri, wi!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Two thousand gourdes. That's a good price, believe me!",
+            "n": "Mil = thousand: de mil, two thousand. Not a word about the meter: your cue to ask for it.",
+            "l": "two thousand gourdes. it-is a good price, yes"
+          },
+          "fr": {
+            "m": "Deux mille gourdes. C'est un bon prix, croyez-moi !",
+            "n": "« Mil » = mille : de mil, deux mille. Pas un mot du compteur : c'est le moment de le demander. « Pri » = prix.",
+            "l": "deux mille gourdes. c'est un bon prix, oui"
+          }
+        },
+        {
+          "key": "jean_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Dakò, dakò, m ap mete l.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": {
+            "m": "OK, OK, I'm turning it on.",
+            "n": "M ap mete l: I'm putting it (on). L is li (it) shortened after a vowel.",
+            "l": "okay, okay, I [progressive] put it"
+          },
+          "fr": {
+            "m": "D'accord, d'accord, je le mets en marche.",
+            "n": "« M ap mete l » = je suis en train de le mettre : « l » est « li » (le, la) abrégé après une voyelle. « Dakò » vient de « d'accord ».",
+            "l": "d'accord, d'accord, je [progressif] mettre lui"
+          }
+        },
+        {
+          "key": "jean_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "neutral",
+          "text": "Men vil ansyen an. Ki kote pou m depoze w?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": {
+            "m": "Here's the old town. Where shall I drop you?",
+            "n": "Pou m + verb: shall I. Depoze (to drop off) comes from French déposer; w is ou (you) after a vowel.",
+            "l": "here city old the. which place for I drop-off you"
+          },
+          "fr": {
+            "m": "Voici la vieille ville. Je vous dépose où ?",
+            "n": "« Pou m » + verbe = je dois : pou m depoze w, je dois vous déposer. « Depoze » vient de « déposer » ; « w » est « ou » (vous) après une voyelle.",
+            "l": "voici ville ancienne la. quel endroit pour je déposer toi"
+          }
+        },
+        {
+          "key": "jean_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Sa fè mil senk san goud.",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "Senk is 'sank' said through the nose, like French cinq.",
+          "en": {
+            "m": "That's one thousand five hundred gourdes.",
+            "n": "Mil senk san: 1,500, five hundred less than the price he asked without the meter.",
+            "l": "that makes thousand five hundred gourdes"
+          },
+          "fr": {
+            "m": "Ça fait mille cinq cents gourdes.",
+            "n": "« Mil senk san » = mille cinq cents : cinq cents de moins que le prix annoncé sans compteur. « Senk » se prononce comme « cinq ».",
+            "l": "ça faire mille cinq cent gourdes"
+          }
+        },
+        {
+          "key": "jean_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Wi, m genyen. Men monnen ou.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Yes, I do. Here's your change.",
+            "n": "Genyen is the long form of gen (to have), used at the end of a sentence. Men = here is.",
+            "l": "yes, I have. here change your"
+          },
+          "fr": {
+            "m": "Oui, j'en ai. Voici votre monnaie.",
+            "n": "« Genyen », forme longue de « gen » (avoir), s'emploie en fin de phrase. « Men » = voici ; « monnen ou », votre monnaie.",
+            "l": "oui, je avoir. voici monnaie toi"
+          }
+        }
+      ],
+      "rewrite": {
+        "stop": {
+          "pron": "Desann is deh-SAHN with a nasal 'an', and the double n is sounded at the end.",
+          "fr": {
+            "m": "Je descends ici, s'il vous plaît.",
+            "n": "Façon naturelle de demander au chauffeur de s'arrêter. Dans « desann », le double n s'entend : « descen- », comme dans « descendre », puis un n.",
+            "l": "Je descends ici, s'il vous plaît"
+          }
+        }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at an ice-cream cart in Port-au-Prince. Little Daniel wants a treat; only vanilla and chocolate are left, and he will try for a second scoop.",
+        "fr": "Après l'école, devant une charrette de glaces à Port-au-Prince. Le petit Daniel veut une glace ; il ne reste que vanille et chocolat, et il va tenter d'en avoir deux."
+      },
+      "order": [
+        "wants",
+        "which_flavour",
+        "picks",
+        "scoop",
+        "asks_two",
+        "just_one",
+        "daniel_big",
+        "okay",
+        "yummy",
+        "me_too",
+        "thanks",
+        "welcome"
+      ],
+      "lines": [
+        {
+          "key": "daniel_big",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Ay! Enben, yon gwo bòl, tanpri!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": {
+            "m": "Aww! Then a big scoop, please!",
+            "n": "Enben (from French eh bien) = well then. Gwo = big; its opposite is piti.",
+            "l": "aw! well-then, a big scoop, please"
+          },
+          "fr": {
+            "m": "Oh non ! Alors une grosse boule, s'il te plaît !",
+            "n": "« Enben » vient de « eh bien » : alors. « Gwo » = gros, grand ; le contraire est « piti ». Le ò de « bòl » est ouvert, comme dans « bol ».",
+            "l": "aïe ! eh-bien, une grosse boule, s'il te plaît"
+          }
+        }
+      ],
+      "rewrite": {}
+    }
+  ]
+}

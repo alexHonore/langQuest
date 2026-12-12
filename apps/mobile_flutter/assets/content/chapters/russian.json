@@ -43,7 +43,12 @@
         "buy_ice_cream: Please confirm that «шарик» is the natural word for a scoop at a Russian ice-cream cart.",
         "buy_ice_cream: The child addresses the adult with ты (тебе). Please check that this fits the family setting.",
         "buy_ice_cream: The thank-you formulas avoid duplicating the earlier «Большое спасибо!»; please check the chapter stays consistent.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two different characters are called Ольга: the neighbour from the next building (mission 1) and the neighbour in the learner's building (mission 5). Consider renaming one.",
+        "Wordings to check first: «Кажется, мы ещё не знакомы», «Вы к кому?» (can sound wary: does it suit a warm neighbour?), «Это же наши, домашние!», «Где вас высадить?»; the prices (300 rubles for a small cappuccino; a taxi quoted at 500 that costs 420 on the meter).",
+        "Pronunciation tips corrected: Очень is stressed on О; удовольствием has no silent в; сколько ends in -ka; в in вкусно is devoiced to f, not silent; Большое is bal-SHO-ye.",
+        "New lines follow chapter 2's transliteration: ь unmarked, е = ye at the start of a word, after a vowel and after ь, ё = yo, ый = yy, г always g."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Croiser une voisine le matin"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a neighbour on the street who is in a hurry but friendly, so greet them, introduce yourself and say goodbye.",
-            "fr": "C'est le matin et vous croisez dans la rue une voisine pressée mais aimable : saluez-la, présentez-vous et dites-lui au revoir."
+            "en": "Morning, in your new street. Olga, who lives in the next building, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue. Olga, qui habite l'immeuble d'à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "olga_morning",
+            "greeting",
+            "how_are_you",
+            "olga_fine",
+            "fine",
+            "olga_not_met",
+            "my_name",
+            "your_name",
+            "olga_name",
+            "nice_to_meet",
+            "olga_hurry",
+            "goodbye",
+            "olga_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -268,29 +288,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Меня зовут Анна.",
+              "text": "Меня зовут …",
               "forms": [
                 {
                   "script": "Cyrl",
                   "scheme": null,
-                  "text": "Меня зовут Анна."
+                  "text": "Меня зовут …"
                 },
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "Menya zovut Anna."
+                  "text": "Menya zovut …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Anna.",
-                  "note": "Replace Анна with your own name.",
-                  "literal": "me they-call Anna"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after зовут. Word for word: 'they call me …'.",
+                  "literal": "me they-call …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Anna.",
-                  "note": "Remplacez Анна par votre propre prénom.",
-                  "literal": "moi ils-appellent Anna"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « зовут ». Mot à mot : « on m'appelle … ».",
+                  "literal": "moi ils-appellent …"
                 }
               },
               "register": "polite",
@@ -359,13 +379,13 @@
                 },
                 "fr": {
                   "meaning": "Enchanté(e).",
-                  "note": "Se dit après avoir entendu le prénom de l'autre personne. Le о non accentué de Очень se prononce comme un « a » ; la fin -ятно se dit « RIAT-na ».",
+                  "note": "Se dit après avoir entendu le prénom de l'autre personne. Accent sur la première syllabe de Очень (« O-tchine ») et sur le я de приятно (« pri-IAT-na »).",
                   "literal": "très agréable"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The unstressed о in Очень is pronounced like 'a'; the final -ятно is 'RYAT-na'."
+              "pronunciationNote": "Stress Очень on its first syllable (O-chen) and приятно on я (pri-YAT-na)."
             },
             {
               "id": "russian_ch1:russian_greet_and_introduce:goodbye",
@@ -471,6 +491,216 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "In Хорошего the г is pronounced 'v': 'kha-RO-shee-va'."
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_morning",
+              "key": "olga_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "olga_morning",
+              "speaker": "character",
+              "text": "Ой, доброе утро!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ой, доброе утро!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Oy, dobroye utro!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning!",
+                  "note": "Доброе утро is said until about noon. Ой! is a small 'oh!' of surprise.",
+                  "literal": "oh, good morning"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour !",
+                  "note": "« Доброе утро » (bonjour, le matin) se dit jusque vers midi. « Ой ! » marque une petite surprise.",
+                  "literal": "oh, bon matin"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_fine",
+              "key": "olga_fine",
+              "intentKey": "express_feeling",
+              "slotId": "olga_fine",
+              "speaker": "character",
+              "text": "Хорошо, спасибо. А у вас?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Хорошо, спасибо. А у вас?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Khorosho, spasibo. A u vas?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fine, thanks. And you?",
+                  "note": "А у вас? ('and at yours?') sends the question back to you.",
+                  "literal": "well, thanks. and at you?"
+                },
+                "fr": {
+                  "meaning": "Bien, merci. Et vous ?",
+                  "note": "« А у вас ? » (et chez vous ?) vous renvoie la question.",
+                  "literal": "bien, merci. et chez vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_not_met",
+              "key": "olga_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "olga_not_met",
+              "speaker": "character",
+              "text": "Кажется, мы ещё не знакомы.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Кажется, мы ещё не знакомы."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Kazhetsya, my yeshchyo ne znakomy."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I don't think we've met yet.",
+                  "note": "Знакомы: 'acquainted'. Your cue to say your name.",
+                  "literal": "it-seems, we still not acquainted"
+                },
+                "fr": {
+                  "meaning": "Je crois qu'on ne se connaît pas encore.",
+                  "note": "« Знакомы » : « qui se connaissent ». C'est le moment de dire votre prénom.",
+                  "literal": "il-semble, nous encore pas connus"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_name",
+              "key": "olga_name",
+              "intentKey": "say_where_from",
+              "slotId": "olga_name",
+              "speaker": "character",
+              "text": "Ольга. Я живу в соседнем доме.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ольга. Я живу в соседнем доме."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Olga. Ya zhivu v sosednem dome."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Olga. I live in the next building.",
+                  "note": "Соседний means 'next-door'; сосед is a neighbour.",
+                  "literal": "Olga. I live in neighbouring house"
+                },
+                "fr": {
+                  "meaning": "Olga. J'habite dans l'immeuble d'à côté.",
+                  "note": "« Соседний » : « d'à côté » ; « сосед », c'est le voisin.",
+                  "literal": "Olga. je vis dans voisine maison"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_hurry",
+              "key": "olga_hurry",
+              "intentKey": "apologise",
+              "slotId": "olga_hurry",
+              "speaker": "character",
+              "text": "Взаимно! Ой, извините, я спешу на работу.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Взаимно! Ой, извините, я спешу на работу."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Vzaimno! Oy, izvinite, ya speshu na rabotu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise! Oh, sorry, I'm rushing to work.",
+                  "note": "Взаимно ('mutually') is the short reply to Очень приятно.",
+                  "literal": "mutually! oh, excuse-me, I hurry to work"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Oh, pardon, je file au travail.",
+                  "note": "« Взаимно » (réciproquement) : la réponse courte à « Очень приятно ».",
+                  "literal": "réciproquement ! oh, excusez, je me-presse au travail"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_greet_and_introduce:olga_bye",
+              "key": "olga_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "olga_bye",
+              "speaker": "character",
+              "text": "Всего доброго! До встречи!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Всего доброго! До встречи!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Vsego dobrogo! Do vstrechi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All the best! See you!",
+                  "note": "Всего доброго ('all of good') is a warm way to part. Its г sounds like v.",
+                  "literal": "of-all good! until meeting!"
+                },
+                "fr": {
+                  "meaning": "Bonne continuation ! À bientôt !",
+                  "note": "« Всего доброго » (tout le bien) : une façon chaleureuse de se quitter. Le г s'y prononce « v ».",
+                  "literal": "de-tout bon ! jusqu'à rencontre !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -486,9 +716,21 @@
             "fr": "Commander une boisson en terrasse"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace, where a quick, friendly server comes over to take your drink order.",
-            "fr": "Vous vous installez à la terrasse animée d'un café, où un serveur sympathique et rapide vient prendre votre commande."
+            "en": "Lunchtime on a busy café terrace. Dima, a quick waiter who likes a joke, takes your order: order a drink, pick a size, then ask for the bill.",
+            "fr": "Midi, sur une terrasse de café animée. Dima, un serveur rapide et blagueur, prend votre commande : commandez une boisson, choisissez la taille, puis demandez l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "dima_hello",
+            "order",
+            "options",
+            "choice",
+            "dima_coffee",
+            "bill",
+            "dima_total",
+            "thanks",
+            "dima_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -724,7 +966,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say «Большое» as «баль-ШО-е»; the «г» is not in this word."
+              "pronunciationNote": "Большое is bal-SHO-ye: its first о sounds like a."
             },
             {
               "id": "russian_ch1:russian_cafe_order_drink:request_drink_variant_7",
@@ -795,6 +1037,146 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_cafe_order_drink:dima_hello",
+              "key": "dima_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "dima_hello",
+              "speaker": "character",
+              "text": "Добрый день! Что будете пить?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Добрый день! Что будете пить?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Dobryy den! Chto budete pit?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! What would you like to drink?",
+                  "note": "Будете пить: 'will you drink', the waiter's usual question.",
+                  "literal": "good day! what will-you drink?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que vous prendrez à boire ?",
+                  "note": "« Будете пить » (vous boirez) : la question habituelle du serveur. « Что » se prononce « chto ».",
+                  "literal": "bon jour ! quoi serez boire ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Что is pronounced SHTO."
+            },
+            {
+              "id": "russian_ch1:russian_cafe_order_drink:dima_coffee",
+              "key": "dima_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "dima_coffee",
+              "speaker": "character",
+              "text": "Пожалуйста, ваш капучино. Что-нибудь ещё?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Пожалуйста, ваш капучино. Что-нибудь ещё?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Pozhaluysta, vash kapuchino. Chto-nibud yeshchyo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your cappuccino. Anything else?",
+                  "note": "Пожалуйста also means 'here you are' when someone hands you something.",
+                  "literal": "please, your cappuccino. something more?"
+                },
+                "fr": {
+                  "meaning": "Voici votre cappuccino. Autre chose ?",
+                  "note": "« Пожалуйста » veut aussi dire « voici » quand on vous tend quelque chose.",
+                  "literal": "s'il-vous-plaît, votre cappuccino. quelque-chose encore ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_cafe_order_drink:dima_total",
+              "key": "dima_total",
+              "intentKey": "state_price",
+              "slotId": "dima_total",
+              "speaker": "character",
+              "text": "С вас триста рублей.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "С вас триста рублей."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "S vas trista rubley."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's three hundred rubles.",
+                  "note": "С вас ('from you') and the amount: how you hear what you owe.",
+                  "literal": "from you three-hundred rubles"
+                },
+                "fr": {
+                  "meaning": "Ça fera trois cents roubles.",
+                  "note": "« С вас » (de vous) suivi du montant : c'est ainsi qu'on annonce ce que vous devez.",
+                  "literal": "de vous trois-cents roubles"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_cafe_order_drink:dima_bye",
+              "key": "dima_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "dima_bye",
+              "speaker": "character",
+              "text": "Приходите ещё!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Приходите ещё!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Prikhodite yeshchyo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Come again!",
+                  "note": "Ещё: 'again, more'.",
+                  "literal": "come more!"
+                },
+                "fr": {
+                  "meaning": "Revenez nous voir !",
+                  "note": "« Ещё » : « encore ».",
+                  "literal": "venez encore !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -810,9 +1192,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall in a busy market and ask the vendor how much the apples cost per kilo.",
-            "fr": "Vous vous arrêtez devant un étal de fruits dans un marché animé et vous demandez à la vendeuse combien coûtent les pommes au kilo."
+            "en": "An evening market. Valentina, a chatty fruit seller, is praising her apples: ask the price, haggle a little, buy, and say no to her pears.",
+            "fr": "Un marché, le soir. Valentina, une vendeuse de fruits bavarde, vante ses pommes : demandez le prix, marchandez un peu, achetez, et refusez ses poires."
           },
+          "sceneOrder": [
+            "greeting",
+            "valya_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "valya_homegrown",
+            "lower",
+            "valya_deal",
+            "deal",
+            "valya_pears",
+            "no_thanks",
+            "valya_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -912,7 +1308,7 @@
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say сколько as SKOL-ka; the л is soft only in some speakers, the ь is silent."
+              "pronunciationNote": "Say сколько as SKOL-ka: the ь makes the л soft."
             },
             {
               "id": "russian_ch1:russian_market_ask_price:price",
@@ -1158,6 +1554,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "In возьму, the ь is a soft sign: voz-MOO with a slight 'y' glide."
+            },
+            {
+              "id": "russian_ch1:russian_market_ask_price:valya_hello",
+              "key": "valya_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "valya_hello",
+              "speaker": "character",
+              "text": "Добрый вечер! Яблочки свежие, сладкие!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Добрый вечер! Яблочки свежие, сладкие!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Dobryy vecher! Yablochki svezhiye, sladkiye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good evening! Fresh, sweet apples!",
+                  "note": "Яблочки is the fond little form of яблоки (apples): market sellers love it.",
+                  "literal": "good evening! little-apples fresh, sweet!"
+                },
+                "fr": {
+                  "meaning": "Bonsoir ! Des pommes bien fraîches, bien sucrées !",
+                  "note": "« Яблочки » : le diminutif affectueux de « яблоки » (pommes), très prisé des marchands.",
+                  "literal": "bon soir ! petites-pommes fraîches, sucrées !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_market_ask_price:valya_homegrown",
+              "key": "valya_homegrown",
+              "intentKey": "give_reason",
+              "slotId": "valya_homegrown",
+              "speaker": "character",
+              "text": "Дорого? Это же наши, домашние!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Дорого? Это же наши, домашние!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Dorogo? Eto zhe nashi, domashniye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But they're our own, home-grown!",
+                  "note": "Же adds emphasis: 'but, after all'.",
+                  "literal": "expensive? this after-all ours, homemade!"
+                },
+                "fr": {
+                  "meaning": "Cher ? Mais ce sont les nôtres, du jardin !",
+                  "note": "« Же » insiste : « mais enfin ».",
+                  "literal": "cher ? ça donc nôtres, maison !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_market_ask_price:valya_deal",
+              "key": "valya_deal",
+              "intentKey": "accept_offer",
+              "slotId": "valya_deal",
+              "speaker": "character",
+              "text": "Ну ладно, для вас сто рублей.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ну ладно, для вас сто рублей."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Nu ladno, dlya vas sto rubley."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right: a hundred rubles for you.",
+                  "note": "Ну ладно: 'oh, all right', giving in with a smile.",
+                  "literal": "well fine, for you hundred rubles"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord : pour vous, cent roubles.",
+                  "note": "« Ну ладно » : « bon, d'accord », on cède avec le sourire.",
+                  "literal": "bon d'accord, pour vous cent roubles"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_market_ask_price:valya_pears",
+              "key": "valya_pears",
+              "intentKey": "offer_options",
+              "slotId": "valya_pears",
+              "speaker": "character",
+              "text": "Может, ещё груши возьмёте?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Может, ещё груши возьмёте?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Mozhet, yeshchyo grushi vozmyote?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Maybe you'd like some pears too?",
+                  "note": "Может ('maybe') softens an offer. Груши: pears.",
+                  "literal": "maybe, more pears you-will-take?"
+                },
+                "fr": {
+                  "meaning": "Vous prendrez peut-être aussi des poires ?",
+                  "note": "« Может » (peut-être) adoucit une proposition. « Груши » : des poires.",
+                  "literal": "peut-être, encore poires prendrez ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_market_ask_price:valya_bye",
+              "key": "valya_bye",
+              "intentKey": "invite",
+              "slotId": "valya_bye",
+              "speaker": "character",
+              "text": "Приходите завтра, будет клубника!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Приходите завтра, будет клубника!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Prikhodite zavtra, budet klubnika!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Come back tomorrow, I'll have strawberries!",
+                  "note": "Клубника (strawberries) is one word for the whole crop, so будет is singular.",
+                  "literal": "come tomorrow, will-be strawberries!"
+                },
+                "fr": {
+                  "meaning": "Revenez demain, j'aurai des fraises !",
+                  "note": "« Клубника » (les fraises) désigne toute la récolte d'un seul mot : d'où « будет » au singulier.",
+                  "literal": "venez demain, sera fraises !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1173,9 +1744,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor trying to find the station, so you stop a passer-by who gives you quick directions and you have to ask them to slow down.",
-            "fr": "Vous êtes de passage et cherchez la gare : vous arrêtez un passant qui vous indique le chemin très vite, et vous devez lui demander de parler plus lentement."
+            "en": "You're looking for the train station. Dmitry, a friendly man in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Dmitri, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "dmitry_again",
+            "slower",
+            "dmitry_slowly",
+            "far",
+            "near",
+            "thanks",
+            "dmitry_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1704,6 +2289,111 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "The final щ in помощь sounds like a long soft 'sh'."
+            },
+            {
+              "id": "russian_ch1:russian_ask_directions:dmitry_again",
+              "key": "dmitry_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "dmitry_again",
+              "speaker": "character",
+              "text": "Прямо до светофора, там налево, потом направо.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Прямо до светофора, там налево, потом направо."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Pryamo do svetofora, tam nalevo, potom napravo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight to the traffic light, left there, then right.",
+                  "note": "He says it all again, just as fast.",
+                  "literal": "straight to traffic-light, there to-left, then to-right"
+                },
+                "fr": {
+                  "meaning": "Tout droit jusqu'au feu, là à gauche, puis à droite.",
+                  "note": "Il répète tout, aussi vite qu'avant.",
+                  "literal": "droit jusqu'à feu, là à-gauche, puis à-droite"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_ask_directions:dmitry_slowly",
+              "key": "dmitry_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "dmitry_slowly",
+              "speaker": "character",
+              "text": "Конечно. Сначала прямо, потом налево, потом направо.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Конечно. Сначала прямо, потом налево, потом направо."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Konechno. Snachala pryamo, potom nalevo, potom napravo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. First straight, then left, then right.",
+                  "note": "Сначала: 'first'. Потом: 'then'.",
+                  "literal": "of-course. first straight, then to-left, then to-right"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. D'abord tout droit, puis à gauche, puis à droite.",
+                  "note": "« Сначала » : « d'abord » ; « потом » : « ensuite ». « Конечно » se dit « ka-NIÈCH-na ».",
+                  "literal": "bien-sûr. d'abord droit, puis à-gauche, puis à-droite"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Конечно is said ka-NYESH-na."
+            },
+            {
+              "id": "russian_ch1:russian_ask_directions:dmitry_bye",
+              "key": "dmitry_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "dmitry_bye",
+              "speaker": "character",
+              "text": "Не за что! Удачи!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Не за что! Удачи!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ne za chto! Udachi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Good luck!",
+                  "note": "Не за что ('not for anything') is the everyday reply to thanks.",
+                  "literal": "not for what! of-luck!"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bonne chance !",
+                  "note": "« Не за что » (pas de quoi) : la réponse courante à un merci.",
+                  "literal": "pas pour quoi ! de-chance !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1719,9 +2409,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You are on the stairwell of your new building when a neighbour carrying shopping bags stops to say hello.",
-            "fr": "Vous êtes dans l'escalier de votre nouvel immeuble quand une voisine chargée de sacs de courses s'arrête pour vous saluer."
+            "en": "The stairwell of your new building. Olga, a warm neighbour from Samara, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble. Olga, une voisine chaleureuse originaire de Samara, porte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "olga_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "olga_samara",
+            "from",
+            "olga_far",
+            "little",
+            "speak_lang",
+            "olga_bags",
+            "offer_help",
+            "olga_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -2029,13 +2734,13 @@
                 },
                 "fr": {
                   "meaning": "Merci beaucoup, avec plaisir !",
-                  "note": "Réponse naturelle à l'invitation à prendre le thé. Pour un simple merci : « Спасибо большое! ». Le в de удовольствием ne se prononce pas dans -вств- : on dit « udovol'stviem », avec un ль mouillé.",
+                  "note": "Réponse naturelle à l'invitation à prendre le thé. Pour un simple merci : « Спасибо большое! ». Accent sur VOL : « ou-da-VOL-stvi-iem », avec un л mouillé.",
                   "literal": "Merci grand, avec plaisir"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The в in удовольствием is silent in the cluster -вств-: you say udoVOL'stviem as \"udovolstviem\" with a soft ль."
+              "pronunciationNote": "Stress удовольствием on VOL: oo-da-VOL-stvi-yem, with a soft л."
             },
             {
               "id": "russian_ch1:russian_meet_neighbour:say_new_neighbour_variant_9",
@@ -2106,6 +2811,181 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_meet_neighbour:olga_who",
+              "key": "olga_who",
+              "intentKey": "greet_hello",
+              "slotId": "olga_who",
+              "speaker": "character",
+              "text": "Здравствуйте! Вы к кому?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Здравствуйте! Вы к кому?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Zdravstvuyte! Vy k komu?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Who are you here to see?",
+                  "note": "Вы к кому? ('you, to whom?') is what residents ask a face they don't know.",
+                  "literal": "hello! you to whom?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous venez voir qui ?",
+                  "note": "« Вы к кому ? » (vous, chez qui ?) : ce que demandent les habitants à un visage inconnu.",
+                  "literal": "bonjour ! vous chez qui ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_meet_neighbour:olga_samara",
+              "key": "olga_samara",
+              "intentKey": "say_where_from",
+              "slotId": "olga_samara",
+              "speaker": "character",
+              "text": "Нет, я из Самары. А вы откуда?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Нет, я из Самары. А вы откуда?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Net, ya iz Samary. A vy otkuda?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, I'm from Samara. And where are you from?",
+                  "note": "Samara is a big city on the Volga. Из ('from') takes the genitive: Самара → из Самары.",
+                  "literal": "no, I from Samara. and you from-where?"
+                },
+                "fr": {
+                  "meaning": "Non, je viens de Samara. Et vous, vous venez d'où ?",
+                  "note": "Samara : une grande ville sur la Volga. « Из » (de) demande le génitif : Самара → из Самары.",
+                  "literal": "non, je de Samara. et vous d'où ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_meet_neighbour:olga_far",
+              "key": "olga_far",
+              "intentKey": "react_to_origin",
+              "slotId": "olga_far",
+              "speaker": "character",
+              "text": "Ого, издалека! А по-русски говорите?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ого, издалека! А по-русски говорите?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ogo, izdaleka! A po-russki govorite?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wow, from far away! And do you speak Russian?",
+                  "note": "Ого! is a friendly 'wow!'. Издалека: 'from afar'.",
+                  "literal": "wow, from-afar! and in-Russian you-speak?"
+                },
+                "fr": {
+                  "meaning": "Oh là là, de loin ! Et vous parlez russe ?",
+                  "note": "« Ого ! » : un « oh là là ! » amical. « Издалека » : « de loin ».",
+                  "literal": "oh, de-loin ! et en-russe parlez ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_meet_neighbour:olga_bags",
+              "key": "olga_bags",
+              "intentKey": "express_feeling",
+              "slotId": "olga_bags",
+              "speaker": "character",
+              "text": "Нет, только по-русски. Ох, сумки тяжёлые!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Нет, только по-русски. Ох, сумки тяжёлые!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Net, tolko po-russki. Okh, sumki tyazhyolye!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, only Russian. Oh, these bags are heavy!",
+                  "note": "Ох! is a sigh. Your cue to offer a hand.",
+                  "literal": "no, only in-Russian. oh, bags heavy!"
+                },
+                "fr": {
+                  "meaning": "Non, seulement le russe. Ouf, ces sacs sont lourds !",
+                  "note": "« Ох ! » : un soupir. C'est le moment de proposer votre aide.",
+                  "literal": "non, seulement en-russe. ouf, sacs lourds !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_meet_neighbour:olga_tea",
+              "key": "olga_tea",
+              "intentKey": "invite",
+              "slotId": "olga_tea",
+              "speaker": "character",
+              "text": "Спасибо! Заходите вечером на чай!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Спасибо! Заходите вечером на чай!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Spasibo! Zakhodite vecherom na chay!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! Drop in for tea this evening!",
+                  "note": "Заходите: 'drop in', the usual way to invite a neighbour.",
+                  "literal": "thanks! drop-in in-the-evening for tea!"
+                },
+                "fr": {
+                  "meaning": "Merci ! Passez prendre le thé ce soir !",
+                  "note": "« Заходите » (passez) : la façon habituelle d'inviter un voisin.",
+                  "literal": "merci ! passez le-soir pour thé !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2121,9 +3001,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi to the old town in heavy traffic, and the chatty driver names a price without turning on the meter.",
-            "fr": "Vous hélez un taxi pour aller dans la vieille ville malgré les embouteillages, et le chauffeur bavard annonce un prix sans mettre le compteur en marche."
+            "en": "Rush hour, on the way to the old town. Sergei, a chatty and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe, en route vers la vieille ville. Sergueï, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "sergei_price",
+            "meter",
+            "sergei_meter",
+            "sergei_here",
+            "stop",
+            "sergei_total",
+            "change",
+            "sergei_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2326,13 +3221,13 @@
                 },
                 "fr": {
                   "meaning": "Combien ça va coûter ?",
-                  "note": "À demander avant de partir s'il n'y a pas de compteur. Dans « сколько », le « к » est rapide : SKOL-ko.",
+                  "note": "À demander avant de partir s'il n'y a pas de compteur. « Сколько » se dit « SKOL-ka » : le о final, non accentué, sonne comme un a.",
                   "literal": "combien ça sera coûter ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "In сколько the л is pronounced, but the к is quick: SKOL-ko."
+              "pronunciationNote": "Сколько is SKOL-ka: its final о is unstressed and sounds like a."
             },
             {
               "id": "russian_ch1:russian_take_taxi:stop",
@@ -2508,6 +3403,181 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_take_taxi:sergei_price",
+              "key": "sergei_price",
+              "intentKey": "state_price",
+              "slotId": "sergei_price",
+              "speaker": "character",
+              "text": "Пятьсот рублей, без счётчика.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Пятьсот рублей, без счётчика."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Pyatsot rubley, bez schyotchika."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Five hundred rubles, no meter.",
+                  "note": "Без ('without') takes the genitive: счётчик → без счётчика.",
+                  "literal": "five-hundred rubles, without meter"
+                },
+                "fr": {
+                  "meaning": "Cinq cents roubles, sans compteur.",
+                  "note": "« Без » (sans) demande le génitif : счётчик → без счётчика.",
+                  "literal": "cinq-cents roubles, sans compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_take_taxi:sergei_meter",
+              "key": "sergei_meter",
+              "intentKey": "agree",
+              "slotId": "sergei_meter",
+              "speaker": "character",
+              "text": "Ладно, ладно, включаю.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ладно, ладно, включаю."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ladno, ladno, vklyuchayu."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm turning it on.",
+                  "note": "Ладно: 'all right', often a little reluctant.",
+                  "literal": "fine, fine, I-switch-on"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je le mets en marche.",
+                  "note": "« Ладно » : « d'accord », souvent un peu à contrecœur.",
+                  "literal": "bon, bon, j'allume"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_take_taxi:sergei_here",
+              "key": "sergei_here",
+              "intentKey": "ask_clarification",
+              "slotId": "sergei_here",
+              "speaker": "character",
+              "text": "Вот старый город. Где вас высадить?",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Вот старый город. Где вас высадить?"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Vot staryy gorod. Gde vas vysadit?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the old town. Where shall I drop you?",
+                  "note": "Высадить: to let someone out of a car.",
+                  "literal": "here old town. where you to-drop-off?"
+                },
+                "fr": {
+                  "meaning": "Voilà la vieille ville. Je vous dépose où ?",
+                  "note": "« Высадить » : faire descendre quelqu'un d'une voiture.",
+                  "literal": "voici vieille ville. où vous déposer ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_take_taxi:sergei_total",
+              "key": "sergei_total",
+              "intentKey": "state_price",
+              "slotId": "sergei_total",
+              "speaker": "character",
+              "text": "С вас четыреста двадцать.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "С вас четыреста двадцать."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "S vas chetyresta dvadtsat."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's four hundred and twenty.",
+                  "note": "Less than his 500: the meter paid off. Рублей is left out.",
+                  "literal": "from you four-hundred twenty"
+                },
+                "fr": {
+                  "meaning": "Ça fera quatre cent vingt.",
+                  "note": "Moins que ses 500 : le compteur valait la peine. « Рублей » est sous-entendu.",
+                  "literal": "de vous quatre-cents vingt"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "russian_ch1:russian_take_taxi:sergei_change",
+              "key": "sergei_change",
+              "intentKey": "give_change",
+              "slotId": "sergei_change",
+              "speaker": "character",
+              "text": "Есть. Вот ваша сдача.",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Есть. Вот ваша сдача."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Yest. Vot vasha sdacha."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I do. Here's your change.",
+                  "note": "Есть ('there is') is the yes to a question with у вас есть.",
+                  "literal": "there-is. here your change"
+                },
+                "fr": {
+                  "meaning": "Oui. Voici votre monnaie.",
+                  "note": "« Есть » (il y a) : le oui à une question en « у вас есть ».",
+                  "literal": "il-y-a. voici votre monnaie"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2523,9 +3593,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants a treat, but only two flavours are left.",
-            "fr": "Vous êtes devant un chariot de glaces près de l'école avec une enfant qui veut une gourmandise, mais il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart. Little Masha wants a treat; only vanilla and chocolate are left, and she will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Macha veut une glace ; il ne reste que vanille et chocolat, et elle va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "masha_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2915,13 +3999,13 @@
                 },
                 "fr": {
                   "meaning": "Mmm, c'est bon !",
-                  "note": "Le в de вкусно est rapide, le premier presque muet : « FKOUS-na ».",
+                  "note": "Devant к, le в de вкусно se prononce « f » : « FKOUS-na ».",
                   "literal": null
                 }
               },
               "register": "casual",
               "codeSwitchNote": null,
-              "pronunciationNote": "The в in вкусно is quick, and the first в is almost silent: 'FKOOS-na'."
+              "pronunciationNote": "Вкусно is FKOOS-na: в sounds like f before к."
             },
             {
               "id": "russian_ch1:russian_buy_ice_cream:me_too",
@@ -3027,6 +4111,41 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": "The зд cluster: say 'zda-ROV-ye', with the first д quick."
+            },
+            {
+              "id": "russian_ch1:russian_buy_ice_cream:masha_please",
+              "key": "masha_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "masha_please",
+              "speaker": "character",
+              "text": "Ну пожалуйста! Совсем маленький!",
+              "forms": [
+                {
+                  "script": "Cyrl",
+                  "scheme": null,
+                  "text": "Ну пожалуйста! Совсем маленький!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Nu pozhaluysta! Sovsem malenkiy!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, please! Just a tiny one!",
+                  "note": "Маленький agrees with шарик (scoop). Совсем: 'really, quite'.",
+                  "literal": "well please! quite small!"
+                },
+                "fr": {
+                  "meaning": "Oh, s'il te plaît ! Une toute petite !",
+                  "note": "« Маленький » s'accorde avec « шарик » (boule, masculin en russe). « Совсем » : « tout à fait ».",
+                  "literal": "allez s'il-te-plaît ! tout-à-fait petit !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         }

@@ -43,7 +43,12 @@
         "buy_ice_cream: Check that 'μπάλα' is the natural everyday word for a scoop at an ice-cream cart.",
         "buy_ice_cream: The character lines avoid gender agreement so they work for a boy or a girl; the learner's 'αγάπη μου' is gender-neutral.",
         "buy_ice_cream: Please confirm the casual 'σε παρακαλώ' is natural for a child speaking to an adult.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Three characters are called Γιάννης (the neighbour in mission 1, the fruit seller, the taxi driver) and three Νίκος (the waiter, the passer-by, the child): consider renaming some. The English and French scenes spell them Yannis and Nikos.",
+        "Wordings to check first: «Δεν έχουμε γνωριστεί, νομίζω», «Ακριβά; Είναι από το χωριό μου!», «Ας είναι! Για σας, ενάμισι ευρώ», «Δοκιμάστε ένα μανταρίνι, δώρο!» (or κερασμένο?), «Πού να σας αφήσω;», «Καλά, αλλά αύριο δύο!»; the prices (a frappé at 4 euros; a taxi quoted at 15 that costs 12 on the meter).",
+        "Learner's gender: new lines use the polite plural and no adjective about the learner. The driver's existing «Καλώς τον!» is said to a man: its notes now give «Καλώς την!». «Ναι, βέβαια, μπορείς!» answers the child's first request, as its note says.",
+        "Corrected: the tip on Αγγλία (γγ, not γκ) and two transliterations (a Greek ά in «Μαθαίνω ελληνικά», véveia for βέβαια). New lines follow chapter 2: ch for χ, i for η/ι/υ/ει/οι, e for αι, d for δ, nd for ντ, b for a first μπ, capitals as in the Greek."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Rencontre avec un voisin"
           },
           "sceneNotes": {
-            "en": "It's morning and you meet a friendly neighbour on the street who is in a hurry but kind enough to stop and chat for a moment.",
-            "fr": "C'est le matin et vous croisez dans la rue un voisin sympathique, pressé mais assez aimable pour s'arrêter un instant et discuter."
+            "en": "Morning, in your street. Yannis, who lives in the next building, is hurrying to work but stops to chat: greet him, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre rue. Yannis, qui habite l'immeuble d'à côté, file au travail mais s'arrête pour discuter : saluez-le, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "giannis_morning",
+            "greeting",
+            "how_are_you",
+            "giannis_fine",
+            "fine",
+            "giannis_not_met",
+            "my_name",
+            "your_name",
+            "giannis_name",
+            "nice_to_meet",
+            "giannis_hurry",
+            "goodbye",
+            "giannis_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -268,29 +288,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Με λένε Μαρία.",
+              "text": "Με λένε …",
               "forms": [
                 {
                   "script": "Grek",
                   "scheme": null,
-                  "text": "Με λένε Μαρία."
+                  "text": "Με λένε …"
                 },
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "Me léne María."
+                  "text": "Me léne …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Maria.",
-                  "note": "Replace Μαρία with your own name.",
-                  "literal": "me they-call Maria"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after λένε. Word for word: 'me they-call …'.",
+                  "literal": "me they-call …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Maria.",
-                  "note": "Remplacez Μαρία par votre propre prénom.",
-                  "literal": "moi ils appellent Maria"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « λένε ». Mot à mot : « moi ils-appellent … ».",
+                  "literal": "moi ils appellent …"
                 }
               },
               "register": "polite",
@@ -471,6 +491,216 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_morning",
+              "key": "giannis_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "giannis_morning",
+              "speaker": "character",
+              "text": "Α, καλημέρα! Τι ωραία μέρα!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Α, καλημέρα! Τι ωραία μέρα!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "A, kaliméra! Ti oréa méra!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning! What a lovely day!",
+                  "note": "Α! is a small 'oh!' of surprise. Ωραία ('lovely, nice') is a word you will hear everywhere.",
+                  "literal": "ah, good-morning! what lovely day!"
+                },
+                "fr": {
+                  "meaning": "Ah, bonjour ! Quelle belle journée !",
+                  "note": "« Α ! » marque une petite surprise. « Ωραία » (beau, agréable) est un mot qu'on entend partout ; il a trois syllabes : « o-RÉ-a ».",
+                  "literal": "ah, bon-matin ! quelle belle journée !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ωραία has three syllables: o-RÉ-a."
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_fine",
+              "key": "giannis_fine",
+              "intentKey": "express_feeling",
+              "slotId": "giannis_fine",
+              "speaker": "character",
+              "text": "Πολύ καλά, ευχαριστώ! Κι εσείς;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Πολύ καλά, ευχαριστώ! Κι εσείς;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Polí kalá, efcharistó! Ki esís?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Very well, thanks! And you?",
+                  "note": "Κι εσείς; ('and you?', polite) sends the question back to you. Κι is και (and) before a vowel.",
+                  "literal": "very well, thank-you! and you(polite)?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Et vous ?",
+                  "note": "« Κι εσείς ; » (et vous ?) vous renvoie la question, au vouvoiement. « Κι » est la forme de « και » (et) devant une voyelle.",
+                  "literal": "très bien, merci ! et vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_not_met",
+              "key": "giannis_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "giannis_not_met",
+              "speaker": "character",
+              "text": "Δεν έχουμε γνωριστεί, νομίζω.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Δεν έχουμε γνωριστεί, νομίζω."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Den échoume gnoristí, nomízo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I don't think we've met.",
+                  "note": "Γνωριστεί: 'got to know each other'. Your cue to say your name.",
+                  "literal": "not we-have got-acquainted, I-think"
+                },
+                "fr": {
+                  "meaning": "On ne se connaît pas, je crois.",
+                  "note": "« Γνωριστεί » : faire connaissance. C'est le moment de dire votre prénom. Le γ de « γνωριστεί » est un « gh » doux, proche d'un r grasseyé léger.",
+                  "literal": "pas nous-avons fait-connaissance, je-crois"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_name",
+              "key": "giannis_name",
+              "intentKey": "say_where_from",
+              "slotId": "giannis_name",
+              "speaker": "character",
+              "text": "Γιάννη. Μένω στη διπλανή πολυκατοικία.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Γιάννη. Μένω στη διπλανή πολυκατοικία."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Giánni. Méno sti diplaní polikatikía."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yannis. I live in the building next door.",
+                  "note": "Short for Με λένε Γιάννη: after λένε, Γιάννης drops its -ς. Διπλανή: next-door.",
+                  "literal": "Yannis. I-live in-the next-door block-of-flats"
+                },
+                "fr": {
+                  "meaning": "Yannis. J'habite l'immeuble d'à côté.",
+                  "note": "Pour « Με λένε Γιάννη » : après λένε, Γιάννης perd son -ς. « Διπλανή » : d'à côté. « Γιάννη » se dit « YA-ni ».",
+                  "literal": "Yannis. j'habite dans-le voisin immeuble"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Γιάννη is YA-ni: γι before a vowel sounds like y."
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_hurry",
+              "key": "giannis_hurry",
+              "intentKey": "apologise",
+              "slotId": "giannis_hurry",
+              "speaker": "character",
+              "text": "Κι εγώ! Συγγνώμη, βιάζομαι, πάω για δουλειά.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Κι εγώ! Συγγνώμη, βιάζομαι, πάω για δουλειά."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ki egó! Signómi, viázome, páo gia douliá."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm in a hurry, I'm off to work.",
+                  "note": "Βιάζομαι: 'I'm in a hurry'. Πάω: 'I go, I'm going'.",
+                  "literal": "and I! sorry, I-hurry, I-go for work"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Pardon, je suis pressé, je file au travail.",
+                  "note": "« Βιάζομαι » : je suis pressé. « Πάω » : je vais. « Δουλειά » : le travail ; son δ se dit comme le « th » anglais de « this ».",
+                  "literal": "et moi ! pardon, je-me-presse, je-vais pour travail"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_greet_and_introduce:giannis_bye",
+              "key": "giannis_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "giannis_bye",
+              "speaker": "character",
+              "text": "Ευχαριστώ, επίσης! Τα λέμε!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ευχαριστώ, επίσης! Τα λέμε!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Efcharistó, epísis! Ta léme!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! See you!",
+                  "note": "Επίσης ('likewise') returns a good wish. Τα λέμε: a friendly 'see you'.",
+                  "literal": "thank-you, likewise! them we-say!"
+                },
+                "fr": {
+                  "meaning": "Merci, vous aussi ! À la prochaine !",
+                  "note": "« Επίσης » (pareillement) renvoie un souhait. « Τα λέμε » (on se les dit) : un « à plus » amical. Accent sur le i : « é-PI-sis ».",
+                  "literal": "merci, pareillement ! les nous-disons !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -486,9 +716,21 @@
             "fr": "Commander une boisson"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace and a quick, friendly server comes over to take your order.",
-            "fr": "Vous vous installez à la terrasse animée d'un café et un serveur rapide et sympathique vient prendre votre commande."
+            "en": "Morning on a busy café terrace in Athens. Nikos, a quick and cheerful waiter, takes your order: order a frappé, have it sweet or plain, then ask for the bill.",
+            "fr": "Le matin, sur une terrasse de café animée, à Athènes. Nikos, un serveur rapide et jovial, prend votre commande : un frappé, sucré ou nature, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "nikos_hello",
+            "order",
+            "options",
+            "choice",
+            "nikos_coffee",
+            "bill",
+            "nikos_total",
+            "thanks",
+            "nikos_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -900,6 +1142,146 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_cafe_order_drink:nikos_hello",
+              "key": "nikos_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "nikos_hello",
+              "speaker": "character",
+              "text": "Καλημέρα! Τι θα πάρετε;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Καλημέρα! Τι θα πάρετε;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Kaliméra! Ti tha párete?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! What will you have?",
+                  "note": "Τι θα πάρετε; ('what will you take?') is the waiter's usual question.",
+                  "literal": "good-morning! what will you-take?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que je vous sers ?",
+                  "note": "« Τι θα πάρετε ; » (que prendrez-vous ?) : la question habituelle du serveur. « Θα » marque le futur ; θ se dit comme le « th » anglais de « think ».",
+                  "literal": "bon-matin ! quoi futur vous-prendrez ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_cafe_order_drink:nikos_coffee",
+              "key": "nikos_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "nikos_coffee",
+              "speaker": "character",
+              "text": "Ορίστε ο φραπές σας! Τίποτα άλλο;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ορίστε ο φραπές σας! Τίποτα άλλο;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Oríste o frapés sas! Típota állo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your frappé! Anything else?",
+                  "note": "Ορίστε: 'here you are'. You asked for έναν φραπέ; he says ο φραπές: the word changes with its place in the sentence.",
+                  "literal": "here-you-are the frappé your! nothing else?"
+                },
+                "fr": {
+                  "meaning": "Voici votre frappé ! Autre chose ?",
+                  "note": "« Ορίστε » : voici, tenez. Vous avez dit « έναν φραπέ », il dit « ο φραπές » : le mot change selon sa place dans la phrase.",
+                  "literal": "voici le frappé votre ! rien autre ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_cafe_order_drink:nikos_total",
+              "key": "nikos_total",
+              "intentKey": "state_price",
+              "slotId": "nikos_total",
+              "speaker": "character",
+              "text": "Τέσσερα ευρώ, παρακαλώ.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Τέσσερα ευρώ, παρακαλώ."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Téssera evró, parakaló."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Four euros, please.",
+                  "note": "Ευρώ never changes its form: ένα ευρώ, τέσσερα ευρώ.",
+                  "literal": "four euro, please"
+                },
+                "fr": {
+                  "meaning": "Quatre euros, s'il vous plaît.",
+                  "note": "« Ευρώ » est invariable : ένα ευρώ, τέσσερα ευρώ. Ici, ευ se prononce « év » : « év-RO ».",
+                  "literal": "quatre euro, s'il-vous-plaît"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Ευρώ is ev-RO: here ευ sounds like 'ev'."
+            },
+            {
+              "id": "greek_ch1:greek_cafe_order_drink:nikos_bye",
+              "key": "nikos_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "nikos_bye",
+              "speaker": "character",
+              "text": "Παρακαλώ! Ελάτε ξανά!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Παρακαλώ! Ελάτε ξανά!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Parakaló! Eláte xaná!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Come again!",
+                  "note": "Παρακαλώ also means 'you're welcome'. Ελάτε: 'come', to someone you call εσείς.",
+                  "literal": "you're-welcome! come again!"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! Revenez nous voir !",
+                  "note": "« Παρακαλώ » veut aussi dire « je vous en prie ». « Ελάτε » : venez, au vouvoiement.",
+                  "literal": "je-vous-en-prie ! venez encore !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -915,9 +1297,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall where prices are per kilo, and the friendly vendor may throw in a little something extra.",
-            "fr": "Vous vous arrêtez devant un étal de fruits où les prix sont au kilo, et le sympathique vendeur pourrait bien vous offrir un petit extra."
+            "en": "Late afternoon at a street market in Athens. Yannis, a chatty fruit seller, is praising his apples: ask the price, haggle a little, buy, and say no to his oranges.",
+            "fr": "Fin d'après-midi, sur un marché d'Athènes. Yannis, un vendeur de fruits bavard, vante ses pommes : demandez le prix, marchandez un peu, achetez, et refusez ses oranges."
           },
+          "sceneOrder": [
+            "greeting",
+            "vendor_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "vendor_reason",
+            "lower",
+            "vendor_deal",
+            "deal",
+            "vendor_oranges",
+            "no_thanks",
+            "vendor_gift"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1298,6 +1694,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_market_ask_price:vendor_hello",
+              "key": "vendor_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "vendor_hello",
+              "speaker": "character",
+              "text": "Καλησπέρα! Φρέσκα μήλα, γλυκά σαν μέλι!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Καλησπέρα! Φρέσκα μήλα, γλυκά σαν μέλι!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Kalispéra! Fréska míla, gliká san méli!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! Fresh apples, sweet as honey!",
+                  "note": "Sellers praise their fruit out loud. Don't mix up μήλα (apples) and μέλι (honey).",
+                  "literal": "good-evening! fresh apples, sweet like honey!"
+                },
+                "fr": {
+                  "meaning": "Bonsoir ! Pommes fraîches, douces comme le miel !",
+                  "note": "Les vendeurs vantent leurs fruits à voix haute. Ne confondez pas « μήλα » (pommes) et « μέλι » (miel).",
+                  "literal": "bonsoir ! fraîches pommes, sucrées comme miel !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_market_ask_price:vendor_reason",
+              "key": "vendor_reason",
+              "intentKey": "give_reason",
+              "slotId": "vendor_reason",
+              "speaker": "character",
+              "text": "Ακριβά; Είναι από το χωριό μου!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ακριβά; Είναι από το χωριό μου!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Akrivá? Íne apó to chorió mou!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? They're from my village!",
+                  "note": "Fruit 'from the village' means home-grown: a big selling point in Greece.",
+                  "literal": "expensive? they-are from the village my!"
+                },
+                "fr": {
+                  "meaning": "Chères ? Elles viennent de mon village !",
+                  "note": "Des fruits « du village », ce sont des fruits du terroir : un vrai argument de vente en Grèce. Le χ de « χωριό » est un « h » soufflé, comme la jota espagnole.",
+                  "literal": "chères ? sont de le village mon !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Χωριό is cho-RYO: χ is a breathy 'h', as in 'loch'."
+            },
+            {
+              "id": "greek_ch1:greek_market_ask_price:vendor_deal",
+              "key": "vendor_deal",
+              "intentKey": "accept_offer",
+              "slotId": "vendor_deal",
+              "speaker": "character",
+              "text": "Ας είναι! Για σας, ενάμισι ευρώ.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ας είναι! Για σας, ενάμισι ευρώ."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "As íne! Gia sas, enámisi evró."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right then! For you, one euro fifty.",
+                  "note": "Ας είναι ('let it be'): giving in with a smile. Ενάμισι: one and a half.",
+                  "literal": "let it-be! for you, one-and-a-half euro"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord ! Pour vous, un euro cinquante.",
+                  "note": "« Ας είναι » (soit) : on cède avec le sourire. « Ενάμισι » : un et demi.",
+                  "literal": "soit ! pour vous, un-et-demi euro"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_market_ask_price:vendor_oranges",
+              "key": "vendor_oranges",
+              "intentKey": "offer_options",
+              "slotId": "vendor_oranges",
+              "speaker": "character",
+              "text": "Θέλετε και λίγα πορτοκάλια;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Θέλετε και λίγα πορτοκάλια;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Thélete ke líga portokália?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Would you like some oranges too?",
+                  "note": "Και here means 'too'. Λίγα: 'a few, some'.",
+                  "literal": "want-you also a-few oranges?"
+                },
+                "fr": {
+                  "meaning": "Vous voulez aussi quelques oranges ?",
+                  "note": "Ici, « και » veut dire « aussi ». « Λίγα » : quelques, un peu. Dans « πορτοκάλια », la fin « λια » se dit en une syllabe.",
+                  "literal": "voulez-vous aussi quelques oranges ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_market_ask_price:vendor_gift",
+              "key": "vendor_gift",
+              "intentKey": "invite",
+              "slotId": "vendor_gift",
+              "speaker": "character",
+              "text": "Δεν πειράζει! Δοκιμάστε ένα μανταρίνι, δώρο!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Δεν πειράζει! Δοκιμάστε ένα μανταρίνι, δώρο!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Den pirázi! Dokimáste éna mandaríni, dóro!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Never mind! Try a mandarin, it's a gift!",
+                  "note": "Δεν πειράζει: 'never mind, no problem'. Δοκιμάστε: 'try, taste'.",
+                  "literal": "not it-matters! try a mandarin, gift!"
+                },
+                "fr": {
+                  "meaning": "Pas de souci ! Goûtez une mandarine, c'est cadeau !",
+                  "note": "« Δεν πειράζει » : ce n'est pas grave. « Δοκιμάστε » : goûtez. Le ντ de « μανταρίνι » se prononce « nd ».",
+                  "literal": "pas ça-gêne ! goûtez une mandarine, cadeau !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1313,9 +1884,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the station, and a passer-by gives you directions very quickly, so you will need to ask them to slow down.",
-            "fr": "Vous êtes de passage et cherchez la gare, mais un passant vous donne des indications très vite : vous allez devoir lui demander de ralentir."
+            "en": "You're looking for the train station in Athens. Nikos, a friendly man in a hurry, explains the way far too fast: ask him to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare, à Athènes. Nikos, un passant aimable mais pressé, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "passerby_again",
+            "slower",
+            "passerby_slowly",
+            "far",
+            "near",
+            "thanks",
+            "passerby_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1844,6 +2429,111 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "ευ before χ sounds like 'ef'."
+            },
+            {
+              "id": "greek_ch1:greek_ask_directions:passerby_again",
+              "key": "passerby_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "passerby_again",
+              "speaker": "character",
+              "text": "Ευθεία μέχρι τα φανάρια, εκεί αριστερά, μετά δεξιά.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ευθεία μέχρι τα φανάρια, εκεί αριστερά, μετά δεξιά."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Efthía méchri ta fanária, ekí aristerá, metá dexiá."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on to the traffic lights, left there, then right.",
+                  "note": "He says it all again, just as fast. Φανάρια: traffic lights. Μέχρι: 'as far as'.",
+                  "literal": "straight until the traffic-lights, there left, then right"
+                },
+                "fr": {
+                  "meaning": "Tout droit jusqu'aux feux, là, à gauche, puis à droite.",
+                  "note": "Il répète tout, aussi vite. « Φανάρια » : les feux. « Μέχρι » : jusqu'à.",
+                  "literal": "tout-droit jusqu'à les feux, là gauche, puis droite"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_ask_directions:passerby_slowly",
+              "key": "passerby_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "passerby_slowly",
+              "speaker": "character",
+              "text": "Φυσικά. Πρώτα ευθεία, μετά αριστερά, μετά δεξιά.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Φυσικά. Πρώτα ευθεία, μετά αριστερά, μετά δεξιά."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Fisiká. Próta efthía, metá aristerá, metá dexiá."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. First straight on, then left, then right.",
+                  "note": "Πρώτα: 'first'. Μετά: 'then, after'.",
+                  "literal": "of-course. first straight, then left, then right"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. D'abord tout droit, puis à gauche, puis à droite.",
+                  "note": "« Πρώτα » : d'abord. « Μετά » : puis, après. « Φυσικά » se dit « fi-si-KA ».",
+                  "literal": "bien-sûr. d'abord tout-droit, puis gauche, puis droite"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_ask_directions:passerby_bye",
+              "key": "passerby_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "passerby_bye",
+              "speaker": "character",
+              "text": "Τίποτα! Καλό ταξίδι!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Τίποτα! Καλό ταξίδι!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Típota! Kaló taxídi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Not at all! Have a good trip!",
+                  "note": "Τίποτα ('nothing') is an everyday reply to thanks. Ταξίδι: trip, journey.",
+                  "literal": "nothing! good trip!"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bon voyage !",
+                  "note": "« Τίποτα » (rien) : une réponse courante à un merci. « Ταξίδι » : voyage ; le ξ se prononce « ks ».",
+                  "literal": "rien ! bon voyage !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1859,9 +2549,24 @@
             "fr": "Rencontrer votre nouveau voisin"
           },
           "sceneNotes": {
-            "en": "You bump into your neighbour in the stairwell as she carries her shopping bags up the stairs.",
-            "fr": "Vous croisez votre voisine, Ελένη, dans la cage d'escalier alors qu'elle monte ses sacs de courses."
+            "en": "The stairwell of your new building in Thessaloniki. Eleni, a warm neighbour, is carrying heavy shopping bags and wonders who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Thessalonique. Eleni, une voisine chaleureuse, monte de lourds sacs de courses et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "eleni_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "eleni_from",
+            "from",
+            "eleni_far",
+            "little",
+            "speak_lang",
+            "eleni_bags",
+            "offer_help",
+            "eleni_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -2035,7 +2740,7 @@
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "The γκ in Αγγλία sounds like ng, as in «finger»."
+              "pronunciationNote": "The γγ in Αγγλία sounds like ng, as in «finger»."
             },
             {
               "id": "greek_ch1:greek_meet_neighbour:speak_lang",
@@ -2298,7 +3003,7 @@
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "mathaíno ellinikά. pio argá, parakaló."
+                  "text": "mathaíno elliniká. pio argá, parakaló."
                 }
               ],
               "meanings": {
@@ -2316,6 +3021,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_meet_neighbour:eleni_who",
+              "key": "eleni_who",
+              "intentKey": "greet_hello",
+              "slotId": "eleni_who",
+              "speaker": "character",
+              "text": "Γεια σας! Ψάχνετε κάποιον;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Γεια σας! Ψάχνετε κάποιον;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ya sas! Psáchnete kápion?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hello! Are you looking for someone?",
+                  "note": "What residents ask a face they don't know on the stairs. Ψάχνω: to look for.",
+                  "literal": "health to-you! look-for-you someone?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous cherchez quelqu'un ?",
+                  "note": "Ce que demande un habitant à un visage inconnu dans l'escalier. Le ψ de « ψάχνετε » se prononce « ps ».",
+                  "literal": "santé à-vous ! cherchez-vous quelqu'un ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_meet_neighbour:eleni_from",
+              "key": "eleni_from",
+              "intentKey": "say_where_from",
+              "slotId": "eleni_from",
+              "speaker": "character",
+              "text": "Από εδώ, από τη Θεσσαλονίκη! Εσείς;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Από εδώ, από τη Θεσσαλονίκη! Εσείς;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Apó edó, apó ti Thessaloníki! Esís?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "From here, from Thessaloniki! And you?",
+                  "note": "Thessaloniki is Greece's second city. Εσείς; ('you?') sends the question back.",
+                  "literal": "from here, from the Thessaloniki! you?"
+                },
+                "fr": {
+                  "meaning": "D'ici, de Thessalonique ! Et vous ?",
+                  "note": "Thessalonique est la deuxième ville de Grèce. « Εσείς ; » (vous ?) vous renvoie la question. Le θ se dit comme le « th » anglais de « think ».",
+                  "literal": "de ici, de la Thessalonique ! vous ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_meet_neighbour:eleni_far",
+              "key": "eleni_far",
+              "intentKey": "react_to_origin",
+              "slotId": "eleni_far",
+              "speaker": "character",
+              "text": "Α, από μακριά! Και μιλάτε ελληνικά;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Α, από μακριά! Και μιλάτε ελληνικά;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "A, apó makriá! Ke miláte elliniká?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, from far away! And do you speak Greek?",
+                  "note": "Μακριά: far away. Ελληνικά: Greek, the language.",
+                  "literal": "ah, from far! and speak-you Greek?"
+                },
+                "fr": {
+                  "meaning": "Ah, vous venez de loin ! Et vous parlez grec ?",
+                  "note": "« Μακριά » : loin. « Ελληνικά » : le grec, la langue ; le λλ se prononce comme un seul l.",
+                  "literal": "ah, de loin ! et parlez-vous grec ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_meet_neighbour:eleni_bags",
+              "key": "eleni_bags",
+              "intentKey": "express_feeling",
+              "slotId": "eleni_bags",
+              "speaker": "character",
+              "text": "Όχι, μόνο ελληνικά. Ωχ, βαριές οι σακούλες!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Όχι, μόνο ελληνικά. Ωχ, βαριές οι σακούλες!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Óchi, móno elliniká. Och, variés i sakoúles!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, only Greek. Oof, these bags are heavy!",
+                  "note": "Ωχ! is a sigh. Your cue to offer a hand.",
+                  "literal": "no, only Greek. oh, heavy the bags!"
+                },
+                "fr": {
+                  "meaning": "Non, seulement le grec. Ouf, ces sacs sont lourds !",
+                  "note": "« Ωχ ! » est un soupir. C'est le moment de proposer votre aide. « Βαριές » (lourdes) s'accorde avec « σακούλες », féminin en grec.",
+                  "literal": "non, seulement grec. oh, lourds les sacs !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_meet_neighbour:eleni_tea",
+              "key": "eleni_tea",
+              "intentKey": "invite",
+              "slotId": "eleni_tea",
+              "speaker": "character",
+              "text": "Ευχαριστώ! Ελάτε το απόγευμα για ένα τσάι!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Ευχαριστώ! Ελάτε το απόγευμα για ένα τσάι!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Efcharistó! Eláte to apógevma gia éna tsái!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you! Come over for a cup of tea this afternoon!",
+                  "note": "Ελάτε: 'come' (polite). Απόγευμα: afternoon.",
+                  "literal": "thank-you! come the afternoon for a tea!"
+                },
+                "fr": {
+                  "meaning": "Merci ! Venez prendre un thé cet après-midi !",
+                  "note": "« Ελάτε » : venez, au vouvoiement. « Απόγευμα » : l'après-midi ; dites « a-PO-yév-ma ».",
+                  "literal": "merci ! venez le après-midi pour un thé !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Απόγευμα is a-PO-yev-ma: γ before ε sounds like y."
             }
           ]
         },
@@ -2331,9 +3211,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You are going to the old town in heavy traffic with a chatty taxi driver who quotes a price without turning on the meter.",
-            "fr": "Vous allez à la vieille ville dans les embouteillages, avec un chauffeur de taxi bavard qui annonce un prix sans mettre le compteur."
+            "en": "Rush hour in Chania, on the way to the Old Town. Yannis, a chatty and slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe à La Canée, en route vers la vieille ville. Yannis, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "driver_price",
+            "meter",
+            "driver_meter",
+            "driver_here",
+            "stop",
+            "driver_total",
+            "change",
+            "driver_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2426,12 +3321,12 @@
               "meanings": {
                 "en": {
                   "meaning": "Welcome! Where are we going?",
-                  "note": "A friendly driver's greeting, using 'we' for 'you'.",
+                  "note": "A friendly driver's greeting, using 'we' for 'you'. Καλώς τον is said to a man; a woman hears Καλώς την!",
                   "literal": "Well (him)! Where go-we?"
                 },
                 "fr": {
                   "meaning": "Bienvenue ! On va où ?",
-                  "note": "Accueil chaleureux d'un chauffeur sympathique, qui dit « on » à la place de « vous ».",
+                  "note": "Accueil chaleureux d'un chauffeur sympathique, qui dit « on » à la place de « vous ». Καλώς τον s'adresse à un homme ; à une femme, il dirait Καλώς την !",
                   "literal": "Bien (lui) ! Où allons-nous ?"
                 }
               },
@@ -2718,6 +3613,181 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "'ευ' in 'ευχαριστώ' sounds like 'ef'."
+            },
+            {
+              "id": "greek_ch1:greek_take_taxi:driver_price",
+              "key": "driver_price",
+              "intentKey": "state_price",
+              "slotId": "driver_price",
+              "speaker": "character",
+              "text": "Δεκαπέντε ευρώ, χωρίς ταξίμετρο.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Δεκαπέντε ευρώ, χωρίς ταξίμετρο."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Dekapénde evró, chorís taxímetro."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fifteen euros, no meter.",
+                  "note": "Χωρίς: 'without'. Your cue to ask for the meter.",
+                  "literal": "fifteen euro, without meter"
+                },
+                "fr": {
+                  "meaning": "Quinze euros, sans compteur.",
+                  "note": "« Χωρίς » : sans. C'est le moment de demander le compteur. Le χ de « χωρίς » est un « h » soufflé, comme la jota espagnole.",
+                  "literal": "quinze euro, sans compteur"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_take_taxi:driver_meter",
+              "key": "driver_meter",
+              "intentKey": "agree",
+              "slotId": "driver_meter",
+              "speaker": "character",
+              "text": "Καλά, καλά, το βάζω.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Καλά, καλά, το βάζω."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Kalá, kalá, to vázo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm putting it on.",
+                  "note": "Καλά, καλά: 'all right, all right', a little reluctant. Βάζω: I put.",
+                  "literal": "well, well, it I-put"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je le mets.",
+                  "note": "« Καλά, καλά » : bon, d'accord, un peu à contrecœur. « Βάζω » : je mets ; le β se prononce « v ».",
+                  "literal": "bien, bien, le je-mets"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_take_taxi:driver_here",
+              "key": "driver_here",
+              "intentKey": "ask_clarification",
+              "slotId": "driver_here",
+              "speaker": "character",
+              "text": "Φτάσαμε στην Παλιά Πόλη. Πού να σας αφήσω;",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Φτάσαμε στην Παλιά Πόλη. Πού να σας αφήσω;"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Ftásame stin Paliá Póli. Poú na sas afíso?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are, the Old Town. Where shall I drop you?",
+                  "note": "Φτάσαμε: 'we've arrived'. Αφήνω: to leave, to drop someone off.",
+                  "literal": "we-arrived at-the Old Town. where that you I-leave?"
+                },
+                "fr": {
+                  "meaning": "Nous voilà dans la vieille ville. Je vous dépose où ?",
+                  "note": "« Φτάσαμε » : nous sommes arrivés. « Αφήνω » : laisser, déposer quelqu'un.",
+                  "literal": "nous-sommes-arrivés à-la vieille ville. où que vous je-laisse ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_take_taxi:driver_total",
+              "key": "driver_total",
+              "intentKey": "state_price",
+              "slotId": "driver_total",
+              "speaker": "character",
+              "text": "Μάλιστα. Δώδεκα ευρώ.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Μάλιστα. Δώδεκα ευρώ."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Málista. Dódeka evró."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Certainly. Twelve euros.",
+                  "note": "Three less than his fifteen: the meter paid off. Μάλιστα: 'certainly, yes'.",
+                  "literal": "certainly. twelve euro"
+                },
+                "fr": {
+                  "meaning": "Très bien. Douze euros.",
+                  "note": "Trois de moins que ses quinze euros : le compteur valait la peine. Les δ de « δώδεκα » se disent comme le « th » anglais de « this ».",
+                  "literal": "certainement. douze euro"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Both δ in δώδεκα are a soft 'th', as in 'this'."
+            },
+            {
+              "id": "greek_ch1:greek_take_taxi:driver_change",
+              "key": "driver_change",
+              "intentKey": "give_change",
+              "slotId": "driver_change",
+              "speaker": "character",
+              "text": "Έχω. Ορίστε τα ρέστα σας.",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Έχω. Ορίστε τα ρέστα σας."
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Écho. Oríste ta résta sas."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I do. Here's your change.",
+                  "note": "Έχω ('I have') is the short yes to a question with έχετε.",
+                  "literal": "I-have. here-you-are the change your"
+                },
+                "fr": {
+                  "meaning": "J'en ai. Voici votre monnaie.",
+                  "note": "« Έχω » (j'ai) : la réponse courte à une question avec « έχετε ». « Ορίστε » : voici, tenez.",
+                  "literal": "j'ai. voici la monnaie votre"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2733,9 +3803,23 @@
             "fr": "Acheter une glace"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants an ice cream, but only two flavours are left.",
-            "fr": "Vous êtes à un chariot de glaces devant l'école avec un enfant qui veut une glace, mais il ne reste que deux parfums."
+            "en": "After school, at the ice-cream cart. Little Nikos wants a treat; only chocolate and vanilla are left, and he will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Nikos veut une glace ; il ne reste que chocolat et vanille, et il va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "okay",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "child_tomorrow",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -3044,7 +4128,7 @@
                 {
                   "script": "Latn",
                   "scheme": "translit-latn",
-                  "text": "Ne, véveia, borís!"
+                  "text": "Ne, vévea, borís!"
                 }
               ],
               "meanings": {
@@ -3237,6 +4321,41 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "greek_ch1:greek_buy_ice_cream:child_tomorrow",
+              "key": "child_tomorrow",
+              "intentKey": "suggest_other_time",
+              "slotId": "child_tomorrow",
+              "speaker": "character",
+              "text": "Καλά, αλλά αύριο δύο!",
+              "forms": [
+                {
+                  "script": "Grek",
+                  "scheme": null,
+                  "text": "Καλά, αλλά αύριο δύο!"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "translit-latn",
+                  "text": "Kalá, allá ávrio dío!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, but two tomorrow!",
+                  "note": "Αύριο: tomorrow. He gives in, for today only.",
+                  "literal": "well, but tomorrow two!"
+                },
+                "fr": {
+                  "meaning": "D'accord, mais demain, deux !",
+                  "note": "« Αύριο » : demain ; αυ se prononce ici « av » : « AV-ri-o ». Il cède, mais pour aujourd'hui seulement.",
+                  "literal": "bien, mais demain deux !"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Αύριο is AV-ri-o: here αυ sounds like 'av'."
             }
           ]
         }

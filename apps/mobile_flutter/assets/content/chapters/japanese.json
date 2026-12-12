@@ -24,7 +24,12 @@
         "Polite (desu/masu) register throughout, as appropriate for strangers; casual forms are deliberately absent from chapter 1.",
         "Pitch accent is not annotated; a reviewer should flag words where accent matters for intelligibility.",
         "Furigana forms are full-kana readings (not ruby markup).",
-        "fr learner text: anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "fr learner text: anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "New lines keep chapter 1's desu/masu with everyone (this chapter has no child or friend); Kenta and Tanaka-san add staff keigo set phrases (irasshaimase, omatase shimashita, kashikomarimashita), character lines only. Conventions as in chapter 2: no final 。, lower-case romaji with kana-style long vowels, particles wa / o / e, furigana in kana.",
+        "Wordings to check first: そういえば、まだ自己紹介していませんでしたね; あおいです (an adult would usually give her family name); こちらこそ。すみません、ちょっと急いでいるので, answered by the learner's 失礼します; また今度お茶でもしましょうね; 二つ目の信号を右です (を or で?); 成田なら二万円以上ですね; the prices (450 yen for a coffee, over 20,000 yen by taxi to Narita, 2,500 yen from Asakusa to Tokyo Station).",
+        "How the learner's lines are joined: お元気ですか suits people you know and はじめまして a first meeting, so the scene makes Aoi a neighbour the learner has greeted but never talked to (she is chapter 2's Aoi). The learner asks the fare to the airport but rides to Tokyo Station: the driver advises the train to Narita.",
+        "Left as it was: the name line 私は…です. Its French meaning « Je suis… / Je m'appelle… » writes its blanks against the words before them (its narration is recorded that way); the app spaces the learner's name in a meaning. The old French scene of the directions called Satō-san « un passant »; she is a woman, and the new scene says so."
       ],
       "characters": [
         {
@@ -77,9 +82,24 @@
             "fr": "Saluer et se présenter"
           },
           "sceneNotes": {
-            "en": "A neighbour greets you outside the apartment building in the afternoon.",
-            "fr": "Vous croisez une voisine devant votre immeuble, en début d'après-midi, et elle vous salue."
+            "en": "Afternoon, outside your building. Aoi, a friendly neighbour you have often greeted but never really talked to, stops for a chat: greet her, introduce yourself, say goodbye.",
+            "fr": "L'après-midi, devant votre immeuble. Aoi, une voisine aimable que vous saluez souvent sans lui avoir vraiment parlé, s'arrête : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "aoi_hello",
+            "konnichiwa",
+            "ogenki_desu_ka",
+            "aoi_fine",
+            "genki_desu",
+            "aoi_not_met",
+            "watashi_wa_desu",
+            "onamae_wa",
+            "aoi_name",
+            "hajimemashite",
+            "aoi_hurry",
+            "shitsurei_shimasu",
+            "aoi_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -430,6 +450,246 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_hello",
+              "key": "aoi_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "aoi_hello",
+              "speaker": "character",
+              "text": "あ、こんにちは",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "あ、こんにちは"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "a, konnichiwa"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "あ、こんにちは"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, hello!",
+                  "note": "A is a little 'oh' of recognition. Konnichiwa is the daytime greeting, from late morning until dusk; you simply answer with konnichiwa too.",
+                  "literal": "Oh, today (wa)."
+                },
+                "fr": {
+                  "meaning": "Ah, bonjour !",
+                  "note": "« A » : un petit « ah ! » quand on reconnaît quelqu'un. « Konnichiwa » est le bonjour de la journée, de la fin de matinée au soir ; on y répond tout simplement par « konnichiwa ».",
+                  "literal": "Ah, aujourd'hui (wa)."
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_fine",
+              "key": "aoi_fine",
+              "intentKey": "express_feeling",
+              "slotId": "aoi_fine",
+              "speaker": "character",
+              "text": "はい、おかげさまで。そちらは？",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "はい、おかげさまで。そちらは？"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "hai, okagesama de. sochira wa?"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "はい、おかげさまで。そちらは？"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, I'm well, thank you. And you?",
+                  "note": "Okagesama de ('thanks to you') is the classic reply to ogenki desu ka, even when the other person had nothing to do with it. Sochira wa? ('and on your side?') politely returns the question.",
+                  "literal": "Yes, thanks-to-you (de). That-side (wa)?"
+                },
+                "fr": {
+                  "meaning": "Oui, très bien, merci. Et vous ?",
+                  "note": "« Okagesama de » (grâce à vous) : la réponse rituelle à « ogenki desu ka », même si l'autre n'y est pour rien. « Sochira wa ? » (et de votre côté ?) renvoie poliment la question. Le g reste dur : o-ka-gué-sa-ma.",
+                  "literal": "Oui, grâce-à-vous (de). Votre-côté (wa) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_not_met",
+              "key": "aoi_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "aoi_not_met",
+              "speaker": "character",
+              "text": "そういえば、まだ自己紹介していませんでしたね",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "そういえば、まだ自己紹介していませんでしたね"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "sou ieba, mada jikoshoukai shite imasen deshita ne"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "そういえば、まだじこしょうかいしていませんでしたね"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "By the way, we haven't introduced ourselves yet, have we?",
+                  "note": "Sou ieba = by the way, now that I think of it. Jikoshoukai = introducing yourself. The final ne invites you to agree, like 'have we?'.",
+                  "literal": "Speaking-of-which, still self-introduction doing weren't (ne)."
+                },
+                "fr": {
+                  "meaning": "Au fait, nous n'avons pas encore fait les présentations, n'est-ce pas ?",
+                  "note": "« Sou ieba » = au fait, tiens. « Jikoshoukai » = se présenter. Le « ne » final cherche votre accord, comme « n'est-ce pas ? ». « Shou » se dit « chô », avec un o long.",
+                  "literal": "À-propos, encore présentation-de-soi faisions-pas (ne)."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "jikoshoukai: hold the long o, ji-ko-shoo-kai."
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_name",
+              "key": "aoi_name",
+              "intentKey": "say_where_from",
+              "slotId": "aoi_name",
+              "speaker": "character",
+              "text": "あおいです。隣のマンションに住んでいます",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "あおいです。隣のマンションに住んでいます"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "aoi desu. tonari no manshon ni sunde imasu"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "あおいです。となりのマンションにすんでいます"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Aoi. I live in the building next door.",
+                  "note": "Name + desu is all it takes to introduce yourself. A manshon is an ordinary block of flats, not a mansion. Sunde imasu = live (somewhere).",
+                  "literal": "Aoi am. Next-door (no) apartment-block (ni) living am."
+                },
+                "fr": {
+                  "meaning": "Moi, c'est Aoi. J'habite dans l'immeuble d'à côté.",
+                  "note": "Prénom + « desu » suffit pour se présenter. Une « manshon » est un simple immeuble d'appartements, pas un manoir. « Sunde imasu » = habiter (quelque part). Le r de « tonari » est battu, presque un l.",
+                  "literal": "Aoi suis. À-côté (no) immeuble (ni) habitant suis."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_hurry",
+              "key": "aoi_hurry",
+              "intentKey": "apologise",
+              "slotId": "aoi_hurry",
+              "speaker": "character",
+              "text": "こちらこそ。すみません、ちょっと急いでいるので",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "こちらこそ。すみません、ちょっと急いでいるので"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "kochira koso. sumimasen, chotto isoide iru node"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "こちらこそ。すみません、ちょっといそいでいるので"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise. Sorry, I'm in a bit of a hurry.",
+                  "note": "Kochira koso ('the same from my side') is the reply to yoroshiku onegaishimasu. A sentence left hanging on node ('so') politely lets you guess the rest: she has to go.",
+                  "literal": "This-side indeed. Excuse-me, a-little hurrying am so."
+                },
+                "fr": {
+                  "meaning": "Moi de même. Désolée, je suis un peu pressée.",
+                  "note": "« Kochira koso » (de mon côté aussi) répond à « yoroshiku onegaishimasu ». Une phrase laissée en suspens sur « node » (alors) laisse poliment deviner la suite : elle doit partir.",
+                  "literal": "Ce-côté justement. Excusez-moi, un-peu me-dépêchant suis donc."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_greet_and_introduce:aoi_bye",
+              "key": "aoi_bye",
+              "intentKey": "invite",
+              "slotId": "aoi_bye",
+              "speaker": "character",
+              "text": "はい、また今度お茶でもしましょうね",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "はい、また今度お茶でもしましょうね"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "hai, mata kondo ocha demo shimashou ne"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "はい、またこんどおちゃでもしましょうね"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, let's have a cup of tea some time!",
+                  "note": "Ocha demo shimashou ('let's do tea or something') is a warm way of saying you'd like to meet again, often without a set date. Mata kondo = another time.",
+                  "literal": "Yes, again next-time tea or-so let's-do (ne)."
+                },
+                "fr": {
+                  "meaning": "Oui, prenons un thé ensemble un de ces jours !",
+                  "note": "« Ocha demo shimashou » (prenons un thé ou autre chose) : une façon chaleureuse de dire qu'on aimerait se revoir, souvent sans date précise. « Mata kondo » = une autre fois.",
+                  "literal": "Oui, de-nouveau prochaine-fois thé ou-autre faisons (ne)."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -445,9 +705,21 @@
             "fr": "Commander au café"
           },
           "sceneNotes": {
-            "en": "A small café; the server uses formal set phrases.",
-            "fr": "Vous entrez dans un petit café où le serveur, Kenta, emploie des formules de politesse toutes faites."
+            "en": "A small café near the station. Kenta, a courteous server, speaks in polished set phrases: order a coffee, choose hot or iced, then pay before you leave.",
+            "fr": "Un petit café près de la gare. Kenta, un serveur courtois, ne parle que par formules toutes faites : commandez un café, choisissez chaud ou glacé, puis payez en partant."
           },
+          "sceneOrder": [
+            "konnichiwa_cafe",
+            "kenta_hello",
+            "koohii_onegaishimasu",
+            "hotto_aisu",
+            "hotto_de",
+            "kenta_coffee",
+            "okaikei",
+            "kenta_total",
+            "arigatou_gozaimasu",
+            "kenta_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -714,6 +986,166 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_hello",
+              "key": "kenta_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "kenta_hello",
+              "speaker": "character",
+              "text": "いらっしゃいませ。ご注文はお決まりですか",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "いらっしゃいませ。ご注文はお決まりですか"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "irasshaimase. gochuumon wa okimari desu ka"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "いらっしゃいませ。ごちゅうもんはおきまりですか"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Welcome. Are you ready to order?",
+                  "note": "Irasshaimase greets every customer: no reply is expected. Gochuumon wa okimari desu ka ('has your order been decided?') is staff keigo: you hear it, you never say it.",
+                  "literal": "Welcome. Honourable-order (wa) honourable-decision is (ka)?"
+                },
+                "fr": {
+                  "meaning": "Bienvenue. Vous avez fait votre choix ?",
+                  "note": "« Irasshaimase » accueille chaque client : on n'y répond pas. « Gochuumon wa okimari desu ka » (votre commande est-elle décidée ?) est du keigo de service : on l'entend, on ne le dit jamais. « Chuu » : un ou long.",
+                  "literal": "Bienvenue. Honorable-commande (wa) honorable-décision est (ka) ?"
+                }
+              },
+              "register": "formal",
+              "codeSwitchNote": null,
+              "pronunciationNote": "irasshaimase: pause briefly on the double s, i-ras-shai-ma-se."
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_coffee",
+              "key": "kenta_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "kenta_coffee",
+              "speaker": "character",
+              "text": "お待たせしました。ホットコーヒーです。ごゆっくりどうぞ",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "お待たせしました。ホットコーヒーです。ごゆっくりどうぞ"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "omatase shimashita. hotto koohii desu. goyukkuri douzo"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "おまたせしました。ホットコーヒーです。ごゆっくりどうぞ"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry to keep you waiting. Your hot coffee. Take your time.",
+                  "note": "Omatase shimashita ('I have kept you waiting') comes with every order served, however fast. Goyukkuri douzo = take your time: nobody will hurry you out.",
+                  "literal": "Made-wait did. Hot coffee is. Honourable-slowly please."
+                },
+                "fr": {
+                  "meaning": "Merci de votre patience. Voici votre café chaud. Prenez votre temps.",
+                  "note": "« Omatase shimashita » (je vous ai fait attendre) accompagne chaque commande servie, même très vite. « Goyukkuri douzo » = prenez votre temps : personne ne vous pressera. « Yukkuri » : youk-kou-ri, double k.",
+                  "literal": "Fait-attendre ai. Chaud café est. Honorable-lentement je-vous-en-prie."
+                }
+              },
+              "register": "formal",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_total",
+              "key": "kenta_total",
+              "intentKey": "state_price",
+              "slotId": "kenta_total",
+              "speaker": "character",
+              "text": "はい、四百五十円です",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "はい、四百五十円です"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "hai, yonhyaku gojuu en desu"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "はい、よんひゃくごじゅうえんです"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Certainly. That's 450 yen.",
+                  "note": "Hyaku = hundred, juu = ten: yon-hyaku go-juu, 'four hundred, five tens'. Yen is said en. Put the money on the little tray by the till.",
+                  "literal": "Yes, four-hundred fifty yen is."
+                },
+                "fr": {
+                  "meaning": "Oui, ça fait 450 yens.",
+                  "note": "« Hyaku » = cent, « juu » = dix : yon-hyaku go-juu, « quatre-cents cinq-dix ». Le yen se dit « en ». On pose l'argent sur le petit plateau près de la caisse, pas dans la main.",
+                  "literal": "Oui, quatre-cents cinquante yens est."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_cafe_order_drink:kenta_bye",
+              "key": "kenta_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "kenta_bye",
+              "speaker": "character",
+              "text": "ありがとうございました。またお越しくださいませ",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "ありがとうございました。またお越しくださいませ"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "arigatou gozaimashita. mata okoshi kudasaimase"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "ありがとうございました。またおこしくださいませ"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thank you very much. Please come again.",
+                  "note": "The set farewell of shops and cafés: the past tense thanks you for a visit that is over. Okoshi is an honorific word for coming.",
+                  "literal": "Thank-you was. Again honourable-coming please."
+                },
+                "fr": {
+                  "meaning": "Merci beaucoup. Au plaisir de vous revoir.",
+                  "note": "La formule de congé des boutiques et des cafés : le passé remercie d'une visite qui s'achève. « Okoshi » est un mot honorifique pour « venue ». « Kudasaimase » : kou-da-saï-ma-sé.",
+                  "literal": "Reconnaissant étais. De-nouveau honorable-venue veuillez."
+                }
+              },
+              "register": "formal",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -729,9 +1161,24 @@
             "fr": "Demander son chemin"
           },
           "sceneNotes": {
-            "en": "Looking for the station near a busy crossing.",
-            "fr": "Vous cherchez la gare près d'un carrefour très fréquenté et vous demandez votre chemin à Satō-san, un passant."
+            "en": "A busy crossing; you are looking for the station. Satō-san, an office worker in a hurry, explains the way far too fast: ask her to repeat, then to slow down.",
+            "fr": "Un carrefour animé ; vous cherchez la gare. Satō-san, une employée de bureau pressée, vous explique le chemin bien trop vite : faites-la répéter, puis ralentir."
           },
+          "sceneOrder": [
+            "sumimasen",
+            "eki_wa_doko",
+            "massugu",
+            "migi_ni",
+            "mou_ichido",
+            "sato_again",
+            "wakarimasen",
+            "yukkuri",
+            "sato_slowly",
+            "tooi_desu_ka",
+            "chikai_desu",
+            "arigatou_gozaimashita",
+            "sato_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1170,6 +1617,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_ask_directions:sato_again",
+              "key": "sato_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "sato_again",
+              "speaker": "character",
+              "text": "この道をまっすぐ行って、二つ目の信号を右です",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "この道をまっすぐ行って、二つ目の信号を右です"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "kono michi o massugu itte, futatsume no shingou o migi desu"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "このみちをまっすぐいって、ふたつめのしんごうをみぎです"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight down this street, then right at the second traffic light.",
+                  "note": "The same directions in one breath. Futatsume = the second; shingou = traffic light. The -te form itte links the steps: 'go, and then'.",
+                  "literal": "This street (o) straight going, second (no) traffic-light (o) right is."
+                },
+                "fr": {
+                  "meaning": "Tout droit dans cette rue, puis à droite au deuxième feu.",
+                  "note": "Les mêmes indications, d'une traite. « Futatsume » = le deuxième ; « shingou » = le feu. La forme en -te (« itte ») enchaîne les étapes : « allez, puis ». « Shingou » : chinn-gô, avec un o long.",
+                  "literal": "Cette rue (o) tout-droit en-allant, deuxième (no) feu (o) droite est."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_ask_directions:sato_slowly",
+              "key": "sato_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "sato_slowly",
+              "speaker": "character",
+              "text": "すみません。まず、まっすぐ行きます。それから、二つ目の信号を右です",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "すみません。まず、まっすぐ行きます。それから、二つ目の信号を右です"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "sumimasen. mazu, massugu ikimasu. sorekara, futatsume no shingou o migi desu"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "すみません。まず、まっすぐいきます。それから、ふたつめのしんごうをみぎです"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry. First, you go straight. Then right at the second traffic light.",
+                  "note": "Here sumimasen is an apology: sorry for speaking so fast. Mazu = first, sorekara = then. Listen for massugu (straight), futatsume (second) and migi (right).",
+                  "literal": "Excuse-me. First, straight go. After-that, second (no) traffic-light (o) right is."
+                },
+                "fr": {
+                  "meaning": "Pardon. D'abord, vous allez tout droit. Ensuite, à droite au deuxième feu.",
+                  "note": "Ici, « sumimasen » sert d'excuse : pardon d'avoir parlé si vite. « Mazu » = d'abord, « sorekara » = ensuite. Repérez « massugu » (tout droit), « futatsume » (deuxième) et « migi » (droite).",
+                  "literal": "Excusez-moi. D'abord, tout-droit allez. Ensuite, deuxième (no) feu (o) droite est."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_ask_directions:sato_bye",
+              "key": "sato_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "sato_bye",
+              "speaker": "character",
+              "text": "いえいえ、お気をつけて",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "いえいえ、お気をつけて"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "ieie, oki o tsukete"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "いえいえ、おきをつけて"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Not at all. Take care!",
+                  "note": "Ieie ('no, no') modestly waves the thanks away. Oki o tsukete = take care, said to anyone setting off.",
+                  "literal": "No-no, honourable-attention (o) attaching."
+                },
+                "fr": {
+                  "meaning": "Mais de rien. Faites attention à vous !",
+                  "note": "« Ieie » (non, non) écarte modestement les remerciements. « Oki o tsukete » = faites attention à vous, à quiconque se met en route. « Tsu » se prononce d'un bloc, comme dans « tsunami ».",
+                  "literal": "Non-non, honorable-attention (o) en-attachant."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1185,9 +1752,21 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "Tokyo taxi; the meter is always on and doors open automatically.",
-            "fr": "Vous êtes à Tokyo, dans un taxi : le compteur tourne toujours et les portes s'ouvrent automatiquement."
+            "en": "Outside your hotel in Asakusa, with a big suitcase: your flight leaves from Narita. Tanaka-san, a calm driver who knows the city, has a cheaper idea. The meter is always on.",
+            "fr": "Devant votre hôtel d'Asakusa, avec une grosse valise : votre avion part de Narita. Tanaka-san, un chauffeur calme qui connaît la ville, a une idée moins chère. Le compteur tourne toujours."
           },
+          "sceneOrder": [
+            "takushii",
+            "dochira_made",
+            "kuukou_made_ikura",
+            "tanaka_price",
+            "toukyou_eki_made",
+            "tanaka_ok",
+            "tanaka_here",
+            "koko_de_tomete",
+            "tanaka_total",
+            "arigatou_taxi"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1457,6 +2036,166 @@
                   "meaning": "Merci (au revoir).",
                   "note": "Le remerciement sert ici aussi de formule pour prendre congé.",
                   "literal": "Reconnaissant étais."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_price",
+              "key": "tanaka_price",
+              "intentKey": "state_price",
+              "slotId": "tanaka_price",
+              "speaker": "character",
+              "text": "成田なら二万円以上ですね。東京駅から電車で行くほうが安いですよ",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "成田なら二万円以上ですね。東京駅から電車で行くほうが安いですよ"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "narita nara niman en ijou desu ne. toukyou eki kara densha de iku hou ga yasui desu yo"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "なりたならにまんえんいじょうですね。とうきょうえきからでんしゃでいくほうがやすいですよ"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "To Narita, over 20,000 yen. It's cheaper to take the train from Tokyo Station.",
+                  "note": "Nara = 'if it's': narita nara, if it's Narita. Man is ten thousand: niman, 20,000. The Narita Express runs from Tokyo Station to the airport.",
+                  "literal": "Narita if twenty-thousand yen or-more is (ne). Tokyo station from train by going way (ga) cheap is (yo)."
+                },
+                "fr": {
+                  "meaning": "Pour Narita, plus de 20 000 yens. Le train depuis la gare de Tokyo est moins cher.",
+                  "note": "« Nara » = si c'est : « narita nara », si c'est Narita. « Man » = dix mille : « niman », 20 000. Le Narita Express relie la gare de Tokyo à l'aéroport. « Hou ga yasui » = c'est moins cher.",
+                  "literal": "Narita si vingt-mille yens ou-plus est (ne). Tokyo gare depuis train en allant (ga) moins-cher est (yo)."
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_ok",
+              "key": "tanaka_ok",
+              "intentKey": "confirm_understood",
+              "slotId": "tanaka_ok",
+              "speaker": "character",
+              "text": "かしこまりました。東京駅までですね",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "かしこまりました。東京駅までですね"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "kashikomarimashita. toukyou eki made desu ne"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "かしこまりました。とうきょうえきまでですね"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Certainly. To Tokyo Station, then.",
+                  "note": "Kashikomarimashita is the formal 'certainly' of drivers, waiters and shop staff. The final ne checks that he has understood you correctly.",
+                  "literal": "Respectfully-understood. Tokyo station as-far-as is (ne)."
+                },
+                "fr": {
+                  "meaning": "Entendu. Jusqu'à la gare de Tokyo, donc.",
+                  "note": "« Kashikomarimashita » : le « entendu » très poli des chauffeurs, serveurs et vendeurs. Le « ne » final vérifie qu'il vous a bien compris. Les i de « shi » s'entendent à peine : kach'-ko-ma-ri-mach'-ta.",
+                  "literal": "Respectueusement-compris. Tokyo gare jusqu'à est (ne)."
+                }
+              },
+              "register": "formal",
+              "codeSwitchNote": null,
+              "pronunciationNote": "kashikomarimashita: the i after sh is almost silent, kash-ko-ma-ri-mash-ta."
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_here",
+              "key": "tanaka_here",
+              "intentKey": "ask_clarification",
+              "slotId": "tanaka_here",
+              "speaker": "character",
+              "text": "東京駅に着きました。どちらで止めましょうか",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "東京駅に着きました。どちらで止めましょうか"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "toukyou eki ni tsukimashita. dochira de tomemashou ka"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "とうきょうえきにつきました。どちらでとめましょうか"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are at Tokyo Station. Where shall I stop?",
+                  "note": "Dochira is the polite doko (where), as in dochira made desu ka. Verb + mashou ka offers to do something: 'shall I stop?'. Your answer: koko de tomete kudasai.",
+                  "literal": "Tokyo station (ni) arrived. Where (de) shall-stop (ka)?"
+                },
+                "fr": {
+                  "meaning": "Nous voici à la gare de Tokyo. Où voulez-vous que je m'arrête ?",
+                  "note": "Encore « dochira », le « doko » (où) poli, comme dans « dochira made desu ka ». Verbe + « mashou ka » propose un service : « je m'arrête où ? ». Votre réponse : « koko de tomete kudasai ».",
+                  "literal": "Tokyo gare (ni) arrivé. Où (de) arrêterai-je (ka) ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "ja_ch1_arrival_tokyo:ja_take_taxi:tanaka_total",
+              "key": "tanaka_total",
+              "intentKey": "state_price",
+              "slotId": "tanaka_total",
+              "speaker": "character",
+              "text": "はい、二千五百円です",
+              "forms": [
+                {
+                  "script": "Jpan",
+                  "scheme": null,
+                  "text": "はい、二千五百円です"
+                },
+                {
+                  "script": "Latn",
+                  "scheme": "romaji",
+                  "text": "hai, nisen gohyaku en desu"
+                },
+                {
+                  "script": "Jpan",
+                  "scheme": "furigana",
+                  "text": "はい、にせんごひゃくえんです"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Right, that's 2,500 yen.",
+                  "note": "Sen = thousand, hyaku = hundred: ni-sen go-hyaku. Tokyo taxis take bank cards and transport cards, and the back door opens and closes by itself.",
+                  "literal": "Yes, two-thousand five-hundred yen is."
+                },
+                "fr": {
+                  "meaning": "Voilà, ça fait 2 500 yens.",
+                  "note": "« Sen » = mille, « hyaku » = cent : ni-sen go-hyaku. Les taxis de Tokyo acceptent les cartes bancaires et de transport. « Gohyaku » se dit go-hya-kou, en trois syllabes.",
+                  "literal": "Oui, deux-mille cinq-cents yens est."
                 }
               },
               "register": "polite",

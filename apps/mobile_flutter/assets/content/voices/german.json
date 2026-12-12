@@ -38,6 +38,18 @@
       "file": "assets/audio/lines/german-puck-df8d8bf09611013e.mp3",
       "voice": "german-puck"
     },
+    "german_ch1:german_ask_directions:markus_again": {
+      "file": "assets/audio/lines/german-orus-74a09bf5a90405fc.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_ask_directions:markus_bye": {
+      "file": "assets/audio/lines/german-orus-5a3a174223fe49a7.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_ask_directions:markus_slowly": {
+      "file": "assets/audio/lines/german-orus-cc6d37242ae9139d.mp3",
+      "voice": "german-orus"
+    },
     "german_ch1:german_ask_directions:near": {
       "file": "assets/audio/lines/german-orus-4c8056c817b363f8.mp3",
       "voice": "german-orus"
@@ -73,6 +85,10 @@
     "german_ch1:german_buy_ice_cream:just_one": {
       "file": "assets/audio/lines/german-puck-70c83da27ed7433d.mp3",
       "voice": "german-puck"
+    },
+    "german_ch1:german_buy_ice_cream:lena_sprinkles": {
+      "file": "assets/audio/lines/german-aoede-e0700780b85112bd.mp3",
+      "voice": "german-aoede"
     },
     "german_ch1:german_buy_ice_cream:me_too": {
       "file": "assets/audio/lines/german-puck-e1e5f91cb8651d46.mp3",
@@ -138,6 +154,22 @@
       "file": "assets/audio/lines/german-puck-65a6fb35e949feee.mp3",
       "voice": "german-puck"
     },
+    "german_ch1:german_cafe_order_drink:lena_bye": {
+      "file": "assets/audio/lines/german-aoede-8008bc02ae7ac749.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_cafe_order_drink:lena_coffee": {
+      "file": "assets/audio/lines/german-aoede-9ba44064694f8e86.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_cafe_order_drink:lena_hello": {
+      "file": "assets/audio/lines/german-aoede-62466d7650ba8af9.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_cafe_order_drink:lena_total": {
+      "file": "assets/audio/lines/german-aoede-b611c7df2af9e033.mp3",
+      "voice": "german-aoede"
+    },
     "german_ch1:german_cafe_order_drink:options": {
       "file": "assets/audio/lines/german-aoede-b0f7a85e7453bc62.mp3",
       "voice": "german-aoede"
@@ -157,6 +189,30 @@
     "german_ch1:german_cafe_order_drink:thanks": {
       "file": "assets/audio/lines/german-puck-118643f3211cff90.mp3",
       "voice": "german-puck"
+    },
+    "german_ch1:german_greet_and_introduce:anna_bye": {
+      "file": "assets/audio/lines/german-aoede-4ee63eddbac06ffd.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_greet_and_introduce:anna_fine": {
+      "file": "assets/audio/lines/german-aoede-fcfc907fd9adc72a.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_greet_and_introduce:anna_hurry": {
+      "file": "assets/audio/lines/german-aoede-d0128e79c6772017.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_greet_and_introduce:anna_morning": {
+      "file": "assets/audio/lines/german-aoede-1d73d8043e694f1e.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_greet_and_introduce:anna_name": {
+      "file": "assets/audio/lines/german-aoede-3f5c58bc670b9c14.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_greet_and_introduce:anna_not_met": {
+      "file": "assets/audio/lines/german-aoede-3eaebf571b419b85.mp3",
+      "voice": "german-aoede"
     },
     "german_ch1:german_greet_and_introduce:ask_how_are_you_variant_9": {
       "file": "assets/audio/lines/german-puck-a0432d83716f1b36.mp3",
@@ -183,7 +239,7 @@
       "voice": "german-puck"
     },
     "german_ch1:german_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/german-puck-8be312a2eb632f53.mp3",
+      "file": "assets/audio/lines/german-puck-300f6efcdc97a199.mp3",
       "voice": "german-puck"
     },
     "german_ch1:german_greet_and_introduce:nice_to_meet": {
@@ -230,6 +286,26 @@
       "file": "assets/audio/lines/german-puck-6764d5a4ccb73995.mp3",
       "voice": "german-puck"
     },
+    "german_ch1:german_market_ask_price:monika_bye": {
+      "file": "assets/audio/lines/german-aoede-bda6811f7942ac0b.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_market_ask_price:monika_cherries": {
+      "file": "assets/audio/lines/german-aoede-a3bc3d1f6afd6134.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_market_ask_price:monika_deal": {
+      "file": "assets/audio/lines/german-aoede-6c92a3b27c7dc233.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_market_ask_price:monika_hello": {
+      "file": "assets/audio/lines/german-aoede-268eb54b73f2d5fe.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_market_ask_price:monika_reason": {
+      "file": "assets/audio/lines/german-aoede-aa73f9be0c856b2b.mp3",
+      "voice": "german-aoede"
+    },
     "german_ch1:german_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/german-puck-58eed4ebbfcef702.mp3",
       "voice": "german-puck"
@@ -249,6 +325,26 @@
     "german_ch1:german_meet_neighbour:little": {
       "file": "assets/audio/lines/german-puck-5bfa5be5c8014b9a.mp3",
       "voice": "german-puck"
+    },
+    "german_ch1:german_meet_neighbour:monika_bags": {
+      "file": "assets/audio/lines/german-aoede-d0058ebe5ee6f3ab.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_meet_neighbour:monika_born": {
+      "file": "assets/audio/lines/german-aoede-b1faf850e6e8ee5b.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_meet_neighbour:monika_far": {
+      "file": "assets/audio/lines/german-aoede-445abfd154508d66.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_meet_neighbour:monika_tea": {
+      "file": "assets/audio/lines/german-aoede-dbef505262d62727.mp3",
+      "voice": "german-aoede"
+    },
+    "german_ch1:german_meet_neighbour:monika_who": {
+      "file": "assets/audio/lines/german-aoede-c9f25d31ed21405d.mp3",
+      "voice": "german-aoede"
     },
     "german_ch1:german_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/german-puck-26df05d091e2869e.mp3",
@@ -313,6 +409,26 @@
     "german_ch1:german_take_taxi:hail_taxi_variant_9": {
       "file": "assets/audio/lines/german-puck-3b637b1cbe57f3be.mp3",
       "voice": "german-puck"
+    },
+    "german_ch1:german_take_taxi:jurgen_change": {
+      "file": "assets/audio/lines/german-orus-af6d5f7639b13313.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_take_taxi:jurgen_here": {
+      "file": "assets/audio/lines/german-orus-6dd0de3dc49e694b.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_take_taxi:jurgen_meter": {
+      "file": "assets/audio/lines/german-orus-ad4b6a0d7799b764.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_take_taxi:jurgen_price": {
+      "file": "assets/audio/lines/german-orus-1c108856ddf52f4f.mp3",
+      "voice": "german-orus"
+    },
+    "german_ch1:german_take_taxi:jurgen_total": {
+      "file": "assets/audio/lines/german-orus-0439d5d99efffbde.mp3",
+      "voice": "german-orus"
     },
     "german_ch1:german_take_taxi:meter": {
       "file": "assets/audio/lines/german-puck-f529c333785bb5f0.mp3",

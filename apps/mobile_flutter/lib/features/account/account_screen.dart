@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
 import '../../core/backend/account.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speaking_stats.dart';
@@ -15,6 +16,7 @@ import '../call/call_history.dart';
 import '../games/game_pool.dart';
 import 'account_section.dart';
 import 'display_settings.dart';
+import 'first_name_field.dart';
 
 /// Settings: the interface language, the theme, the learner's courses, and the data kept on this device.
 /// Every control here does what it says (CONVENTIONS §8).
@@ -103,6 +105,8 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
             const AccountSection(),
+            section(l10n.firstNameSetting),
+            const FirstNameField(),
             section(l10n.appLanguage),
             SegmentedButton<String>(
               segments: [for (final code in supportedInstructionLanguages) ButtonSegment(value: code, label: Text(code == 'en' ? 'English' : 'Français'))],
@@ -196,9 +200,12 @@ class AccountScreen extends ConsumerWidget {
               label: Text(l10n.resetAll),
               onPressed: () async {
                 if (await _confirm(context, title: l10n.resetAllTitle, body: l10n.resetAllBody, confirm: l10n.resetConfirm)) {
-                  // Everything this device keeps about the learning: progress, what was said out loud, lessons heard, calls.
+                  // Everything this device keeps about the learning: progress, what was said out loud (and the reports on
+                  // it), lessons heard, calls.
                   notifier.resetAll();
                   ref.read(speakingStatsProvider.notifier).clear();
+                  ref.read(missionTakesProvider.notifier).clear();
+                  ref.read(missionReportsProvider.notifier).clear();
                   ref.read(audioListenedProvider.notifier).clear();
                   ref.read(callHistoryProvider.notifier).clear();
                   ref.read(gameStatsProvider.notifier).clear();

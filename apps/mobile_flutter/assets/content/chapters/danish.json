@@ -43,7 +43,12 @@
         "buy_ice_cream: Please check that \"en kugle jordbær\" sounds natural at an ice-cream stand; \"en kugle med jordbær\" is a possible alternative.",
         "buy_ice_cream: \"kun en i dag\" is written without an accent on \"en\"; please confirm this spelling is preferred.",
         "buy_ice_cream: \"Det er i orden\" may sound slightly stiff for granting a child's request; \"Ja, okay\" could be more casual.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Three characters are called Mette, all from Copenhagen: the acquaintance (mission 1), the waitress (mission 2) and the passer-by (mission 4). Consider renaming two of them.",
+        "Du with everyone, as in chapter 2 and everyday Danish. The French meanings say vous to the waitress, the seller, the passer-by, the neighbour and the driver; tu to Mette in mission 1 (as the chapter's own French there: «Comment tu t'appelles ?») and to the child.",
+        "Wordings to check first: «Vi har ikke mødt hinanden før, vel?», «Nå, okay. Femogtyve for bakken, fordi det er dig!», «Øv! Så ses vi næste gang!», «Kom forbi på en kop te senere!», «Åh, må jeg ikke nok?»; the prices (40 kroner a coffee; a taxi offered at 200 that costs 120 on the meter).",
+        "Corrected: in det the silent letter is the t, not the d; jeg is 'yai', not 'eye'; in går the g is said and the r fades; bydel has no r; the d of godmorgen is silent, not a stød. Kilo is neuter (et kilo), so the den of «Kan du give mig den for femogtyve?» is the punnet (en bakke), as Lone now says."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Rencontrer une voisine le matin"
           },
           "sceneNotes": {
-            "en": "You meet a friendly neighbour on the street one morning; she is in a hurry but stops to chat for a moment and asks where you live.",
-            "fr": "Vous croisez une voisine sympathique dans la rue un matin ; elle est pressée, mais s'arrête un instant pour bavarder et vous demande où vous habitez."
+            "en": "Morning, in your new street in Copenhagen. Mette, who lives next door, is hurrying to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "C'est le matin, dans votre nouvelle rue à Copenhague. Mette, qui habite à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "mette_morning",
+            "greeting",
+            "how_are_you",
+            "mette_fine",
+            "fine",
+            "mette_not_met",
+            "my_name",
+            "your_name",
+            "mette_name",
+            "nice_to_meet",
+            "mette_hurry",
+            "goodbye",
+            "mette_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -179,13 +199,13 @@
                 },
                 "fr": {
                   "meaning": "Bonjour !",
-                  "note": "Parfait pour une rencontre le matin ; les Danois disent aussi souvent simplement « Hej ». Le « g » de « god » est doux et le « d » final est très léger.",
+                  "note": "Parfait pour une rencontre le matin ; les Danois disent aussi souvent simplement « Hej ». Le d de « god » est muet et le g de « morgen » à peine audible : « go-MÔ-onn ».",
                   "literal": "bon matin"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'g' in 'god' is pronounced softly, and the final 'd' is a soft stød-like sound."
+              "pronunciationNote": "Godmorgen: the d is silent and the g of morgen is barely heard: go-MORN."
             },
             {
               "id": "danish_ch1:danish_greet_and_introduce:how_are_you",
@@ -239,13 +259,13 @@
                 },
                 "fr": {
                   "meaning": "Ça va bien, merci !",
-                  "note": "Le « d » de « det » ne se prononce pas à l'oral courant.",
+                  "note": "Dans « det », c'est le t qui ne se prononce pas : dites « dé ».",
                   "literal": "ça va bien, merci"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'd' in 'det' is silent in casual speech."
+              "pronunciationNote": "In det, the t is silent: say 'deh'."
             },
             {
               "id": "danish_ch1:danish_greet_and_introduce:my_name",
@@ -253,29 +273,29 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Jeg hedder Anna.",
+              "text": "Jeg hedder …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Jeg hedder Anna."
+                  "text": "Jeg hedder …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Anna.",
-                  "note": "Replace 'Anna' with your own name.",
-                  "literal": "I am-called Anna"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after hedder. Word for word: 'I am called …'.",
+                  "literal": "I am-called …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Anna.",
-                  "note": "Remplacez « Anna » par votre propre prénom. « Jeg » se prononce à peu près « aï » ; le « g » est muet.",
-                  "literal": "je m'appelle Anna"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « hedder ». « Jeg » se prononce à peu près « yaï » ; le « g » est muet.",
+                  "literal": "je m'appelle …"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'Jeg' sounds like 'eye'; the 'g' is silent."
+              "pronunciationNote": "Jeg sounds like 'yai' (rhymes with 'eye'); the g is silent."
             },
             {
               "id": "danish_ch1:danish_greet_and_introduce:your_name",
@@ -456,6 +476,186 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": "The 'g' in 'og' is silent: say 'oh'."
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_morning",
+              "key": "mette_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "mette_morning",
+              "speaker": "character",
+              "text": "Godmorgen! Sikke et dejligt vejr!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Godmorgen! Sikke et dejligt vejr!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! What lovely weather!",
+                  "note": "Sikke (what a…!) starts an exclamation. Danes love to remark on the weather.",
+                  "literal": "good-morning! what a lovely weather"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Quel beau temps !",
+                  "note": "« Sikke » (quel… !) lance une exclamation. Les Danois adorent parler de la météo. « Dejligt » se dit « DAÏ-lit » et « vejr », « vèr ».",
+                  "literal": "bon-matin ! quel un agréable temps"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Dejligt: DIE-lit (the g is silent); vejr sounds like 'vair'."
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_fine",
+              "key": "mette_fine",
+              "intentKey": "express_feeling",
+              "slotId": "mette_fine",
+              "speaker": "character",
+              "text": "Rigtig godt, tak! Og dig?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Rigtig godt, tak! Og dig?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Really good, thanks! And you?",
+                  "note": "Og dig? (and you?) sends the question back. Rigtig ('right') means 'really' here.",
+                  "literal": "right good, thanks! and you?"
+                },
+                "fr": {
+                  "meaning": "Très bien, merci ! Et toi ?",
+                  "note": "« Og dig? » (et toi ?) vous renvoie la question. « Rigtig » (juste) veut dire ici « vraiment ». « Godt » se dit « gotte » : le d est muet.",
+                  "literal": "vraiment bien, merci ! et toi ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Godt sounds like 'got' (silent d); rigtig like 'REK-tee'."
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_not_met",
+              "key": "mette_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "mette_not_met",
+              "speaker": "character",
+              "text": "Vi har ikke mødt hinanden før, vel?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Vi har ikke mødt hinanden før, vel?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "We haven't met before, have we?",
+                  "note": "Vel? after a sentence with ikke (not) asks you to agree: 'have we?'. Hinanden: 'each other'. Your cue to say your name.",
+                  "literal": "we have not met each-other before, well?"
+                },
+                "fr": {
+                  "meaning": "On ne s'est pas encore rencontrés, hein ?",
+                  "note": "« Vel? » après une phrase négative demande votre accord, comme « hein ? ». « Hinanden » : l'un l'autre. C'est le moment de dire votre prénom.",
+                  "literal": "nous avons pas rencontré l'un-l'autre avant, hein ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Hinanden: hin-AN-en; the d is silent."
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_name",
+              "key": "mette_name",
+              "intentKey": "say_where_from",
+              "slotId": "mette_name",
+              "speaker": "character",
+              "text": "Jeg hedder Mette. Jeg bor lige ved siden af.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Jeg hedder Mette. Jeg bor lige ved siden af."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm Mette. I live right next door.",
+                  "note": "Ved siden af (by the side of): 'next door, next to'. Lige: 'just, right'.",
+                  "literal": "I am-called Mette. I live right by side-the of"
+                },
+                "fr": {
+                  "meaning": "Je m'appelle Mette. J'habite juste à côté.",
+                  "note": "« Ved siden af » (au côté de) : à côté. « Lige » : juste. Le d de « ved » et de « siden » est doux, presque muet : « vé SI-en a ».",
+                  "literal": "je m'appelle Mette. j'habite juste à côté-le de"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_hurry",
+              "key": "mette_hurry",
+              "intentKey": "apologise",
+              "slotId": "mette_hurry",
+              "speaker": "character",
+              "text": "I lige måde! Undskyld, jeg skal på arbejde.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "I lige måde! Undskyld, jeg skal på arbejde."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Likewise! Sorry, I have to get to work.",
+                  "note": "I lige måde (in the same way) is the reply to Hyggeligt at møde dig. Undskyld means 'sorry' as well as 'excuse me'.",
+                  "literal": "in same way! sorry, I shall to work"
+                },
+                "fr": {
+                  "meaning": "Moi de même ! Pardon, je dois aller au travail.",
+                  "note": "« I lige måde » (de la même façon) : la réponse à « Hyggeligt at møde dig ». « Undskyld » veut dire « pardon » autant qu'« excusez-moi ».",
+                  "literal": "en même façon ! pardon, je dois au travail"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "I lige måde: ee LEE-eh MAW-the; the g of lige is silent and the d of måde is soft."
+            },
+            {
+              "id": "danish_ch1:danish_greet_and_introduce:mette_bye",
+              "key": "mette_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "mette_bye",
+              "speaker": "character",
+              "text": "Tak, det samme! Hej hej!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tak, det samme! Hej hej!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks, you too! Bye!",
+                  "note": "Det samme (the same) returns a wish: the usual reply to Hav en god dag! Hej hej is a cheerful goodbye.",
+                  "literal": "thanks, the same! hi hi"
+                },
+                "fr": {
+                  "meaning": "Merci, toi aussi ! Salut !",
+                  "note": "« Det samme » (la même chose) renvoie un souhait : la réponse habituelle à « Hav en god dag! ». « Hej hej » : un au revoir enjoué.",
+                  "literal": "merci, le même ! salut salut"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down on a busy café terrace and a quick, friendly server comes over to take your drink order.",
-            "fr": "Vous vous installez à la terrasse animée d'un café et une serveuse rapide et souriante vient prendre votre commande."
+            "en": "A busy café terrace in Copenhagen. Mette, a quick, cheerful waitress, takes your order: order a coffee, say how you take it, then ask for the bill.",
+            "fr": "Une terrasse de café animée à Copenhague. Mette, une serveuse rapide et souriante, prend votre commande : un café, avec ou sans lait, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "mette_hello",
+            "order",
+            "options",
+            "choice",
+            "mette_coffee",
+            "bill",
+            "mette_total",
+            "thanks",
+            "mette_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -740,6 +952,126 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": "'Hv' at the start is pronounced like 'v'."
+            },
+            {
+              "id": "danish_ch1:danish_cafe_order_drink:mette_hello",
+              "key": "mette_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "mette_hello",
+              "speaker": "character",
+              "text": "Hej! Hvad skal det være?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hej! Hvad skal det være?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! What can I get you?",
+                  "note": "Hvad skal det være? (what shall it be?) is how staff take an order. Danes greet with a simple Hej, even at work.",
+                  "literal": "hi! what shall it be?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que je vous sers ?",
+                  "note": "« Hvad skal det være? » (qu'est-ce que ce sera ?) : la question du personnel pour prendre une commande. Même au travail, on se salue d'un simple « Hej ».",
+                  "literal": "salut ! quoi doit ça être ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_cafe_order_drink:mette_coffee",
+              "key": "mette_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "mette_coffee",
+              "speaker": "character",
+              "text": "Værsgo, en kaffe med mælk!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Værsgo, en kaffe med mælk!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here you are, a coffee with milk!",
+                  "note": "Værsgo (from vær så god, 'be so good') is said whenever someone hands you something.",
+                  "literal": "here-you-are, a coffee with milk!"
+                },
+                "fr": {
+                  "meaning": "Voilà, un café avec du lait !",
+                  "note": "« Værsgo » (de « vær så god », sois si bon) se dit chaque fois qu'on tend quelque chose. Il se prononce « VÈRS-go ».",
+                  "literal": "voilà, un café avec lait !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Værsgo: VAIRS-go."
+            },
+            {
+              "id": "danish_ch1:danish_cafe_order_drink:mette_total",
+              "key": "mette_total",
+              "intentKey": "state_price",
+              "slotId": "mette_total",
+              "speaker": "character",
+              "text": "Det bliver fyrre kroner.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Det bliver fyrre kroner."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That'll be forty kroner.",
+                  "note": "Det bliver … (it becomes …) is how a total is announced. To ask for one, say Hvad bliver det?",
+                  "literal": "it becomes forty kroner"
+                },
+                "fr": {
+                  "meaning": "Ça fera quarante couronnes.",
+                  "note": "« Det bliver … » (ça devient …) : la formule pour annoncer un total. Pour le demander : « Hvad bliver det? ». « Fyrre » (quarante) se dit à peu près « FEU-re ».",
+                  "literal": "ça devient quarante couronnes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_cafe_order_drink:mette_bye",
+              "key": "mette_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "mette_bye",
+              "speaker": "character",
+              "text": "Selv tak! Kom snart igen!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Selv tak! Kom snart igen!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Come again soon!",
+                  "note": "Selv tak (thanks yourself) is the usual reply to tak. Igen: 'again'.",
+                  "literal": "self thanks! come soon again!"
+                },
+                "fr": {
+                  "meaning": "Je vous en prie ! Revenez vite !",
+                  "note": "« Selv tak » (merci à vous) : la réponse habituelle à « tak ». « Igen » : de nouveau.",
+                  "literal": "soi merci ! viens bientôt encore !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -755,9 +1087,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You are at a fruit stall in a Danish market, asking the vendor how much the fruit costs per kilo.",
-            "fr": "Vous êtes devant un étal de fruits sur un marché danois et vous demandez à la vendeuse combien coûtent les fruits au kilo."
+            "en": "A Saturday fruit market. Lone, a chatty seller from Aarhus who loves to tease, is proud of her Danish strawberries: ask the price, haggle, buy, and say no to her cherries.",
+            "fr": "Un marché aux fruits, le samedi. Lone, une vendeuse bavarde et taquine venue d'Aarhus, vante ses fraises danoises : demandez le prix, marchandez, achetez, et refusez ses cerises."
           },
+          "sceneOrder": [
+            "greeting",
+            "lone_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "lone_reason",
+            "lower",
+            "lone_deal",
+            "deal",
+            "lone_more",
+            "no_thanks",
+            "lone_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -811,13 +1157,13 @@
                 },
                 "fr": {
                   "meaning": "Bonjour, comment ça va ?",
-                  "note": "Une formule d'accueil aimable pour un commerçant. Un simple « Hej ! » convient aussi. Le « g » de « går » est quasi muet : dites « gor », avec un « r » doux.",
+                  "note": "Une formule d'accueil aimable pour un commerçant. Un simple « Hej ! » convient aussi. Dans « går », le g se prononce bien, c'est le r qui s'efface : à peu près « gô ».",
                   "literal": "Bonne journée, comment va-t-il ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'g' in 'går' is silent-ish: say 'gor' with a soft 'r'."
+              "pronunciationNote": "Går sounds like 'gaw': the g is pronounced, and it is the r that is barely heard."
             },
             {
               "id": "danish_ch1:danish_market_ask_price:how_much",
@@ -926,13 +1272,13 @@
               "meanings": {
                 "en": {
                   "meaning": "Can you give it to me for twenty-five?",
-                  "note": "Use 'den' for a kilo or 'dem' for the fruit itself. 'Femogtyve' means 25.",
+                  "note": "Den (it) stands for the punnet you point at, en bakke; for the strawberries themselves, say dem. Femogtyve means 25.",
                   "literal": "Can you give me it for five-and-twenty?"
                 },
                 "fr": {
-                  "meaning": "Pouvez-vous me le laisser à vingt-cinq ?",
-                  "note": "Utilisez « den » pour un kilo ou « dem » pour les fruits eux-mêmes. « Femogtyve » veut dire 25. Le tutoiement (« du ») est courant au Danemark, même avec un commerçant.",
-                  "literal": "Peux-tu me donner le pour cinq-et-vingt ?"
+                  "meaning": "Pouvez-vous me la laisser à vingt-cinq ?",
+                  "note": "« Den » désigne la barquette que vous montrez (en bakke) ; pour les fraises elles-mêmes, dites « dem ». « Femogtyve » veut dire 25. Le tutoiement (« du ») est courant au Danemark, même avec un commerçant.",
+                  "literal": "Peux-tu me donner la pour cinq-et-vingt ?"
                 }
               },
               "register": "polite",
@@ -1058,6 +1404,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_market_ask_price:lone_hello",
+              "key": "lone_hello",
+              "intentKey": "reply_fine",
+              "slotId": "lone_hello",
+              "speaker": "character",
+              "text": "Godt, tak! Se lige de her jordbær!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Godt, tak! Se lige de her jordbær!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fine, thanks! Just look at these strawberries!",
+                  "note": "Se lige … (just look …): lige softens a request. De her: 'these'.",
+                  "literal": "good, thanks! see just these here strawberries"
+                },
+                "fr": {
+                  "meaning": "Bien, merci ! Regardez-moi ces fraises !",
+                  "note": "« Se lige … » (regarde donc …) : « lige » adoucit une demande. « De her » : ces …-ci. « Godt » se dit « gotte » : le d est muet.",
+                  "literal": "bien, merci ! vois juste les ici fraises"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_market_ask_price:lone_reason",
+              "key": "lone_reason",
+              "intentKey": "give_reason",
+              "slotId": "lone_reason",
+              "speaker": "character",
+              "text": "Dyrt? Det er danske jordbær! Smag selv!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Dyrt? Det er danske jordbær! Smag selv!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? These are Danish strawberries! Taste for yourself!",
+                  "note": "Danish strawberries ripen slowly in the long summer days, and Danes swear they are the sweetest.",
+                  "literal": "expensive? it is Danish strawberries! taste self!"
+                },
+                "fr": {
+                  "meaning": "Cher ? Ce sont des fraises danoises ! Goûtez donc !",
+                  "note": "Les fraises danoises mûrissent lentement pendant les longues journées d'été : les Danois les jugent les plus sucrées. « Smag selv » : goûtez vous-même.",
+                  "literal": "cher ? c'est danoises fraises ! goûte toi-même !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_market_ask_price:lone_deal",
+              "key": "lone_deal",
+              "intentKey": "accept_offer",
+              "slotId": "lone_deal",
+              "speaker": "character",
+              "text": "Nå, okay. Femogtyve for bakken, fordi det er dig!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Nå, okay. Femogtyve for bakken, fordi det er dig!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, all right. Twenty-five for the punnet, because it's you!",
+                  "note": "Nå: 'well, oh'. Bakken: the punnet (en bakke), the den of your offer.",
+                  "literal": "well, okay. five-and-twenty for punnet-the, because it is you"
+                },
+                "fr": {
+                  "meaning": "Bon, d'accord. Vingt-cinq la barquette, parce que c'est vous !",
+                  "note": "« Nå » : bon, eh bien. « Bakken » : la barquette (en bakke), le « den » de votre offre.",
+                  "literal": "bon, d'accord. cinq-et-vingt pour barquette-la, parce-que c'est toi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_market_ask_price:lone_more",
+              "key": "lone_more",
+              "intentKey": "offer_options",
+              "slotId": "lone_more",
+              "speaker": "character",
+              "text": "Skal du også have nogle kirsebær?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Skal du også have nogle kirsebær?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Would you like some cherries too?",
+                  "note": "Skal du have …? (shall you have …?) is how Danish sellers offer. Kirsebær: cherries.",
+                  "literal": "shall you also have some cherries?"
+                },
+                "fr": {
+                  "meaning": "Vous voulez aussi des cerises ?",
+                  "note": "« Skal du have …? » (tu dois avoir … ?) : la façon dont les vendeurs proposent. « Kirsebær » : des cerises ; « bær » (baie) comme dans « jordbær ».",
+                  "literal": "dois tu aussi avoir quelques cerises ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_market_ask_price:lone_bye",
+              "key": "lone_bye",
+              "intentKey": "say_goodbye",
+              "slotId": "lone_bye",
+              "speaker": "character",
+              "text": "Øv! Så ses vi næste gang!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Øv! Så ses vi næste gang!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Aw, shame! See you next time, then!",
+                  "note": "Øv! is a playful 'aw, shame!'. Vi ses (we see each other) means 'see you'.",
+                  "literal": "aw! then see-each-other we next time"
+                },
+                "fr": {
+                  "meaning": "Zut ! Alors à la prochaine !",
+                  "note": "« Øv ! » : un « zut ! » taquin. « Vi ses » (on se voit) veut dire « à plus tard ».",
+                  "literal": "zut ! alors se-voit nous prochaine fois"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1073,9 +1569,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor in Copenhagen looking for the station, and a friendly passer-by answers very quickly, so you need to ask them to slow down.",
-            "fr": "Vous êtes de passage à Copenhague et cherchez la gare ; une passante aimable vous répond très vite, vous devez donc lui demander de ralentir."
+            "en": "You're looking for the station in Copenhagen. Mette, a helpful passer-by who talks very fast, explains the way: ask her to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare à Copenhague. Mette, une passante serviable qui parle très vite, vous explique le chemin : demandez-lui de répéter, puis de ralentir."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "mette_yes",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "mette_again",
+            "slower",
+            "mette_slowly",
+            "far",
+            "near",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1444,6 +1954,96 @@
               "register": "casual",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_ask_directions:mette_yes",
+              "key": "mette_yes",
+              "intentKey": "offer_help",
+              "slotId": "mette_yes",
+              "speaker": "character",
+              "text": "Ja, selvfølgelig. Hvad kan jeg hjælpe med?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ja, selvfølgelig. Hvad kan jeg hjælpe med?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, of course. What can I help you with?",
+                  "note": "Selvfølgelig: 'of course'. Hjælpe med: 'help with'; the preposition goes to the end.",
+                  "literal": "yes, of-course. what can I help with?"
+                },
+                "fr": {
+                  "meaning": "Oui, bien sûr. Qu'est-ce que je peux faire pour vous ?",
+                  "note": "« Selvfølgelig » : bien sûr ; il se dit « sel-FEUL-yé-li », le v et le second g sont muets. « Hjælpe med » : aider à.",
+                  "literal": "oui, bien-sûr. quoi peux je aider avec ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Selvfølgelig: sel-FUL-yeh-lee; the v and the second g are silent."
+            },
+            {
+              "id": "danish_ch1:danish_ask_directions:mette_again",
+              "key": "mette_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "mette_again",
+              "speaker": "character",
+              "text": "Ligeud, til højre, anden gade til venstre!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ligeud, til højre, anden gade til venstre!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, right, second street on the left!",
+                  "note": "She says it all again, just as fast.",
+                  "literal": "straight-out, to right, second street to left"
+                },
+                "fr": {
+                  "meaning": "Tout droit, à droite, deuxième rue à gauche !",
+                  "note": "Elle répète tout, aussi vite qu'avant.",
+                  "literal": "tout-droit, à droite, deuxième rue à gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_ask_directions:mette_slowly",
+              "key": "mette_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "mette_slowly",
+              "speaker": "character",
+              "text": "Undskyld! Først ligeud. Så til højre. Og så anden gade til venstre.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Undskyld! Først ligeud. Så til højre. Og så anden gade til venstre."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry! First straight on. Then right. And then the second street on the left.",
+                  "note": "This time she takes it slowly. Først: 'first'. Så: 'then'.",
+                  "literal": "sorry! first straight-out. then to right. and then second street to left"
+                },
+                "fr": {
+                  "meaning": "Pardon ! D'abord tout droit. Puis à droite. Et puis la deuxième rue à gauche.",
+                  "note": "Cette fois, elle parle lentement. « Først » : d'abord ; « så » : puis. Le ø de « først » se prononce comme le « eu » de « peur ».",
+                  "literal": "pardon ! d'abord tout-droit. puis à droite. et puis deuxième rue à gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1459,9 +2059,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You meet an older neighbour in the stairwell as she carries her shopping bags up, and she ends up inviting you for tea later.",
-            "fr": "Vous croisez une voisine âgée dans la cage d'escalier pendant qu'elle monte ses sacs de courses, et elle finit par vous inviter à prendre le thé plus tard."
+            "en": "The stairwell of your new building. Birgit, a warm, chatty neighbour who has lived here for years, is carrying heavy shopping bags and wants to know who you are.",
+            "fr": "Dans l'escalier de votre nouvel immeuble. Birgit, une voisine chaleureuse et bavarde qui vit ici depuis des années, porte de lourds sacs de courses et veut savoir qui vous êtes."
           },
+          "sceneOrder": [
+            "birgit_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "birgit_born",
+            "from",
+            "birgit_wow",
+            "little",
+            "speak_lang",
+            "birgit_bags",
+            "offer_help",
+            "birgit_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1796,6 +2411,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_meet_neighbour:birgit_who",
+              "key": "birgit_who",
+              "intentKey": "greet_hello",
+              "slotId": "birgit_who",
+              "speaker": "character",
+              "text": "Hej! Bor du her i opgangen?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hej! Bor du her i opgangen?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Hi! Do you live here in the building?",
+                  "note": "Opgangen: the stairwell, and all the flats that share it. Bo: to live (somewhere).",
+                  "literal": "hi! live you here in stairwell-the?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous habitez dans l'immeuble ?",
+                  "note": "« Opgangen » : la cage d'escalier et tous les appartements qu'elle dessert. « Bo » : habiter.",
+                  "literal": "salut ! habites tu ici dans escalier-le ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_meet_neighbour:birgit_born",
+              "key": "birgit_born",
+              "intentKey": "narrate_past_event",
+              "slotId": "birgit_born",
+              "speaker": "character",
+              "text": "Jeg er født i Aarhus. Hvad med dig?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Jeg er født i Aarhus. Hvad med dig?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I was born in Aarhus. What about you?",
+                  "note": "Født: 'born'. Aarhus is Denmark's second city. Hvad med dig? (what with you?) sends the question back.",
+                  "literal": "I am born in Aarhus. what with you?"
+                },
+                "fr": {
+                  "meaning": "Je suis née à Aarhus. Et vous ?",
+                  "note": "« Født » : né(e). Aarhus est la deuxième ville du Danemark ; « aa » s'y prononce comme « å » : « Ô-houss ». « Hvad med dig? » (quoi avec toi ?) renvoie la question.",
+                  "literal": "je suis née à Aarhus. quoi avec toi ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Aarhus: aa is the same sound as å: OR-hoos."
+            },
+            {
+              "id": "danish_ch1:danish_meet_neighbour:birgit_wow",
+              "key": "birgit_wow",
+              "intentKey": "react_to_origin",
+              "slotId": "birgit_wow",
+              "speaker": "character",
+              "text": "Hold da op! Og du taler allerede dansk!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Hold da op! Og du taler allerede dansk!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wow! And you already speak Danish!",
+                  "note": "Hold da op! (hold then up) is a Danish 'wow!'. Allerede: 'already'. Your cue to stay modest.",
+                  "literal": "hold then up! and you speak already Danish!"
+                },
+                "fr": {
+                  "meaning": "Ça alors ! Et vous parlez déjà danois !",
+                  "note": "« Hold da op ! » (tiens donc haut) : le « ça alors ! » danois. « Allerede » : déjà. À vous de rester modeste.",
+                  "literal": "tiens donc haut ! et tu parles déjà danois !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_meet_neighbour:birgit_bags",
+              "key": "birgit_bags",
+              "intentKey": "express_feeling",
+              "slotId": "birgit_bags",
+              "speaker": "character",
+              "text": "Ja, lidt. Puha, de her poser er tunge!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ja, lidt. Puha, de her poser er tunge!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, a little. Phew, these bags are heavy!",
+                  "note": "Puha! is a sigh of effort. Poser: bags. Your cue to offer a hand.",
+                  "literal": "yes, a-little. phew, these here bags are heavy!"
+                },
+                "fr": {
+                  "meaning": "Oui, un peu. Ouf, ces sacs sont lourds !",
+                  "note": "« Puha ! » : un soupir d'effort. « Poser » : des sacs. C'est le moment de proposer votre aide.",
+                  "literal": "oui, un-peu. ouf, ces ici sacs sont lourds !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_meet_neighbour:birgit_tea",
+              "key": "birgit_tea",
+              "intentKey": "invite",
+              "slotId": "birgit_tea",
+              "speaker": "character",
+              "text": "Ja tak! Kom forbi på en kop te senere!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ja tak! Kom forbi på en kop te senere!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, please! Drop by for a cup of tea later!",
+                  "note": "Ja tak (yes, thanks) accepts; nej tak refuses. Kom forbi på en kop …: the usual way to invite a neighbour.",
+                  "literal": "yes thanks! come by on a cup tea later!"
+                },
+                "fr": {
+                  "meaning": "Oui, merci ! Passez prendre une tasse de thé tout à l'heure !",
+                  "note": "« Ja tak » (oui, merci) accepte ; « nej tak » refuse. « Kom forbi på en kop … » : la façon habituelle d'inviter un voisin.",
+                  "literal": "oui merci ! viens par sur une tasse thé plus-tard !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1811,9 +2576,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi to the old town in heavy traffic, and the chatty driver names a price without turning on the meter.",
-            "fr": "Vous hélez un taxi pour aller dans la vieille ville malgré les embouteillages, et le chauffeur bavard annonce un prix sans allumer le compteur."
+            "en": "Rush hour in Copenhagen, on the way to the old town. Henrik, a chatty and slightly pushy driver, offers a flat price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe à Copenhague, en route vers la vieille ville. Henrik, un chauffeur bavard et un peu insistant, propose un forfait sans compteur : demandez-lui de l'allumer."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "henrik_price",
+            "meter",
+            "henrik_meter",
+            "henrik_here",
+            "stop",
+            "henrik_total",
+            "change",
+            "henrik_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -1931,13 +2711,13 @@
                 },
                 "fr": {
                   "meaning": "À la vieille ville, s'il vous plaît.",
-                  "note": "À Copenhague, vous pouvez aussi indiquer une place ou une rue précise. Le r de « bydel » est doux, prononcé au fond de la gorge.",
+                  "note": "À Copenhague, vous pouvez aussi indiquer une place ou une rue précise. Le y de « bydel » se prononce comme le u français : « BU-dél ».",
                   "literal": "À la vieille ville, merci."
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The r in 'bydel' is soft and made in the back of the throat."
+              "pronunciationNote": "Bydel: BY-del, with the rounded y of dyrt (lips as for 'oo', say 'ee')."
             },
             {
               "id": "danish_ch1:danish_take_taxi:meter",
@@ -2178,6 +2958,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_take_taxi:henrik_price",
+              "key": "henrik_price",
+              "intentKey": "state_price",
+              "slotId": "henrik_price",
+              "speaker": "character",
+              "text": "Skal vi sige to hundrede, uden taxameter?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Skal vi sige to hundrede, uden taxameter?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Shall we say two hundred, without the meter?",
+                  "note": "Skal vi sige …? (shall we say …?) is how a flat price is offered. Uden: 'without'.",
+                  "literal": "shall we say two hundred, without taximeter?"
+                },
+                "fr": {
+                  "meaning": "On dit deux cents, sans compteur ?",
+                  "note": "« Skal vi sige …? » (on dit … ?) : la façon de proposer un forfait. « Uden » : sans.",
+                  "literal": "devons nous dire deux cents, sans taximètre ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_take_taxi:henrik_meter",
+              "key": "henrik_meter",
+              "intentKey": "agree",
+              "slotId": "henrik_meter",
+              "speaker": "character",
+              "text": "Ja, ja, okay. Nu kører taxametret.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ja, ja, okay. Nu kører taxametret."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yeah, yeah, OK. The meter's running now.",
+                  "note": "Ja, ja: 'yeah, yeah', a little reluctant. Køre (to drive) also means 'to run' for a machine.",
+                  "literal": "yes, yes, okay. now drives taximeter-the"
+                },
+                "fr": {
+                  "meaning": "Oui, oui, d'accord. Le compteur tourne.",
+                  "note": "« Ja, ja » : « oui, oui », un peu à contrecœur. « Køre » (rouler) se dit aussi d'une machine qui tourne. Après « nu » (maintenant), le verbe passe avant le sujet.",
+                  "literal": "oui, oui, d'accord. maintenant roule taximètre-le"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_take_taxi:henrik_here",
+              "key": "henrik_here",
+              "intentKey": "ask_clarification",
+              "slotId": "henrik_here",
+              "speaker": "character",
+              "text": "Så er vi i den gamle bydel. Hvor skal jeg stoppe?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Så er vi i den gamle bydel. Hvor skal jeg stoppe?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are in the old town. Where shall I stop?",
+                  "note": "Så er vi … (so are we …): 'here we are'. Skal jeg …? (shall I …?) asks what you want.",
+                  "literal": "so are we in the old town. where shall I stop?"
+                },
+                "fr": {
+                  "meaning": "Nous voilà dans la vieille ville. Je m'arrête où ?",
+                  "note": "« Så er vi … » (ainsi sommes-nous …) : « nous y voilà ». « Skal jeg …? » (dois-je … ?) demande ce que vous voulez.",
+                  "literal": "ainsi sommes nous dans la vieille ville. où dois je arrêter ?"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_take_taxi:henrik_total",
+              "key": "henrik_total",
+              "intentKey": "state_price",
+              "slotId": "henrik_total",
+              "speaker": "character",
+              "text": "Det bliver hundrede og tyve kroner.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Det bliver hundrede og tyve kroner."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That'll be a hundred and twenty kroner.",
+                  "note": "Less than his two hundred: the meter paid off.",
+                  "literal": "it becomes hundred and twenty kroner"
+                },
+                "fr": {
+                  "meaning": "Ça fera cent vingt couronnes.",
+                  "note": "Moins que ses deux cents : le compteur valait la peine.",
+                  "literal": "ça devient cent et vingt couronnes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_take_taxi:henrik_change",
+              "key": "henrik_change",
+              "intentKey": "give_change",
+              "slotId": "henrik_change",
+              "speaker": "character",
+              "text": "Selvfølgelig. Værsgo, dine byttepenge!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Selvfølgelig. Værsgo, dine byttepenge!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. Here's your change!",
+                  "note": "Værsgo: 'here you are'. Byttepenge (exchange money): small change.",
+                  "literal": "of-course. here-you-are, your exchange-money!"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. Voici votre monnaie !",
+                  "note": "« Værsgo » : voilà, tenez. « Byttepenge » (argent d'échange) : la monnaie.",
+                  "literal": "bien-sûr. voilà, ta monnaie-d'échange !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2193,9 +3123,23 @@
             "fr": "Acheter une glace au stand"
           },
           "sceneNotes": {
-            "en": "You are at an ice-cream cart outside the school with a child who wants an ice cream, but only two flavours are left and the child will push for a second scoop.",
-            "fr": "Vous êtes à un stand de glaces devant l'école avec un enfant qui veut une glace, mais il ne reste que deux parfums et l'enfant va insister pour avoir une deuxième boule."
+            "en": "After school, at the ice-cream cart with little Emma. Only strawberry and vanilla are left, and she will try her luck for a second scoop.",
+            "fr": "À la sortie de l'école, au chariot de glaces avec la petite Emma. Il ne reste que fraise et vanille, et elle va tenter sa chance pour une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "emma_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2627,6 +3571,36 @@
                   "meaning": "Quel parfum veux-tu ?",
                   "note": "Une question ouverte, alternative à la question à choix.",
                   "literal": "Quel parfum veux-tu avoir"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "danish_ch1:danish_buy_ice_cream:emma_please",
+              "key": "emma_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "emma_please",
+              "speaker": "character",
+              "text": "Åh, må jeg ikke nok? Bare en lille en!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Åh, må jeg ikke nok? Bare en lille en!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, please, can't I? Just a little one!",
+                  "note": "Må jeg ikke nok? (may I not enough?) is how Danish children plead. En lille en: 'a little one'.",
+                  "literal": "oh, may I not enough? just a little one!"
+                },
+                "fr": {
+                  "meaning": "Oh, s'il te plaît ! Juste une petite !",
+                  "note": "« Må jeg ikke nok? » : la supplique des enfants danois, un « allez, s'il te plaît ! ». « En lille en » : une petite (boule).",
+                  "literal": "oh, puis je pas assez ? juste une petite une !"
                 }
               },
               "register": "casual",

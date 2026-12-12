@@ -9,11 +9,59 @@ void main() {
   test('older profiles use both scripts and course grammar, and explicit choices round-trip', () {
     final previous = LearnerState.fromJson({'v': 1});
     expect(previous.speakerForm, SpeakerForm.course);
-    expect(previous.latinOnly, isFalse);
-    final chosen = LearnerState.fromJson(previous.copyWith(latinOnly: true, speakerForm: SpeakerForm.feminine).toJson());
-    expect(chosen.latinOnly, isTrue);
+    expect(previous.scriptFor('russian'), ScriptDisplay.nativeFirst);
+    expect(previous.choseScriptFor('russian'), isFalse);
+    expect(previous.firstName, isNull);
+    final chosen = LearnerState.fromJson(
+      previous.copyWith(scripts: {'russian': ScriptDisplay.latinFirst}, firstName: 'Alex', speakerForm: SpeakerForm.feminine).toJson(),
+    );
+    expect(chosen.scriptFor('russian'), ScriptDisplay.latinFirst);
+    expect(chosen.choseScriptFor('russian'), isTrue);
+    expect(chosen.scriptFor('japanese'), ScriptDisplay.nativeFirst);
+    expect(chosen.firstName, 'Alex');
     expect(chosen.speakerForm, SpeakerForm.feminine);
+    expect(chosen.copyWith(firstName: null).firstName, isNull);
+    expect(chosen.copyWith(speakerForm: SpeakerForm.masculine).firstName, 'Alex');
     expect(LearnerState.fromJson({'v': 1, 'speakerForm': 'obsolete'}).speakerForm, SpeakerForm.course);
+    expect(LearnerState.fromJson({'v': 1, 'scripts': {'russian': 'obsolete', 'hindi': 'latinOnly'}}).scripts, {'hindi': ScriptDisplay.latinOnly});
+  });
+
+  test('the old Latin-letters switch keeps Latin letters for the courses it covered, and a later choice wins', () {
+    final enrollments = [
+      {'trackId': 'russian', 'source': 'fr'},
+      {'trackId': 'japanese', 'source': 'fr'},
+    ];
+    final before = LearnerState.fromJson({'v': 1, 'latinOnly': true, 'enrollments': enrollments});
+    expect(before.enrollments.map((e) => e.trackId), ['russian', 'japanese']);
+    expect(before.scriptFor('russian'), ScriptDisplay.latinOnly);
+    expect(before.scriptFor('japanese'), ScriptDisplay.latinOnly);
+    // A course started later uses the default until the learner chooses.
+    expect(before.choseScriptFor('hindi'), isFalse);
+    final later = LearnerState.fromJson({
+      'v': 1,
+      'latinOnly': true,
+      'enrollments': enrollments,
+      'scripts': {'russian': 'nativeOnly'},
+    });
+    expect(later.scriptFor('russian'), ScriptDisplay.nativeOnly);
+    expect(later.scriptFor('japanese'), ScriptDisplay.latinOnly);
+    expect(LearnerState.fromJson({'v': 1, 'latinOnly': false, 'enrollments': enrollments}).scripts, isEmpty);
+  });
+
+  test('a first name is kept as typed, without line breaks, control characters or extra spaces', () {
+    expect(cleanFirstName('  Alex  '), 'Alex');
+    expect(cleanFirstName('Marie\nClaire'), 'Marie Claire');
+    expect(cleanFirstName('Jean   -  Luc'), 'Jean - Luc');
+    expect(cleanFirstName('Zoé\u0000'), 'Zoé');
+    expect(cleanFirstName('Ngozi\u2028Ada'), 'Ngozi Ada');
+    expect(cleanFirstName('   '), isNull);
+    expect(cleanFirstName(''), isNull);
+    expect(cleanFirstName('Алекс'), 'Алекс');
+    expect(cleanFirstName('a' * 60), 'a' * maxFirstNameLength);
+    // Characters, not UTF-16 units: an emoji counts once and is not cut in half.
+    expect(cleanFirstName('😀' * 50)!.runes.length, maxFirstNameLength);
+    expect(LearnerState.fromJson({'v': 1, 'firstName': '  Alex\n'}).firstName, 'Alex');
+    expect(LearnerState.fromJson({'v': 1, 'firstName': 42}).firstName, isNull);
   });
 
   test('Darija personal agreement keeps the review id and its Latin reading, without playing the masculine clip', () {
@@ -21,7 +69,7 @@ void main() {
     final original = testBundle.mission('ary_meet_neighbour')!.expressions.singleWhere((e) => e.key == 'ana_ljar_jdid');
     final line = female.mission('ary_meet_neighbour')!.expressions.singleWhere((e) => e.id == original.id);
     expect(line.text, 'أنا الجارة الجديدة');
-    expect(line.displayLabel(latinOnly: true), 'ana ljara jdida');
+    expect(line.displayLabel(display: ScriptDisplay.latinOnly), 'ana ljara jdida');
     expect(line.meaningIn('fr')!.meaning, 'Je suis la nouvelle voisine.');
     expect(female.referenceFor(line.id), isNull);
     expect(forSpeaker(testBundle, SpeakerForm.masculine).referenceFor(line.id), line.id);

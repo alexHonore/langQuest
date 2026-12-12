@@ -216,7 +216,21 @@ class LearnerState {
   /// Exercises are read aloud as they appear: the context and the question in the instruction language, then the
   /// phrase in the course's voice.
   final bool readAloud;
-  final bool latinOnly;
+
+  /// Short interface sounds: a card flipped, an answer right or wrong, a pair matched, a mission finished
+  /// (`core/audio/sound_effects.dart`). Never while the learner is recording.
+  final bool soundEffects;
+
+  /// The quiet sound of the place during a conversation: a café, a street, a station (`core/audio/ambience.dart`),
+  /// lowered under the voices and silent while the learner records. Turned on and off from the scene itself, or Settings.
+  final bool placeSounds;
+
+  /// The learner's first name, as they wrote it: Melo greets them with it, and it fills the lines a course leaves for
+  /// them to complete ("Me llamo …"). Null until given. Kept on this device only.
+  final String? firstName;
+
+  /// How each course whose script is not Latin is written, by track id ([scriptFor]).
+  final Map<String, ScriptDisplay> scripts;
   final SpeakerForm speakerForm;
   final List<Enrollment> enrollments;
   final String? activeCourseId;
@@ -234,7 +248,10 @@ class LearnerState {
     this.reduceMotion = false,
     this.mascot = true,
     this.readAloud = true,
-    this.latinOnly = false,
+    this.soundEffects = true,
+    this.placeSounds = true,
+    this.firstName,
+    this.scripts = const {},
     this.speakerForm = SpeakerForm.course,
     this.enrollments = const [],
     this.activeCourseId,
@@ -257,6 +274,12 @@ class LearnerState {
 
   CourseProgress progressOf(String courseId) => courses[courseId] ?? const CourseProgress();
 
+  /// How the course [trackId] is written: the learner's choice, else its script with the Latin letters under it.
+  ScriptDisplay scriptFor(String? trackId) => scripts[trackId] ?? ScriptDisplay.nativeFirst;
+
+  /// Whether the learner chose how [trackId] is written.
+  bool choseScriptFor(String trackId) => scripts.containsKey(trackId);
+
   bool isEnrolled(String trackId, String source) => enrollments.any((e) => e.trackId == trackId && e.source == source);
 
   LearnerState copyWith({
@@ -267,7 +290,10 @@ class LearnerState {
     bool? reduceMotion,
     bool? mascot,
     bool? readAloud,
-    bool? latinOnly,
+    bool? soundEffects,
+    bool? placeSounds,
+    Object? firstName = _keep,
+    Map<String, ScriptDisplay>? scripts,
     SpeakerForm? speakerForm,
     List<Enrollment>? enrollments,
     Object? activeCourseId = _keep,
@@ -282,7 +308,10 @@ class LearnerState {
     reduceMotion: reduceMotion ?? this.reduceMotion,
     mascot: mascot ?? this.mascot,
     readAloud: readAloud ?? this.readAloud,
-    latinOnly: latinOnly ?? this.latinOnly,
+    soundEffects: soundEffects ?? this.soundEffects,
+    placeSounds: placeSounds ?? this.placeSounds,
+    firstName: identical(firstName, _keep) ? this.firstName : firstName as String?,
+    scripts: scripts ?? this.scripts,
     speakerForm: speakerForm ?? this.speakerForm,
     enrollments: enrollments ?? this.enrollments,
     activeCourseId: identical(activeCourseId, _keep) ? this.activeCourseId : activeCourseId as String?,
@@ -310,7 +339,10 @@ class LearnerState {
     'reduceMotion': reduceMotion,
     'mascot': mascot,
     'readAloud': readAloud,
-    'latinOnly': latinOnly,
+    'soundEffects': soundEffects,
+    'placeSounds': placeSounds,
+    'firstName': firstName,
+    'scripts': {for (final e in scripts.entries) e.key: e.value.name},
     'speakerForm': speakerForm.name,
     'enrollments': [for (final e in enrollments) e.toJson()],
     'activeCourseId': activeCourseId,
@@ -330,6 +362,18 @@ class LearnerState {
     final xpRaw = raw['xpByDay'];
     final ui = raw['uiLanguage'];
     final active = raw['activeCourseId'];
+    final name = raw['firstName'];
+    final scriptsRaw = raw['scripts'];
+    final scripts = <String, ScriptDisplay>{
+      if (scriptsRaw is Map)
+        for (final e in scriptsRaw.entries) '${e.key}': ?ScriptDisplay.byName(e.value),
+    };
+    // Before the choice per course, one switch wrote every course in Latin letters: its courses keep them.
+    if (raw['latinOnly'] == true) {
+      for (final e in enrollments) {
+        scripts.putIfAbsent(e.trackId, () => ScriptDisplay.latinOnly);
+      }
+    }
     return LearnerState(
       uiLanguage: ui is String ? ui : null,
       // Before the redesign, every learner was stored as dark (the default then): they start in light once.
@@ -339,7 +383,11 @@ class LearnerState {
       reduceMotion: raw['reduceMotion'] == true,
       mascot: raw['mascot'] != false,
       readAloud: raw['readAloud'] != false,
-      latinOnly: raw['latinOnly'] == true,
+      soundEffects: raw['soundEffects'] != false,
+      // Saved before the place had a sound of its own: the "Sound effects" switch was the learner's word on sounds.
+      placeSounds: raw['placeSounds'] is bool ? raw['placeSounds'] as bool : raw['soundEffects'] != false,
+      firstName: name is String ? cleanFirstName(name) : null,
+      scripts: scripts,
       speakerForm: SpeakerForm.values.where((form) => form.name == raw['speakerForm']).firstOrNull ?? SpeakerForm.course,
       enrollments: enrollments,
       activeCourseId: active is String ? active : null,
@@ -358,6 +406,18 @@ class LearnerState {
 }
 
 const _keep = Object();
+
+/// The longest first name kept.
+const maxFirstNameLength = 40;
+
+/// [raw] as a first name: trimmed, without control characters or line breaks, at most [maxFirstNameLength] characters;
+/// null when nothing is left.
+String? cleanFirstName(String raw) {
+  final name = raw.replaceAll(RegExp(r'[\u0000-\u001f\u007f\u2028\u2029]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (name.isEmpty) return null;
+  final runes = name.runes.toList();
+  return runes.length <= maxFirstNameLength ? name : String.fromCharCodes(runes.take(maxFirstNameLength)).trim();
+}
 
 /// Consecutive active days ending today — or yesterday, so a streak is not lost before today's practice.
 int streakDays(Map<String, int> xpByDay, DateTime now) {

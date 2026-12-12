@@ -1,6 +1,6 @@
 // Browser smoke test of the release web build, as CI serves it from the root Dockerfile's image. The widget tests run
 // on the Dart VM; this catches what only the compiled web app does (a dart2js miscompile once broke recording there
-// while every VM test passed). First run → the warm-up → a lesson → record yourself with Chromium's fake microphone →
+// while every VM test passed). First run → the learner's name and script → the warm-up → a lesson → record yourself with Chromium's fake microphone →
 // the practice session's pairs → the Play tab → Settings › Display → reload. Any page error fails it. It also checks which course files the browser fetches: none on
 // a first visit (the catalog says what each course offers), the opened course's only, then the learner's only.
 //
@@ -101,15 +101,32 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   if (!['content/chapters/arabic-egyptian.json', 'content/voices/arabic-egyptian.json'].every((path) => cairoAssets.has(path))) throw new Error('The Cairo chapters and voices were not loaded together.');
   ok('opened the current Egyptian Arabic course with the previous public index');
 
+  // Before it, Melo asks the learner's first name and how the course is written (Egyptian Arabic: its script, Latin
+  // letters, or both with one first).
+  await expectButton('Let’s go');
+  // Typed as a learner types: the field first, then the keys once Flutter's text input has the focus. (A value filled
+  // in at once can reach the page before Flutter listens to it, and be lost on a slow machine.)
+  await page.getByRole('textbox', { name: 'Your first name' }).click({ timeout: 15000 });
+  await page.waitForFunction(() => ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName), null, { timeout: 15000 });
+  await page.keyboard.type('Alex', { delay: 50 });
+  // The learner's own introduction appears under the field as they type: Cairo's «أنا اسمي …» with their name.
+  await page.getByText('أنا اسمي Alex', { exact: true }).first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  // The steps below read the course's script first (the labels of the practice pairs).
+  const writing = page.getByRole('radio', { name: 'Both, Arabic script first', exact: true });
+  await writing.or(button('Both, Arabic script first')).first().click({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  await tap('Let’s go', { wait: 1500 });
+  await page.getByText('Hello, Alex!', { exact: true }).waitFor({ timeout: 15000 });
+  ok('Melo asks the first name and how the course is written, then greets the learner by name');
+
   // The first course ends the first run with a warm-up phrase.
   await expectButton('Record yourself');
   await tap('Start learning', { wait: 1500 });
-  await expectButton('Next');
-  ok('the first-run warm-up opens straight on the character’s first turn');
-
-  await tap('Next');
+  await tap('Enter the scene', { wait: 1200 });
+  // The learner greets first ("صباح الخير"): the scene opens on their line, with the choice to say it or not.
   await expectButton('Continue without recording');
-  ok('the scene offers a choice on the learner’s first line');
+  ok('the first-run warm-up opens the first episode’s briefing, then the scene on the learner’s first line, with a choice');
 
   await tap('Record and compare', { wait: 1800 });
   await tap('Stop recording', { wait: 1200 });

@@ -35,6 +35,10 @@ enum CallFailure {
 
   /// The session expired or was ended elsewhere (412).
   ended,
+
+  /// LangQuest's AI rests on this account until [CallSession.restsUntil] (its AI use this month reached the monthly
+  /// cap): no new call before then.
+  resting,
 }
 
 /// Something to tell the learner about the last turn (shown briefly, never blocking).
@@ -177,6 +181,9 @@ class CallSession extends ChangeNotifier {
 
   CallPhase phase = CallPhase.idle;
   CallFailure? failure;
+
+  /// With [CallFailure.resting]: when LangQuest's AI is back on this account.
+  DateTime? restsUntil;
   CallCharacter? character;
   final objectives = <CallObjective>[];
   final lines = <CallLine>[];
@@ -222,6 +229,7 @@ class CallSession extends ChangeNotifier {
     if (phase == CallPhase.connecting || phase == CallPhase.active) return null;
     phase = CallPhase.connecting;
     failure = null;
+    restsUntil = null;
     _changed();
     final Map<String, Object?> data;
     try {
@@ -234,8 +242,13 @@ class CallSession extends ChangeNotifier {
       );
     } on ApiException catch (e) {
       phase = CallPhase.failed;
-      // 501 `capability_unsupported` says the course has no conversation yet: not something a retry fixes.
-      failure = e.isTransient && e.code != 'capability_unsupported' ? CallFailure.network : CallFailure.unavailable;
+      restsUntil = e.aiRestsUntil;
+      if (restsUntil != null) {
+        failure = CallFailure.resting;
+      } else {
+        // 501 `capability_unsupported` says the course has no conversation yet: not something a retry fixes.
+        failure = e.isTransient && e.code != 'capability_unsupported' ? CallFailure.network : CallFailure.unavailable;
+      }
       _changed();
       return null;
     }

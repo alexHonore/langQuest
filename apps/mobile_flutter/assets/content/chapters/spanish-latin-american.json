@@ -43,7 +43,12 @@
         "buy_ice_cream: \"Bola\" for scoop is common in MX/CO; Argentina/Uruguay say \"bocha\", Chile \"bola\", Peru often \"bola\" too. Please confirm for a neutral base.",
         "buy_ice_cream: Child's flavour choice uses \"chocolate\"; \"fresa\" is used over \"frutilla\" (AR/CL) for neutral Spanish.",
         "buy_ice_cream: Learner lines use \"tú\" forms with the child (\"quieres\"); the seller line uses \"por favor\" as polite register.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Two different characters are called Camila: the neighbour (mission 1) and the café server (mission 2). Consider renaming one.",
+        "Set in Bogotá like the rest of the chapter, with usted everywhere except with the child; no vosotros. Wordings to check first: apurada, se me hace tarde, ¿Qué le sirvo?, con mucho gusto (as a reply to thanks), fresquitas, se lo dejo en cinco mil, ¡Porfa, porfa!, una bolita chiquita. Prices to check: a coffee at 5,000 pesos; a taxi quoted at 25,000 that costs 18,000 on the meter.",
+        "Pronunciation tips and notes corrected: lejos starts with l (its j is a soft h, LEH-hos) and gire is not JI-re for French readers; rico starts with a rolled r; the r of caro is a tap (rolled, it makes carro); que le vaya bien has no double r (vaya is BA-ya); cuenta starts with kwe, not koua.",
+        "The name line Me llamo Sam. is now Me llamo …, which the app fills with the learner's own first name."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Rencontrer une voisine"
           },
           "sceneNotes": {
-            "en": "It's morning and you bump into a friendly neighbour on the street who is in a hurry but still stops to say hello.",
-            "fr": "Vous croisez le matin, dans la rue, une voisine sympathique qui est pressée mais s'arrête quand même pour vous saluer."
+            "en": "A chilly morning in your street in Bogotá. Camila, a kind neighbour from the next building, is in a hurry but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "Un matin frais, dans votre rue à Bogota. Camila, une voisine aimable de l'immeuble d'à côté, est pressée mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "greeting",
+            "camila_cold",
+            "how_are_you",
+            "camila_fine",
+            "fine",
+            "camila_not_met",
+            "my_name",
+            "your_name",
+            "camila_name",
+            "nice_to_meet",
+            "camila_hurry",
+            "goodbye",
+            "camila_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -253,24 +273,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Me llamo Sam.",
+              "text": "Me llamo …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Me llamo Sam."
+                  "text": "Me llamo …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sam.",
-                  "note": "Replace 'Sam' with your own name.",
-                  "literal": "I call myself Sam"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after llamo. Word for word: 'I call myself …'.",
+                  "literal": "I call myself …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Sam.",
-                  "note": "Remplacez « Sam » par votre prénom. Le « ll » se prononce comme un « y » dans « yeux » (ou un « ch » doux dans certaines régions).",
-                  "literal": "je m'appelle Sam"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « llamo ». Le « ll » se prononce comme le « y » de « yeux » (ou « ch » dans certaines régions).",
+                  "literal": "je m'appelle …"
                 }
               },
               "register": "polite",
@@ -456,6 +476,186 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_cold",
+              "key": "camila_cold",
+              "intentKey": "small_talk_weather",
+              "slotId": "camila_cold",
+              "speaker": "character",
+              "text": "¡Buenos días! ¡Qué frío hace hoy!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenos días! ¡Qué frío hace hoy!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! It's so cold today!",
+                  "note": "Hace frío: 'it's cold' (literally 'it makes cold'). Bogotá, 2,600 m up, has chilly mornings.",
+                  "literal": "good days! what cold it-makes today!"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce qu'il fait froid aujourd'hui !",
+                  "note": "« Hace frío » (il fait froid) : le temps se dit avec « hacer », comme en français. Perchée à 2 600 m, Bogota a des matins frais. Le h de « hace » est muet : A-sé.",
+                  "literal": "bons jours ! quel froid fait aujourd'hui !"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_fine",
+              "key": "camila_fine",
+              "intentKey": "express_feeling",
+              "slotId": "camila_fine",
+              "speaker": "character",
+              "text": "Bien, gracias, aunque un poco apurada. ¿Y usted?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bien, gracias, aunque un poco apurada. ¿Y usted?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Fine, thanks, though in a bit of a hurry. And you?",
+                  "note": "Apurada (in a hurry) agrees with Camila; a man says apurado. ¿Y usted? sends the question back.",
+                  "literal": "well, thanks, although a little hurried. and you?"
+                },
+                "fr": {
+                  "meaning": "Bien, merci, mais un peu pressée. Et vous ?",
+                  "note": "« Apurada » (pressée) s'accorde avec Camila ; un homme dirait « apurado ». « ¿Y usted? » vous renvoie la question.",
+                  "literal": "bien, merci, quoique un peu pressée. et vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_not_met",
+              "key": "camila_not_met",
+              "intentKey": "say_dont_know",
+              "slotId": "camila_not_met",
+              "speaker": "character",
+              "text": "Por cierto, todavía no sé su nombre.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Por cierto, todavía no sé su nombre."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "By the way, I still don't know your name.",
+                  "note": "Su nombre: 'your name' when you say usted. Your cue to say yours.",
+                  "literal": "by certain, still not I-know your name"
+                },
+                "fr": {
+                  "meaning": "Au fait, je ne connais toujours pas votre prénom.",
+                  "note": "« Su nombre » : votre nom, avec usted. « Todavía no » = pas encore. C'est le moment de dire votre prénom.",
+                  "literal": "par certain, encore ne sais votre nom"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_name",
+              "key": "camila_name",
+              "intentKey": "say_where_from",
+              "slotId": "camila_name",
+              "speaker": "character",
+              "text": "Camila. Vivo en el edificio de al lado.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Camila. Vivo en el edificio de al lado."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Camila. I live in the next building.",
+                  "note": "De al lado: 'next door'. Edificio: building.",
+                  "literal": "Camila. I-live in the building of at-the side"
+                },
+                "fr": {
+                  "meaning": "Camila. J'habite dans l'immeuble d'à côté.",
+                  "note": "« De al lado » : d'à côté ; « edificio » : immeuble. En Amérique latine, le c devant i se prononce [s] : é-di-FI-sio.",
+                  "literal": "Camila. j'habite dans l'immeuble de au côté"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_hurry",
+              "key": "camila_hurry",
+              "intentKey": "apologise",
+              "slotId": "camila_hurry",
+              "speaker": "character",
+              "text": "¡El gusto es mío! Ay, disculpe, se me hace tarde.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡El gusto es mío! Ay, disculpe, se me hace tarde."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "The pleasure is mine! Oh, sorry, I'm running late.",
+                  "note": "El gusto es mío is the classic reply to mucho gusto. Se me hace tarde: 'it's getting late for me'.",
+                  "literal": "the pleasure is mine! oh, excuse, itself to-me makes late"
+                },
+                "fr": {
+                  "meaning": "Tout le plaisir est pour moi ! Oh, pardon, je vais être en retard.",
+                  "note": "« El gusto es mío » : la réponse classique à « mucho gusto ». « Se me hace tarde » (il se fait tard pour moi) : je vais être en retard.",
+                  "literal": "le plaisir est mien ! oh, excusez, se me fait tard"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_bye",
+              "key": "camila_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "camila_bye",
+              "speaker": "character",
+              "text": "¡Igualmente! Que tenga un buen día.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Igualmente! Que tenga un buen día."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Same to you! Have a good day.",
+                  "note": "Igualmente ('equally') returns a wish. Que tenga is the usted form; to a friend, que tengas.",
+                  "literal": "equally! that you-have a good day"
+                },
+                "fr": {
+                  "meaning": "Vous aussi ! Bonne journée.",
+                  "note": "« Igualmente » (également) renvoie un souhait. « Que tenga » vouvoie ; à un ami : « que tengas ».",
+                  "literal": "également ! que vous-ayez un bon jour"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit down at a busy café terrace where a quick, friendly server comes over to take your drink order.",
-            "fr": "Vous vous asseyez à la terrasse animée d'un café, où une serveuse rapide et aimable s'approche pour prendre votre commande."
+            "en": "Afternoon on a busy café terrace in Bogotá. Camila, a quick and cheerful server, takes your order: ask for a coffee, choose the size, then ask for the bill.",
+            "fr": "L'après-midi, sur une terrasse de café animée de Bogota. Camila, une serveuse rapide et joviale, prend votre commande : demandez un café, choisissez la taille, puis l'addition."
           },
+          "sceneOrder": [
+            "greeting",
+            "camila_hello",
+            "order",
+            "options",
+            "choice",
+            "camila_coffee",
+            "bill",
+            "camila_total",
+            "thanks",
+            "camila_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -643,7 +855,7 @@
                 },
                 "fr": {
                   "meaning": "L'addition, s'il vous plaît.",
-                  "note": "« La cuenta » est la façon courante de demander l'addition dans toute l'Amérique latine. « Cuenta » commence par un son « koua ».",
+                  "note": "« La cuenta » est la façon courante de demander l'addition dans toute l'Amérique latine. « Cuenta » commence par « kouè » : KOUÈN-ta.",
                   "literal": "l'addition, s'il vous plaît"
                 }
               },
@@ -770,6 +982,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "\"Cuánto\" has a written accent and starts with a \"kw\" sound."
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_hello",
+              "key": "camila_hello",
+              "intentKey": "welcome_someone",
+              "slotId": "camila_hello",
+              "speaker": "character",
+              "text": "¡Buenas tardes! ¿Qué le sirvo?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenas tardes! ¿Qué le sirvo?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! What can I get you?",
+                  "note": "¿Qué le sirvo? ('what do I serve you?'): le is the polite 'you' (usted).",
+                  "literal": "good afternoons! what to-you I-serve?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Qu'est-ce que je vous sers ?",
+                  "note": "« ¿Qué le sirvo? » (que vous sers-je ?) : « le » est le « vous » de politesse (usted). Le v de « sirvo » se prononce comme un b doux : SIR-bo.",
+                  "literal": "bonnes après-midi ! quoi vous je-sers ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_coffee",
+              "key": "camila_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "camila_coffee",
+              "speaker": "character",
+              "text": "Aquí tiene su café. ¿Desea algo más?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Aquí tiene su café. ¿Desea algo más?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your coffee. Would you like anything else?",
+                  "note": "Aquí tiene ('here you have') is said when handing something over. Desear (to wish) is the polite verb of service.",
+                  "literal": "here you-have your coffee. you-wish something more?"
+                },
+                "fr": {
+                  "meaning": "Voici votre café. Vous désirez autre chose ?",
+                  "note": "« Aquí tiene » (ici vous avez) : ce qu'on dit en tendant quelque chose. « Desea » (vous désirez) : le verbe poli du service.",
+                  "literal": "ici vous-avez votre café. désirez quelque-chose plus ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_total",
+              "key": "camila_total",
+              "intentKey": "state_price",
+              "slotId": "camila_total",
+              "speaker": "character",
+              "text": "Son cinco mil pesos.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Son cinco mil pesos."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's five thousand pesos.",
+                  "note": "Colombian prices run to thousands of pesos. Mil never takes a plural.",
+                  "literal": "they-are five thousand pesos"
+                },
+                "fr": {
+                  "meaning": "Ça fait cinq mille pesos.",
+                  "note": "En Colombie, les prix se comptent en milliers de pesos. « Mil » est invariable. Le c de « cinco » se prononce [s] : SINN-co.",
+                  "literal": "sont cinq mille pesos"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_bye",
+              "key": "camila_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "camila_bye",
+              "speaker": "character",
+              "text": "¡Con mucho gusto! Que tenga buena tarde.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Con mucho gusto! Que tenga buena tarde."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "My pleasure! Have a good afternoon.",
+                  "note": "Con mucho gusto ('with much pleasure') is how Colombians often answer thanks; de nada works everywhere.",
+                  "literal": "with much pleasure! that you-have good afternoon"
+                },
+                "fr": {
+                  "meaning": "Avec plaisir ! Bon après-midi.",
+                  "note": "« Con mucho gusto » (avec grand plaisir) : la réponse courante à un merci en Colombie ; « de nada » se dit partout.",
+                  "literal": "avec beaucoup plaisir ! que vous-ayez bonne après-midi"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -785,9 +1117,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You walk up to a fruit stall at a busy market, ask how much the fruit costs per kilo, and see what the friendly vendor does when you start to bargain.",
-            "fr": "Vous vous approchez d'un étal de fruits sur un marché animé, vous demandez le prix du kilo, puis vous voyez comment réagit l'aimable vendeuse quand vous essayez de marchander."
+            "en": "A fruit stall at a busy Bogotá market. Rosa, a warm and chatty seller, is proud of her strawberries: ask the price, try to bargain, buy some, then say no to her mangoes.",
+            "fr": "Un étal de fruits sur un marché animé de Bogota. Rosa, une vendeuse chaleureuse et bavarde, vante ses fraises : demandez le prix, marchandez, achetez, puis refusez ses mangues."
           },
+          "sceneOrder": [
+            "greeting",
+            "rosa_hello",
+            "how_much",
+            "price",
+            "expensive",
+            "rosa_lovely",
+            "lower",
+            "rosa_deal",
+            "deal",
+            "rosa_mangoes",
+            "no_thanks",
+            "rosa_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -937,7 +1283,7 @@
               },
               "register": "neutral",
               "codeSwitchNote": null,
-              "pronunciationNote": "Roll or tap the r in \"caro\" lightly: one quick tap."
+              "pronunciationNote": "The r in caro is one quick tap: a rolled rr would make carro, a car."
             },
             {
               "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:lower",
@@ -1088,6 +1434,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_hello",
+              "key": "rosa_hello",
+              "intentKey": "greet_time_of_day",
+              "slotId": "rosa_hello",
+              "speaker": "character",
+              "text": "¡Buenas tardes! Fresas fresquitas y dulces.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenas tardes! Fresas fresquitas y dulces."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! Lovely fresh, sweet strawberries.",
+                  "note": "Fresquitas is the fond little form of frescas (fresh): market sellers love -ito and -ita.",
+                  "literal": "good afternoons! strawberries fresh-little and sweet"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Des fraises toutes fraîches et sucrées.",
+                  "note": "« Fresquitas » : diminutif affectueux de « frescas » (fraîches) ; les marchands adorent -ito, -ita. Le qu se prononce [k] : frès-KI-tass.",
+                  "literal": "bonnes après-midi ! fraises fraîches-petites et sucrées"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_lovely",
+              "key": "rosa_lovely",
+              "intentKey": "give_reason",
+              "slotId": "rosa_lovely",
+              "speaker": "character",
+              "text": "¿Caro? ¡Pero mire qué fresas tan lindas!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¿Caro? ¡Pero mire qué fresas tan lindas!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But look how lovely these strawberries are!",
+                  "note": "Mire ('look') is the usted form. Lindo, linda (lovely) is very common in Latin America.",
+                  "literal": "expensive? but look what strawberries so pretty!"
+                },
+                "fr": {
+                  "meaning": "Cher ? Mais regardez-moi ces belles fraises !",
+                  "note": "« Mire » (regardez) : impératif de politesse (usted). « Lindo, linda » (joli, jolie) : très courant en Amérique latine.",
+                  "literal": "cher ? mais regardez quelles fraises si jolies !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_deal",
+              "key": "rosa_deal",
+              "intentKey": "accept_offer",
+              "slotId": "rosa_deal",
+              "speaker": "character",
+              "text": "Bueno, se lo dejo en cinco mil.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bueno, se lo dejo en cinco mil."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, I'll let you have it for five thousand.",
+                  "note": "Se lo dejo answers your me lo deja: lo is the kilo, and le (to you) becomes se before lo.",
+                  "literal": "well, to-you it I-leave at five thousand"
+                },
+                "fr": {
+                  "meaning": "Bon, je vous le fais à cinq mille.",
+                  "note": "« Se lo dejo » répond à votre « me lo deja » : « lo », c'est le kilo. Devant « lo », « le » (à vous) devient « se ».",
+                  "literal": "bon, vous le je-laisse à cinq mille"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_mangoes",
+              "key": "rosa_mangoes",
+              "intentKey": "offer_options",
+              "slotId": "rosa_mangoes",
+              "speaker": "character",
+              "text": "¿Algo más? Los mangos están muy buenos.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¿Algo más? Los mangos están muy buenos."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Anything else? The mangoes are really good.",
+                  "note": "Están buenos: 'are good (right now)', said of fresh produce.",
+                  "literal": "something more? the mangoes are very good"
+                },
+                "fr": {
+                  "meaning": "Autre chose ? Les mangues sont très bonnes.",
+                  "note": "« Están buenos » : ils sont bons en ce moment, se dit de produits frais. « Mango » est masculin en espagnol.",
+                  "literal": "quelque-chose plus ? les mangues sont très bons"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_bye",
+              "key": "rosa_bye",
+              "intentKey": "invite",
+              "slotId": "rosa_bye",
+              "speaker": "character",
+              "text": "Bueno, ¡vuelva pronto!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bueno, ¡vuelva pronto!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, come back soon!",
+                  "note": "Vuelva is the usted form of volver (to come back).",
+                  "literal": "well, return soon!"
+                },
+                "fr": {
+                  "meaning": "Bon, revenez bientôt !",
+                  "note": "« Vuelva » : impératif de politesse de « volver » (revenir). Le v se prononce comme un b : BOUÈL-ba.",
+                  "literal": "bon, revenez bientôt !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1103,9 +1599,23 @@
             "fr": "Trouver la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor looking for the train station, and a passer-by gives you directions very quickly, so you need to ask for slower speech.",
-            "fr": "Vous êtes de passage et cherchez la gare ; une passante vous donne l'itinéraire très vite, vous devez donc lui demander de parler plus lentement."
+            "en": "You're looking for the train station. Carolina, a friendly passer-by in a hurry, explains the way far too fast: ask her to repeat, then to slow down.",
+            "fr": "Vous cherchez la gare. Carolina, une passante aimable mais pressée, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "carolina_again",
+            "slower",
+            "carolina_slowly",
+            "far",
+            "near",
+            "thanks",
+            "carolina_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1257,7 +1767,7 @@
                 },
                 "fr": {
                   "meaning": "Ensuite, tournez à gauche à la deuxième rue.",
-                  "note": "« Gire » commence par un son h très guttural, comme un « r » raclé : JI-re.",
+                  "note": "Devant i, le g de « gire » est un h soufflé, comme le j espagnol, jamais le j français : HI-ré.",
                   "literal": "Ensuite tournez à la gauche dans la deuxième rue."
                 }
               },
@@ -1287,13 +1797,13 @@
                 },
                 "fr": {
                   "meaning": "C'est loin d'ici ?",
-                  "note": "« Lejos » commence par un son guttural proche d'un h expiré : LÉ-jos.",
+                  "note": "Le j de « lejos » est un h soufflé, jamais le j français : LÉ-hoss.",
                   "literal": "Est-ce loin d'ici ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'Lejos' begins with a throaty h sound: LEH-hos."
+              "pronunciationNote": "The j in 'lejos' is a breathy h: LEH-hos."
             },
             {
               "id": "spanish_latin_american_ch1:spanish_latin_american_ask_directions:near",
@@ -1504,6 +2014,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_again",
+              "key": "carolina_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "carolina_again",
+              "speaker": "character",
+              "text": "Derecho, y en la segunda calle, a la izquierda.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Derecho, y en la segunda calle, a la izquierda."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on, and at the second street, left.",
+                  "note": "She says it all again, just as fast.",
+                  "literal": "straight, and in the second street, to the left"
+                },
+                "fr": {
+                  "meaning": "Tout droit, et à la deuxième rue, à gauche.",
+                  "note": "Elle répète tout, aussi vite qu'avant.",
+                  "literal": "droit, et dans la deuxième rue, à la gauche"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_slowly",
+              "key": "carolina_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "carolina_slowly",
+              "speaker": "character",
+              "text": "Claro. Primero, derecho. Después, a la izquierda.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Claro. Primero, derecho. Después, a la izquierda."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Of course. First, straight on. Then, left.",
+                  "note": "Primero: first. Después: then, afterwards.",
+                  "literal": "clear. first, straight. after, to the left"
+                },
+                "fr": {
+                  "meaning": "Bien sûr. D'abord, tout droit. Ensuite, à gauche.",
+                  "note": "« Primero » : d'abord ; « después » : ensuite. Le z de « izquierda » se prononce [s] : is-KIÈR-da.",
+                  "literal": "clair. d'abord, droit. après, à la gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_bye",
+              "key": "carolina_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "carolina_bye",
+              "speaker": "character",
+              "text": "¡De nada! ¡Buen viaje!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡De nada! ¡Buen viaje!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Have a good trip!",
+                  "note": "De nada ('of nothing') is the everyday reply to gracias.",
+                  "literal": "of nothing! good trip!"
+                },
+                "fr": {
+                  "meaning": "De rien ! Bon voyage !",
+                  "note": "« De nada » (de rien) : la réponse courante à « gracias ». Le j de « viaje » est un h soufflé : BIA-hé.",
+                  "literal": "de rien ! bon voyage !"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1519,9 +2119,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You run into your neighbour in the stairwell as she carries her shopping bags, and you introduce yourself.",
-            "fr": "Vous croisez votre voisine dans l'escalier alors qu'elle porte ses sacs de courses, et vous vous présentez."
+            "en": "The stairwell of your new building in Bogotá. Marcela, a warm neighbour from Medellín, is carrying heavy shopping bags: introduce yourself, chat, and offer to help.",
+            "fr": "Dans l'escalier de votre nouvel immeuble, à Bogota. Marcela, une voisine chaleureuse originaire de Medellín, porte de lourds sacs : présentez-vous, bavardez, proposez votre aide."
           },
+          "sceneOrder": [
+            "marcela_hello",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "marcela_origin",
+            "from",
+            "marcela_far",
+            "little",
+            "speak_lang",
+            "marcela_bags",
+            "offer_help",
+            "marcela_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1886,6 +2501,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_hello",
+              "key": "marcela_hello",
+              "intentKey": "greet_hello",
+              "slotId": "marcela_hello",
+              "speaker": "character",
+              "text": "¡Buenas tardes! ¿Usted vive aquí?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Buenas tardes! ¿Usted vive aquí?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good afternoon! Do you live here?",
+                  "note": "Vive is the usted form: in Colombia, neighbours often keep usted.",
+                  "literal": "good afternoons! you live here?"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Vous habitez ici ?",
+                  "note": "« Vive » : forme de politesse (usted) ; en Colombie, entre voisins, on garde souvent le vouvoiement. Le v se prononce comme un b doux : BI-bé.",
+                  "literal": "bonnes après-midi ! vous vivez ici ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_origin",
+              "key": "marcela_origin",
+              "intentKey": "express_like",
+              "slotId": "marcela_origin",
+              "speaker": "character",
+              "text": "Soy de Medellín, pero me encanta Bogotá. ¿Y usted?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Soy de Medellín, pero me encanta Bogotá. ¿Y usted?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm from Medellín, but I love Bogotá. And you?",
+                  "note": "Me encanta ('it delights me') is a strong 'I love', built like me gusta. Medellín is Colombia's second city.",
+                  "literal": "I-am from Medellín, but to-me delights Bogotá. and you?"
+                },
+                "fr": {
+                  "meaning": "Je suis de Medellín, mais j'adore Bogota. Et vous ?",
+                  "note": "« Me encanta » (ça m'enchante) : un « j'adore » qui se construit comme « me gusta ». Medellín est la deuxième ville de Colombie ; le ll s'y dit « y » : mé-dé-YINE.",
+                  "literal": "je-suis de Medellín, mais m'enchante Bogota. et vous ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_far",
+              "key": "marcela_far",
+              "intentKey": "react_to_origin",
+              "slotId": "marcela_far",
+              "speaker": "character",
+              "text": "¡Uy, qué lejos! ¿Y habla español?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Uy, qué lejos! ¿Y habla español?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, that's far! And do you speak Spanish?",
+                  "note": "Uy! is a common little 'oh!'. Lejos: far.",
+                  "literal": "oh, how far! and you-speak Spanish?"
+                },
+                "fr": {
+                  "meaning": "Oh là là, c'est loin ! Et vous parlez espagnol ?",
+                  "note": "« ¡Uy! » : petite exclamation très courante. « Lejos » : loin ; le j est un h soufflé : LÉ-hoss.",
+                  "literal": "oh, que loin ! et parlez espagnol ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_bags",
+              "key": "marcela_bags",
+              "intentKey": "express_feeling",
+              "slotId": "marcela_bags",
+              "speaker": "character",
+              "text": "¡Ay, no, nada! Uf, estas bolsas pesan mucho.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Ay, no, nada! Uf, estas bolsas pesan mucho."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, no, not at all! Phew, these bags are so heavy.",
+                  "note": "Pesar: to weigh. Uf! is a sigh: your cue to offer a hand.",
+                  "literal": "oh, no, nothing! phew, these bags weigh much"
+                },
+                "fr": {
+                  "meaning": "Oh non, pas du tout ! Ouf, ces sacs sont lourds.",
+                  "note": "« Pesar » : peser ; « pesan mucho » = ils pèsent lourd. « ¡Uf! » : un soupir. C'est le moment de proposer votre aide.",
+                  "literal": "oh, non, rien ! ouf, ces sacs pèsent beaucoup"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_tea",
+              "key": "marcela_tea",
+              "intentKey": "invite",
+              "slotId": "marcela_tea",
+              "speaker": "character",
+              "text": "¡Mil gracias! Venga más tarde a tomar un té.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Mil gracias! Venga más tarde a tomar un té."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Thanks a lot! Come over for tea later.",
+                  "note": "Mil gracias: 'a thousand thanks'. Venga is the usted form of venir (to come); tomar (to take) is the usual verb for drinking.",
+                  "literal": "thousand thanks! come more late to take a tea"
+                },
+                "fr": {
+                  "meaning": "Merci mille fois ! Venez prendre un thé tout à l'heure.",
+                  "note": "« Mil gracias » : mille mercis. « Venga » : impératif de politesse de « venir ». « Tomar » (prendre) est le verbe courant pour boire. « Té » prend un accent qui le distingue de « te » (te, toi).",
+                  "literal": "mille mercis ! venez plus tard à prendre un thé"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1901,9 +2666,24 @@
             "fr": "Prendre un taxi"
           },
           "sceneNotes": {
-            "en": "You hail a taxi on a busy street and ride to the old town while a chatty driver talks about the traffic.",
-            "fr": "Vous hélez un taxi dans une rue animée et vous vous rendez dans la vieille ville, pendant que le chauffeur bavard vous parle de la circulation."
+            "en": "A busy street in Bogotá. Carlos, a chatty and slightly pushy taxi driver, names a price with the meter off: ask him to use it, then ride to the old town and pay.",
+            "fr": "Une rue animée de Bogota. Carlos, un chauffeur de taxi bavard et un peu insistant, annonce un prix sans compteur : demandez-le, puis allez jusqu'au centre historique et payez."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "carlos_price",
+            "meter",
+            "carlos_meter",
+            "carlos_here",
+            "stop",
+            "carlos_total",
+            "change",
+            "carlos_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2171,13 +2951,13 @@
                 },
                 "fr": {
                   "meaning": "Merci, bonne continuation.",
-                  "note": "On le dit en descendant du taxi. Prononcez « vaya » : VA-ya.",
+                  "note": "On le dit en descendant du taxi. Le v de « vaya » se prononce comme un b doux : BA-ya.",
                   "literal": "Merci, que ça vous aille bien."
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The double r in \"que le vaya\" is not an issue; just say \"vaya\" as VA-ya."
+              "pronunciationNote": "Say vaya as BAH-yah: the v sounds like a soft b."
             },
             {
               "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:hail_taxi_variant_9",
@@ -2268,6 +3048,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_price",
+              "key": "carlos_price",
+              "intentKey": "state_price",
+              "slotId": "carlos_price",
+              "speaker": "character",
+              "text": "Le cobro veinticinco mil, sin taxímetro.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Le cobro veinticinco mil, sin taxímetro."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'll charge you twenty-five thousand, no meter.",
+                  "note": "Cobrar: to charge. Sin: without. A flat price without the meter is often more than the meter would say.",
+                  "literal": "to-you I-charge twenty-five thousand, without taximeter"
+                },
+                "fr": {
+                  "meaning": "Je vous prends vingt-cinq mille, sans compteur.",
+                  "note": "« Cobrar » : faire payer ; « sin » : sans. Un prix fixe sans compteur est souvent plus cher. Le c de « veinticinco » se prononce [s] : béïn-ti-SINN-co.",
+                  "literal": "vous je-facture vingt-cinq mille, sans taximètre"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_meter",
+              "key": "carlos_meter",
+              "intentKey": "agree",
+              "slotId": "carlos_meter",
+              "speaker": "character",
+              "text": "Bueno, bueno, ya lo pongo.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bueno, bueno, ya lo pongo."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm putting it on.",
+                  "note": "Bueno, bueno: 'OK, OK', a little reluctant. Ya: right now. Lo is the meter.",
+                  "literal": "good, good, already it I-put"
+                },
+                "fr": {
+                  "meaning": "Bon, bon, je l'allume.",
+                  "note": "« Bueno, bueno » : « bon, bon », un peu à contrecœur. « Ya » : tout de suite. « Lo » reprend « el taxímetro ».",
+                  "literal": "bon, bon, déjà le je-mets"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_here",
+              "key": "carlos_here",
+              "intentKey": "ask_clarification",
+              "slotId": "carlos_here",
+              "speaker": "character",
+              "text": "Ya llegamos. ¿Dónde quiere bajarse?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ya llegamos. ¿Dónde quiere bajarse?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here we are. Where would you like to get out?",
+                  "note": "Ya llegamos: 'we've arrived'. Bajarse: to get out of a car or bus.",
+                  "literal": "already we-arrived. where you-want to-get-down?"
+                },
+                "fr": {
+                  "meaning": "Nous y voilà. Où voulez-vous descendre ?",
+                  "note": "« Ya llegamos » : nous sommes arrivés. « Bajarse » : descendre d'une voiture, d'un bus. Le j est un h soufflé : ba-HAR-sé.",
+                  "literal": "déjà nous-arrivâmes. où voulez descendre ?"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_total",
+              "key": "carlos_total",
+              "intentKey": "state_price",
+              "slotId": "carlos_total",
+              "speaker": "character",
+              "text": "Son dieciocho mil pesos.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Son dieciocho mil pesos."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's eighteen thousand pesos.",
+                  "note": "Less than his 25,000: the meter paid off.",
+                  "literal": "they-are eighteen thousand pesos"
+                },
+                "fr": {
+                  "meaning": "Ça fait dix-huit mille pesos.",
+                  "note": "Moins que ses 25 000 : le compteur valait la peine. Le ch de « dieciocho » se prononce « tch » : dié-si-O-tcho.",
+                  "literal": "sont dix-huit mille pesos"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_change",
+              "key": "carlos_change",
+              "intentKey": "give_change",
+              "slotId": "carlos_change",
+              "speaker": "character",
+              "text": "Sí, claro. Aquí tiene su cambio.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sí, claro. Aquí tiene su cambio."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, of course. Here's your change.",
+                  "note": "Cambio: the change you get back. Aquí tiene: here you are.",
+                  "literal": "yes, clear. here you-have your change"
+                },
+                "fr": {
+                  "meaning": "Oui, bien sûr. Voici votre monnaie.",
+                  "note": "« Cambio » : la monnaie que l'on vous rend. « Aquí tiene » (ici vous avez) = voici.",
+                  "literal": "oui, clair. ici vous-avez votre monnaie"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2283,9 +3213,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You take a child to the ice-cream cart outside the school, where only two flavours are left, and you have to kindly say no when the child asks for a second scoop.",
-            "fr": "Vous accompagnez une enfant à la charrette de glaces devant l'école : il ne reste que deux parfums, et vous devez refuser gentiment quand elle demande une deuxième boule."
+            "en": "After school, at the ice-cream cart. Little Valentina wants a treat; only chocolate and strawberry are left, and she will try for a second scoop.",
+            "fr": "À la sortie de l'école, devant le chariot de glaces. La petite Valentina veut une glace ; il ne reste que chocolat et fraise, et elle va tenter une deuxième boule."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "valentina_please",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2565,13 +3509,13 @@
                 },
                 "fr": {
                   "meaning": "Qu'est-ce que c'est bon !",
-                  "note": "Pas de r roulé ici : rico commence par un r fort : RRI-ko.",
+                  "note": "Le r au début de « rico » est roulé, comme un rr : RRI-co.",
                   "literal": "comme c'est bon"
                 }
               },
               "register": "casual",
               "codeSwitchNote": null,
-              "pronunciationNote": "Rolled rr is not needed here; rico has a strong r at the start: RREE-ko."
+              "pronunciationNote": "Rico starts with a rolled r, like rr: RREE-ko."
             },
             {
               "id": "spanish_latin_american_ch1:spanish_latin_american_buy_ice_cream:me_too",
@@ -2717,6 +3661,36 @@
                   "meaning": "Pas aujourd'hui, une seule boule.",
                   "note": "Une alternative douce, mais un peu plus ferme.",
                   "literal": "aujourd'hui ça ne se peut pas, seulement une boule"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "spanish_latin_american_ch1:spanish_latin_american_buy_ice_cream:valentina_please",
+              "key": "valentina_please",
+              "intentKey": "ask_small_favour",
+              "slotId": "valentina_please",
+              "speaker": "character",
+              "text": "¡Porfa, porfa! ¡Una bolita chiquita!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "¡Porfa, porfa! ¡Una bolita chiquita!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Pleeease! Just a tiny little scoop!",
+                  "note": "Porfa is how kids (and friends) shorten por favor. Bolita and chiquita are little forms of bola and chica (small).",
+                  "literal": "please, please! a little-ball small-little!"
+                },
+                "fr": {
+                  "meaning": "S'il te plaît, s'il te plaît ! Une toute petite boule !",
+                  "note": "« Porfa » : « por favor » abrégé, chez les enfants et entre amis. « Bolita », « chiquita » : diminutifs de « bola » (boule) et « chica » (petite).",
+                  "literal": "s'te-plaît, s'te-plaît ! une petite-boule toute-petite !"
                 }
               },
               "register": "casual",

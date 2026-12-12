@@ -115,10 +115,87 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get latinOnlySetting => 'Phonétique latine seule';
+  String get arrivalSkip => 'Passer';
 
   @override
-  String get latinOnlyHelp => 'Afficher la prononciation en lettres latines quand elle est disponible.';
+  String get arrivalContinue => 'C’est parti';
+
+  @override
+  String get arrivalHello => 'Je suis Melo, votre guide pour ce voyage. On fait connaissance ?';
+
+  @override
+  String get arrivalOneQuestion => 'Une question avant de commencer.';
+
+  @override
+  String get firstNameQuestion => 'Comment vous appelez-vous ?';
+
+  @override
+  String get firstNameHint => 'Votre prénom';
+
+  @override
+  String get firstNameNote => 'Melo vous appellera par votre prénom. Il reste sur cet appareil.';
+
+  @override
+  String get firstNameIntro => 'Voici comment vous vous présenterez :';
+
+  @override
+  String get firstNameSetting => 'Votre prénom';
+
+  @override
+  String meloHello(String name) {
+    return 'Bonjour $name !';
+  }
+
+  @override
+  String get scriptChoiceTitle => 'Comment l’écrire ?';
+
+  @override
+  String get scriptChoiceNote => 'Les lettres latines montrent la prononciation. Vous pourrez changer d’avis à tout moment dans les réglages.';
+
+  @override
+  String scriptOwn(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'Lettres cyrilliques',
+      'Arab': 'Alphabet arabe',
+      'Hans': 'Caractères chinois',
+      'Hant': 'Caractères chinois',
+      'Jpan': 'Écriture japonaise',
+      'Kore': 'Hangeul',
+      'Grek': 'Lettres grecques',
+      'Hebr': 'Lettres hébraïques',
+      'Deva': 'Devanagari',
+      'other': 'L’écriture du cours',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scriptOwnFirst(String script) {
+    String _temp0 = intl.Intl.selectLogic(script, {
+      'Cyrl': 'lettres cyrilliques',
+      'Arab': 'alphabet arabe',
+      'Hans': 'caractères chinois',
+      'Hant': 'caractères chinois',
+      'Jpan': 'écriture japonaise',
+      'Kore': 'hangeul',
+      'Grek': 'lettres grecques',
+      'Hebr': 'lettres hébraïques',
+      'Deva': 'devanagari',
+      'other': 'l’écriture du cours',
+    });
+    return 'Les deux, $_temp0 en premier';
+  }
+
+  @override
+  String get scriptLatinFirst => 'Les deux, lettres latines en premier';
+
+  @override
+  String get scriptLatin => 'Lettres latines';
+
+  @override
+  String scriptSetting(String course) {
+    return 'Écriture : $course';
+  }
 
   @override
   String get speakerFormTitle => 'Quelle forme utilisez-vous ?';
@@ -458,6 +535,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get missionCompleted => 'Mission accomplie !';
 
   @override
+  String missionCompletedNamed(String name) {
+    return 'Mission accomplie, $name !';
+  }
+
+  @override
   String get missionXpOnce => 'Les XP d’une mission ne comptent qu’une fois ; cette reprise est de l’entraînement.';
 
   @override
@@ -583,6 +665,95 @@ class AppLocalizationsFr extends AppLocalizations {
   String removeCourseTitle(String course) {
     return 'Retirer $course ?';
   }
+
+  @override
+  String get reportAllClear => 'Tout était clair : rien à retravailler.';
+
+  @override
+  String get reportCardTitle => 'Votre prononciation';
+
+  @override
+  String aiResting(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'L’IA de LangQuest se repose sur votre compte jusqu’au $dateString. Tout le reste fonctionne comme d’habitude.';
+  }
+
+  @override
+  String get reportFailed => 'Le bilan n’a pas pu être fait pour l’instant. Vos enregistrements sont gardés jusqu’à la fermeture de l’app.';
+
+  @override
+  String reportFirstTry(String band) {
+    return 'Premier essai : $band';
+  }
+
+  @override
+  String reportListening(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'L’IA de LangQuest écoute vos $count enregistrements…',
+      one: 'L’IA de LangQuest écoute votre enregistrement…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportListeningNote => 'Elle écoute une seule fois, toute la mission. Vous pouvez continuer : le bilan vous attendra dans la mission.';
+
+  @override
+  String get reportNoSpeech => 'Rien entendu';
+
+  @override
+  String get reportNone => 'Pas encore de bilan pour cette mission. Dites ses répliques à voix haute : une IA les écoutera à la fin.';
+
+  @override
+  String get reportNote =>
+      'Une IA a écouté vos enregistrements ensemble, une seule fois, à la fin. Ses notes sont des estimations, pas des mesures, et elles ne comptent pas dans votre progression.';
+
+  @override
+  String reportPhraseSemantics(String phrase, String band) {
+    return '$phrase : $band';
+  }
+
+  @override
+  String get reportPhrases => 'Phrase par phrase';
+
+  @override
+  String reportPractise(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Retravailler ces $count phrases', one: 'Retravailler cette phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String get reportRedoIntro => 'Les phrases relevées par votre bilan. Écoutez, puis redites chacune.';
+
+  @override
+  String reportRedoSayingTitle(String mission) {
+    return 'Retravailler · $mission';
+  }
+
+  @override
+  String get reportRedoTitle => 'Votre deuxième essai';
+
+  @override
+  String get reportRetry => 'Réessayer';
+
+  @override
+  String get reportSee => 'Voir mon bilan';
+
+  @override
+  String get reportSeeResult => 'Voir le résultat';
+
+  @override
+  String get reportTitle => 'Bilan de prononciation';
+
+  @override
+  String get reportToWork => 'À travailler';
+
+  @override
+  String get reportWentWell => 'Ce qui va bien';
 
   @override
   String get removeCourseBody => 'Sa progression et ses révisions sur cet appareil sont supprimées. Vos autres cours ne sont pas touchés.';
@@ -1294,7 +1465,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get missionAnswerOutLoud => 'Répondez à voix haute';
 
   @override
-  String get missionAnswerOutLoudHint => 'Dites votre réponse : LangQuest la vérifie. Ou choisissez-la ci-dessous.';
+  String get missionAnswerOutLoudHint => 'Dites votre réponse : LangQuest la vérifie. Ou choisissez-la ci-dessus.';
 
   @override
   String get missionAnsweredOutLoud => 'Répondu à voix haute';
@@ -1463,15 +1634,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get callMicBlocked => 'Le micro est bloqué : vous pouvez écrire vos réponses. Autorisez-le pour parler.';
 
   @override
-  String get pronunciationButton => 'Prononciation (IA)';
-
-  @override
-  String get pronunciationButtonSemantics => 'Obtenir l’avis de l’IA sur votre prononciation';
-
-  @override
-  String get pronunciationListening => 'L’IA de LangQuest écoute votre enregistrement…';
-
-  @override
   String pronunciationScore(int score) {
     return '$score/100';
   }
@@ -1517,9 +1679,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pronunciationNote => 'Une estimation de l’IA qui a écouté votre enregistrement, pas une mesure. Elle ne compte pas dans votre progression.';
 
   @override
-  String get pronunciationFailed => 'Impossible d’obtenir l’avis sur la prononciation cette fois-ci.';
-
-  @override
   String get readAloud => 'Lire à voix haute';
 
   @override
@@ -1528,6 +1687,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get readAloudSettingBody =>
       'À chaque exercice : son contexte et sa question dans votre langue, lus par une voix IA naturelle, puis la phrase avec la voix du cours.';
+
+  @override
+  String get soundEffectsSetting => 'Effets sonores';
+
+  @override
+  String get soundEffectsSettingBody => 'De courts sons quand vous répondez, associez des cartes ou finissez une mission. Jamais pendant un enregistrement.';
+
+  @override
+  String get placeSoundsSetting => 'Ambiance sonore';
+
+  @override
+  String get placeSoundsSettingBody =>
+      'Le bruit discret de chaque lieu pendant une conversation : un café, une rue, une gare. Plus doux quand quelqu’un parle, et jamais pendant un enregistrement.';
+
+  @override
+  String get placeSoundsMute => 'Couper l’ambiance sonore';
+
+  @override
+  String get placeSoundsUnmute => 'Remettre l’ambiance sonore';
 
   @override
   String get realExamplesButton => 'Exemples réels';
@@ -2186,4 +2364,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get testerLockBody =>
       'Le code d\'accès sera de nouveau demandé. Un nouveau compte de test commencera alors ; ce que vous avez appris reste sur cet appareil.';
+
+  @override
+  String get briefingMeet => 'Qui vous allez rencontrer';
+
+  @override
+  String get briefingYouWillSay => 'Ce que vous saurez dire';
+
+  @override
+  String get briefingEnter => 'Entrer dans la scène';
+
+  @override
+  String get homeComingUp => 'La suite de l’histoire';
+
+  @override
+  String homeWithCharacter(String name) {
+    return 'avec $name';
+  }
 }

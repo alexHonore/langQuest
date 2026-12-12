@@ -38,6 +38,18 @@
       "file": "assets/audio/lines/korean-puck-d6ff62bf5faffb6b.mp3",
       "voice": "korean-puck"
     },
+    "korean_ch1:korean_ask_directions:minjun_again": {
+      "file": "assets/audio/lines/korean-orus-2932668ffd3123dd.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_ask_directions:minjun_bye": {
+      "file": "assets/audio/lines/korean-orus-20685da46b442c8c.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_ask_directions:minjun_slowly": {
+      "file": "assets/audio/lines/korean-orus-34f142b9c290e2a1.mp3",
+      "voice": "korean-orus"
+    },
     "korean_ch1:korean_ask_directions:near": {
       "file": "assets/audio/lines/korean-orus-0ab094285b4a49ff.mp3",
       "voice": "korean-orus"
@@ -68,6 +80,10 @@
     },
     "korean_ch1:korean_buy_ice_cream:asks_two": {
       "file": "assets/audio/lines/korean-aoede-6b023aeedf7864a4.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_buy_ice_cream:jiu_please": {
+      "file": "assets/audio/lines/korean-aoede-33218f0f969e7832.mp3",
       "voice": "korean-aoede"
     },
     "korean_ch1:korean_buy_ice_cream:just_one": {
@@ -142,6 +158,22 @@
       "file": "assets/audio/lines/korean-puck-f3559af1a2b9446a.mp3",
       "voice": "korean-puck"
     },
+    "korean_ch1:korean_cafe_order_drink:minji_bye": {
+      "file": "assets/audio/lines/korean-aoede-5659b7e45dcd6bdc.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_cafe_order_drink:minji_hello": {
+      "file": "assets/audio/lines/korean-aoede-bfeb40f0d54c39db.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_cafe_order_drink:minji_more": {
+      "file": "assets/audio/lines/korean-aoede-56307ccaf3c27e7d.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_cafe_order_drink:minji_total": {
+      "file": "assets/audio/lines/korean-aoede-9f4ebf9bfcfbe1db.mp3",
+      "voice": "korean-aoede"
+    },
     "korean_ch1:korean_cafe_order_drink:options": {
       "file": "assets/audio/lines/korean-aoede-4fcc065281790e93.mp3",
       "voice": "korean-aoede"
@@ -182,8 +214,32 @@
       "file": "assets/audio/lines/korean-puck-cb6b7eeef3b91996.mp3",
       "voice": "korean-puck"
     },
+    "korean_ch1:korean_greet_and_introduce:jisu_bye": {
+      "file": "assets/audio/lines/korean-aoede-8464acf43413ce3c.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_greet_and_introduce:jisu_fine": {
+      "file": "assets/audio/lines/korean-aoede-80adb12c5dcf8288.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_greet_and_introduce:jisu_hurry": {
+      "file": "assets/audio/lines/korean-aoede-34d0944097e29505.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_greet_and_introduce:jisu_morning": {
+      "file": "assets/audio/lines/korean-aoede-81622fdb4087543b.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_greet_and_introduce:jisu_name": {
+      "file": "assets/audio/lines/korean-aoede-25797ae85b2509a4.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_greet_and_introduce:jisu_not_met": {
+      "file": "assets/audio/lines/korean-aoede-e20f2652127f0d6a.mp3",
+      "voice": "korean-aoede"
+    },
     "korean_ch1:korean_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/korean-puck-b233d13c55aabb91.mp3",
+      "file": "assets/audio/lines/korean-puck-e1a8685c31ef123f.mp3",
       "voice": "korean-puck"
     },
     "korean_ch1:korean_greet_and_introduce:nice_to_meet": {
@@ -234,6 +290,26 @@
       "file": "assets/audio/lines/korean-puck-1e420ce7e6835cca.mp3",
       "voice": "korean-puck"
     },
+    "korean_ch1:korean_market_ask_price:misuk_bye": {
+      "file": "assets/audio/lines/korean-aoede-9543ddda446fa5c1.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_market_ask_price:misuk_deal": {
+      "file": "assets/audio/lines/korean-aoede-2d1b8ce89e1bfa21.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_market_ask_price:misuk_hello": {
+      "file": "assets/audio/lines/korean-aoede-3e85651c58e16d20.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_market_ask_price:misuk_offer": {
+      "file": "assets/audio/lines/korean-aoede-08c1ee2b0c524232.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_market_ask_price:misuk_reason": {
+      "file": "assets/audio/lines/korean-aoede-8c0c4ef58bc7d4d4.mp3",
+      "voice": "korean-aoede"
+    },
     "korean_ch1:korean_market_ask_price:no_thanks": {
       "file": "assets/audio/lines/korean-puck-97191de4c216af05.mp3",
       "voice": "korean-puck"
@@ -253,6 +329,26 @@
     "korean_ch1:korean_meet_neighbour:little": {
       "file": "assets/audio/lines/korean-puck-c069a45cf9b14945.mp3",
       "voice": "korean-puck"
+    },
+    "korean_ch1:korean_meet_neighbour:minjeong_bags": {
+      "file": "assets/audio/lines/korean-aoede-17a468ee35d537d1.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_meet_neighbour:minjeong_far": {
+      "file": "assets/audio/lines/korean-aoede-16e15d4ff688d2d4.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_meet_neighbour:minjeong_seoul": {
+      "file": "assets/audio/lines/korean-aoede-fdcc265a88d1ec0a.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_meet_neighbour:minjeong_tea": {
+      "file": "assets/audio/lines/korean-aoede-761c40786b11fab0.mp3",
+      "voice": "korean-aoede"
+    },
+    "korean_ch1:korean_meet_neighbour:minjeong_who": {
+      "file": "assets/audio/lines/korean-aoede-fb91b28d93e0240c.mp3",
+      "voice": "korean-aoede"
     },
     "korean_ch1:korean_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/korean-puck-e31febb06017f4a5.mp3",
@@ -317,6 +413,26 @@
     "korean_ch1:korean_take_taxi:meter": {
       "file": "assets/audio/lines/korean-puck-8a6aab0c94b91ffb.mp3",
       "voice": "korean-puck"
+    },
+    "korean_ch1:korean_take_taxi:minsu_change": {
+      "file": "assets/audio/lines/korean-orus-1b29bbd0b66b0595.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_take_taxi:minsu_here": {
+      "file": "assets/audio/lines/korean-orus-e602de8d4402cf1d.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_take_taxi:minsu_meter": {
+      "file": "assets/audio/lines/korean-orus-c9948ea079e4ede0.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_take_taxi:minsu_price": {
+      "file": "assets/audio/lines/korean-orus-cd2aaa69c2477763.mp3",
+      "voice": "korean-orus"
+    },
+    "korean_ch1:korean_take_taxi:minsu_total": {
+      "file": "assets/audio/lines/korean-orus-97b60b14c083f1b9.mp3",
+      "voice": "korean-orus"
     },
     "korean_ch1:korean_take_taxi:say_stop_here_variant_10": {
       "file": "assets/audio/lines/korean-puck-eb0b1299c2778795.mp3",

@@ -1,6 +1,12 @@
 /// Playing a character's synthesized lines in a live conversation, with the output level for lip-sync.
 library;
 
+import 'package:flutter/foundation.dart';
+
+/// How many clips are playing now (a character's line, the narration, a real example): the place's ambience drops
+/// under them (`ambience.dart`).
+final voicesPlaying = ValueNotifier<int>(0);
+
 /// Plays one clip at a time.
 abstract class ClipPlayer {
   /// Readies audio output; call it from the learner's tap (browsers start audio only from a gesture).

@@ -176,6 +176,12 @@ class ClayPose {
   static const winking = ClayPose(tilt: -4, wink: 1, browLeft: 1.5, browRight: -0.5, smile: 0.95, blush: 0.6);
   static const surprised = ClayPose(eyeOpen: 1.25, browLeft: 3, browRight: 3, smile: 0, open: 0.55);
 
+  /// Understood: a nod and a warm smile (no wave: the conversation goes on).
+  static const pleased = ClayPose(tilt: 3, happy: 1, browLeft: 1.6, browRight: 1.6, smile: 1, open: 0.3, blush: 0.6);
+
+  /// Did not catch it: the head on one side, one brow up, the mouth small.
+  static const puzzled = ClayPose(tilt: -7, eyeOpen: 1.1, browLeft: 2.6, browRight: -0.8, smile: 0.22, open: 0.12);
+
   static ClayPose lerp(ClayPose a, ClayPose b, double t) => ClayPose(
     tilt: ui.lerpDouble(a.tilt, b.tilt, t)!,
     eyeOpen: ui.lerpDouble(a.eyeOpen, b.eyeOpen, t)!,

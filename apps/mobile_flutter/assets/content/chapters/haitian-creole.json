@@ -43,7 +43,12 @@
         "buy_ice_cream: Please check \"bòl\" for a scoop; vendors may say \"bòl\", \"kiyè\" or \"boul\" depending on the area.",
         "buy_ice_cream: \"Krèm\" for ice cream: confirm it is the usual word, versus \"krèm glase\" or \"glas\".",
         "buy_ice_cream: \"Pa dekwa\" is used as \"you're welcome\"; confirm it is natural with a child.",
-        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text."
+        "French learner text translated from the target phrases by anthropic/claude-sonnet-5.5 (import 2026-11-11.1); to review with the target text.",
+        "Conversations (what each character says, the order of each scene): AI-assisted draft, 2026-12; native review required.",
+        "Names: Marie is both the acquaintance next door (mission 1) and the neighbour in your building (mission 5, whom chapter 2 knows as Madan Yolande's daughter); Rose is both the waitress and the fruit seller; Jan (4) and Jean (6) are one name in two spellings. Consider renaming.",
+        "Wordings to check first: «M la, m ap kouri kòm dabitid! E ou menm?» (it leaves the learner's own «E ou menm?» something to ask), «Men nou poko fè konesans», «Bon, pou ou, se san goud!», «Tou dwat jis nan kafou a, epi a goch, se la!», «Ki kote pou m depoze w?», «Ay! Enben, yon gwo bòl, tanpri!».",
+        "Official orthography as in chapters 1-2 (m, w, l, n with a space, no apostrophe); no character calls the learner madanm, mesye, cheri, frè or sè. The learner's meter line writes konte: kontè (compteur) may be the word, so Jean says «m ap mete l». Prices: coffee 200 gourdes; mangoes 150, then 100 a kilo; taxi 2,000 quoted, 1,500 on the meter.",
+        "Fixed: in desann the double n is sounded (nasal an, then n), not silent; the an of estasyon an is the an of French dans, not on; the n of mwen is silent, not 'barely heard'; bon in Bonjou is nasal, not a pure o. new_neighbour's notes now give vwazin, the form a woman may use."
       ],
       "characters": [
         {
@@ -123,9 +128,24 @@
             "fr": "Saluer un nouveau voisin"
           },
           "sceneNotes": {
-            "en": "It is morning and you meet a friendly neighbour on the street who is in a hurry but stops to say hello and ask where you live.",
-            "fr": "C'est le matin et vous croisez dans la rue une voisine sympathique, pressée, qui s'arrête pourtant pour vous saluer et vous demander où vous habitez."
+            "en": "Morning, in your new street in Pétion-Ville. Marie, who lives next door, is rushing to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+            "fr": "Le matin, dans votre nouvelle rue à Pétion-Ville. Marie, qui habite à côté, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
           },
+          "sceneOrder": [
+            "marie_morning",
+            "greeting",
+            "how_are_you",
+            "marie_rushing",
+            "fine",
+            "marie_not_met",
+            "my_name",
+            "your_name",
+            "marie_name",
+            "nice_to_meet",
+            "marie_hurry",
+            "goodbye",
+            "marie_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -179,13 +199,13 @@
                 },
                 "fr": {
                   "meaning": "Bonjour, madame !",
-                  "note": "Bonjou s'emploie jusqu'à midi environ. Madanm est une façon polie de s'adresser à une femme ; pour un homme, on dit mesye. Prononcez le j comme dans « jour » ; le o est une voyelle pure.",
+                  "note": "Bonjou s'emploie jusqu'à midi environ. Madanm est une façon polie de s'adresser à une femme ; pour un homme, on dit mesye. Bonjou se dit comme « bonjour » sans le r : le « on » reste nasal.",
                   "literal": "bon-jour, madame"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Say j like the s in 'measure'; the o is a pure vowel."
+              "pronunciationNote": "Say j like the s in 'measure'; bon is 'boh' said through the nose, as in French bonjour."
             },
             {
               "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:how_are_you",
@@ -239,13 +259,13 @@
                 },
                 "fr": {
                   "meaning": "Je vais bien, merci. Et vous ?",
-                  "note": "Ajouter E ou menm ? permet de retourner poliment la question. Mwen se prononce avec une voyelle nasale ; le n ne se fait presque pas entendre.",
+                  "note": "Ajouter « E ou menm ? » permet de retourner poliment la question. « Mwen » se dit en une syllabe, avec le « en » nasal de « vin » : le n ne se prononce pas.",
                   "literal": "moi bien, merci. Et toi-même ?"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "Mwen sounds like 'mwen' with a nasal vowel; do not pronounce the n strongly."
+              "pronunciationNote": "Mwen is one syllable, 'mweh' said through the nose; the n itself is not sounded."
             },
             {
               "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:my_name",
@@ -253,24 +273,24 @@
               "intentKey": "introduce_name",
               "slotId": "my_name",
               "speaker": "learner",
-              "text": "Mwen rele Sam.",
+              "text": "Mwen rele …",
               "forms": [
                 {
                   "script": "Latn",
                   "scheme": null,
-                  "text": "Mwen rele Sam."
+                  "text": "Mwen rele …"
                 }
               ],
               "meanings": {
                 "en": {
-                  "meaning": "My name is Sam.",
-                  "note": "Replace Sam with your own name.",
-                  "literal": "I am-called Sam"
+                  "meaning": "My name is …",
+                  "note": "Say your own first name after rele. Word for word: 'I am-called …'. The same for men and women.",
+                  "literal": "I am-called …"
                 },
                 "fr": {
-                  "meaning": "Je m'appelle Sam.",
-                  "note": "Remplacez Sam par votre prénom.",
-                  "literal": "moi m'appelle Sam"
+                  "meaning": "Je m'appelle …",
+                  "note": "Dites votre prénom après « rele ». Mot à mot : « moi m'appelle … ». « Rele » veut aussi dire « appeler » ; il vient de « héler ». Identique pour un homme et pour une femme.",
+                  "literal": "moi m'appelle …"
                 }
               },
               "register": "polite",
@@ -456,6 +476,186 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "The w is a glide: o-re-vwa."
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_morning",
+              "key": "marie_morning",
+              "intentKey": "greet_time_of_day",
+              "slotId": "marie_morning",
+              "speaker": "character",
+              "text": "O, bonjou! Ala yon bèl jounen!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "O, bonjou! Ala yon bèl jounen!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, good morning! What a lovely day!",
+                  "note": "Bonjou is said until about midday, then bonswa. Ala starts an exclamation: ala yon bèl jounen, what a lovely day.",
+                  "literal": "oh, good-day! what a beautiful day"
+                },
+                "fr": {
+                  "meaning": "Oh, bonjour ! Quelle belle journée !",
+                  "note": "« Bonjou » se dit jusque vers midi ; ensuite, « bonswa ». « Ala » ouvre une exclamation : quelle belle journée ! « Jounen » (journée) revient dans « Bòn jounen ».",
+                  "literal": "oh, bonjour ! quelle une belle journée"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_rushing",
+              "key": "marie_rushing",
+              "intentKey": "express_feeling",
+              "slotId": "marie_rushing",
+              "speaker": "character",
+              "text": "M la, m ap kouri kòm dabitid! E ou menm?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "M la, m ap kouri kòm dabitid! E ou menm?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm OK, rushing about as usual! And you?",
+                  "note": "M la ('I'm here') is a very common answer to Kijan ou ye?. Ap before a verb marks what is going on: m ap kouri, I'm running.",
+                  "literal": "I there, I [progressive] run as usual! and you yourself"
+                },
+                "fr": {
+                  "meaning": "Ça va, je cours partout, comme d'habitude ! Et vous ?",
+                  "note": "« M la » (je suis là) est une réponse très courante à « Kijan ou ye ? ». « Ap » devant le verbe marque l'action en cours : m ap kouri, je cours. « Kòm dabitid » vient de « comme d'habitude ».",
+                  "literal": "je là, je [progressif] courir comme d'habitude ! et toi même"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_not_met",
+              "key": "marie_not_met",
+              "intentKey": "state_opinion",
+              "slotId": "marie_not_met",
+              "speaker": "character",
+              "text": "M byen tou, mèsi! Men nou poko fè konesans.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "M byen tou, mèsi! Men nou poko fè konesans."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm fine too, thanks! But we haven't met yet.",
+                  "note": "Poko = not yet. Fè konesans (make acquaintance) is also in Mwen kontan fè konesans ou. Your cue to say your name.",
+                  "literal": "I well too, thanks! but we not-yet make acquaintance"
+                },
+                "fr": {
+                  "meaning": "Moi aussi, merci ! Mais on ne se connaît pas encore.",
+                  "note": "« Poko » (de « pa ankò ») = pas encore. « Fè konesans », faire connaissance, revient dans « Mwen kontan fè konesans ou ». C'est le moment de dire votre prénom.",
+                  "literal": "je bien aussi, merci ! mais nous pas-encore faire connaissance"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_name",
+              "key": "marie_name",
+              "intentKey": "say_where_from",
+              "slotId": "marie_name",
+              "speaker": "character",
+              "text": "Marie. M rete nan kay ki akote a.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Marie. M rete nan kay ki akote a."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Marie. I live in the house next door.",
+                  "note": "Rete means to live (somewhere) and also to stay. Akote = next to: kay ki akote a, 'the house that is next door'.",
+                  "literal": "Marie. I live in house that beside the"
+                },
+                "fr": {
+                  "meaning": "Marie. J'habite la maison d'à côté.",
+                  "note": "« Rete » = habiter, et aussi rester. « Akote » vient de « à côté » : kay ki akote a, « la maison qui est à côté ».",
+                  "literal": "Marie. je rester dans maison qui à-côté la"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_hurry",
+              "key": "marie_hurry",
+              "intentKey": "apologise",
+              "slotId": "marie_hurry",
+              "speaker": "character",
+              "text": "Mwen menm tou! Eskize m, m an reta pou travay.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Mwen menm tou! Eskize m, m an reta pou travay."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me too! Sorry, I'm late for work.",
+                  "note": "Mwen menm tou: me too. Eskize m (excuse me) is also how you say sorry. An reta comes from French en retard.",
+                  "literal": "I myself too! excuse me, I in late for work"
+                },
+                "fr": {
+                  "meaning": "Moi aussi ! Excusez-moi, je suis en retard pour le travail.",
+                  "note": "« Mwen menm tou » = moi aussi. « Eskize m » sert aussi à s'excuser. « An reta » vient de « en retard » ; « travay » se dit « tra-vaï ».",
+                  "literal": "moi même aussi ! excuser moi, je en retard pour travail"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "An is 'ahn' said through the nose; travay rhymes with 'eye': tra-VAI."
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_bye",
+              "key": "marie_bye",
+              "intentKey": "wish_good_day",
+              "slotId": "marie_bye",
+              "speaker": "character",
+              "text": "Ou menm tou! Babay!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ou menm tou! Babay!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You too! Bye!",
+                  "note": "Ou menm tou (you too) answers a wish such as Bòn jounen. Babay, from 'bye-bye', is warm and casual.",
+                  "literal": "you yourself too! bye-bye"
+                },
+                "fr": {
+                  "meaning": "Vous aussi ! Salut !",
+                  "note": "« Ou menm tou » (vous aussi) répond à un souhait comme « Bòn jounen ». « Babay », de l'anglais « bye-bye », est familier et chaleureux.",
+                  "literal": "toi même aussi ! bye-bye"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -471,9 +671,21 @@
             "fr": "Commander une boisson au café"
           },
           "sceneNotes": {
-            "en": "You sit on a busy café terrace where a quick, friendly server comes to take your order and asks you to make a choice.",
-            "fr": "Vous êtes installé(e) sur une terrasse de café animée, où une serveuse rapide et sympathique vient prendre votre commande et vous demande de faire un choix."
+            "en": "Late morning on a busy café terrace in Pétion-Ville. Rose, a quick and cheerful waitress, takes your order: order a coffee, say how you take it, then ask what you owe.",
+            "fr": "Fin de matinée, terrasse animée à Pétion-Ville. Rose, serveuse vive et souriante, prend votre commande : commandez un café, dites comment vous le prenez, puis demandez combien vous devez."
           },
+          "sceneOrder": [
+            "greeting",
+            "rose_hello",
+            "order",
+            "options",
+            "choice",
+            "rose_coffee",
+            "bill",
+            "rose_total",
+            "thanks",
+            "rose_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -770,6 +982,126 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": "\"è\" in \"mèsi\" is open, like the vowel in \"bed\"."
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_hello",
+              "key": "rose_hello",
+              "intentKey": "express_feeling",
+              "slotId": "rose_hello",
+              "speaker": "character",
+              "text": "M byen, mèsi! Kisa w ap bwè?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "M byen, mèsi! Kisa w ap bwè?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "I'm fine, thanks! What would you like to drink?",
+                  "note": "W ap is short for ou ap: kisa w ap bwè, 'what are you drinking', is how a waiter takes your order.",
+                  "literal": "I well, thanks! what you [progressive] drink"
+                },
+                "fr": {
+                  "meaning": "Bien, merci ! Qu'est-ce que vous buvez ?",
+                  "note": "« W ap » = « ou ap » : « kisa w ap bwè », qu'est-ce que vous buvez. C'est ainsi qu'une serveuse prend la commande. « Bwè » (boire) se dit « bouè ».",
+                  "literal": "je bien, merci ! quoi tu [progressif] boire"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_coffee",
+              "key": "rose_coffee",
+              "intentKey": "confirm_order",
+              "slotId": "rose_coffee",
+              "speaker": "character",
+              "text": "Men kafe ou, san sik. Ou vle yon lòt bagay?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Men kafe ou, san sik. Ou vle yon lòt bagay?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's your coffee, no sugar. Would you like anything else?",
+                  "note": "Men + a thing = here is. Kafe ou: your coffee, the owner after the noun. Yon lòt bagay: another thing, anything else.",
+                  "literal": "here coffee your, without sugar. you want an other thing"
+                },
+                "fr": {
+                  "meaning": "Voici votre café, sans sucre. Vous désirez autre chose ?",
+                  "note": "« Men » = voici. Le possessif suit le nom : kafe ou, votre café. « Lòt » vient de « l'autre », article soudé ; « bagay » = chose.",
+                  "literal": "voici café toi, sans sucre. tu vouloir une autre chose"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_total",
+              "key": "rose_total",
+              "intentKey": "state_price",
+              "slotId": "rose_total",
+              "speaker": "character",
+              "text": "Sa fè de san goud.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sa fè de san goud."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's two hundred gourdes.",
+                  "note": "San is 'hundred' here (de san, 200) but 'without' in san sik. The gourde (goud) is Haiti's currency.",
+                  "literal": "that makes two hundred gourdes"
+                },
+                "fr": {
+                  "meaning": "Ça fait deux cents gourdes.",
+                  "note": "« San » veut dire « cent » (de san, deux cents), mais aussi « sans », comme dans « san sik ». La gourde (goud) est la monnaie d'Haïti.",
+                  "literal": "ça faire deux cent gourdes"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_cafe_order_drink:rose_bye",
+              "key": "rose_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "rose_bye",
+              "speaker": "character",
+              "text": "Pa dekwa! Tounen ankò, wi!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Pa dekwa! Tounen ankò, wi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "You're welcome! Do come again!",
+                  "note": "Pa dekwa, from French pas de quoi: you're welcome. Wi (yes) at the end of a sentence adds warmth.",
+                  "literal": "not of-what! return again, yes"
+                },
+                "fr": {
+                  "meaning": "De rien ! Revenez nous voir !",
+                  "note": "« Pa dekwa » vient de « (il n'y a) pas de quoi ». En fin de phrase, « wi » n'est pas un « oui » : il insiste avec chaleur. « Tounen » = revenir.",
+                  "literal": "pas de-quoi ! retourner encore, oui"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -785,9 +1117,23 @@
             "fr": "Demander les prix au marché"
           },
           "sceneNotes": {
-            "en": "You stop at a fruit stall in the market, ask how much the mangoes cost per kilo, and the vendor surprises you with a free extra at the end.",
-            "fr": "Vous vous arrêtez à un étal de fruits au marché, vous demandez le prix du kilo de mangues, et la vendeuse vous réserve à la fin une petite surprise gratuite."
+            "en": "A morning market in Port-au-Prince. Rose, a chatty fruit seller, is praising her mangoes: ask the price, haggle a little, buy, and say no to her avocados.",
+            "fr": "Un marché du matin à Port-au-Prince. Rose, une marchande de fruits bavarde, vante ses mangues : demandez le prix, marchandez un peu, achetez, puis refusez ses avocats."
           },
+          "sceneOrder": [
+            "greeting",
+            "rose_mangoes",
+            "how_much",
+            "price",
+            "expensive",
+            "rose_sweet",
+            "lower",
+            "rose_deal",
+            "deal",
+            "rose_avocado",
+            "no_thanks",
+            "rose_bye"
+          ],
           "slots": [
             {
               "slotId": "greeting",
@@ -1148,6 +1494,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_market_ask_price:rose_mangoes",
+              "key": "rose_mangoes",
+              "intentKey": "greet_time_of_day",
+              "slotId": "rose_mangoes",
+              "speaker": "character",
+              "text": "Bonjou! Gade bèl mango fransik sa yo!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bonjou! Gade bèl mango fransik sa yo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good morning! Look at these lovely Francis mangoes!",
+                  "note": "Fransik (Francis) is Haiti's best-known mango, sweet and juicy. Sa yo after a noun = these.",
+                  "literal": "good-day! look beautiful mango Francis these"
+                },
+                "fr": {
+                  "meaning": "Bonjour ! Regardez ces belles mangues francisques !",
+                  "note": "La mangue « fransik » (francisque) est la plus réputée d'Haïti. « Sa yo » après le nom = ces : mango sa yo, ces mangues. « Bèl » se place devant le nom, comme « belle ».",
+                  "literal": "bonjour ! regarder belle mangue francisque ces"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_market_ask_price:rose_sweet",
+              "key": "rose_sweet",
+              "intentKey": "give_reason",
+              "slotId": "rose_sweet",
+              "speaker": "character",
+              "text": "Chè? Men yo dous tankou siwo!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Chè? Men yo dous tankou siwo!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Expensive? But they're as sweet as syrup!",
+                  "note": "Men means 'but' here. Tankou = like, as. No verb 'to be' before an adjective: yo dous, 'they sweet'.",
+                  "literal": "expensive? but they sweet like syrup"
+                },
+                "fr": {
+                  "meaning": "Chères ? Mais elles sont sucrées comme du sirop !",
+                  "note": "Ici « men » veut dire « mais ». « Tankou » = comme. Pas de verbe « être » devant l'adjectif : yo dous, « elles douces ».",
+                  "literal": "cher ? mais elles douces comme sirop"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_market_ask_price:rose_deal",
+              "key": "rose_deal",
+              "intentKey": "accept_offer",
+              "slotId": "rose_deal",
+              "speaker": "character",
+              "text": "Bon, pou ou, se san goud!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bon, pou ou, se san goud!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "All right, for you, it's a hundred gourdes!",
+                  "note": "Down from san senkant (150) to san (100). Bon (well, all right) often opens a concession.",
+                  "literal": "well, for you, it-is hundred gourdes"
+                },
+                "fr": {
+                  "meaning": "Bon, pour vous, ce sera cent gourdes !",
+                  "note": "De « san senkant » (cent cinquante) à « san » (cent). « Bon » ouvre souvent une concession ; « se » (de « c'est ») présente le prix.",
+                  "literal": "bon, pour toi, c'est cent gourdes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_market_ask_price:rose_avocado",
+              "key": "rose_avocado",
+              "intentKey": "offer_options",
+              "slotId": "rose_avocado",
+              "speaker": "character",
+              "text": "Ou pa vle kèk zaboka tou?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ou pa vle kèk zaboka tou?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Wouldn't you like some avocados too?",
+                  "note": "Zaboka: avocado. Kèk = some. Pa before the verb makes it negative: ou pa vle, don't you want.",
+                  "literal": "you not want some avocado too"
+                },
+                "fr": {
+                  "meaning": "Vous ne voulez pas quelques avocats aussi ?",
+                  "note": "« Zaboka » garde le z de liaison de « les avocats ». « Kèk » = quelques. « Pa » se place devant le verbe : ou pa vle, vous ne voulez pas.",
+                  "literal": "tu pas vouloir quelque avocat aussi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_market_ask_price:rose_bye",
+              "key": "rose_bye",
+              "intentKey": "invite",
+              "slotId": "rose_bye",
+              "speaker": "character",
+              "text": "Enben, pase demen: m ap gen kenèp!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Enben, pase demen: m ap gen kenèp!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Well then, drop by tomorrow: I'll have kenèp!",
+                  "note": "Kenèp (Spanish limes) are small green fruits sold by the bunch in summer. Ap also marks the near future: m ap gen, I'll have.",
+                  "literal": "well-then, pass tomorrow: I [progressive] have kenèp"
+                },
+                "fr": {
+                  "meaning": "Eh bien, passez demain : j'aurai des quenettes !",
+                  "note": "Les « kenèp » (quenettes) : petits fruits verts et sucrés, vendus en grappes l'été. « Ap » marque aussi le futur proche : m ap gen, j'aurai. « Enben » vient de « eh bien ».",
+                  "literal": "eh-bien, passer demain : je [progressif] avoir quenettes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1163,9 +1659,23 @@
             "fr": "Demander le chemin de la gare"
           },
           "sceneNotes": {
-            "en": "You are a visitor in a Haitian town looking for the station, and you stop a passer-by who talks very fast.",
-            "fr": "Vous êtes en visite dans une ville haïtienne et cherchez la gare ; vous arrêtez un passant qui parle très vite."
+            "en": "In Cap-Haïtien, you are looking for the bus station. Jan, a friendly man who talks very fast, explains the way: ask him to repeat, then to slow down.",
+            "fr": "Au Cap-Haïtien, vous cherchez la gare routière. Jan, un passant aimable qui parle très vite, vous explique le chemin : faites-le répéter, puis ralentir."
           },
+          "sceneOrder": [
+            "excuse_me",
+            "where_is",
+            "straight",
+            "turn",
+            "repeat",
+            "jan_again",
+            "slower",
+            "jan_slowly",
+            "far",
+            "near",
+            "thanks",
+            "jan_bye"
+          ],
           "slots": [
             {
               "slotId": "excuse_me",
@@ -1257,13 +1767,13 @@
                 },
                 "fr": {
                   "meaning": "Où est la gare, s'il vous plaît ?",
-                  "note": "« Kote ... ye » est la façon habituelle de demander où se trouve quelque chose. Le « an » de « estasyon an » est nasal, comme dans « on ».",
+                  "note": "« Kote » (où) en tête, « ye » (être) à la fin : c'est la façon habituelle de demander où se trouve quelque chose. Le « an » de « estasyon an » est le « an » nasal de « dans ».",
                   "literal": "Où gare la est, s'il vous plaît"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "The 'an' in 'estasyon an' is nasal, like in 'on'."
+              "pronunciationNote": "The article an is 'ahn' said through the nose, as in French 'dans'; its n is not sounded."
             },
             {
               "id": "haitian_creole_ch1:haitian_creole_ask_directions:straight",
@@ -1564,6 +2074,96 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_ask_directions:jan_again",
+              "key": "jan_again",
+              "intentKey": "repeat_utterance",
+              "slotId": "jan_again",
+              "speaker": "character",
+              "text": "Tou dwat jis nan kafou a, epi a goch, se la!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Tou dwat jis nan kafou a, epi a goch, se la!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Straight on to the crossroads, then left, and you're there!",
+                  "note": "Jan says it again, just as fast. Kafou: crossroads (French carrefour). Jis = up to; epi = and then.",
+                  "literal": "straight until in crossroads the, then at left, it-is there"
+                },
+                "fr": {
+                  "meaning": "Tout droit jusqu'au carrefour, puis à gauche, et vous y êtes !",
+                  "note": "Jan répète, toujours aussi vite. « Kafou » vient de « carrefour », « jis » de « jusque » ; « epi » = et puis.",
+                  "literal": "tout droit jusque dans carrefour le, et-puis à gauche, c'est là"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_ask_directions:jan_slowly",
+              "key": "jan_slowly",
+              "intentKey": "repeat_utterance",
+              "slotId": "jan_slowly",
+              "speaker": "character",
+              "text": "Eskize m! Ale tou dwat. Nan kafou a, vire a goch.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Eskize m! Ale tou dwat. Nan kafou a, vire a goch."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Sorry! Go straight on. At the crossroads, turn left.",
+                  "note": "Short sentences this time. Nan = in, at, on: nan kafou a, at the crossroads.",
+                  "literal": "excuse me! go straight. in crossroads the, turn at left"
+                },
+                "fr": {
+                  "meaning": "Pardon ! Allez tout droit. Au carrefour, tournez à gauche.",
+                  "note": "Des phrases courtes, cette fois. « Nan » (de « dans ») sert pour dans, à, au : nan kafou a, au carrefour. « Vire » = tourner.",
+                  "literal": "excuser moi ! aller tout droit. dans carrefour le, virer à gauche"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_ask_directions:jan_bye",
+              "key": "jan_bye",
+              "intentKey": "respond_to_thanks",
+              "slotId": "jan_bye",
+              "speaker": "character",
+              "text": "Pa gen pwoblèm! Bon vwayaj!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Pa gen pwoblèm! Bon vwayaj!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No problem! Have a good trip!",
+                  "note": "Pa gen pwoblèm, 'there's no problem', is a common answer to thanks. Bon vwayaj: have a good journey.",
+                  "literal": "not there-is problem! good journey"
+                },
+                "fr": {
+                  "meaning": "Pas de problème ! Bon voyage !",
+                  "note": "« Pa gen pwoblèm » (il n'y a pas de problème) répond souvent à un merci. Le « oi » français s'écrit « wa » en créole : vwayaj, voyage.",
+                  "literal": "pas avoir problème ! bon voyage"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -1579,9 +2179,24 @@
             "fr": "Rencontrer votre nouvelle voisine"
           },
           "sceneNotes": {
-            "en": "You are on the stairwell of your new building when a neighbour who has lived there for years comes up carrying shopping bags.",
-            "fr": "Vous êtes dans la cage d'escalier de votre nouvel immeuble quand une voisine installée depuis des années arrive, chargée de sacs de courses."
+            "en": "Late afternoon, on the stairs of your new building. Marie, a warm, curious neighbour from Cap-Haïtien, comes up with heavy shopping bags and wonders who you are.",
+            "fr": "Fin d'après-midi, dans l'escalier de votre nouvel immeuble. Marie, une voisine chaleureuse et curieuse venue du Cap-Haïtien, monte avec de lourds sacs et se demande qui vous êtes."
           },
+          "sceneOrder": [
+            "marie_who",
+            "new_neighbour",
+            "welcome",
+            "where_from_q",
+            "marie_okap",
+            "from",
+            "marie_far",
+            "little",
+            "speak_lang",
+            "marie_bags",
+            "offer_help",
+            "marie_tea",
+            "thanks"
+          ],
           "slots": [
             {
               "slotId": "new_neighbour",
@@ -1634,12 +2249,12 @@
               "meanings": {
                 "en": {
                   "meaning": "I am your new neighbour.",
-                  "note": "Said with a smile when meeting someone in the building for the first time.",
+                  "note": "Said with a smile when meeting someone in the building for the first time. A woman may also say vwazin, the feminine form.",
                   "literal": "I am new neighbour your the"
                 },
                 "fr": {
                   "meaning": "Je suis votre nouveau voisin.",
-                  "note": "À dire avec le sourire en rencontrant quelqu'un de l'immeuble pour la première fois. Dans « vwazen », « vw » se prononce comme dans « voilà » et le « en » final est nasal.",
+                  "note": "À dire avec le sourire en rencontrant quelqu'un de l'immeuble pour la première fois. Une femme peut dire « vwazin » (voisine). Dans « vwazen », « vw » se prononce comme dans « voilà » et le « en » final est nasal.",
                   "literal": "Je suis nouveau voisin ton le"
                 }
               },
@@ -1916,6 +2531,156 @@
               "register": "polite",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_who",
+              "key": "marie_who",
+              "intentKey": "greet_time_of_day",
+              "slotId": "marie_who",
+              "speaker": "character",
+              "text": "Bonswa! W ap chèche yon moun?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Bonswa! W ap chèche yon moun?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Good evening! Are you looking for someone?",
+                  "note": "Bonswa is used from about midday on. W ap = ou ap: are you (doing). Moun = person, people.",
+                  "literal": "good-evening! you [progressive] look-for a person"
+                },
+                "fr": {
+                  "meaning": "Bonsoir ! Vous cherchez quelqu'un ?",
+                  "note": "« Bonswa » s'emploie dès le début de l'après-midi. « W ap chèche » = vous êtes en train de chercher ; « moun » (de « monde ») = personne.",
+                  "literal": "bonsoir ! tu [progressif] chercher une personne"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_okap",
+              "key": "marie_okap",
+              "intentKey": "say_where_from",
+              "slotId": "marie_okap",
+              "speaker": "character",
+              "text": "Mwen? M se moun Okap. E ou menm?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Mwen? M se moun Okap. E ou menm?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Me? I'm from Cap-Haïtien. And you?",
+                  "note": "Moun + a place: someone from there. Okap is the everyday name of Cap-Haïtien, the big city of the north.",
+                  "literal": "me? I am person Cap-Haïtien. and you yourself"
+                },
+                "fr": {
+                  "meaning": "Moi ? Je suis du Cap-Haïtien. Et vous ?",
+                  "note": "« Moun » + un lieu = quelqu'un de là-bas : moun Okap, une Capoise. « Okap » (de « au Cap ») est le nom courant du Cap-Haïtien, la grande ville du Nord.",
+                  "literal": "moi ? je c'est monde Au-Cap. et toi même"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_far",
+              "key": "marie_far",
+              "intentKey": "react_to_origin",
+              "slotId": "marie_far",
+              "speaker": "character",
+              "text": "O, ou soti byen lwen! Ou pale kreyòl?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "O, ou soti byen lwen! Ou pale kreyòl?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Oh, you've come a long way! Do you speak Creole?",
+                  "note": "Soti = to come from (and to go out). A yes/no question can be a plain sentence said with a rising voice; èske is optional.",
+                  "literal": "oh, you come-from well far! you speak Creole"
+                },
+                "fr": {
+                  "meaning": "Oh, vous venez de loin ! Vous parlez créole ?",
+                  "note": "« Soti » = venir de, et aussi sortir. Pour poser une question, il suffit de monter la voix à la fin ; « èske » est facultatif.",
+                  "literal": "oh, tu sortir bien loin ! tu parler créole"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_bags",
+              "key": "marie_bags",
+              "intentKey": "express_feeling",
+              "slotId": "marie_bags",
+              "speaker": "character",
+              "text": "Non, kreyòl sèlman. Ay, sak yo lou anpil!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Non, kreyòl sèlman. Ay, sak yo lou anpil!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "No, only Creole. Oh, these bags are so heavy!",
+                  "note": "Sèlman = only. Lou = heavy. Yo after a noun is the plural 'the': sak yo, the bags.",
+                  "literal": "no, Creole only. oh, bag the(plural) heavy a-lot"
+                },
+                "fr": {
+                  "meaning": "Non, seulement le créole. Aïe, ces sacs sont lourds !",
+                  "note": "« Sèlman » = seulement. « Lou » = lourd. « Yo » après le nom marque le pluriel : sak yo, les sacs. « Ay » se dit « aïe ».",
+                  "literal": "non, créole seulement. aïe, sac les lourd beaucoup"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_meet_neighbour:marie_tea",
+              "key": "marie_tea",
+              "intentKey": "invite",
+              "slotId": "marie_tea",
+              "speaker": "character",
+              "text": "Ou janti! Vin bwè yon ti te lakay mwen aswè a!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ou janti! Vin bwè yon ti te lakay mwen aswè a!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's kind of you! Come and have a little tea at my place this evening!",
+                  "note": "Vin + verb = come and do. Lakay mwen: my place, my home. Ti (little) makes the invitation friendly.",
+                  "literal": "you kind! come drink a little tea home my evening the"
+                },
+                "fr": {
+                  "meaning": "C'est gentil ! Venez prendre un petit thé chez moi ce soir !",
+                  "note": "« Janti » = gentil. « Vin » + verbe = venir faire quelque chose. « Lakay » (de « la case ») = chez soi : lakay mwen, chez moi. « Aswè a » = ce soir.",
+                  "literal": "toi gentil ! venir boire un petit thé la-case moi soir le"
+                }
+              },
+              "register": "polite",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Lakay rhymes with 'sky': la-KAI; aswè is ah-SWEH."
             }
           ]
         },
@@ -1931,9 +2696,24 @@
             "fr": "Prendre un taxi pour le centre"
           },
           "sceneNotes": {
-            "en": "You hail a taxi in heavy traffic to reach the old town, and the chatty driver quotes you a price without using the meter.",
-            "fr": "Vous hélez un taxi dans les embouteillages pour rejoindre la vieille ville, et le chauffeur bavard vous annonce un prix sans utiliser le compteur."
+            "en": "Morning rush hour in Port-au-Prince, on the way to the old town. Jean, a chatty, slightly pushy driver, names a price with the meter off: ask him to turn it on.",
+            "fr": "Heure de pointe, le matin, à Port-au-Prince : direction la vieille ville. Jean, un chauffeur bavard et un peu insistant, annonce un prix sans compteur : demandez-lui de le mettre."
           },
+          "sceneOrder": [
+            "hail",
+            "where_to",
+            "destination",
+            "fare",
+            "jean_price",
+            "meter",
+            "jean_meter",
+            "jean_here",
+            "stop",
+            "jean_total",
+            "change",
+            "jean_change",
+            "bye"
+          ],
           "slots": [
             {
               "slotId": "hail",
@@ -2141,13 +2921,13 @@
                 },
                 "fr": {
                   "meaning": "Je descends ici, s'il vous plaît.",
-                  "note": "Façon naturelle de demander au chauffeur de s'arrêter. « Desann » a un « an » nasal : ne prononcez pas le n.",
+                  "note": "Façon naturelle de demander au chauffeur de s'arrêter. Dans « desann », le double n s'entend : « descen- », comme dans « descendre », puis un n.",
                   "literal": "Je descends ici, s'il vous plaît"
                 }
               },
               "register": "polite",
               "codeSwitchNote": null,
-              "pronunciationNote": "'Desann' has a nasal 'an'; do not pronounce the n."
+              "pronunciationNote": "Desann is deh-SAHN with a nasal 'an', and the double n is sounded at the end."
             },
             {
               "id": "haitian_creole_ch1:haitian_creole_take_taxi:change",
@@ -2298,6 +3078,156 @@
               "register": "neutral",
               "codeSwitchNote": null,
               "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_take_taxi:jean_price",
+              "key": "jean_price",
+              "intentKey": "state_price",
+              "slotId": "jean_price",
+              "speaker": "character",
+              "text": "De mil goud. Se yon bon pri, wi!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "De mil goud. Se yon bon pri, wi!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Two thousand gourdes. That's a good price, believe me!",
+                  "note": "Mil = thousand: de mil, two thousand. Not a word about the meter: your cue to ask for it.",
+                  "literal": "two thousand gourdes. it-is a good price, yes"
+                },
+                "fr": {
+                  "meaning": "Deux mille gourdes. C'est un bon prix, croyez-moi !",
+                  "note": "« Mil » = mille : de mil, deux mille. Pas un mot du compteur : c'est le moment de le demander. « Pri » = prix.",
+                  "literal": "deux mille gourdes. c'est un bon prix, oui"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_take_taxi:jean_meter",
+              "key": "jean_meter",
+              "intentKey": "agree",
+              "slotId": "jean_meter",
+              "speaker": "character",
+              "text": "Dakò, dakò, m ap mete l.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Dakò, dakò, m ap mete l."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "OK, OK, I'm turning it on.",
+                  "note": "M ap mete l: I'm putting it (on). L is li (it) shortened after a vowel.",
+                  "literal": "okay, okay, I [progressive] put it"
+                },
+                "fr": {
+                  "meaning": "D'accord, d'accord, je le mets en marche.",
+                  "note": "« M ap mete l » = je suis en train de le mettre : « l » est « li » (le, la) abrégé après une voyelle. « Dakò » vient de « d'accord ».",
+                  "literal": "d'accord, d'accord, je [progressif] mettre lui"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_take_taxi:jean_here",
+              "key": "jean_here",
+              "intentKey": "ask_clarification",
+              "slotId": "jean_here",
+              "speaker": "character",
+              "text": "Men vil ansyen an. Ki kote pou m depoze w?",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Men vil ansyen an. Ki kote pou m depoze w?"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Here's the old town. Where shall I drop you?",
+                  "note": "Pou m + verb: shall I. Depoze (to drop off) comes from French déposer; w is ou (you) after a vowel.",
+                  "literal": "here city old the. which place for I drop-off you"
+                },
+                "fr": {
+                  "meaning": "Voici la vieille ville. Je vous dépose où ?",
+                  "note": "« Pou m » + verbe = je dois : pou m depoze w, je dois vous déposer. « Depoze » vient de « déposer » ; « w » est « ou » (vous) après une voyelle.",
+                  "literal": "voici ville ancienne la. quel endroit pour je déposer toi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_take_taxi:jean_total",
+              "key": "jean_total",
+              "intentKey": "state_price",
+              "slotId": "jean_total",
+              "speaker": "character",
+              "text": "Sa fè mil senk san goud.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Sa fè mil senk san goud."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "That's one thousand five hundred gourdes.",
+                  "note": "Mil senk san: 1,500, five hundred less than the price he asked without the meter.",
+                  "literal": "that makes thousand five hundred gourdes"
+                },
+                "fr": {
+                  "meaning": "Ça fait mille cinq cents gourdes.",
+                  "note": "« Mil senk san » = mille cinq cents : cinq cents de moins que le prix annoncé sans compteur. « Senk » se prononce comme « cinq ».",
+                  "literal": "ça faire mille cinq cent gourdes"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": "Senk is 'sank' said through the nose, like French cinq."
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_take_taxi:jean_change",
+              "key": "jean_change",
+              "intentKey": "give_change",
+              "slotId": "jean_change",
+              "speaker": "character",
+              "text": "Wi, m genyen. Men monnen ou.",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Wi, m genyen. Men monnen ou."
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Yes, I do. Here's your change.",
+                  "note": "Genyen is the long form of gen (to have), used at the end of a sentence. Men = here is.",
+                  "literal": "yes, I have. here change your"
+                },
+                "fr": {
+                  "meaning": "Oui, j'en ai. Voici votre monnaie.",
+                  "note": "« Genyen », forme longue de « gen » (avoir), s'emploie en fin de phrase. « Men » = voici ; « monnen ou », votre monnaie.",
+                  "literal": "oui, je avoir. voici monnaie toi"
+                }
+              },
+              "register": "neutral",
+              "codeSwitchNote": null,
+              "pronunciationNote": null
             }
           ]
         },
@@ -2313,9 +3243,23 @@
             "fr": "Acheter une glace ensemble"
           },
           "sceneNotes": {
-            "en": "You are taking a child to an ice-cream cart outside the school, and only two flavours are left.",
-            "fr": "Vous accompagnez un enfant à la charrette de glaces devant l'école, mais il ne reste que deux parfums."
+            "en": "After school, at an ice-cream cart in Port-au-Prince. Little Daniel wants a treat; only vanilla and chocolate are left, and he will try for a second scoop.",
+            "fr": "Après l'école, devant une charrette de glaces à Port-au-Prince. Le petit Daniel veut une glace ; il ne reste que vanille et chocolat, et il va tenter d'en avoir deux."
           },
+          "sceneOrder": [
+            "wants",
+            "which_flavour",
+            "picks",
+            "scoop",
+            "asks_two",
+            "just_one",
+            "daniel_big",
+            "okay",
+            "yummy",
+            "me_too",
+            "thanks",
+            "welcome"
+          ],
           "slots": [
             {
               "slotId": "wants",
@@ -2781,6 +3725,36 @@
               },
               "register": "casual",
               "codeSwitchNote": "\"Dekwa\" comes from French \"de quoi\" but is spelled the Kreyòl way.",
+              "pronunciationNote": null
+            },
+            {
+              "id": "haitian_creole_ch1:haitian_creole_buy_ice_cream:daniel_big",
+              "key": "daniel_big",
+              "intentKey": "ask_small_favour",
+              "slotId": "daniel_big",
+              "speaker": "character",
+              "text": "Ay! Enben, yon gwo bòl, tanpri!",
+              "forms": [
+                {
+                  "script": "Latn",
+                  "scheme": null,
+                  "text": "Ay! Enben, yon gwo bòl, tanpri!"
+                }
+              ],
+              "meanings": {
+                "en": {
+                  "meaning": "Aww! Then a big scoop, please!",
+                  "note": "Enben (from French eh bien) = well then. Gwo = big; its opposite is piti.",
+                  "literal": "aw! well-then, a big scoop, please"
+                },
+                "fr": {
+                  "meaning": "Oh non ! Alors une grosse boule, s'il te plaît !",
+                  "note": "« Enben » vient de « eh bien » : alors. « Gwo » = gros, grand ; le contraire est « piti ». Le ò de « bòl » est ouvert, comme dans « bol ».",
+                  "literal": "aïe ! eh-bien, une grosse boule, s'il te plaît"
+                }
+              },
+              "register": "casual",
+              "codeSwitchNote": null,
               "pronunciationNote": null
             }
           ]

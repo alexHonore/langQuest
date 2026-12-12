@@ -242,17 +242,107 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 mission} other{{count} missions}}'**
   String missionsCount(int count);
 
-  /// No description provided for @latinOnlySetting.
+  /// No description provided for @arrivalSkip.
   ///
   /// In en, this message translates to:
-  /// **'Latin phonetics only'**
-  String get latinOnlySetting;
+  /// **'Skip'**
+  String get arrivalSkip;
 
-  /// No description provided for @latinOnlyHelp.
+  /// No description provided for @arrivalContinue.
   ///
   /// In en, this message translates to:
-  /// **'Use Latin pronunciation in place of the original script when a reading is available.'**
-  String get latinOnlyHelp;
+  /// **'Let’s go'**
+  String get arrivalContinue;
+
+  /// No description provided for @arrivalHello.
+  ///
+  /// In en, this message translates to:
+  /// **'I’m Melo, your guide on this trip. Shall we get acquainted?'**
+  String get arrivalHello;
+
+  /// No description provided for @arrivalOneQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'One question before we start.'**
+  String get arrivalOneQuestion;
+
+  /// No description provided for @firstNameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s your first name?'**
+  String get firstNameQuestion;
+
+  /// No description provided for @firstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get firstNameHint;
+
+  /// No description provided for @firstNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Melo will greet you by name. It stays on this device.'**
+  String get firstNameNote;
+
+  /// No description provided for @firstNameIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how you’ll introduce yourself:'**
+  String get firstNameIntro;
+
+  /// No description provided for @firstNameSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get firstNameSetting;
+
+  /// No description provided for @meloHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String meloHello(String name);
+
+  /// No description provided for @scriptChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should it be written?'**
+  String get scriptChoiceTitle;
+
+  /// No description provided for @scriptChoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin letters show how it sounds. You can change this any time in Settings.'**
+  String get scriptChoiceNote;
+
+  /// No description provided for @scriptOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'{script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{The course’s own script}}'**
+  String scriptOwn(String script);
+
+  /// No description provided for @scriptOwnFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Both, {script, select, Cyrl{Cyrillic letters} Arab{Arabic script} Hans{Chinese characters} Hant{Chinese characters} Jpan{Japanese script} Kore{Hangul} Grek{Greek letters} Hebr{Hebrew letters} Deva{Devanagari} other{the course’s own script}} first'**
+  String scriptOwnFirst(String script);
+
+  /// No description provided for @scriptLatinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Both, Latin letters first'**
+  String get scriptLatinFirst;
+
+  /// No description provided for @scriptLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin letters'**
+  String get scriptLatin;
+
+  /// No description provided for @scriptSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing: {course}'**
+  String scriptSetting(String course);
 
   /// No description provided for @speakerFormTitle.
   ///
@@ -806,6 +896,12 @@ abstract class AppLocalizations {
   /// **'Mission completed!'**
   String get missionCompleted;
 
+  /// No description provided for @missionCompletedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mission completed, {name}!'**
+  String missionCompletedNamed(String name);
+
   /// No description provided for @missionXpOnce.
   ///
   /// In en, this message translates to:
@@ -1039,6 +1135,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {course}?'**
   String removeCourseTitle(String course);
+
+  /// No description provided for @reportAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything sounded clear: nothing to rework.'**
+  String get reportAllClear;
+
+  /// No description provided for @reportCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pronunciation'**
+  String get reportCardTitle;
+
+  /// Shown instead of a pronunciation report or a call once the account’s AI use this month reached the monthly cap. Never show an amount or a count.
+  ///
+  /// In en, this message translates to:
+  /// **'LangQuest’s AI is resting on your account until {date}. Everything else works as usual.'**
+  String aiResting(DateTime date);
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report couldn’t be made just now. Your recordings are kept until you close the app.'**
+  String get reportFailed;
+
+  /// No description provided for @reportFirstTry.
+  ///
+  /// In en, this message translates to:
+  /// **'First try: {band}'**
+  String reportFirstTry(String band);
+
+  /// No description provided for @reportListening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{LangQuest’s AI is listening to your recording…} other{LangQuest’s AI is listening to your {count} recordings…}}'**
+  String reportListening(int count);
+
+  /// No description provided for @reportListeningNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It listens once, to the whole mission. You can carry on: the report will wait for you on the mission.'**
+  String get reportListeningNote;
+
+  /// No description provided for @reportNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing heard'**
+  String get reportNoSpeech;
+
+  /// No description provided for @reportNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No report for this mission yet. Say its lines out loud, and an AI will listen to them at the end.'**
+  String get reportNone;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An AI listened to your recordings together, once, at the end. Its scores are estimates, not measurements, and they aren’t counted in your progress.'**
+  String get reportNote;
+
+  /// No description provided for @reportPhraseSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase}: {band}'**
+  String reportPhraseSemantics(String phrase, String band);
+
+  /// No description provided for @reportPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase by phrase'**
+  String get reportPhrases;
+
+  /// No description provided for @reportPractise.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Rework this phrase} other{Rework these {count} phrases}}'**
+  String reportPractise(int count);
+
+  /// No description provided for @reportRedoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The phrases your report picked out. Listen, then say each one again.'**
+  String get reportRedoIntro;
+
+  /// No description provided for @reportRedoSayingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rework · {mission}'**
+  String reportRedoSayingTitle(String mission);
+
+  /// No description provided for @reportRedoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your second try'**
+  String get reportRedoTitle;
+
+  /// No description provided for @reportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get reportRetry;
+
+  /// No description provided for @reportSee.
+  ///
+  /// In en, this message translates to:
+  /// **'See my report'**
+  String get reportSee;
+
+  /// No description provided for @reportSeeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get reportSeeResult;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation report'**
+  String get reportTitle;
+
+  /// No description provided for @reportToWork.
+  ///
+  /// In en, this message translates to:
+  /// **'To work on'**
+  String get reportToWork;
+
+  /// No description provided for @reportWentWell.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well'**
+  String get reportWentWell;
 
   /// No description provided for @removeCourseBody.
   ///
@@ -2327,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @missionAnswerOutLoudHint.
   ///
   /// In en, this message translates to:
-  /// **'Say your reply: LangQuest checks it. Or choose it below.'**
+  /// **'Say your reply: LangQuest checks it. Or choose it above.'**
   String get missionAnswerOutLoudHint;
 
   /// No description provided for @missionAnsweredOutLoud.
@@ -2624,24 +2852,6 @@ abstract class AppLocalizations {
   /// **'The microphone is blocked, so you can write your answers. Allow it to speak.'**
   String get callMicBlocked;
 
-  /// No description provided for @pronunciationButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Pronunciation (AI)'**
-  String get pronunciationButton;
-
-  /// No description provided for @pronunciationButtonSemantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Get AI feedback on your pronunciation'**
-  String get pronunciationButtonSemantics;
-
-  /// No description provided for @pronunciationListening.
-  ///
-  /// In en, this message translates to:
-  /// **'LangQuest’s AI is listening to your take…'**
-  String get pronunciationListening;
-
   /// No description provided for @pronunciationScore.
   ///
   /// In en, this message translates to:
@@ -2720,12 +2930,6 @@ abstract class AppLocalizations {
   /// **'An AI’s estimate from listening to your take, not a measurement. It isn’t counted in your progress.'**
   String get pronunciationNote;
 
-  /// No description provided for @pronunciationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn’t get pronunciation feedback this time.'**
-  String get pronunciationFailed;
-
   /// No description provided for @readAloud.
   ///
   /// In en, this message translates to:
@@ -2743,6 +2947,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As each exercise appears: its context and question in your language, read by a natural AI voice, then the phrase in the course\'s voice.'**
   String get readAloudSettingBody;
+
+  /// No description provided for @soundEffectsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects'**
+  String get soundEffectsSetting;
+
+  /// No description provided for @soundEffectsSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sounds when you answer, match cards or finish a mission. Never while you record.'**
+  String get soundEffectsSettingBody;
+
+  /// No description provided for @placeSoundsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound of the place'**
+  String get placeSoundsSetting;
+
+  /// No description provided for @placeSoundsSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The quiet sound of each place during a conversation: a café, a street, a station. Softer while someone speaks, and never while you record.'**
+  String get placeSoundsSettingBody;
+
+  /// No description provided for @placeSoundsMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the sound of the place'**
+  String get placeSoundsMute;
+
+  /// No description provided for @placeSoundsUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the sound of the place'**
+  String get placeSoundsUnmute;
 
   /// No description provided for @realExamplesButton.
   ///
@@ -3763,6 +4003,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The passcode will be needed again. A new test account starts then; what you learned stays on this device.'**
   String get testerLockBody;
+
+  /// Before an episode: the heading over the character the learner is about to meet.
+  ///
+  /// In en, this message translates to:
+  /// **'Who you’ll meet'**
+  String get briefingMeet;
+
+  /// Before an episode: the heading over the replies the learner will be able to say by its end.
+  ///
+  /// In en, this message translates to:
+  /// **'What you’ll be able to say'**
+  String get briefingYouWillSay;
+
+  /// Before an episode: the button that starts its first line.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the scene'**
+  String get briefingEnter;
+
+  /// Home: the heading over the story’s next missions, after the one to do now.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get homeComingUp;
+
+  /// Home: who the learner meets in a coming mission.
+  ///
+  /// In en, this message translates to:
+  /// **'with {name}'**
+  String homeWithCharacter(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

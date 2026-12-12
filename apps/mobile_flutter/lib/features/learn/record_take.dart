@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -9,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/backend/account.dart';
 import '../../core/backend/pronunciation_coach.dart';
+import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/audio/take_recorder.dart';
 import '../../core/backend/speech_check.dart';
@@ -73,8 +75,9 @@ class RecordTake extends ConsumerStatefulWidget {
 
   final VoidCallback? onContinueWithoutRecording;
 
-  /// The AI's pronunciation feedback comes by itself after each take (signed in), not only on request.
-  final bool autoFeedback;
+  /// The AI pronunciation report the take is kept for (signed in, where the server checks takes): its mission's by
+  /// default, made once at the end of the mission (no model call per take); a focused redo's; or none.
+  final TakeReport report;
 
   const RecordTake({
     super.key,
@@ -85,7 +88,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onTake,
     this.onRecordStart,
     this.onContinueWithoutRecording,
-    this.autoFeedback = true,
+    this.report = TakeReport.mission,
   });
 
   /// A take stops by itself after this long: a line takes a few seconds; this ends a forgotten recording.
@@ -119,11 +122,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   /// The check could not be made: the learner compares by ear.
   bool _checkFailed = false;
-
-  /// AI pronunciation feedback on the current take: being fetched, the result, or that it failed.
-  bool _coaching = false;
-  PronunciationFeedback? _feedback;
-  bool _feedbackFailed = false;
 
   SpeechTarget? get _target {
     final original = widget.check;
@@ -169,9 +167,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _checking = false;
       _verdict = null;
       _checkFailed = false;
-      _coaching = false;
-      _feedback = null;
-      _feedbackFailed = false;
     });
     final failure = await _open(recorder);
     // Closed meanwhile, or another take started: this one must not keep the microphone.
@@ -247,8 +242,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       final checked = _target != null && ref.read(speechCheckerProvider) != null;
       if (!checked) widget.onTake?.call(TakeOutcome.recorded);
       unawaited(_check(take));
-      // Realtime feedback: how it sounded, without asking (a model call per take, signed in only).
-      if (widget.autoFeedback && checked) unawaited(_coach());
     }
   }
 
@@ -266,8 +259,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _take = null;
       setState(() {
         _checking = false;
-        _coaching = false;
-        _feedback = null;
         _state = _Take.silent;
       });
     } else {
@@ -281,6 +272,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         _verdict = verdict;
         _checkFailed = verdict == null;
       });
+      unawaited(_keepForReport(take));
     }
     if (verdict != null) {
       // Progress counts the takes the server judged, and how many it understood.
@@ -292,29 +284,30 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     }
   }
 
-  /// Asks the AI how the current take sounded (on demand: each listen is a model call).
-  Future<void> _coach() async {
-    final coach = ref.read(pronunciationCoachProvider);
+  /// Keeps [take] for its pronunciation report (in memory only; the report listens to all the takes at once, at the
+  /// end of the mission or of the redo). Only where a report can be made and the take belongs to a mission.
+  Future<void> _keepForReport(RecordedTake take) async {
+    final original = widget.check;
     final target = _target;
-    final take = _take;
-    if (coach == null || target == null || take == null || _coaching) return;
-    setState(() {
-      _coaching = true;
-      _feedbackFailed = false;
-    });
-    final feedback = await _listen(coach, take, target);
-    if (!mounted || _take != take) return;
-    setState(() {
-      _coaching = false;
-      _feedback = feedback;
-      _feedbackFailed = feedback == null;
-    });
+    final missionKey = original?.missionKey;
+    if (widget.report == TakeReport.none || original == null || target == null || missionKey == null) return;
+    if (ref.read(pronunciationReporterProvider) == null) return;
+    final wav = await _wavOf(take);
+    if (!mounted || wav == null || wav.length <= 44) return;
+    final kept = KeptTake(
+      phraseId: original.expressionId,
+      referenceId: target.expressionId,
+      wav: wav,
+      peakLevelDb: take.peakLevelDb,
+      at: ref.read(clockProvider)(),
+    );
+    ref.read(missionTakesProvider.notifier).keep(reportKeyOf(missionKey, redo: widget.report == TakeReport.redo), kept);
   }
 
-  /// The AI's feedback on [take], or null when it could not be had (a helper returning the outcome; see [_open]).
-  static Future<PronunciationFeedback?> _listen(PronunciationCoach coach, RecordedTake take, SpeechTarget target) async {
+  /// [take] as 16 kHz mono WAV (what listening models hear), or null when it cannot be decoded here.
+  static Future<Uint8List?> _wavOf(RecordedTake take) async {
     try {
-      return await coach.listen(take, target);
+      return await take.wav();
     } catch (_) {
       return null;
     }
@@ -352,7 +345,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final hasVoice = expressionId == null ? (voice?.available ?? false) : (voice?.canSay(expressionId: expressionId) ?? false);
     final note = TextStyle(fontSize: 12.5, height: 1.35, color: colors.textMuted);
     final checker = _target == null ? null : ref.watch(speechCheckerProvider);
-    final coach = _target == null ? null : ref.watch(pronunciationCoachProvider);
     final idleNote = checker == null ? l10n.recordStaysOnDevice : (checker.keepsRecordings ? l10n.recordCheckedKept : l10n.recordChecked);
 
     final recording = _state == _Take.recording;
@@ -402,13 +394,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
             semanticsLabel: _playing ? l10n.recordStopPlayingSemantics : l10n.recordMyVoiceSemantics,
             onTap: _play,
           ),
-          if (coach != null && _feedback == null)
-            AudioChip(
-              icon: LucideIcons.sparkles,
-              label: l10n.pronunciationButton,
-              semanticsLabel: l10n.pronunciationButtonSemantics,
-              onTap: _coaching ? null : _coach,
-            ),
         ],
         // A checked take shows the verdict instead; a failed check falls back to comparing by ear.
         _checking || _verdict != null
@@ -496,19 +481,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               icon: const Icon(LucideIcons.sparkles, size: 16),
               label: Text(l10n.recordSignInToCheck, textAlign: widget.centered ? TextAlign.center : TextAlign.start),
               onPressed: () => context.push('/account'),
-            ),
-          ),
-        // AI pronunciation feedback: by itself after each take (signed in), or once asked for.
-        if (_state == _Take.recorded && (_coaching || _feedback != null || _feedbackFailed))
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Semantics(
-              liveRegion: true,
-              child: _coaching
-                  ? _Checking(centered: widget.centered, label: l10n.pronunciationListening)
-                  : _feedback != null
-                  ? PronunciationPanel(feedback: _feedback!, centered: widget.centered)
-                  : Text(l10n.pronunciationFailed, style: note),
             ),
           ),
         // Blocked: the steps to allow it, on this device.
@@ -704,10 +676,9 @@ class _LevelBars extends StatelessWidget {
 
 /// The server is listening to the take.
 class _Checking extends ConsumerWidget {
-  const _Checking({required this.centered, this.label});
+  const _Checking({required this.centered});
 
   final bool centered;
-  final String? label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -719,21 +690,31 @@ class _Checking extends ConsumerWidget {
         SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: colors.textMuted)),
         const SizedBox(width: 8),
         Flexible(
-          child: Text(label ?? context.l10n.recordChecking, style: TextStyle(fontSize: 13, color: colors.textSecondary)),
+          child: Text(context.l10n.recordChecking, style: TextStyle(fontSize: 13, color: colors.textSecondary)),
         ),
       ],
     );
   }
 }
 
-/// AI pronunciation feedback on a take: the score and its band, each word of the phrase coloured by how it sounded
-/// (with its tip), the one thing to practise, what was heard next to what was expected (IPA), and a plain note that
-/// this is an AI's estimate that does not count as progress.
+/// The colour (and its soft fill) and the name of a pronunciation band.
+({Color tone, Color soft, String label}) pronunciationBandLook(LangQuestColors colors, AppLocalizations l10n, PronunciationBand band) => switch (band) {
+  PronunciationBand.nativeLike => (tone: colors.success, soft: colors.successSoft, label: l10n.pronunciationNativeLike),
+  PronunciationBand.clearAccent => (tone: colors.info, soft: colors.infoSoft, label: l10n.pronunciationClearAccent),
+  PronunciationBand.hardToUnderstand => (tone: colors.warning, soft: colors.warningSoft, label: l10n.pronunciationHard),
+  PronunciationBand.noSpeech => (tone: colors.textMuted, soft: colors.surface, label: l10n.reportNoSpeech),
+  PronunciationBand.offTarget => (tone: colors.error, soft: colors.errorSoft, label: l10n.pronunciationOffTarget),
+};
+
+/// How a phrase sounded in a pronunciation report: the score and its band, each word of the phrase coloured by how it
+/// sounded (with its tip), the one thing to practise, what was heard next to what was expected (IPA), and (unless the
+/// report says it once for all) a plain note that this is an AI's estimate that does not count as progress.
 class PronunciationPanel extends ConsumerWidget {
-  const PronunciationPanel({super.key, required this.feedback, this.centered = false});
+  const PronunciationPanel({super.key, required this.feedback, this.centered = false, this.showNote = true});
 
   final PronunciationFeedback feedback;
   final bool centered;
+  final bool showNote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -742,12 +723,7 @@ class PronunciationPanel extends ConsumerWidget {
     if (feedback.band == PronunciationBand.noSpeech) {
       return Text(l10n.pronunciationNoSpeech, style: TextStyle(fontSize: 13, color: colors.textMuted));
     }
-    final (Color tone, Color soft, String band) = switch (feedback.band) {
-      PronunciationBand.nativeLike => (colors.success, colors.successSoft, l10n.pronunciationNativeLike),
-      PronunciationBand.clearAccent => (colors.info, colors.infoSoft, l10n.pronunciationClearAccent),
-      PronunciationBand.hardToUnderstand => (colors.warning, colors.warningSoft, l10n.pronunciationHard),
-      _ => (colors.error, colors.errorSoft, l10n.pronunciationOffTarget),
-    };
+    final (:tone, :soft, label: band) = pronunciationBandLook(colors, l10n, feedback.band);
     (Color, String) sound(WordSound s) => switch (s) {
       WordSound.good => (colors.success, l10n.pronunciationWordGood),
       WordSound.unclear => (colors.warning, l10n.pronunciationWordUnclear),
@@ -879,8 +855,7 @@ class PronunciationPanel extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(l10n.pronunciationSounds(_ipa(feedback.heardIpa), _ipa(feedback.targetIpa)), style: TextStyle(fontSize: 12, color: colors.textMuted)),
           ],
-          const SizedBox(height: 6),
-          Text(l10n.pronunciationNote, style: TextStyle(fontSize: 11.5, height: 1.35, color: colors.textMuted)),
+          if (showNote) ...[const SizedBox(height: 6), Text(l10n.pronunciationNote, style: TextStyle(fontSize: 11.5, height: 1.35, color: colors.textMuted))],
         ],
       ),
     );

@@ -26,6 +26,18 @@
       "file": "assets/audio/lines/spanish-latin-american-puck-6ab467efaf1da73c.mp3",
       "voice": "spanish-latin-american-puck"
     },
+    "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_again": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-ebe082aae9452879.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_bye": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-a88d5ca14b971a0a.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_ask_directions:carolina_slowly": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-5ccb36c444d6f026.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
     "spanish_latin_american_ch1:spanish_latin_american_ask_directions:excuse_me": {
       "file": "assets/audio/lines/spanish-latin-american-puck-bbeb69c5c7eb0e2a.mp3",
       "voice": "spanish-latin-american-puck"
@@ -102,6 +114,10 @@
       "file": "assets/audio/lines/spanish-latin-american-aoede-19bbf8e794150f56.mp3",
       "voice": "spanish-latin-american-aoede"
     },
+    "spanish_latin_american_ch1:spanish_latin_american_buy_ice_cream:valentina_please": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-35ca3c74afd04964.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
     "spanish_latin_american_ch1:spanish_latin_american_buy_ice_cream:wants": {
       "file": "assets/audio/lines/spanish-latin-american-aoede-880c7af8d9c9068d.mp3",
       "voice": "spanish-latin-american-aoede"
@@ -125,6 +141,22 @@
     "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:bill": {
       "file": "assets/audio/lines/spanish-latin-american-puck-2b4ca22c0fe49a2d.mp3",
       "voice": "spanish-latin-american-puck"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_bye": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-f64de273d4c3ebb7.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_coffee": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-bd5d1a5aa48b81ab.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_hello": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-bfc4e88b484cd58a.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:camila_total": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-c5b897b065726270.mp3",
+      "voice": "spanish-latin-american-aoede"
     },
     "spanish_latin_american_ch1:spanish_latin_american_cafe_order_drink:choice": {
       "file": "assets/audio/lines/spanish-latin-american-puck-7791fdca46bedeca.mp3",
@@ -158,6 +190,30 @@
       "file": "assets/audio/lines/spanish-latin-american-puck-eab87a5ab4349eba.mp3",
       "voice": "spanish-latin-american-puck"
     },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_bye": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-d3a43863f3355d0f.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_cold": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-53073297025eb7c2.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_fine": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-24395a7a6b94dcb8.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_hurry": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-54c385c266e68e06.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_name": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-65147d121fd5407d.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:camila_not_met": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-38c63f6a66ce0077.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
     "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:fine": {
       "file": "assets/audio/lines/spanish-latin-american-puck-f053b1e79352a1b9.mp3",
       "voice": "spanish-latin-american-puck"
@@ -179,7 +235,7 @@
       "voice": "spanish-latin-american-puck"
     },
     "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/spanish-latin-american-puck-ae742f12a39056ef.mp3",
+      "file": "assets/audio/lines/spanish-latin-american-puck-5eac380d17f84f19.mp3",
       "voice": "spanish-latin-american-puck"
     },
     "spanish_latin_american_ch1:spanish_latin_american_greet_and_introduce:nice_to_meet": {
@@ -230,6 +286,26 @@
       "file": "assets/audio/lines/spanish-latin-american-aoede-95ada5263e663d51.mp3",
       "voice": "spanish-latin-american-aoede"
     },
+    "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_bye": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-ea0288d0e6580e2c.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_deal": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-95ce6203150956ed.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_hello": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-7ea462b039ea1ad0.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_lovely": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-8a56792c91821f5c.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_market_ask_price:rosa_mangoes": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-8c91f8fa9c1b99be.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
     "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:from": {
       "file": "assets/audio/lines/spanish-latin-american-puck-9a18473f77934024.mp3",
       "voice": "spanish-latin-american-puck"
@@ -237,6 +313,26 @@
     "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:little": {
       "file": "assets/audio/lines/spanish-latin-american-puck-c5dadbc0b748b126.mp3",
       "voice": "spanish-latin-american-puck"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_bags": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-7bdb1e98f053c8a9.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_far": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-7a5ba8edad869bf2.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_hello": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-bb4e190b90644112.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_origin": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-a86ac0e82a347e40.mp3",
+      "voice": "spanish-latin-american-aoede"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:marcela_tea": {
+      "file": "assets/audio/lines/spanish-latin-american-aoede-04d6c72747b0db7f.mp3",
+      "voice": "spanish-latin-american-aoede"
     },
     "spanish_latin_american_ch1:spanish_latin_american_meet_neighbour:new_neighbour": {
       "file": "assets/audio/lines/spanish-latin-american-puck-aed31d613ef14d4f.mp3",
@@ -281,6 +377,26 @@
     "spanish_latin_american_ch1:spanish_latin_american_take_taxi:bye": {
       "file": "assets/audio/lines/spanish-latin-american-puck-8bfc9da2dd5b1938.mp3",
       "voice": "spanish-latin-american-puck"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_change": {
+      "file": "assets/audio/lines/spanish-latin-american-orus-dcc199b40d03c4ee.mp3",
+      "voice": "spanish-latin-american-orus"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_here": {
+      "file": "assets/audio/lines/spanish-latin-american-orus-7ad162d79a34e362.mp3",
+      "voice": "spanish-latin-american-orus"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_meter": {
+      "file": "assets/audio/lines/spanish-latin-american-orus-007cd4bd13956330.mp3",
+      "voice": "spanish-latin-american-orus"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_price": {
+      "file": "assets/audio/lines/spanish-latin-american-orus-35bb62453a7ebaa1.mp3",
+      "voice": "spanish-latin-american-orus"
+    },
+    "spanish_latin_american_ch1:spanish_latin_american_take_taxi:carlos_total": {
+      "file": "assets/audio/lines/spanish-latin-american-orus-8c2f9c7d8866b4e5.mp3",
+      "voice": "spanish-latin-american-orus"
     },
     "spanish_latin_american_ch1:spanish_latin_american_take_taxi:change": {
       "file": "assets/audio/lines/spanish-latin-american-puck-28fcc85230dbedc6.mp3",

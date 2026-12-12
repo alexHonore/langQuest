@@ -1,0 +1,451 @@
+{
+  "track": "lingala",
+  "notes": [
+    "Four characters are called Patrick: the neighbour (mission 1), the waiter (2), the passer-by (4) and the taxi driver (6); Joël, the child in mission 7, is close to Mama Joëlle, the vendor in 3. Consider renaming.",
+    "Wordings to check first: «Olamuki malamu?» (morning greeting), «Namoni ete ozali sika awa», «Ngai, nabotamaki awa na Kin», «mikumba oyo» for shopping bags, «epai na ngai na mpokwa», «Nabondeli yo». The directions repeats leave out chapter 1's zonga: is baluka the verb for 'turn'?",
+    "To check: Kinshasa taxis have no meter, so Patrick says so and drops from 15,000 to 10,000 francs; a coffee is 3,000 francs; mangoes go from 2,000 to 1,500 a kilo. Spelling as in chapters 1-2; Joseph's tea is French thé, but thank_variant_11 spells it tee.",
+    "Rewrites: both name lines left blank. 'order' said «Nalingi kafe, masolo te» ('coffee, no chatting') with a placeholder note: now «Nalingi kafe, s'il vous plaît», as the chapter's own note asked. 'how_much' gave madeso (beans) as a fruit: now manga. The garbled pron of 'destination' is replaced."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning in your new street in Kinshasa. Patrick, a kind neighbour, is hurrying to work but stops to say hello: greet him, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre nouvelle rue à Kinshasa. Patrick, un voisin aimable, file au travail mais s'arrête pour vous saluer : saluez-le, présentez-vous, dites au revoir."
+      },
+      "order": ["greeting", "patrick_morning", "fine", "how_are_you", "patrick_new", "my_name", "your_name", "patrick_name", "nice_to_meet", "patrick_hurry", "goodbye", "patrick_bye"],
+      "lines": [
+        {
+          "key": "patrick_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_time_of_day",
+          "register": "polite",
+          "text": "Mbote na yo! Olamuki malamu?",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "In olamuki, u is always 'oo': o-la-moo-kee.",
+          "en": { "m": "Hello to you too! Did you sleep well?", "n": "Mbote na yo answers a mbote. Olamuki malamu? ('did you wake up well?') is how Lingala says good morning.", "l": "hello to you! you-woke-up well?" },
+          "fr": { "m": "Bonjour à vous aussi ! Vous avez bien dormi ?", "n": "« Mbote na yo » répond à un « mbote ». « Olamuki malamu ? » (tu t'es bien réveillé ?) : le bonjour du matin en lingala. Le u se dit « ou » : o-la-mou-ki.", "l": "bonjour à toi ! tu-t'es-réveillé bien ?" }
+        },
+        {
+          "key": "patrick_new",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Ee, malamu. Namoni ete ozali sika awa.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Yes, fine. I see you're new here.", "n": "Namoni ete: 'I see that'. Sika = new, recent. Your cue to say your name.", "l": "yes, well. I-see that you-are new here" },
+          "fr": { "m": "Oui, ça va. Je vois que vous venez d'arriver ici.", "n": "« Namoni ete » : je vois que. « Sika » = nouveau, récent. C'est le moment de dire votre prénom.", "l": "oui, bien. je-vois que tu-es nouveau ici" }
+        },
+        {
+          "key": "patrick_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Nazali Patrick. Nafandaka na ndako ya pembeni.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "I'm Patrick. I live in the house next door.", "n": "Nafandaka: kofanda (to sit, to live) with -aka, which marks a habit. Pembeni = beside, next door.", "l": "I-am Patrick. I-live in house of beside" },
+          "fr": { "m": "Je suis Patrick. J'habite la maison d'à côté.", "n": "« Nafandaka » : kofanda (s'asseoir, habiter) avec -aka, qui marque l'habitude. « Pembeni » = à côté.", "l": "je-suis Patrick. j'habite dans maison de côté" }
+        },
+        {
+          "key": "patrick_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "Ngai mpe! Pardon, nazali kokende na mosala.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Me too! Sorry, I'm on my way to work.", "n": "Ngai mpe = me too. Pardon says sorry as well as excuse me. Mosala = work.", "l": "me also! sorry, I-am to-go to work" },
+          "fr": { "m": "Moi aussi ! Pardon, je file au travail.", "n": "« Ngai mpe » = moi aussi. « Nazali ko- » + verbe = être en train de. « Mosala » = le travail.", "l": "moi aussi ! pardon, je-suis aller à travail" }
+        },
+        {
+          "key": "patrick_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "Ee, tokomonana! Tikala malamu.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Yes, see you! Take care.", "n": "Tikala malamu ('stay well') is said by the one leaving; the one who stays says kende malamu ('go well').", "l": "yes, we-will-see-each-other! stay well" },
+          "fr": { "m": "Oui, à bientôt ! Bonne journée.", "n": "« Tikala malamu » (reste bien) se dit par celui qui s'en va ; celui qui reste répond « kende malamu » (va bien).", "l": "oui, nous-nous-verrons ! reste bien" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Nkombo na ngai ezali …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "Say your own first name after ezali (is). Word for word: 'the name of me is …'.", "l": "name of me is …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « ezali » (est). Mot à mot : « le nom de moi est … ». Le « nk » initial de nkombo se prononce comme un seul son lié.", "l": "nom de moi est …" }
+        },
+        "introduce_name_variant_10": {
+          "text": "Babengaka ngai …",
+          "forms": {},
+          "en": { "m": "They call me …", "n": "A common way to give your name: say your own first name at the end. Babengaka = they (usually) call.", "l": "they-call me …" },
+          "fr": { "m": "On m'appelle …", "n": "Une façon courante de donner son prénom : dites le vôtre à la fin. « Babengaka » = on appelle (d'habitude).", "l": "ils-appellent moi …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A busy café terrace in Gombe. Patrick, a quick, cheerful waiter, takes your order: ask for a coffee, say how you take it, then ask for the bill.",
+        "fr": "Une terrasse de café animée, à la Gombe. Patrick, un serveur rapide et jovial, prend votre commande : demandez un café, dites comment vous le prenez, puis l'addition."
+      },
+      "order": ["greeting", "patrick_hello", "order", "options", "choice", "patrick_coffee", "bill", "patrick_total", "thanks", "patrick_bye"],
+      "lines": [
+        {
+          "key": "patrick_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "polite",
+          "text": "Malamu mingi! Olingi komela nini?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Very well! What would you like to drink?", "n": "Komela = to drink. Nini (what) comes at the end of the question.", "l": "well very! you-want to-drink what?" },
+          "fr": { "m": "Très bien ! Qu'est-ce que vous voulez boire ?", "n": "« Komela » = boire. « Nini » (quoi) se place en fin de question, comme dans « tu veux boire quoi ? ».", "l": "bien beaucoup ! tu-veux boire quoi ?" }
+        },
+        {
+          "key": "patrick_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "polite",
+          "text": "Tala kafe na yo. Olingi eloko mosusu?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Here's your coffee. Would you like anything else?", "n": "Tala (look!) also means 'here you are' as you hand something over. Eloko mosusu = something else.", "l": "look coffee of you. you-want thing other?" },
+          "fr": { "m": "Voici votre café. Vous voulez autre chose ?", "n": "« Tala » (regarde) sert aussi à dire « voici » quand on tend quelque chose. « Eloko mosusu » = autre chose.", "l": "regarde café de toi. tu-veux chose autre ?" }
+        },
+        {
+          "key": "patrick_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Ezali trois mille francs.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "That's three thousand francs.", "n": "Prices are said with French numbers. These are Congolese francs.", "l": "it-is three thousand francs" },
+          "fr": { "m": "Ça fait trois mille francs.", "n": "Les prix se disent avec les nombres français. Ce sont des francs congolais.", "l": null }
+        },
+        {
+          "key": "patrick_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "Kende malamu! Zonga lisusu!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Go well! Come again!", "n": "Kende malamu ('go well') is said to someone leaving. Kozonga = to come back; lisusu = again.", "l": "go well! return again!" },
+          "fr": { "m": "Bonne journée ! Revenez nous voir !", "n": "« Kende malamu » (va bien) se dit à celui qui s'en va. « Kozonga » = revenir ; « lisusu » = encore.", "l": "va bien ! reviens encore !" }
+        }
+      ],
+      "rewrite": {
+        "order": {
+          "text": "Nalingi kafe, s'il vous plaît.",
+          "forms": {},
+          "en": { "m": "I would like a coffee, please.", "n": "Nalingi (I want) is the usual way to order; with s'il vous plaît it is perfectly polite.", "l": "I-want coffee, please" },
+          "fr": { "m": "Je voudrais un café, s'il vous plaît.", "n": "« Nalingi » (je veux) est la façon habituelle de commander ; avec « s'il vous plaît », c'est tout à fait poli.", "l": "je-veux café, s'il vous plaît" }
+        }
+      }
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall in a busy Kinshasa market. Mama Joëlle, a warm vendor who loves a joke, praises her mangoes: ask the price, haggle a little, buy, then say no to her plantains.",
+        "fr": "Un étal de fruits dans un marché animé de Kinshasa. Mama Joëlle, vendeuse chaleureuse et blagueuse, vante ses mangues : demandez le prix, marchandez, achetez, puis refusez ses plantains."
+      },
+      "order": ["greeting", "joelle_hello", "how_much", "price", "expensive", "joelle_fresh", "lower", "joelle_deal", "deal", "joelle_more", "no_thanks", "joelle_bye"],
+      "lines": [
+        {
+          "key": "joelle_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "reply_fine",
+          "register": "neutral",
+          "text": "Malamu! Tala manga: ezali elengi lokola sukali!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Fine! Look at these mangoes: sweet as sugar!", "n": "Manga = mango. Lokola = like, as. Elengi is said of anything tasty or sweet.", "l": "well! look mangoes: it-is tasty like sugar" },
+          "fr": { "m": "Ça va ! Regardez ces mangues : sucrées comme du sucre !", "n": "« Manga » = mangue. « Lokola » = comme. « Elengi » se dit de tout ce qui est bon ou sucré.", "l": "bien ! regarde mangues : c'est délicieux comme sucre" }
+        },
+        {
+          "key": "joelle_fresh",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Ntalo mingi? Te! Ezali ya sika, ya lelo.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Too dear? No! They're fresh, from today.", "n": "Te on its own is a firm no. Ya sika = new, fresh; ya lelo = today's.", "l": "price a-lot? no! it-is of new, of today" },
+          "fr": { "m": "Trop cher ? Non ! Elles sont fraîches, d'aujourd'hui.", "n": "« Te » tout seul : un « non » bien net. « Ya sika » = neuf, frais ; « ya lelo » = d'aujourd'hui.", "l": "prix beaucoup ? non ! c'est de neuf, d'aujourd'hui" }
+        },
+        {
+          "key": "joelle_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Bon, mpo na yo: mille cinq cents.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "All right, for you: fifteen hundred.", "n": "Bon, borrowed from French, is everyday Kinshasa speech. Mpo na yo = for you.", "l": "well, for you: thousand five hundred" },
+          "fr": { "m": "Bon, pour vous : mille cinq cents.", "n": "« Bon » s'emploie tel quel dans le lingala de Kinshasa. « Mpo na yo » = pour toi. Le prix, lui, reste en français.", "l": "bon, pour toi : mille cinq cents" }
+        },
+        {
+          "key": "joelle_more",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "Bongo, olingi mpe makemba?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "So, would you like some plantains too?", "n": "Makemba are plantains, cooked rather than eaten raw. Mpe = also, too.", "l": "so, you-want also plantains?" },
+          "fr": { "m": "Alors, vous voulez aussi des bananes plantains ?", "n": "« Makemba » : les bananes plantains, qui se mangent cuites. « Mpe » = aussi.", "l": "alors, tu-veux aussi plantains ?" }
+        },
+        {
+          "key": "joelle_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Likambo te! Zonga lobi, nakozala awa.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "No problem! Come back tomorrow, I'll be here.", "n": "Lobi is tomorrow with a future verb (nakozala, I will be) and yesterday with a past one.", "l": "matter not! return tomorrow, I-will-be here" },
+          "fr": { "m": "Pas de problème ! Revenez demain, je serai là.", "n": "« Lobi » veut dire demain avec un verbe au futur (nakozala, je serai) et hier avec un verbe au passé.", "l": "affaire pas ! reviens demain, je-serai ici" }
+        }
+      ],
+      "rewrite": {
+        "how_much": {
+          "en": { "m": "How much is it, ma'am?", "n": "Point at the fruit while you ask. Replace the first word with the name of the fruit, for example manga (mangoes) or makemba (plantains).", "l": "It is how, mama?" },
+          "fr": { "m": "C'est combien, madame ?", "n": "Montrez le fruit du doigt en posant la question. Remplacez le premier mot par le nom du fruit, par exemple manga (mangues) ou makemba (bananes plantains).", "l": "C'est comment, maman ?" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station. Patrick, a friendly passer-by, explains the way far too fast: ask him to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Patrick, un passant aimable, vous explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "patrick_again", "slower", "patrick_slowly", "far", "near", "thanks", "patrick_bye"],
+      "lines": [
+        {
+          "key": "patrick_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Kende tii liboso, na nsima na loboko ya mwasi!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Go straight ahead, then to the left!", "n": "He says it all again, just as fast.", "l": "go until front, at after, at hand of woman!" },
+          "fr": { "m": "Allez tout droit, puis à gauche !", "n": "Il répète tout, aussi vite qu'avant.", "l": "va jusqu'à devant, à après, à main de femme !" }
+        },
+        {
+          "key": "patrick_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Ee, malembe: tii liboso. Na nsima, na loboko ya mwasi.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Nsima: a short hum of n, straight into the s.",
+          "en": { "m": "Yes, slowly: straight ahead. Then, to the left.", "n": "Malembe (slowly) echoes what you asked. Na nsima = then, afterwards.", "l": "yes, slowly: until front. at after, at hand of woman" },
+          "fr": { "m": "Oui, lentement : tout droit. Ensuite, à gauche.", "n": "« Malembe » (lentement) reprend votre demande. « Na nsima » = ensuite. Le n de « nsima » s'entend à peine, juste avant le s.", "l": "oui, lentement : jusqu'à devant. à après, à main de femme" }
+        },
+        {
+          "key": "patrick_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Likambo te! Kende malamu!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "No problem! Go well!", "n": "Likambo te ('no matter') answers thanks as well as an apology.", "l": "matter not! go well!" },
+          "fr": { "m": "Pas de quoi ! Bonne route !", "n": "« Likambo te » (pas d'affaire) répond à un merci comme à une excuse.", "l": "affaire pas ! va bien !" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Joseph, a warm, chatty neighbour who has lived here for years, is carrying heavy shopping bags and wonders who you are.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Joseph, un voisin chaleureux et bavard qui vit ici depuis des années, porte de lourds sacs de courses et se demande qui vous êtes."
+      },
+      "order": ["joseph_who", "new_neighbour", "welcome", "where_from_q", "joseph_kin", "from", "joseph_far", "little", "speak_lang", "joseph_bags", "offer_help", "joseph_tea", "thanks"],
+      "lines": [
+        {
+          "key": "joseph_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "Mbote! Ozali koluka nani?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Hello! Who are you looking for?", "n": "Koluka = to look for. It's what residents ask a face they don't know.", "l": "hello! you-are to-look-for who?" },
+          "fr": { "m": "Bonjour ! Vous cherchez qui ?", "n": "« Koluka » = chercher. C'est ce que demande un habitant à un visage qu'il ne connaît pas.", "l": "bonjour ! tu-es chercher qui ?" }
+        },
+        {
+          "key": "joseph_kin",
+          "slot": "+",
+          "by": "character",
+          "intent": "narrate_past_event",
+          "register": "neutral",
+          "text": "Ngai, nabotamaki awa na Kin. Bongo yo?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Me, I was born here in Kin. And you?", "n": "Kin is what everyone calls Kinshasa. The ending -aki marks the past: nabotamaki, I was born. Bongo yo? = and you?", "l": "me, I-was-born here in Kin. so you?" },
+          "fr": { "m": "Moi, je suis né ici, à Kin. Et vous ?", "n": "Tout le monde dit « Kin » pour Kinshasa. La terminaison -aki marque le passé : nabotamaki, je suis né. « Bongo yo ? » = et toi ?", "l": "moi, je-suis-né ici à Kin. alors toi ?" }
+        },
+        {
+          "key": "joseph_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "Eh, mosika mingi! Oyebi koloba Lingala?",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Wow, that's a long way! Can you speak Lingala?", "n": "Koyeba (to know) + a ko- verb = to know how to: oyebi koloba, you can speak. Mosika = far.", "l": "eh, far very! you-know to-speak Lingala?" },
+          "fr": { "m": "Oh là là, c'est loin ! Vous savez parler lingala ?", "n": "« Koyeba » (savoir) + infinitif = savoir faire : oyebi koloba, tu sais parler. « Mosika » = loin.", "l": "eh, loin beaucoup ! tu-sais parler lingala ?" }
+        },
+        {
+          "key": "joseph_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Ee, tokoki! Ah, mikumba oyo, nalembi!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Yes, we can! Phew, these bags, I'm worn out!", "n": "Mikumba = loads, bags. Nalembi (from kolemba) = I'm tired. Your cue to offer a hand.", "l": "yes, we-can! ah, loads these, I-am-tired!" },
+          "fr": { "m": "Oui, on peut ! Ouf, ces sacs, je n'en peux plus !", "n": "« Mikumba » = les charges, les bagages. « Nalembi » (de kolemba) = je suis fatigué. C'est le moment de proposer votre aide.", "l": "oui, nous-pouvons ! ah, charges ces, je-suis-fatigué !" }
+        },
+        {
+          "key": "joseph_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Ee, matondi! Yaka komela thé epai na ngai na mpokwa.",
+          "forms": {},
+          "difficulty": 0.45,
+          "pron": "Mpokwa: say the mp together, as one sound.",
+          "en": { "m": "Yes, thank you! Come and have tea at my place this evening.", "n": "Yaka = come! Epai na ngai = at my place, like French chez moi. Na mpokwa = in the evening.", "l": "yes, thanks! come to-drink tea at-place of me in evening" },
+          "fr": { "m": "Oui, merci ! Venez prendre le thé chez moi ce soir.", "n": "« Yaka » = viens ! « Epai na ngai » = chez moi ; « na mpokwa » = le soir. Dans « mpokwa », le m et le p se disent d'un seul élan.", "l": "oui, merci ! viens boire thé chez de moi à soir" }
+        }
+      ]
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Rush hour in Kinshasa, on the way to the old town. Patrick, a chatty, slightly pushy taxi driver, names his price: ask for the meter, then pay and get your change.",
+        "fr": "Heure de pointe à Kinshasa, en route vers la vieille ville. Patrick, un chauffeur bavard et un peu insistant, annonce son prix : demandez le compteur, puis payez et récupérez la monnaie."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "patrick_price", "meter", "patrick_meter", "patrick_here", "stop", "change", "patrick_change", "bye", "patrick_bye"],
+      "lines": [
+        {
+          "key": "patrick_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "casual",
+          "text": "Quinze mille francs. Mata, mata!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Fifteen thousand francs. Get in, get in!", "n": "Komata = to get in, to get on. Kinshasa taxis have no meter: agree on the price before you set off.", "l": "fifteen thousand francs. get-in, get-in!" },
+          "fr": { "m": "Quinze mille francs. Montez, montez !", "n": "« Komata » = monter (dans un véhicule). Les taxis de Kinshasa n'ont pas de compteur : fixez le prix avant de partir.", "l": "quinze mille francs. monte, monte !" }
+        },
+        {
+          "key": "patrick_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_unavailable",
+          "register": "casual",
+          "text": "Compteur ezali te. Kasi mpo na yo, dix mille.",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "There's no meter. But for you, ten thousand.", "n": "Ezali te = there isn't one. Mpo na yo (for you): the price has just come down.", "l": "meter it-is not. but for you, ten thousand" },
+          "fr": { "m": "Il n'y a pas de compteur. Mais pour vous, dix mille.", "n": "« Ezali te » = il n'y en a pas. « Mpo na yo » (pour toi) : le prix vient de baisser.", "l": "compteur il-est pas. mais pour toi, dix mille" }
+        },
+        {
+          "key": "patrick_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "casual",
+          "text": "Eh, tokomi! Natelema wapi?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Oh, we're here! Where shall I stop?", "n": "Tokomi = we've arrived (kokoma). Kotelema = to stop, to stand: the verb of your next line.", "l": "eh, we-have-arrived! I-should-stop where?" },
+          "fr": { "m": "Ah, on est arrivés ! Je m'arrête où ?", "n": "« Tokomi » = nous sommes arrivés (kokoma). « Kotelema » = s'arrêter, se tenir debout : le verbe de votre prochaine réplique.", "l": "eh, nous-sommes-arrivés ! que-je-m'arrête où ?" }
+        },
+        {
+          "key": "patrick_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "casual",
+          "text": "Ee, ezali. Tala monnaie na yo.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Yes, I do. Here's your change.", "n": "Ezali ('there is') is enough for a yes. Monnaie is the French word for change.", "l": "yes, it-is. look change of you" },
+          "fr": { "m": "Oui, j'en ai. Voici votre monnaie.", "n": "« Ezali » (il y en a) suffit pour dire oui. « Tala » (regarde) sert aussi à dire « voici ».", "l": "oui, il-est. regarde monnaie de toi" }
+        },
+        {
+          "key": "patrick_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "casual",
+          "text": "Matondi mingi! Tikala malamu.",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "Thanks a lot! Take care.", "n": "He answers your kende malamu ('go well') with tikala malamu ('stay well'): you stay, he drives on.", "l": "thanks many! stay well" },
+          "fr": { "m": "Merci beaucoup ! Bonne continuation.", "n": "Il répond à votre « kende malamu » (va bien) par « tikala malamu » (reste bien) : vous restez, il repart.", "l": "mercis beaucoup ! reste bien" }
+        }
+      ],
+      "rewrite": {
+        "destination": { "pron": "Every vowel in kokende is sounded: ko-ken-deh." }
+      }
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Joël, cheerful and greedy, wants a treat: only vanilla and chocolate are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant le chariot de glaces. Le petit Joël, gai et gourmand, veut une glace : il ne reste que vanille et chocolat, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "joel_please", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "joel_please",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Nabondeli yo! Boule moke kaka!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Please, please! Just a tiny scoop!", "n": "Nabondeli yo ('I beg you') is a heartfelt please. Moke = small, a little; moko = one.", "l": "I-beg you! scoop small only!" },
+          "fr": { "m": "S'il te plaît, s'il te plaît ! Juste une toute petite boule !", "n": "« Nabondeli yo » (je t'en supplie) : un « s'il te plaît » du fond du cœur. « Moke » = petit ; « moko » = un. Dites « na-bonn-dé-li », sans voyelle nasale.", "l": "je-supplie toi ! boule petite seulement !" }
+        }
+      ]
+    }
+  ]
+}

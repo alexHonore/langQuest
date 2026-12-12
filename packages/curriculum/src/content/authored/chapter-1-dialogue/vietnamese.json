@@ -1,0 +1,452 @@
+{
+  "track": "vietnamese",
+  "notes": [
+    "Four characters are called Lan (the acquaintance, the market vendor, the passer-by and the neighbour, missions 1, 3, 4 and 5): consider renaming some.",
+    "Pronouns as in the existing lines: the learner says tôi and chị; Lan calls the learner em (missions 1, 3, 5: fits a man or a woman) or bạn (mission 4); the server and the driver drop the pronoun («Dạ, xin chào! Uống gì ạ?»). Existing lines still assume a woman: «Chị uống nóng hay đá ạ?», «Chị đi đâu đấy?» (a man: anh), the child's cô (a man: chú).",
+    "Wordings to check first: «Hình như chị chưa biết tên em nhỉ?», «Dạ, xin chào! Uống gì ạ?», «Rồi, rồi, bật đây!», «Ăn thử quả vải này đi, chị tặng!», «Thế cháu vừa đi vừa ăn được không ạ?»; the prices (coffee 30,000; mangoes 60,000 then 55,000 a kilo; taxi 200,000 quoted, 120,000 metered).",
+    "Corrected: quê has a level tone, not a falling one (tip and French note); the French meaning of the vendor's price line said «ma petite», but em fits a man or a woman. Northern wording as in the chapter (thế, đấy, nghìn, vâng, sang)."
+  ],
+  "missions": [
+    {
+      "blueprint": "greet_and_introduce",
+      "scene": {
+        "en": "Morning, in your street. Lan, a warm neighbour, is hurrying to work but stops to say hello: greet her, introduce yourself, say goodbye.",
+        "fr": "C'est le matin, dans votre rue. Lan, une voisine chaleureuse, file au travail mais s'arrête pour vous saluer : saluez-la, présentez-vous, dites au revoir."
+      },
+      "order": ["lan_morning", "greeting", "how_are_you", "lan_fine", "fine", "lan_not_met", "my_name", "your_name", "lan_name", "nice_to_meet", "lan_hurry", "goodbye", "lan_bye"],
+      "lines": [
+        {
+          "key": "lan_morning",
+          "slot": "+",
+          "by": "character",
+          "intent": "small_talk_weather",
+          "register": "neutral",
+          "text": "Ơ, chào em! Sáng nay đẹp trời nhỉ!",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "Ơ is a short, surprised uh; nhỉ dips, then rises.",
+          "en": { "m": "Oh, hello! Lovely morning, isn't it?", "n": "An older woman calls a younger person em, man or woman. Nhỉ asks you to agree, like 'isn't it?'.", "l": "oh, hello younger-sibling! morning this beautiful sky (agree?)" },
+          "fr": { "m": "Oh, bonjour ! Il fait beau ce matin, hein ?", "n": "Une femme plus âgée appelle « em » une personne plus jeune, homme ou femme. « Nhỉ » demande votre accord, comme « hein ? ». Il descend puis remonte.", "l": "oh, bonjour cadet ! matin ce beau ciel (hein ?)" }
+        },
+        {
+          "key": "lan_fine",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Chị khỏe, cảm ơn em! Còn em?",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "I'm well, thank you! And you?", "n": "Lan calls herself chị ('big sister') and you em. Còn em? ('and you?') sends the question back.", "l": "big-sister well, thank younger-sibling! and younger-sibling?" },
+          "fr": { "m": "Je vais bien, merci ! Et vous ?", "n": "Lan se désigne par « chị » (grande sœur) et vous appelle « em ». « Còn em ? » (et vous ?) vous renvoie la question.", "l": "grande-sœur en-forme, remercier cadet ! et cadet ?" }
+        },
+        {
+          "key": "lan_not_met",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Hình như chị chưa biết tên em nhỉ?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "I don't think I know your name yet, do I?", "n": "Hình như: 'it seems'. Chưa: 'not yet'. Your cue to say your name.", "l": "seems big-sister not-yet know name younger-sibling (agree?)" },
+          "fr": { "m": "Je ne connais pas encore votre prénom, si ?", "n": "« Hình như » : « on dirait que ». « Chưa » : « pas encore ». C'est le moment de dire votre prénom.", "l": "il-semble grande-sœur pas-encore connaître nom cadet (hein ?)" }
+        },
+        {
+          "key": "lan_name",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Chị tên là Lan. Nhà chị ở ngay bên cạnh.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "My name's Lan. I live right next door.", "n": "The same pattern as your line: tên là + name. Ngay bên cạnh: 'right next door'.", "l": "big-sister name is Lan. house big-sister at right beside" },
+          "fr": { "m": "Je m'appelle Lan. J'habite juste à côté.", "n": "La même tournure que votre phrase : « tên là » + prénom. « Ngay bên cạnh » : « juste à côté ».", "l": "grande-sœur nom est Lan. maison grande-sœur à juste à-côté" }
+        },
+        {
+          "key": "lan_hurry",
+          "slot": "+",
+          "by": "character",
+          "intent": "apologise",
+          "register": "neutral",
+          "text": "Chị cũng thế! Xin lỗi, chị phải đi làm đây.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Me too! Sorry, I have to go to work now.", "n": "Chị cũng thế: 'me too'. Đây at the end means 'right now, I'm off'.", "l": "big-sister also so! sorry, big-sister must go work now" },
+          "fr": { "m": "Moi aussi ! Désolée, je dois filer au travail.", "n": "« Chị cũng thế » : « moi aussi ». « Đây » en fin de phrase : « j'y vais, là ».", "l": "grande-sœur aussi ainsi ! pardon, grande-sœur devoir aller travailler voici" }
+        },
+        {
+          "key": "lan_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "wish_good_day",
+          "register": "neutral",
+          "text": "Ừ, chào em! Chúc em ngày mới vui vẻ!",
+          "forms": {},
+          "difficulty": 0.35,
+          "pron": "Ừ is a low, falling uh said with the lips spread, not rounded.",
+          "en": { "m": "Bye! Have a lovely day!", "n": "Ừ is a casual 'yeah', natural from an older person. Chúc: 'to wish'; ngày mới: 'new day'.", "l": "yeah, bye younger-sibling! wish younger-sibling day new happy" },
+          "fr": { "m": "Allez, au revoir ! Passez une bonne journée !", "n": "« Ừ » : un « oui » familier, naturel chez une personne plus âgée. « Chúc » : « souhaiter » ; « ngày mới » : « nouvelle journée ».", "l": "ouais, au-revoir cadet ! souhaiter cadet jour nouveau joyeux" }
+        }
+      ],
+      "rewrite": {
+        "my_name": {
+          "text": "Tôi tên là …",
+          "forms": {},
+          "en": { "m": "My name is …", "n": "Say your own first name after là. Word for word: 'I name is …'.", "l": "I name is …" },
+          "fr": { "m": "Je m'appelle …", "n": "Dites votre prénom après « là ». Mot à mot : « je nom est … ». « tên » a un ton plat avec un « ê » fermé.", "l": "je nom est …" }
+        }
+      }
+    },
+    {
+      "blueprint": "cafe_order_drink",
+      "scene": {
+        "en": "A busy café terrace in Hà Nội. Linh, a quick and cheerful server, takes your order: order an iced milk coffee, say how you want it, then ask for the bill.",
+        "fr": "Une terrasse de café animée à Hà Nội. Linh, une serveuse rapide et joyeuse, prend votre commande : commandez un café au lait glacé, choisissez, puis demandez l'addition."
+      },
+      "order": ["greeting", "linh_hello", "order", "options", "choice", "linh_coffee", "bill", "linh_total", "thanks", "linh_bye"],
+      "lines": [
+        {
+          "key": "linh_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "welcome_someone",
+          "register": "polite",
+          "text": "Dạ, xin chào! Uống gì ạ?",
+          "forms": {},
+          "difficulty": 0.3,
+          "pron": "In the North, d without a bar is z: dạ sounds like a short, low 'za'.",
+          "en": { "m": "Hello! What would you like to drink?", "n": "Dạ is a polite 'yes': staff say it all the time. Uống gì? ('drink what?'): the question word comes last.", "l": "yes(polite), hello! drink what (polite)?" },
+          "fr": { "m": "Bonjour ! Qu'est-ce que vous buvez ?", "n": "« Dạ » : un « oui » poli que le personnel répète sans cesse. « Uống gì ? » (boire quoi ?) : le mot interrogatif vient en dernier. Dans le Nord, « dạ » se prononce « za ».", "l": "oui(poli), bonjour ! boire quoi (poli) ?" }
+        },
+        {
+          "key": "linh_coffee",
+          "slot": "+",
+          "by": "character",
+          "intent": "confirm_order",
+          "register": "polite",
+          "text": "Cà phê sữa đá đây ạ. Còn gì nữa không ạ?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Here's your iced milk coffee. Anything else?", "n": "Đây: 'here it is'. Còn gì nữa không? 'anything more?'", "l": "coffee milk ice here (polite). remain what more not (polite)?" },
+          "fr": { "m": "Voici votre café au lait glacé. Autre chose ?", "n": "« Đây » : « voici ». « Còn gì nữa không ? » : « encore autre chose ? ».", "l": "café lait glace voici (poli). rester quoi encore non (poli) ?" }
+        },
+        {
+          "key": "linh_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Vâng, hết ba mươi nghìn ạ.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Certainly, that comes to thirty thousand dong.", "n": "Hết ('used up') gives the total. Ba mươi nghìn: 30,000 dong.", "l": "yes, total three ten thousand (polite)" },
+          "fr": { "m": "Bien sûr, ça fait trente mille dông.", "n": "« Hết » (épuisé) annonce le total. « Ba mươi nghìn » : 30 000 dông.", "l": "oui, total trois dix mille (poli)" }
+        },
+        {
+          "key": "linh_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "polite",
+          "text": "Dạ, không có gì! Lần sau lại ghé nhé!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "You're welcome! Drop by again next time!", "n": "Không có gì ('it's nothing') answers cảm ơn. Ghé: 'to drop by'.", "l": "yes(polite), not have anything! time next again drop-by (friendly)" },
+          "fr": { "m": "De rien ! Repassez la prochaine fois !", "n": "« Không có gì » (ce n'est rien) répond à « cảm ơn ». « Ghé » : « passer, faire un saut ».", "l": "oui(poli), pas avoir rien ! fois prochaine encore passer (amical)" }
+        }
+      ]
+    },
+    {
+      "blueprint": "market_ask_price",
+      "scene": {
+        "en": "A fruit stall in a Hà Nội market. Lan, a chatty and generous vendor, praises her mangoes: ask the price, haggle, buy, say no to her lychees, and get a surprise.",
+        "fr": "Un étal de fruits dans un marché de Hà Nội. Lan, vendeuse bavarde et généreuse, vante ses mangues : demandez le prix, marchandez, achetez, refusez ses litchis, puis surprise !"
+      },
+      "order": ["greeting", "lan_hello", "how_much", "price", "expensive", "lan_reason", "lower", "lan_deal", "deal", "lan_lychees", "no_thanks", "lan_gift"],
+      "lines": [
+        {
+          "key": "lan_hello",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_opinion",
+          "register": "neutral",
+          "text": "Chào em! Xoài hôm nay ngọt lắm!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Hello! The mangoes are really sweet today!", "n": "Ngọt: 'sweet'. Lắm after an adjective means 'very'.", "l": "hello younger-sibling! mango today sweet very" },
+          "fr": { "m": "Bonjour ! Les mangues sont très sucrées aujourd'hui !", "n": "« Ngọt » : « sucré ». « Lắm » après un adjectif veut dire « très ».", "l": "bonjour cadet ! mangue aujourd'hui sucrée très" }
+        },
+        {
+          "key": "lan_reason",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_reason",
+          "register": "neutral",
+          "text": "Không đắt đâu em, xoài ngon nhất chợ đấy!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "It's not expensive, these are the best mangoes in the market!", "n": "Đâu softens the 'not': 'not at all'. Nhất after an adjective makes 'the most': ngon nhất, the tastiest.", "l": "not expensive (at-all) younger-sibling, mango tasty most market (you-know)" },
+          "fr": { "m": "Pas cher du tout, ce sont les meilleures mangues du marché !", "n": "« Đâu » adoucit la négation : « pas du tout ». « Nhất » après un adjectif fait le superlatif : « ngon nhất », le plus délicieux.", "l": "pas cher (du-tout) cadet, mangue délicieuse plus marché (tu-sais)" }
+        },
+        {
+          "key": "lan_deal",
+          "slot": "+",
+          "by": "character",
+          "intent": "accept_offer",
+          "register": "neutral",
+          "text": "Thôi được, năm mươi lăm nghìn nhé!",
+          "forms": {},
+          "difficulty": 0.4,
+          "pron": "After mươi, five is lăm (lahm), not năm: năm mươi lăm, fifty-five.",
+          "en": { "m": "Oh, all right: fifty-five thousand!", "n": "Thôi được: 'oh, all right', giving in with a smile. After mươi, five is lăm, not năm.", "l": "well OK, five ten five thousand (OK?)" },
+          "fr": { "m": "Bon, d'accord : cinquante-cinq mille !", "n": "« Thôi được » : « bon, d'accord », on cède avec le sourire. Après « mươi », cinq se dit « lăm » et non « năm ».", "l": "bon OK, cinq dix cinq mille (d'accord ?)" }
+        },
+        {
+          "key": "lan_lychees",
+          "slot": "+",
+          "by": "character",
+          "intent": "offer_options",
+          "register": "neutral",
+          "text": "Em lấy thêm vải không? Vải mới về đấy!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Will you take some lychees too? They've just come in!", "n": "Thêm: 'more, extra'. Mới về: 'just arrived'. Lychees are the summer treat of the North.", "l": "younger-sibling take more lychee not? lychee just arrive (you-know)" },
+          "fr": { "m": "Vous prenez aussi des litchis ? Ils viennent d'arriver !", "n": "« Thêm » : « en plus ». « Mới về » : « tout juste arrivé ». Le litchi est le fruit de l'été dans le Nord.", "l": "cadet prendre en-plus litchi non ? litchi juste arriver (tu-sais)" }
+        },
+        {
+          "key": "lan_gift",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Không sao! Ăn thử quả vải này đi, chị tặng!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "No problem! Try this lychee, it's on me!", "n": "Ăn thử: 'eat to try', a taste. Tặng: 'to give as a present'. Her little surprise.", "l": "no matter! eat try fruit lychee this (go-on), big-sister give-as-gift" },
+          "fr": { "m": "Pas de souci ! Goûtez ce litchi, c'est cadeau !", "n": "« Ăn thử » : « manger pour essayer », goûter. « Tặng » : « offrir ». Voilà sa petite surprise.", "l": "pas grave ! manger essayer fruit litchi ce (allez), grande-sœur offrir" }
+        }
+      ],
+      "rewrite": {
+        "price": {
+          "fr": { "m": "C'est 60 000 dông le kilo, d'accord ?", "n": "La vendeuse appelle « em » une personne plus jeune qu'elle, homme ou femme. « Nghìn » est le mot du Nord ; dans le Sud, on dit « ngàn ».", "l": "six dizaines de mille + un + kilo + cadet(te) + d'accord" }
+        }
+      }
+    },
+    {
+      "blueprint": "ask_directions",
+      "scene": {
+        "en": "You're looking for the station. Lan, a friendly passer-by in a hurry, explains the way far too fast: ask her to repeat, then to slow down.",
+        "fr": "Vous cherchez la gare. Lan, une passante aimable mais pressée, explique le chemin bien trop vite : demandez-lui de répéter, puis de parler plus lentement."
+      },
+      "order": ["excuse_me", "where_is", "straight", "turn", "repeat", "lan_again", "slower", "lan_slowly", "far", "near", "thanks", "lan_bye"],
+      "lines": [
+        {
+          "key": "lan_again",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "Đi thẳng, đến ngã tư rẽ phải, thế thôi!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Straight on, right at the crossroads, that's all!", "n": "She says it all again, just as fast. Thế thôi: 'that's all'.", "l": "go straight, arrive crossroads turn right, so only" },
+          "fr": { "m": "Tout droit, à droite au carrefour, c'est tout !", "n": "Elle répète tout, aussi vite qu'avant. « Thế thôi » : « c'est tout ».", "l": "aller droit, arriver carrefour tourner droite, ainsi seulement" }
+        },
+        {
+          "key": "lan_slowly",
+          "slot": "+",
+          "by": "character",
+          "intent": "repeat_utterance",
+          "register": "neutral",
+          "text": "À, xin lỗi! Bạn đi thẳng, đến ngã tư thì rẽ phải.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Oh, sorry! Go straight, and at the crossroads turn right.", "n": "Thì links the two steps: 'when you reach the crossroads, then turn right'.", "l": "ah, sorry! you go straight, arrive crossroads then turn right" },
+          "fr": { "m": "Ah, pardon ! Allez tout droit, et au carrefour, tournez à droite.", "n": "« Thì » relie les deux étapes : « arrivé au carrefour, alors tournez à droite ».", "l": "ah, pardon ! tu aller droit, arriver carrefour alors tourner droite" }
+        },
+        {
+          "key": "lan_bye",
+          "slot": "+",
+          "by": "character",
+          "intent": "respond_to_thanks",
+          "register": "neutral",
+          "text": "Có gì đâu! Tôi đang vội, đi đây nhé!",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "It's nothing! I'm in a hurry, I'm off!", "n": "Có gì đâu ('what is there?') is a modest reply to thanks. Vội: 'in a hurry'.", "l": "have what (at-all)! I am-in hurry, go now (OK)" },
+          "fr": { "m": "Ce n'est rien ! Je suis pressée, j'y vais !", "n": "« Có gì đâu » (qu'y a-t-il donc ?) : une réponse modeste à un merci. « Vội » : « pressé ».", "l": "avoir quoi (donc) ! je être pressée, partir voici (d'accord)" }
+        }
+      ]
+    },
+    {
+      "blueprint": "meet_neighbour",
+      "scene": {
+        "en": "The stairwell of your new building. Lan, a warm and curious neighbour, is carrying shopping bags and wonders who you are; she may invite you for tea.",
+        "fr": "Dans l'escalier de votre nouvel immeuble. Lan, une voisine chaleureuse et curieuse, porte des sacs de courses et se demande qui vous êtes ; elle pourrait vous inviter au thé."
+      },
+      "order": ["lan_who", "new_neighbour", "welcome", "where_from_q", "lan_hanoi", "from", "lan_far", "little", "speak_lang", "lan_bags", "offer_help", "lan_tea", "thanks"],
+      "lines": [
+        {
+          "key": "lan_who",
+          "slot": "+",
+          "by": "character",
+          "intent": "greet_hello",
+          "register": "neutral",
+          "text": "Chào em! Em tìm ai à?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Hello! Are you looking for someone?", "n": "Em: what an older neighbour calls a younger person, man or woman. À turns the sentence into a surprised question.", "l": "hello younger-sibling! younger-sibling look-for who (question)" },
+          "fr": { "m": "Bonjour ! Vous cherchez quelqu'un ?", "n": "« Em » : ce qu'une voisine plus âgée dit à une personne plus jeune, homme ou femme. « À » fait de la phrase une question étonnée.", "l": "bonjour cadet ! cadet chercher qui (question)" }
+        },
+        {
+          "key": "lan_hanoi",
+          "slot": "+",
+          "by": "character",
+          "intent": "say_where_from",
+          "register": "neutral",
+          "text": "Chị là người Hà Nội gốc. Còn em?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "I'm a born-and-bred Hanoian. And you?", "n": "Người Hà Nội: 'a Hà Nội person'. Gốc ('root') means born and bred.", "l": "big-sister is person Hà Nội root. and younger-sibling?" },
+          "fr": { "m": "Moi, je suis une vraie Hanoïenne. Et vous ?", "n": "« Người Hà Nội » : « une personne de Hà Nội ». « Gốc » (racine) : de souche.", "l": "grande-sœur être personne Hà Nội racine. et cadet ?" }
+        },
+        {
+          "key": "lan_far",
+          "slot": "+",
+          "by": "character",
+          "intent": "react_to_origin",
+          "register": "neutral",
+          "text": "Ôi, xa thế! Em nói được tiếng Việt không?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Wow, that's far! Can you speak Vietnamese?", "n": "Thế: 'so' (Northern). Nói được: 'can speak', the same pattern as your question about English.", "l": "oh, far so! younger-sibling speak can language Viet not?" },
+          "fr": { "m": "Oh, c'est loin ! Vous parlez vietnamien ?", "n": "« Thế » : « si, tellement » (mot du Nord). « Nói được » : « savoir parler », la même tournure que votre question sur l'anglais.", "l": "oh, loin tellement ! cadet parler pouvoir langue viêt non ?" }
+        },
+        {
+          "key": "lan_bags",
+          "slot": "+",
+          "by": "character",
+          "intent": "express_feeling",
+          "register": "neutral",
+          "text": "Không, chị không biết tiếng Anh. Ối, túi nặng quá!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "No, I don't know English. Oof, these bags are so heavy!", "n": "Ối! is a cry of effort: your cue to offer a hand.", "l": "no, big-sister not know language English. oof, bag heavy too!" },
+          "fr": { "m": "Non, je ne parle pas anglais. Ouf, ces sacs sont lourds !", "n": "« Ối ! » : un cri d'effort. C'est le moment de proposer votre aide.", "l": "non, grande-sœur pas connaître langue anglaise. ouf, sac lourd trop !" }
+        },
+        {
+          "key": "lan_tea",
+          "slot": "+",
+          "by": "character",
+          "intent": "invite",
+          "register": "neutral",
+          "text": "Cảm ơn em! Tối nay sang nhà chị uống trà nhé!",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Thank you! Come over to my place for tea tonight!", "n": "Sang: 'come over' to a neighbour's. Tea is how Vietnamese neighbours welcome each other.", "l": "thank younger-sibling! evening this come-over house big-sister drink tea (OK)" },
+          "fr": { "m": "Merci ! Venez prendre le thé chez moi ce soir !", "n": "« Sang » : « passer » chez un voisin. Au Viêt Nam, on accueille ses voisins autour d'un thé.", "l": "merci cadet ! soir ce passer maison grande-sœur boire thé (d'accord)" }
+        }
+      ],
+      "rewrite": {
+        "where_from_q": {
+          "pron": "quê sounds like 'kweh', with a level tone.",
+          "fr": { "m": "Vous êtes d'où, vous ?", "n": "« Quê » désigne le village ou la ville d'origine : on demande donc d'où vient sa famille, question très courante. « quê » se prononce comme « kouê », sur un ton plat.", "l": "Grande-sœur pays-natal à où (particule de politesse)" }
+        }
+      }
+    },
+    {
+      "blueprint": "take_taxi",
+      "scene": {
+        "en": "Heavy traffic in Hà Nội. Hùng, a talkative and slightly pushy driver, names a price for the Old Quarter without the meter: ask him to turn it on.",
+        "fr": "Circulation dense à Hà Nội. Hùng, un chauffeur bavard et un peu insistant, annonce un prix pour le Vieux Quartier sans compteur : demandez-lui de l'allumer."
+      },
+      "order": ["hail", "where_to", "destination", "fare", "hung_price", "meter", "hung_meter", "hung_here", "stop", "hung_total", "change", "hung_change", "bye"],
+      "lines": [
+        {
+          "key": "hung_price",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "neutral",
+          "text": "Hai trăm nghìn, không cần đồng hồ!",
+          "forms": {},
+          "difficulty": 0.45,
+          "en": { "m": "Two hundred thousand, no need for the meter!", "n": "Trăm: hundred; nghìn: thousand. A pushy price: 200,000 dong for a short ride.", "l": "two hundred thousand, not need meter" },
+          "fr": { "m": "Deux cent mille, pas besoin de compteur !", "n": "« Trăm » : cent ; « nghìn » : mille. Un prix gonflé : 200 000 dông pour une petite course.", "l": "deux cent mille, pas besoin compteur" }
+        },
+        {
+          "key": "hung_meter",
+          "slot": "+",
+          "by": "character",
+          "intent": "agree",
+          "register": "casual",
+          "text": "Rồi, rồi, bật đây!",
+          "forms": {},
+          "difficulty": 0.3,
+          "en": { "m": "OK, OK, I'm turning it on!", "n": "Rồi, rồi: 'OK, OK', a little reluctant. Bật: 'to switch on', the verb of your request.", "l": "done, done, switch-on now" },
+          "fr": { "m": "Bon, bon, je l'allume !", "n": "« Rồi, rồi » : « bon, bon », un peu à contrecœur. « Bật » : « allumer », le verbe de votre demande.", "l": "fini, fini, allumer voici" }
+        },
+        {
+          "key": "hung_here",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_clarification",
+          "register": "polite",
+          "text": "Phố cổ đây rồi! Dừng chỗ nào ạ?",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "Here's the Old Quarter! Where shall I stop?", "n": "Đây rồi: 'here we are'. Chỗ nào: 'which spot'.", "l": "street old here already! stop place which (polite)?" },
+          "fr": { "m": "Voilà le Vieux Quartier ! Je m'arrête où ?", "n": "« Đây rồi » : « nous y voilà ». « Chỗ nào » : « à quel endroit ».", "l": "rue ancienne voici déjà ! arrêter endroit quel (poli) ?" }
+        },
+        {
+          "key": "hung_total",
+          "slot": "+",
+          "by": "character",
+          "intent": "state_price",
+          "register": "polite",
+          "text": "Hết một trăm hai mươi nghìn ạ.",
+          "forms": {},
+          "difficulty": 0.4,
+          "en": { "m": "That comes to a hundred and twenty thousand.", "n": "Less than his 200,000: asking for the meter paid off.", "l": "total one hundred two ten thousand (polite)" },
+          "fr": { "m": "Ça fait cent vingt mille.", "n": "Moins que ses 200 000 : demander le compteur valait la peine.", "l": "total un cent deux dix mille (poli)" }
+        },
+        {
+          "key": "hung_change",
+          "slot": "+",
+          "by": "character",
+          "intent": "give_change",
+          "register": "neutral",
+          "text": "Có chứ! Tiền thừa đây, tám mươi nghìn.",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Of course! Here's your change: eighty thousand.", "n": "Có chứ: 'of course I do'. You paid with a 200,000 note.", "l": "have (of-course)! money leftover here, eight ten thousand" },
+          "fr": { "m": "Bien sûr ! Voici votre monnaie : quatre-vingt mille.", "n": "« Có chứ » : « bien sûr que j'en ai ». Vous avez payé avec un billet de 200 000.", "l": "avoir (bien-sûr) ! argent en-trop voici, huit dix mille" }
+        }
+      ]
+    },
+    {
+      "blueprint": "buy_ice_cream",
+      "scene": {
+        "en": "After school, at the ice-cream cart. Little Minh wants a treat; only strawberry and chocolate are left, and he will try for a second scoop.",
+        "fr": "À la sortie de l'école, devant la charrette de glaces. Le petit Minh veut une glace ; il ne reste que fraise et chocolat, et il va tenter une deuxième boule."
+      },
+      "order": ["wants", "which_flavour", "picks", "scoop", "asks_two", "just_one", "minh_walk", "okay", "yummy", "me_too", "thanks", "welcome"],
+      "lines": [
+        {
+          "key": "minh_walk",
+          "slot": "+",
+          "by": "character",
+          "intent": "ask_small_favour",
+          "register": "casual",
+          "text": "Thế cháu vừa đi vừa ăn được không ạ?",
+          "forms": {},
+          "difficulty": 0.35,
+          "en": { "m": "Then can I eat it while we walk?", "n": "He gives in and asks for something else. Vừa đi vừa ăn: 'walk and eat at the same time'. Thế: 'then, so' (Northern).", "l": "then grandchild while go while eat can not (polite)?" },
+          "fr": { "m": "Alors je peux la manger en marchant ?", "n": "Il cède et demande autre chose. « Vừa đi vừa ăn » : « marcher et manger à la fois ». « Thế » : « alors » (mot du Nord).", "l": "alors petit-enfant à-la-fois aller à-la-fois manger pouvoir non (poli) ?" }
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import '../backend/sync_service.dart';
 import '../content/content_source.dart';
 import '../content/content_bundle.dart';
 import '../content/content_models.dart';
+import '../content/learner_name.dart';
 import '../content/speaker_forms.dart';
 import '../learning/srs.dart';
 import '../theme/accents.dart';
@@ -52,6 +53,9 @@ class AppState {
   }
 
   String? get activeTrackId => activeCourse?.track.id;
+
+  /// How the active course is written (its script, Latin letters, or both).
+  ScriptDisplay get scriptDisplay => learner.scriptFor(activeTrackId);
   CourseAccent get accent => CourseAccent.forTrack(activeCourse?.track, isDark: isDark);
 
   /// Calls are immersive: always the dark palette, whatever the app's look.
@@ -106,20 +110,22 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
     // A course's chapters arriving (opened, taken or restored) changes the content only; the learner stays as is.
     ref.listen(
       contentBundleProvider,
-      (_, content) => state = AppState(content: forSpeaker(content, state.learner.speakerForm), learner: state.learner, deviceLanguage: state.deviceLanguage),
+      (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage),
     );
     final learner = ref.read(learnerStoreProvider).load();
-    return AppState(
-      content: forSpeaker(ref.read(contentBundleProvider), learner.speakerForm),
-      learner: learner,
-      deviceLanguage: ref.watch(deviceLanguageProvider),
-    );
+    return AppState(content: _contentFor(ref.read(contentBundleProvider), learner), learner: learner, deviceLanguage: ref.watch(deviceLanguageProvider));
   }
 
   DateTime get _now => ref.read(clockProvider)();
 
+  /// The content as this learner says it: in their grammatical form, with their first name where a line leaves it.
+  static ContentBundle _contentFor(ContentBundle content, LearnerState learner) => withLearnerName(forSpeaker(content, learner.speakerForm), learner.firstName);
+
   void _update(LearnerState learner) {
-    final content = state.learner.speakerForm == learner.speakerForm ? state.content : forSpeaker(ref.read(contentBundleProvider), learner.speakerForm);
+    final previous = state.learner;
+    final content = previous.speakerForm == learner.speakerForm && previous.firstName == learner.firstName
+        ? state.content
+        : _contentFor(ref.read(contentBundleProvider), learner);
     state = AppState(content: content, learner: learner, deviceLanguage: state.deviceLanguage);
     ref.read(learnerStoreProvider).save(learner);
   }
@@ -144,9 +150,16 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void setTextScale(double scale) => _update(state.learner.copyWith(textScale: nearestTextScale(scale)));
   void setReduceMotion(bool reduce) => _update(state.learner.copyWith(reduceMotion: reduce));
   void setMascot(bool shown) => _update(state.learner.copyWith(mascot: shown));
-  void setLatinOnly(bool on) => _update(state.learner.copyWith(latinOnly: on));
+
+  /// Write the course [trackId] as [display] says.
+  void setScriptDisplay(String trackId, ScriptDisplay display) => _update(state.learner.copyWith(scripts: {...state.learner.scripts, trackId: display}));
+
+  /// The learner's first name ([cleanFirstName]); an empty one forgets it.
+  void setFirstName(String name) => _update(state.learner.copyWith(firstName: cleanFirstName(name)));
   void setSpeakerForm(SpeakerForm form) => _update(state.learner.copyWith(speakerForm: form));
   void setReadAloud(bool on) => _update(state.learner.copyWith(readAloud: on));
+  void setSoundEffects(bool on) => _update(state.learner.copyWith(soundEffects: on));
+  void setPlaceSounds(bool on) => _update(state.learner.copyWith(placeSounds: on));
 
   /// Enroll in (track, source) — only when the bundle has content for that pair — and make it the active course. Its
   /// chapters are read now if they were not yet (the course screen reads them before offering to start); until then
@@ -324,8 +337,11 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
         reduceMotion: l.reduceMotion,
         mascot: l.mascot,
         readAloud: l.readAloud,
+        soundEffects: l.soundEffects,
+        placeSounds: l.placeSounds,
         speakerForm: l.speakerForm,
-        latinOnly: l.latinOnly,
+        firstName: l.firstName,
+        scripts: l.scripts,
       ),
     );
     _releaseCoursesLeft();
