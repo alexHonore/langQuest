@@ -39,6 +39,22 @@ class SpeechVerdict {
     return SpeechVerdict(kind, heard: heard is String && heard.trim().isNotEmpty ? heard.trim() : null, assessmentId: data['assessmentId'] as String?);
   }
 
+  /// Short rehearsals have no server-side scoring row. Compare only the
+  /// whole recognized utterance, never a substring or a phonetic score.
+  factory SpeechVerdict.forExcerpt(Map<String, Object?> data, SpeechTarget target) {
+    final speech = data['speech'];
+    if (speech is Map && speech['speechDetected'] == false) return const SpeechVerdict(SpeechVerdictKind.noSpeech);
+    final transcript = data['transcript'];
+    if (transcript is! Map || transcript['text'] is! String) throw const SpeechCheckUnavailable('missing transcript');
+    final heard = (transcript['text'] as String).trim();
+    final value = spokenWords(heard);
+    if (value.isEmpty) return const SpeechVerdict(SpeechVerdictKind.noSpeech);
+    final confidence = transcript['confidence'];
+    if (confidence is num && confidence < .5) return SpeechVerdict(SpeechVerdictKind.unsure, heard: heard);
+    final matches = [target.excerpt!, ?target.reading].any((text) => spokenWords(text) == value);
+    return SpeechVerdict(matches ? SpeechVerdictKind.understood : SpeechVerdictKind.notUnderstood, heard: heard);
+  }
+
   final SpeechVerdictKind kind;
 
   /// What the recognizer heard; null when nothing was heard.
@@ -48,11 +64,27 @@ class SpeechVerdict {
   bool get understood => kind == SpeechVerdictKind.understood;
 }
 
+/// Ignore punctuation, optional Arabic vocalization, and spacing inserted
+/// between Han characters. Preserve word boundaries and meaningful accents.
+String spokenWords(String input) => input
+    .toLowerCase()
+    .replaceAll('ё', 'е')
+    .replaceAll(RegExp(r'[\u0640\u064B-\u065F\u0670]'), '')
+    .replaceAll(RegExp(r'[’ʼ`]'), "'")
+    .replaceAll(RegExp(r"[^\p{L}\p{M}\p{N}']+", unicode: true), ' ')
+    .replaceAll(RegExp(r"^'+|'+$"), '')
+    .trim()
+    .replaceAllMapped(RegExp(r'([\u3400-\u9FFF]) +(?=[\u3400-\u9FFF])'), (m) => m[1]!);
+
 /// The phrase a take should say, and the mission it belongs to (the server's grading row then backs that mission's
 /// speaking steps).
 @immutable
 class SpeechTarget {
-  const SpeechTarget({required this.expressionId, this.chapterKey, this.missionKey});
+  const SpeechTarget({required this.expressionId, this.chapterKey, this.missionKey, this.excerpt, this.reading});
+
+  /// These are local comparison forms. They are never sent as course ids or
+  /// model answers, and do not qualify for a pronunciation report or XP.
+  final String? excerpt, reading;
 
   /// The bundle's expression id (`<chapter>:<mission>:<expression>`).
   final String expressionId;
@@ -97,6 +129,17 @@ class ApiSpeechChecker implements SpeechChecker {
     final chapter = target.chapterKey;
     final mission = target.missionKey;
     try {
+      if (target.excerpt != null) {
+        final data = await api.transcribeTake(
+          enrollmentId: course.enrollmentId,
+          targetVarietyId: course.targetVarietyId,
+          audioBase64: base64Encode(bytes),
+          encoding: encoding,
+          clientRequestId: _newId(),
+          peakLevelDb: take.peakLevelDb,
+        );
+        return SpeechVerdict.forExcerpt(data, target);
+      }
       final data = await api.assessSpeech(
         enrollmentId: course.enrollmentId,
         targetVarietyId: course.targetVarietyId,

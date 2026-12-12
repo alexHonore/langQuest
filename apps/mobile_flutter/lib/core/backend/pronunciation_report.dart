@@ -369,8 +369,10 @@ class ReportRequests extends Notifier<Map<String, ReportStatus>> {
   /// Has the takes kept for [missionKey]'s report (its redo's, with [redo]) listened to, in one model call, unless that
   /// report is already being made or there is nothing to listen to. The report is saved and its takes forgotten once
   /// it is made; when it cannot be made the takes stay, to ask again.
-  Future<void> request({required String chapterKey, required String missionKey, bool redo = false}) async {
-    final key = reportKeyOf(missionKey, redo: redo);
+  /// Short lessons and full dialogues can share a curriculum mission. Keep
+  /// their takes and reports separate, while sending the real mission id.
+  Future<void> request({required String chapterKey, required String missionKey, bool redo = false, String? storageKey}) async {
+    final key = storageKey ?? reportKeyOf(missionKey, redo: redo);
     final reporter = ref.read(pronunciationReporterProvider);
     final takes = ref.read(missionTakesProvider.notifier).takesFor(key);
     if (reporter == null || takes.isEmpty || state[key] == ReportStatus.listening) return;
@@ -382,7 +384,10 @@ class ReportRequests extends Notifier<Map<String, ReportStatus>> {
     state = {...state, key: ReportStatus.listening};
     try {
       final report = await reporter.report(chapterKey: chapterKey, missionKey: missionKey, takes: takes, redo: redo);
-      ref.read(missionReportsProvider.notifier).save(report);
+      // Resetting the learner also clears any takes that were in flight.
+      if (storageKey == null || ref.read(missionTakesProvider).containsKey(key)) {
+        ref.read(missionReportsProvider.notifier).save(report, storageKey: key);
+      }
       ref.read(missionTakesProvider.notifier).forget(key, takes);
       state = {...state}..remove(key);
     } on PronunciationReportResting catch (e) {
@@ -418,9 +423,10 @@ class MissionReports extends Notifier<Map<String, PronunciationReport>> {
     return {};
   }
 
-  void save(PronunciationReport report) {
-    final next = {...state}..remove(report.key);
-    next[report.key] = report;
+  void save(PronunciationReport report, {String? storageKey}) {
+    final id = storageKey ?? report.key;
+    final next = {...state}..remove(id);
+    next[id] = report;
     while (next.length > maxReports) {
       next.remove(next.keys.first);
     }

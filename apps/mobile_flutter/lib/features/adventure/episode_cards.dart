@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
@@ -12,6 +13,7 @@ import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import 'encounter.dart';
+import 'lesson_feedback.dart';
 import 'episode.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
@@ -178,6 +180,7 @@ class EpisodeRecap extends StatelessWidget {
     required this.plan,
     required this.episode,
     required this.replies,
+    required this.report,
     required this.example,
     required this.say,
     required this.retry,
@@ -186,6 +189,7 @@ class EpisodeRecap extends StatelessWidget {
   final MissionLearnPlan plan;
   final Episode episode;
   final List<StoryReply> replies;
+  final LessonReview? report;
   final Expression example;
   final VoidCallback? say;
   final VoidCallback retry, home;
@@ -252,35 +256,38 @@ class EpisodeRecap extends StatelessWidget {
             ),
           ),
           gap,
-          Container(
-            decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(20)),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        replies.any((r) => r.line.id == example.id) ? l.storyKey : l.storyTryOther,
-                        style: TextStyle(fontSize: 15, color: inkOf(context), fontWeight: FontWeight.w600),
+          if (report != null)
+            LessonReviewCard(report!)
+          else
+            Container(
+              decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          replies.any((r) => r.line.id == example.id) ? l.storyKey : l.storyTryOther,
+                          style: TextStyle(fontSize: 15, color: inkOf(context), fontWeight: FontWeight.w600),
+                        ),
                       ),
-                    ),
-                    if (say != null)
-                      IconButton(
-                        tooltip: l.storyAgain,
-                        visualDensity: VisualDensity.compact,
-                        onPressed: say,
-                        icon: Icon(LucideIcons.volume2, color: accentOf(context), size: 20),
-                      ),
-                  ],
-                ),
-                TargetText(expression: example, track: plan.track, fontSize: small ? 18 : 21, color: accentOf(context)),
-                const SizedBox(height: 5),
-                Text(plan.shortMeaningOf(example), style: TextStyle(color: mutedOf(context), fontSize: 14)),
-              ],
+                      if (say != null)
+                        IconButton(
+                          tooltip: l.storyAgain,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: say,
+                          icon: Icon(LucideIcons.volume2, color: accentOf(context), size: 20),
+                        ),
+                    ],
+                  ),
+                  TargetText(expression: example, track: plan.track, fontSize: small ? 18 : 21, color: accentOf(context)),
+                  const SizedBox(height: 5),
+                  Text(plan.shortMeaningOf(example), style: TextStyle(color: mutedOf(context), fontSize: 14)),
+                ],
+              ),
             ),
-          ),
           gap,
         ],
       ),

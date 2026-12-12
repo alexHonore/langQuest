@@ -322,7 +322,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final players = <FakeClipPlayer>[];
-    final checker = FakeChecker([]);
+    final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood, heard: 'Чай!')]);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -361,11 +361,14 @@ void main() {
     await frames(t);
     await gesture.up();
     await frames(t);
-    expect(find.text('Valider'), findsOneWidget);
+    expect(find.text('Envoyer'), findsOneWidget);
     expect(find.text('Passer à la phrase'), findsNothing);
-    await t.tap(find.text('Valider'));
-    await frames(t);
     expect(checker.checked, isEmpty);
+    await t.tap(find.text('Envoyer'));
+    await frames(t);
+    expect(checker.checked.single.$2.excerpt, 'Чай');
+    expect(checker.checked.single.$2.missionKey, isNull);
+    expect(find.text('Compris !'), findsOneWidget);
     expect(find.text('Passer à la phrase'), findsOneWidget);
     router.go('/');
     await frames(t);

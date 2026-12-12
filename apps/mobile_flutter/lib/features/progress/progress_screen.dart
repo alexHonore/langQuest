@@ -11,10 +11,12 @@ import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/services/speaking_stats.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../audio/audio_screens.dart';
+import '../adventure/lesson_feedback.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 
@@ -47,7 +49,8 @@ class ProgressScreen extends ConsumerWidget {
     int count(PhraseStrength s) => cards.where((c) => strengthOf(c) == s).length;
     // On a new device the server may already know what the learner can do: then Progress is not "empty".
     final measured = ref.watch(skillsEnrollmentProvider) != null && (ref.watch(serverSkillsProvider).value?.isNotEmpty ?? false);
-    final hasActivity = appState.learner.xpTotal > 0 || cards.isNotEmpty || met.isNotEmpty || measured;
+    final history = appState.learner.adventure ? ref.watch(lessonHistoryProvider).where((r) => r.course == course.id).toList() : const <LessonReview>[];
+    final hasActivity = history.isNotEmpty || appState.learner.xpTotal > 0 || cards.isNotEmpty || met.isNotEmpty || measured;
     final speaking = ref.watch(speakingStatsProvider)[course.id] ?? const SpeakingStat();
     final lessons = ref.watch(audioListenedProvider)[course.id]?.length ?? 0;
 
@@ -66,6 +69,7 @@ class ProgressScreen extends ConsumerWidget {
                   header: true,
                   child: Text(l10n.progressTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                 ),
+                if (history.isNotEmpty) LessonHistoryList(history),
                 if (!hasActivity) ...[const SizedBox(height: 8), Text(l10n.progressEmpty, style: TextStyle(fontSize: 14, color: colors.textSecondary))],
                 const SizedBox(height: 16),
                 IntrinsicHeight(

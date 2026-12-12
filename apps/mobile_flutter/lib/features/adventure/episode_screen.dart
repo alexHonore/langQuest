@@ -8,8 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/audio/ambience.dart';
 import '../../core/backend/server_voice.dart';
-import '../../core/backend/speech_check.dart';
-import '../../core/backend/pronunciation_report.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/learning/journey.dart';
@@ -70,6 +69,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   late final SpeechService _speech;
   late _Beat _beat;
   final _answers = <StoryReply>[];
+  final _checks = LessonSpeech();
+  LessonReview? _report;
+  ReplyMode? _verified;
   int _index = 0, _sequence = 0, _reaction = 0;
   bool _responding = false, _speaking = false, _sound = true, _hint = false, _translated = false, _helped = false, _pending = false, _verify = false;
   bool _retry = false;
@@ -136,6 +138,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
 
   void _resetTurn() {
     _chosenReply = null;
+    _verified = null;
     final path = ref.read(appStateProvider).learner.journey;
     _hint = !_byEar && (path?.showModel ?? false);
     _translated = false;
@@ -151,6 +154,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _index = 0;
       if (retry) _selected = _answers.firstOrNull?.line ?? _selected;
       _answers.clear();
+      _report = null;
       _retry = retry;
       _cue = null;
       _resetTurn();
@@ -180,6 +184,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       };
       store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
     }
+    if (last) _report = _checks.finish(ref, plan.mission, SpokenLesson.episode);
     if (!context.reduceMotion) await Future<void>.delayed(Duration(milliseconds: last ? 1650 : 760));
     if (!mounted) return;
     setState(() {
@@ -418,6 +423,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           plan: plan,
           episode: episode,
           replies: _answers,
+          report: _report,
           example: example,
           say: recorded(example) ? () => _say(plan, example, replay: true) : null,
           retry: () => _practice(plan, episode, retry: true),
@@ -484,7 +490,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     void heard(TakeOutcome outcome) {
       switch (outcome) {
         case TakeOutcome.understood:
-          _answer(plan, episode, target, _helped ? ReplyMode.helped : ReplyMode.independent);
+          // Give the learner time to read the verdict and listen back.
+          setState(() {
+            _verified = _helped || !recorded ? ReplyMode.helped : ReplyMode.independent;
+            _cue = ClayCue(ClayReaction.pleased, ++_reaction);
+          });
         case TakeOutcome.notUnderstood:
           setState(() {
             _cue = ClayCue(ClayReaction.puzzled, ++_reaction);
@@ -585,7 +595,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                     ],
                   ),
                   Text(hint, style: TextStyle(fontSize: 14, color: mutedOf(context))),
-                ] else if (_index > 0 && turn.other != null && !_pending && !_byEar && !_translated && height >= 690)
+                ] else if (_index > 0 && turn.other != null && !_pending && _verified == null && !_byEar && !_translated && height >= 690)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(
@@ -646,16 +656,21 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               key: ValueKey((_index, target.id)),
               centered: true,
               voiceLocale: plan.voiceLocale,
-              check: recorded ? SpeechTarget(expressionId: target.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key) : null,
-              report: TakeReport.none,
+              check: lessonTarget(target, plan.mission, app.content),
+              lesson: _checks,
               onRecordStart: () {
                 _stop();
-                setState(() => _verify = false);
+                setState(() {
+                  _verify = false;
+                  _verified = null;
+                });
               },
               onPending: (v) => setState(() => _pending = v),
               onTake: heard,
             ),
-          if (_verify) ...[
+          if (_verified case final mode?)
+            LearnPrimaryButton(label: l.next, icon: LucideIcons.arrowRight, color: storyPurple, onPressed: () => _answer(plan, episode, target, mode))
+          else if (_verify) ...[
             Text(
               l.journeyCompare,
               textAlign: TextAlign.center,

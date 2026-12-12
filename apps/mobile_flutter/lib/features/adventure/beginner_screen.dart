@@ -7,7 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/audio/ambience.dart';
 import '../../core/audio/clip_player.dart';
 import '../../core/audio/clip_player_provider.dart';
-import '../../core/backend/pronunciation_report.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
@@ -23,6 +23,7 @@ import '../learn/record_take.dart';
 import '../scenes/scene_ambience.dart';
 import 'beginner_lesson.dart';
 import 'drink.dart';
+import 'lesson_feedback.dart';
 import 'episode.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
@@ -30,7 +31,7 @@ import 'turn_layout.dart';
 import 'write_reply.dart';
 
 /// A first encounter is a rehearsal. The prompt and response stay in view.
-/// A short recording is for comparison only, never sent as a longer line.
+/// Short recordings are checked against the short model, never a longer line.
 class BeginnerScreen extends ConsumerStatefulWidget {
   const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics});
   final MissionLearnPlan plan;
@@ -42,6 +43,11 @@ class BeginnerScreen extends ConsumerStatefulWidget {
 
 class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   late BeginnerLesson _lesson;
+  final _checks = LessonSpeech();
+  LessonReview? _report;
+  TakeOutcome? _outcome;
+  bool get _verified => _outcome == TakeOutcome.understood;
+  bool get _retry => _outcome != null && !_verified;
   late final SpeechService _speech;
   late final AmbienceController _room;
   late final ClipPlayer? _player;
@@ -128,6 +134,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   void _finish() {
     if (_done) return;
     _stop();
+    if (_last) _report = _checks.finish(ref, _plan.mission, _basics ? SpokenLesson.basics : SpokenLesson.guided);
     setState(() {
       _done = true;
       _pending = false;
@@ -140,8 +147,13 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
 
   void _start(int index, {bool? tea, bool recall = false}) {
     setState(() {
-      if (tea != null) _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
+      if (tea != null) {
+        _checks.reset();
+        _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
+      }
       _index = index;
+      _report = null;
+      _outcome = null;
       _hint = false;
       _done = false;
       _pending = false;
@@ -158,7 +170,10 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       showDragHandle: true,
       builder: (context) => WriteReply(turn: EpisodeTurn(_step.cue, _step.model)),
     );
-    if (mounted && answer != null) _finish();
+    if (mounted && answer != null) {
+      _outcome = null;
+      _finish();
+    }
   }
 
   @override
@@ -218,7 +233,12 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
         : small
         ? 8.0
         : 14.0;
-    final stage = compact ? 74.0 : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
+    final summaryOnly = _report != null && small && (other != null || height < 540);
+    final stage = _report != null && small && other == null
+        ? (height * (quiz ? .19 : .18)).clamp(78.0, 130.0)
+        : compact
+        ? 74.0
+        : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
     void home() => context.go('/');
     void advance() {
       if (!_last) {
@@ -326,86 +346,103 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                             ),
                             SizedBox(height: gap),
                           ],
-                          Container(
-                            key: ValueKey((model.id, _index, _done, _recall)),
-                            padding: EdgeInsets.fromLTRB(
-                              14,
-                              compact
-                                  ? 5
-                                  : small
-                                  ? 11
-                                  : 16,
-                              14,
-                              compact
-                                  ? 4
-                                  : small
-                                  ? 8
-                                  : 14,
-                            ),
-                            decoration: BoxDecoration(
-                              color: dark ? lilacOf(context) : app.colors.surface,
-                              border: Border.all(color: dark ? Colors.white12 : app.colors.border),
-                              borderRadius: BorderRadius.circular(22),
-                              boxShadow: const [BoxShadow(color: Color(0x0e1b1451), offset: Offset(0, 3), blurRadius: 1)],
-                            ),
-                            child: Column(
-                              children: [
-                                if (_done)
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(LucideIcons.circleCheck, size: 18, color: Color(0xff11b596)),
-                                      const SizedBox(width: 7),
-                                      Flexible(
-                                        child: Text(
-                                          quiz
-                                              ? l.firstCorrect
-                                              : _last
-                                              ? l.missionYourReply
-                                              : step.task == BeginnerTask.word
-                                              ? l.firstNext
-                                              : l.firstPractised,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(color: accent, fontWeight: FontWeight.w600, fontSize: 14),
+                          if (_report != null && !summaryOnly) ...[LessonReviewCard(_report!), SizedBox(height: gap)],
+                          if (summaryOnly) ...[
+                            if (_verified)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  l.verdictUnderstood,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: accent, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            LessonReviewCard(_report!),
+                          ] else
+                            Container(
+                              key: ValueKey((model.id, _index, _done, _recall)),
+                              padding: EdgeInsets.fromLTRB(
+                                14,
+                                compact
+                                    ? 5
+                                    : small
+                                    ? 11
+                                    : 16,
+                                14,
+                                compact
+                                    ? 4
+                                    : small
+                                    ? 8
+                                    : 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: dark ? lilacOf(context) : app.colors.surface,
+                                border: Border.all(color: dark ? Colors.white12 : app.colors.border),
+                                borderRadius: BorderRadius.circular(22),
+                                boxShadow: const [BoxShadow(color: Color(0x0e1b1451), offset: Offset(0, 3), blurRadius: 1)],
+                              ),
+                              child: Column(
+                                children: [
+                                  if (_done)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(_retry ? LucideIcons.micOff : LucideIcons.circleCheck, size: 18, color: _retry ? muted : const Color(0xff11b596)),
+                                        const SizedBox(width: 7),
+                                        Flexible(
+                                          child: Text(
+                                            _verified
+                                                ? l.verdictUnderstood
+                                                : _retry
+                                                ? (_outcome == TakeOutcome.notUnderstood ? l.speechNeedsWork : l.speechOnDevice)
+                                                : quiz
+                                                ? l.firstCorrect
+                                                : _last
+                                                ? l.missionYourReply
+                                                : step.task == BeginnerTask.word
+                                                ? l.firstNext
+                                                : l.firstPractised,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(color: accent, fontWeight: FontWeight.w600, fontSize: 14),
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  )
-                                else
-                                  Text(
-                                    _recall ? l.journeyMemory : guide,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 15),
-                                  ),
-                                SizedBox(height: small ? 6 : 11),
-                                if (!_recall)
-                                  TargetText(expression: model, track: _plan.track, fontSize: other != null && small ? 18 : font, textAlign: TextAlign.center, color: ink),
-                                const SizedBox(height: 4),
-                                if (!quiz || _done || _hint)
-                                  Text(
-                                    quiz && !_done ? l.firstHint : _plan.shortMeaningOf(model),
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(fontSize: small ? 14 : 16, color: muted, height: 1.32),
-                                  ),
-                                if (_recall)
-                                  TextButton.icon(
-                                    onPressed: () {
-                                      setState(() => _recall = false);
-                                      _play(model, replay: true);
-                                    },
-                                    icon: const Icon(LucideIcons.eye, size: 17),
-                                    label: Text(l.storyModel),
-                                  )
-                                else if (canHear(model) && !(_done && other != null && compact)) ...[
-                                  SizedBox(height: small ? 3 : 10),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: StoryAudio((slow) => _play(model, slow: slow, replay: true)),
-                                  ),
+                                      ],
+                                    )
+                                  else
+                                    Text(
+                                      _recall ? l.journeyMemory : guide,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 15),
+                                    ),
+                                  SizedBox(height: small ? 6 : 11),
+                                  if (!_recall)
+                                    TargetText(expression: model, track: _plan.track, fontSize: other != null && small ? 18 : font, textAlign: TextAlign.center, color: ink),
+                                  const SizedBox(height: 4),
+                                  if (!quiz || _done || _hint)
+                                    Text(
+                                      quiz && !_done ? l.firstHint : _plan.shortMeaningOf(model),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: small ? 14 : 16, color: muted, height: 1.32),
+                                    ),
+                                  if (_recall)
+                                    TextButton.icon(
+                                      onPressed: () {
+                                        setState(() => _recall = false);
+                                        _play(model, replay: true);
+                                      },
+                                      icon: const Icon(LucideIcons.eye, size: 17),
+                                      label: Text(l.storyModel),
+                                    )
+                                  else if (canHear(model) && !(_done && other != null && compact)) ...[
+                                    SizedBox(height: small ? 3 : 10),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: StoryAudio((slow) => _play(model, slow: slow, replay: true)),
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            ),
-                          ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideY(begin: .08, end: 0, duration: 280.ms)),
+                              ),
+                            ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideY(begin: .08, end: 0, duration: 280.ms)),
                           if (choiceAvailable && !_pending && !_done)
                             TextButton.icon(
                               onPressed: () => _start(0, tea: !_lesson.tea),
@@ -479,11 +516,22 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                             RecordTake(
                               key: ValueKey((model.id, _index)),
                               centered: true,
-                              report: TakeReport.none,
+                              check: lessonTarget(model, _plan.mission, app.content),
+                              lesson: _checks,
                               voiceLocale: _plan.voiceLocale,
-                              onRecordStart: _stop,
+                              onRecordStart: () {
+                                _stop();
+                                if (_retry) setState(() => _outcome = null);
+                              },
                               onPending: (v) => setState(() => _pending = v),
-                              onTake: (_) => _finish(),
+                              onTake: (outcome) {
+                                _outcome = outcome;
+                                if (_verified) {
+                                  _finish();
+                                } else {
+                                  setState(() => _recall = false);
+                                }
+                              },
                             ),
                           if (!_pending)
                             FittedBox(
@@ -493,7 +541,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                                   TextButton(
                                     onPressed: _finish,
                                     style: TextButton.styleFrom(foregroundColor: accent),
-                                    child: Text(l.firstNoMic),
+                                    child: Text(_retry ? l.speechSkip : l.firstNoMic),
                                   ),
                                   if (!model.personal && model.slotId != 'my_name') StoryKeyboard(() => _type(context)),
                                 ],

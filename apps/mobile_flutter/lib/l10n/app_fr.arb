@@ -861,5 +861,22 @@
   "abcUnlock": "Terminez une leçon du parcours pour débloquer les jeux de phrases.",
   "abcLearned": "{count} mots sur {total}",
   "abcSpeak": "Écouter avec la voix de l’appareil",
-  "abcPrevious": "Série précédente"
+  "abcPrevious": "Série précédente",
+  "speechReview": "Bilan oral",
+  "speechHistory": "Mes bilans oraux",
+  "speechChecks": "Réponses comprises",
+  "speechCorrected": "Compris après un nouvel essai",
+  "speechNeedsWork": "À revoir",
+  "speechUnverified": "Non vérifié",
+  "speechSkip": "Continuer sans validation",
+  "speechMatchNote": "Les mots courts sont comparés à ce que le micro a reconnu. Seules les phrases évaluées ont une note de prononciation.",
+  "speechCheckLater": "Prononciation en cours d’analyse…",
+  "speechNoAssess": "Ces prises n’ont pas pu être vérifiées. Réessayez avec une connexion au service vocal.",
+  "speechDetails": "Écouter et retravailler",
+  "speechWeakWord": "Mot à reprendre",
+  "speechOnDevice": "Entraînement sans vérification",
+  "speechListenAgain": "Réécouter le modèle au ralenti",
+  "speechUngraded": "Reconnaissance des mots uniquement",
+  "speechEarlier": "Bilans précédents",
+  "speechRest": "Analyse en pause. Vous pourrez relancer le bilan plus tard."
 }

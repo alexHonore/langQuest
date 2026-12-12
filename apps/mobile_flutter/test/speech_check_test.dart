@@ -109,6 +109,60 @@ void main() {
       expect(sent['recording'], {'peakLevelDb': -12.5});
     });
 
+    test('a single word uses screened, unprompted speech recognition without a mission claim', () async {
+      const tea = SpeechTarget(expressionId: 'beginner/russian-tea-word', excerpt: 'Чай', reading: 'Chay');
+      final api = LangQuestApi(
+        baseUrl: 'https://api.test',
+        accessToken: () async => 't',
+        client: MockClient((req) async {
+          final body = jsonDecode(req.body) as Map;
+          expect(req.url.path, '/v1/speech/transcribe');
+          expect(body['enrollmentId'], 'enr-1');
+          expect(body['targetVarietyId'], 'ru');
+          expect(body['recording']['peakLevelDb'], -14);
+          expect(body['audio']['encoding'], 'webm_opus');
+          for (final key in ['expressionId', 'expectedText', 'scenarioId']) {
+            expect(body.containsKey(key), isFalse);
+          }
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'ok': true,
+                'data': {
+                  'transcript': {'text': 'Чай!'},
+                  'speech': {'speechDetected': true},
+                },
+              }),
+            ),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
+      final checker = ApiSpeechChecker(
+        api: api,
+        course: const ServerCourse(enrollmentId: 'enr-1', targetVarietyId: 'ru', speechCheck: true),
+        keepsRecordings: false,
+      );
+      final result = await checker.check(FakeTake(), tea);
+      expect(result.heard, 'Чай!');
+      expect(result.understood, isTrue);
+      expect(result.assessmentId, isNull);
+      SpeechVerdictKind heard(String text, {bool speech = true, double? confidence}) => SpeechVerdict.forExcerpt({
+        'speech': {'speechDetected': speech},
+        'transcript': {'text': text, 'confidence': confidence},
+      }, tea).kind;
+      expect(heard('  чАй… '), SpeechVerdictKind.understood);
+      expect(heard('Чайник'), SpeechVerdictKind.notUnderstood);
+      expect(heard('Кофе'), SpeechVerdictKind.notUnderstood);
+      expect(heard('Чай!', speech: false), SpeechVerdictKind.noSpeech);
+      expect(heard('Чай!', confidence: .1), SpeechVerdictKind.unsure);
+      expect(heard('?!'), SpeechVerdictKind.noSpeech);
+      expect(spokenWords('谢 谢！'), '谢谢');
+      expect(spokenWords('s’il vous plaît'), spokenWords("s'il vous plaît."));
+      expect(spokenWords('الْقَهْوَة'), spokenWords('القهوة'));
+    });
+
     test('a refusal or a network failure is "could not check", never a verdict', () async {
       for (final response in [
         () => http.Response(

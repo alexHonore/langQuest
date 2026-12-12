@@ -8,6 +8,7 @@ import '../../core/backend/account.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speaking_stats.dart';
 import '../../core/theme/glass.dart';
 import '../../l10n/l10n.dart';
@@ -204,6 +205,7 @@ class AccountScreen extends ConsumerWidget {
                   // it), lessons heard, calls.
                   notifier.resetAll();
                   ref.read(speakingStatsProvider.notifier).clear();
+                  ref.read(lessonHistoryProvider.notifier).clear();
                   ref.read(missionTakesProvider.notifier).clear();
                   ref.read(missionReportsProvider.notifier).clear();
                   ref.read(audioListenedProvider.notifier).clear();

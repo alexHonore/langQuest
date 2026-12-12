@@ -19,6 +19,7 @@ import '../../core/platform/browser_kind.dart';
 import '../../core/platform/recorder.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/colors.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speaking_stats.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
@@ -82,6 +83,7 @@ class RecordTake extends ConsumerStatefulWidget {
   /// The AI pronunciation report the take is kept for (signed in, where the server checks takes): its mission's by
   /// default, made once at the end of the mission (no model call per take); a focused redo's; or none.
   final TakeReport report;
+  final LessonSpeech? lesson;
 
   const RecordTake({
     super.key,
@@ -94,6 +96,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onPending,
     this.onContinueWithoutRecording,
     this.report = TakeReport.mission,
+    this.lesson,
   });
 
   /// A take stops by itself after this long: a line takes a few seconds; this ends a forgotten recording.
@@ -131,7 +134,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   SpeechTarget? get _target {
     final original = widget.check;
-    if (original == null) return null;
+    if (original == null || original.excerpt != null) return original;
     final id = ref.read(appStateProvider).content.referenceFor(original.expressionId);
     if (id == null || id == original.expressionId) return id == null ? null : original;
     final parts = id.split(':');
@@ -255,7 +258,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final take = _take;
     if (_submitted || take == null || _checking) return;
     if (_playing) take.stop();
-    widget.onPending?.call(false);
     setState(() {
       _submitted = true;
       _playing = false;
@@ -263,6 +265,8 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     if (_target != null && ref.read(speechCheckerProvider) != null) {
       unawaited(_check(take));
     } else {
+      widget.onPending?.call(false);
+      if (widget.check case final target?) widget.lesson?.record(target, null);
       widget.onTake?.call(TakeOutcome.recorded);
     }
   }
@@ -300,6 +304,13 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final verdict = await _assess(checker, take, target);
     // Another take started meanwhile, or the line closed: this verdict is about nothing on screen.
     if (!mounted || _take != take) return;
+    // The next line can replace this widget as soon as the verdict arrives.
+    // Finish preparing the report audio first, including the very last line.
+    if (verdict?.kind != SpeechVerdictKind.noSpeech && (verdict != null || widget.lesson == null)) {
+      await _keepForReport(take);
+      if (!mounted || _take != take) return;
+    }
+    widget.onPending?.call(false);
     if (verdict?.kind == SpeechVerdictKind.noSpeech) {
       take.dispose();
       _take = null;
@@ -308,6 +319,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         _state = _Take.silent;
       });
     } else {
+      widget.lesson?.record(widget.check!, verdict);
       widget.onTake?.call(switch (verdict?.kind) {
         null => TakeOutcome.unchecked,
         SpeechVerdictKind.understood => TakeOutcome.understood,
@@ -318,7 +330,6 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         _verdict = verdict;
         _checkFailed = verdict == null;
       });
-      unawaited(_keepForReport(take));
     }
     if (verdict != null) {
       // Progress counts the takes the server judged, and how many it understood.
@@ -336,12 +347,16 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final original = widget.check;
     final target = _target;
     final missionKey = original?.missionKey;
-    if (widget.report == TakeReport.none || original == null || target == null || missionKey == null) return;
+    if (widget.report == TakeReport.none || original == null || target == null || target.excerpt != null || missionKey == null) return;
     if (ref.read(pronunciationReporterProvider) == null) return;
     final wav = await _wavOf(take);
-    if (!mounted || wav == null || wav.length <= 44) return;
+    if (!mounted || _take != take || wav == null || wav.length <= 44) return;
     final kept = KeptTake(phraseId: original.expressionId, referenceId: target.expressionId, wav: wav, peakLevelDb: take.peakLevelDb, at: ref.read(clockProvider)());
-    ref.read(missionTakesProvider.notifier).keep(reportKeyOf(missionKey, redo: widget.report == TakeReport.redo), kept);
+    if (widget.lesson case final lesson?) {
+      lesson.keep(kept);
+    } else {
+      ref.read(missionTakesProvider.notifier).keep(reportKeyOf(missionKey, redo: widget.report == TakeReport.redo), kept);
+    }
   }
 
   /// [take] as 16 kHz mono WAV (what listening models hear), or null when it cannot be decoded here.
@@ -474,29 +489,51 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
             Text(checker == null ? l10n.journeyRecordLocal : idleNote, style: note, textAlign: TextAlign.center),
           ] else if (_checking)
             const _Checking(centered: true)
-          else
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
+          else ...[
+            if (verdict?.heard case final heard?)
+              Text(
+                l10n.verdictHeard(heard),
+                style: note.copyWith(color: colors.textSecondary),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(tooltip: l10n.recordMyVoiceSemantics, onPressed: _play, icon: Icon(_playing ? LucideIcons.square : LucideIcons.play, size: 18)),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    verdict == null
-                        ? (_checkFailed ? l10n.recordCheckFailed : l10n.journeySent)
-                        : verdict.understood
-                        ? l10n.verdictUnderstood
-                        : verdict.kind == SpeechVerdictKind.unsure
-                        ? l10n.verdictUnsure
-                        : l10n.verdictNotQuite,
-                    style: note.copyWith(color: verdict?.understood == true ? colors.success : colors.textPrimary),
-                    textAlign: TextAlign.center,
+                Flexible(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      verdict == null
+                          ? (_checkFailed
+                                ? l10n.recordCheckFailed
+                                : widget.check == null
+                                ? l10n.journeySent
+                                : l10n.speechUnverified)
+                          : verdict.understood
+                          ? l10n.verdictUnderstood
+                          : verdict.kind == SpeechVerdictKind.unsure
+                          ? l10n.verdictUnsure
+                          : l10n.verdictNotQuite,
+                      style: note.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: verdict?.understood == true
+                            ? colors.success
+                            : verdict?.kind == SpeechVerdictKind.notUnderstood
+                            ? colors.warning
+                            : colors.textPrimary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
                 TextButton(onPressed: _discard, child: Text(l10n.journeyRestart)),
               ],
             ),
+          ],
         ],
       );
     }

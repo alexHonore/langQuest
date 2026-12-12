@@ -3007,4 +3007,55 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get abcPrevious => 'Série précédente';
+
+  @override
+  String get speechReview => 'Bilan oral';
+
+  @override
+  String get speechHistory => 'Mes bilans oraux';
+
+  @override
+  String get speechChecks => 'Réponses comprises';
+
+  @override
+  String get speechCorrected => 'Compris après un nouvel essai';
+
+  @override
+  String get speechNeedsWork => 'À revoir';
+
+  @override
+  String get speechUnverified => 'Non vérifié';
+
+  @override
+  String get speechSkip => 'Continuer sans validation';
+
+  @override
+  String get speechMatchNote => 'Les mots courts sont comparés à ce que le micro a reconnu. Seules les phrases évaluées ont une note de prononciation.';
+
+  @override
+  String get speechCheckLater => 'Prononciation en cours d’analyse…';
+
+  @override
+  String get speechNoAssess => 'Ces prises n’ont pas pu être vérifiées. Réessayez avec une connexion au service vocal.';
+
+  @override
+  String get speechDetails => 'Écouter et retravailler';
+
+  @override
+  String get speechWeakWord => 'Mot à reprendre';
+
+  @override
+  String get speechOnDevice => 'Entraînement sans vérification';
+
+  @override
+  String get speechListenAgain => 'Réécouter le modèle au ralenti';
+
+  @override
+  String get speechUngraded => 'Reconnaissance des mots uniquement';
+
+  @override
+  String get speechEarlier => 'Bilans précédents';
+
+  @override
+  String get speechRest => 'Analyse en pause. Vous pourrez relancer le bilan plus tard.';
 }

@@ -131,6 +131,25 @@ class LangQuestApi {
     }),
   );
 
+  /// Recognize a short exercise with no published expression id. Leave out
+  /// expectedText so a guess is never prompted with the answer.
+  Future<Map<String, Object?>> transcribeTake({
+    required String enrollmentId,
+    required String targetVarietyId,
+    required String audioBase64,
+    required String encoding,
+    required String clientRequestId,
+    double? peakLevelDb,
+  }) async => _object(
+    await _send('POST', '/v1/speech/transcribe', {
+      'enrollmentId': enrollmentId,
+      'targetVarietyId': targetVarietyId,
+      'audio': {'source': 'inline', 'base64': audioBase64, 'encoding': encoding, 'sampleRateHz': null},
+      'clientRequestId': clientRequestId,
+      'recording': {'peakLevelDb': peakLevelDb},
+    }, aiTimeout),
+  );
+
   /// `POST /v1/speech/pronunciation-assess` — did the take say [expressionId] (a published expression of the
   /// enrollment's variety)? With [scenarioId] = the mission's id, the server's grading row is evidence for that
   /// mission's speaking steps. A take without speech answers `no_speech_detected` and is never judged.

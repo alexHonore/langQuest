@@ -2963,4 +2963,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get abcPrevious => 'Previous set';
+
+  @override
+  String get speechReview => 'Speaking review';
+
+  @override
+  String get speechHistory => 'My speaking reviews';
+
+  @override
+  String get speechChecks => 'Understood';
+
+  @override
+  String get speechCorrected => 'Understood on retry';
+
+  @override
+  String get speechNeedsWork => 'Practise again';
+
+  @override
+  String get speechUnverified => 'Unchecked';
+
+  @override
+  String get speechSkip => 'Continue without a check';
+
+  @override
+  String get speechMatchNote => 'Short answers are checked against the words recognized. Only assessed phrases have a pronunciation score.';
+
+  @override
+  String get speechCheckLater => 'Checking pronunciation…';
+
+  @override
+  String get speechNoAssess => 'These recordings couldn’t be checked. Try again when speech checking is available.';
+
+  @override
+  String get speechDetails => 'Listen and practise';
+
+  @override
+  String get speechWeakWord => 'Word to practise';
+
+  @override
+  String get speechOnDevice => 'Practice without a check';
+
+  @override
+  String get speechListenAgain => 'Replay the model slowly';
+
+  @override
+  String get speechUngraded => 'Word recognition only';
+
+  @override
+  String get speechEarlier => 'Earlier reviews';
+
+  @override
+  String get speechRest => 'Analysis is paused. You can retry the report later.';
 }

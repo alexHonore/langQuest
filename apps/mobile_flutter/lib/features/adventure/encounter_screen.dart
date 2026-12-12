@@ -8,6 +8,7 @@ import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
@@ -20,6 +21,7 @@ import 'story_stage.dart';
 import '../characters/clay_face.dart';
 import 'drink.dart';
 import 'encounter.dart';
+import 'lesson_feedback.dart';
 import 'turn_layout.dart';
 
 class EncounterScreen extends ConsumerStatefulWidget {
@@ -35,6 +37,9 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
   bool _repeat = false;
   bool _pending = false;
   bool _finished = false;
+  final _checks = LessonSpeech();
+  LessonReview? _report;
+  bool _failed = false;
   bool _speaking = false;
   int _token = 0;
 
@@ -103,6 +108,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
         final result = path.visit('${widget.missionKey}/${choice.key}');
         ref.read(appStateProvider.notifier).setJourney(_repeat ? result.visit('${widget.missionKey}/repeat') : result);
       }
+      _report = _checks.finish(ref, plan.mission, SpokenLesson.choice);
       setState(() => _finished = true);
       _say(plan, alternate ? script.followUp : null);
     }
@@ -197,7 +203,10 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: c.textSecondary),
                       ),
-                      if (hasAudio) ListenButtons(text: display.text, locale: plan.voiceLocale, expressionId: display.id, compact: true),
+                      if (_report != null)
+                        LessonReviewCard(_report!)
+                      else if (hasAudio)
+                        ListenButtons(text: display.text, locale: plan.voiceLocale, expressionId: display.id, compact: true),
                       if (_repeat && choice == null) TargetText(expression: script.repeat, track: plan.track, fontSize: 17, textAlign: TextAlign.center),
                       if (choice == null && !short)
                         Text(
@@ -223,9 +232,13 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                       if (silentOption && !quiet)
                         RecordTake(
                           centered: true,
+                          check: lessonTarget(choice, plan.mission, app.content),
+                          lesson: _checks,
+                          onTake: (outcome) => setState(() => _failed = outcome != TakeOutcome.understood),
                           onPending: (value) => setState(() => _pending = value),
                           onRecordStart: () {
                             _token++;
+                            setState(() => _failed = false);
                             _speech.stop();
                           },
                         ),
@@ -234,13 +247,24 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                           onPressed: () {
                             setState(() {
                               _choice = null;
+                              _report = null;
+                              _failed = false;
                               _finished = false;
                             });
                             _say(plan, cue);
                           },
                           child: Text(l.journeyShift),
                         ),
-                      if (!_pending) LearnPrimaryButton(label: _finished ? l.journeyTrial : l.next, icon: LucideIcons.arrowRight, onPressed: _finished ? next : finish),
+                      if (!_pending)
+                        LearnPrimaryButton(
+                          label: _finished
+                              ? l.journeyTrial
+                              : _failed
+                              ? l.speechSkip
+                              : l.next,
+                          icon: LucideIcons.arrowRight,
+                          onPressed: _finished ? next : finish,
+                        ),
                     ],
                   ],
                 ),

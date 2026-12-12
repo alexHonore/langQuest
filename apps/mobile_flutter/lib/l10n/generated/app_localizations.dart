@@ -5251,6 +5251,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous set'**
   String get abcPrevious;
+
+  /// No description provided for @speechReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking review'**
+  String get speechReview;
+
+  /// No description provided for @speechHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'My speaking reviews'**
+  String get speechHistory;
+
+  /// No description provided for @speechChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood'**
+  String get speechChecks;
+
+  /// No description provided for @speechCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood on retry'**
+  String get speechCorrected;
+
+  /// No description provided for @speechNeedsWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get speechNeedsWork;
+
+  /// No description provided for @speechUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unchecked'**
+  String get speechUnverified;
+
+  /// No description provided for @speechSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without a check'**
+  String get speechSkip;
+
+  /// No description provided for @speechMatchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short answers are checked against the words recognized. Only assessed phrases have a pronunciation score.'**
+  String get speechMatchNote;
+
+  /// No description provided for @speechCheckLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking pronunciation…'**
+  String get speechCheckLater;
+
+  /// No description provided for @speechNoAssess.
+  ///
+  /// In en, this message translates to:
+  /// **'These recordings couldn’t be checked. Try again when speech checking is available.'**
+  String get speechNoAssess;
+
+  /// No description provided for @speechDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and practise'**
+  String get speechDetails;
+
+  /// No description provided for @speechWeakWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word to practise'**
+  String get speechWeakWord;
+
+  /// No description provided for @speechOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice without a check'**
+  String get speechOnDevice;
+
+  /// No description provided for @speechListenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the model slowly'**
+  String get speechListenAgain;
+
+  /// No description provided for @speechUngraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Word recognition only'**
+  String get speechUngraded;
+
+  /// No description provided for @speechEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier reviews'**
+  String get speechEarlier;
+
+  /// No description provided for @speechRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis is paused. You can retry the report later.'**
+  String get speechRest;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

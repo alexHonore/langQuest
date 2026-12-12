@@ -15,6 +15,7 @@ import '../../core/backend/speech_check.dart';
 import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/theme/glass.dart';
 import '../../core/services/learner_store.dart';
 import '../../core/content/content_bundle.dart' show Course;
@@ -22,6 +23,7 @@ import '../../core/content/content_models.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
+import '../adventure/lesson_feedback.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
@@ -396,6 +398,9 @@ class AudioLessonScreen extends ConsumerStatefulWidget {
 
 class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
   AudioLessonPlayer? _player;
+  final _checks = LessonSpeech();
+  LessonReview? _report;
+  TakeOutcome? _outcome;
   final _scroll = ScrollController();
   final _keys = <int, GlobalKey>{};
   int _shownIndex = -1;
@@ -408,11 +413,10 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
     super.dispose();
   }
 
-  /// The learner's turn in progress: its takes so far (a turn waits for the phrase, as speaking steps do).
-
   void _onPlayer() {
     if (!mounted) return;
     final player = _player!;
+    if (!player.awaitingSpeech || player.index != _shownIndex) _outcome = null;
     setState(() {});
     if (player.index != _shownIndex) {
       _shownIndex = player.index;
@@ -452,7 +456,14 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
             lesson: lesson,
             voice: voice,
             narrate: narrates ? narrator.say : null,
-            onFinished: () => ref.read(audioListenedProvider.notifier).markListened(course.id, lesson.id),
+            onFinished: () {
+              ref.read(audioListenedProvider.notifier).markListened(course.id, lesson.id);
+              if (!ref.read(appStateProvider).learner.adventure) return;
+              final plan = _originAt(lesson, 0);
+              if (plan == null) return;
+              final result = _checks.finish(ref, plan.mission, widget.mix == null ? SpokenLesson.audio : SpokenLesson.recall);
+              setState(() => _report = result);
+            },
           )
           ..speakAtTurns = speakingRequiredNow(ref)
           ..addListener(_onPlayer);
@@ -496,6 +507,8 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
     final step = lesson.steps[index];
     final playing = player?.playing ?? false;
     final finished = player?.finished ?? false;
+    final compact = appState.learner.adventure && MediaQuery.sizeOf(context).width < 380;
+    final speaking = appState.learner.adventure && (player?.awaitingSpeech ?? false);
     final origin = _originAt(lesson, index);
     final sceneId = origin == null ? SceneId.street : sceneIdForMission(origin.mission);
     final sections = lesson.sections;
@@ -570,7 +583,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                 ),
               ),
             ),
-            if (sections.length > 1)
+            if (sections.length > 1 && !speaking)
               Padding(
                 padding: const EdgeInsets.fromLTRB(13, 4, 13, 0),
                 child: Row(
@@ -612,8 +625,13 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                             playing: playing,
                             waited: player?.waited ?? 0,
                             finished: finished,
+                            report: _report,
+                            checks: appState.learner.adventure ? _checks : null,
+                            mix: widget.mix != null,
+                            outcome: _outcome,
+                            onOutcome: (value) => setState(() => _outcome = value),
                             // The turn waits for the phrase: a take, checked where the server can.
-                            speak: player != null && player.awaitingSpeech ? (index: index, onTake: (TakeOutcome _) => player.spoke()) : null,
+                            speak: player != null && player.awaitingSpeech ? (index: index, next: player.spoke) : null,
                           ),
                         ),
                         if (finished)
@@ -626,32 +644,33 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                 ),
               ),
             ),
-            Expanded(
-              flex: 4,
-              child: ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                children: [
-                  for (var i = 0; i < lesson.steps.length; i++)
-                    if (lesson.steps[i].kind == AudioStepKind.say)
-                      _TranscriptLine(
-                        key: _keys.putIfAbsent(i, GlobalKey.new),
-                        track: course.track,
-                        step: lesson.steps[i],
-                        current: i == index || (lesson.steps[index].kind != AudioStepKind.say && i == _lineBefore(lesson, index)),
-                        // A phrase to find from memory is not given away by the transcript before its turn.
-                        hidden: !finished && i > index && _asked(lesson, i),
-                        onTap: player == null || (player.awaitingSpeech && i > index) ? null : () => player.seek(i),
-                      ),
-                ],
+            if (!speaking && !(finished && _report != null && compact))
+              Expanded(
+                flex: 4,
+                child: ListView(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  children: [
+                    for (var i = 0; i < lesson.steps.length; i++)
+                      if (lesson.steps[i].kind == AudioStepKind.say)
+                        _TranscriptLine(
+                          key: _keys.putIfAbsent(i, GlobalKey.new),
+                          track: course.track,
+                          step: lesson.steps[i],
+                          current: i == index || (lesson.steps[index].kind != AudioStepKind.say && i == _lineBefore(lesson, index)),
+                          // A phrase to find from memory is not given away by the transcript before its turn.
+                          hidden: !finished && i > index && _asked(lesson, i),
+                          onTap: player == null || (player.awaitingSpeech && i > index) ? null : () => player.seek(i),
+                        ),
+                  ],
+                ),
               ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _Toggle(icon: LucideIcons.snail, label: l10n.audioSlowly, iconOnly: appState.useLessonIcons, value: player?.slow ?? false, onChanged: player?.setSlow),
+                  _Toggle(icon: LucideIcons.snail, label: l10n.audioSlowly, iconOnly: compact || appState.useLessonIcons, value: player?.slow ?? false, onChanged: player?.setSlow),
                   IconButton(
                     tooltip: l10n.audioPreviousLine,
                     onPressed: player?.previous,
@@ -688,7 +707,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                     onPressed: player == null || player.awaitingSpeech ? null : player.next,
                     icon: Icon(LucideIcons.skipForward, color: colors.textSecondary),
                   ),
-                  _Toggle(icon: LucideIcons.mic, label: l10n.audioTurns, value: player?.turns ?? true, onChanged: player?.setTurns),
+                  _Toggle(icon: LucideIcons.mic, label: l10n.audioTurns, iconOnly: compact, value: player?.turns ?? true, onChanged: player?.setTurns),
                 ],
               ),
             ),
@@ -768,10 +787,28 @@ class _SectionTab extends ConsumerWidget {
 /// What is being said now: a line (big, with its meaning and who says it), the narration, or the learner's turn
 /// with its countdown — the phrase itself hidden when it is asked from memory.
 class _NowPlaying extends ConsumerWidget {
-  const _NowPlaying({required this.track, required this.step, required this.origin, required this.playing, required this.waited, required this.finished, this.speak});
+  const _NowPlaying({
+    required this.track,
+    required this.step,
+    required this.origin,
+    required this.playing,
+    required this.waited,
+    required this.finished,
+    this.speak,
+    required this.report,
+    required this.checks,
+    required this.mix,
+    required this.outcome,
+    required this.onOutcome,
+  });
+  final LessonReview? report;
+  final LessonSpeech? checks;
+  final bool mix;
+  final TakeOutcome? outcome;
+  final ValueChanged<TakeOutcome?> onOutcome;
 
   /// The turn waits for the learner to say the phrase: the step's index, the takes so far, and what each take came to.
-  final ({int index, ValueChanged<TakeOutcome> onTake})? speak;
+  final ({int index, VoidCallback next})? speak;
 
   final CourseTrackInfo track;
   final AudioStep step;
@@ -805,6 +842,7 @@ class _NowPlaying extends ConsumerWidget {
           ).withMotion(context, (a) => a.scale(begin: const Offset(0.4, 0.4), curve: Curves.elasticOut, duration: 700.ms)),
           const SizedBox(height: 8),
           Text(l10n.audioFinished, style: displayStyle(size: 22, color: colors.textPrimary)),
+          if (report != null) ...[const SizedBox(height: 8), LessonReviewCard(report!)],
         ],
       );
     } else {
@@ -860,7 +898,7 @@ class _NowPlaying extends ConsumerWidget {
                 ),
               const SizedBox(height: 8),
               // From memory: the meaning is the question; the phrase shows once it is said.
-              if (turn && step.fromMemory)
+              if (turn && step.fromMemory && outcome == null)
                 Text(
                   meaning,
                   textAlign: TextAlign.center,
@@ -885,12 +923,20 @@ class _NowPlaying extends ConsumerWidget {
                   key: ValueKey('turn-${speak!.index}'),
                   voiceLocale: track.voiceLocale,
                   centered: true,
-                  report: TakeReport.none,
-                  check: origin == null ? null : SpeechTarget(expressionId: line.id, chapterKey: origin!.mission.chapterKey, missionKey: origin!.mission.key),
-                  onTake: speak!.onTake,
+                  // A recall mix spans missions. Keep word checks, without
+                  // grouping recordings under an unrelated mission id.
+                  report: checks == null || mix ? TakeReport.none : TakeReport.mission,
+                  lesson: checks,
+                  check: origin == null
+                      ? null
+                      : checks != null
+                      ? lessonTarget(line, origin!.mission, appState.content)
+                      : SpeechTarget(expressionId: line.id, chapterKey: origin!.mission.chapterKey, missionKey: origin!.mission.key),
+                  onRecordStart: checks == null ? null : () => onOutcome(null),
+                  onTake: checks == null ? (_) => speak!.next() : onOutcome,
                 ),
                 const SizedBox(height: 6),
-                const SpeakingHint(),
+                if (outcome != null) TextButton(onPressed: speak!.next, child: Text(outcome == TakeOutcome.understood ? l10n.next : l10n.speechSkip)) else const SpeakingHint(),
               ],
             ],
           );
@@ -900,7 +946,7 @@ class _NowPlaying extends ConsumerWidget {
       child: SingleChildScrollView(
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          padding: checks != null && speak != null ? const EdgeInsets.all(10) : const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
           decoration: card,
           child: Semantics(
             liveRegion: true,

@@ -1744,5 +1744,22 @@
   "abcUnlock": "Complete a Learn stop on your path to unlock phrase games.",
   "abcLearned": "{count} of {total} words",
   "abcSpeak": "Listen using your device’s voice",
-  "abcPrevious": "Previous set"
+  "abcPrevious": "Previous set",
+  "speechReview": "Speaking review",
+  "speechHistory": "My speaking reviews",
+  "speechChecks": "Understood",
+  "speechCorrected": "Understood on retry",
+  "speechNeedsWork": "Practise again",
+  "speechUnverified": "Unchecked",
+  "speechSkip": "Continue without a check",
+  "speechMatchNote": "Short answers are checked against the words recognized. Only assessed phrases have a pronunciation score.",
+  "speechCheckLater": "Checking pronunciation…",
+  "speechNoAssess": "These recordings couldn’t be checked. Try again when speech checking is available.",
+  "speechDetails": "Listen and practise",
+  "speechWeakWord": "Word to practise",
+  "speechOnDevice": "Practice without a check",
+  "speechListenAgain": "Replay the model slowly",
+  "speechUngraded": "Word recognition only",
+  "speechEarlier": "Earlier reviews",
+  "speechRest": "Analysis is paused. You can retry the report later."
 }
