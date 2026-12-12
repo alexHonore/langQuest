@@ -32,6 +32,7 @@ import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
 import '../learn/record_take.dart';
+import '../adventure/hold_button.dart';
 import '../scenes/animated_scene.dart';
 import '../scenes/scene_models.dart';
 import 'call_history.dart';
@@ -59,16 +60,7 @@ final callsNeedAccountProvider = Provider<bool>((ref) {
 /// What a call is about: a mission (its goals and scene), or a free conversation with one of the course's characters.
 @immutable
 class CallTopic {
-  const CallTopic({
-    required this.title,
-    required this.sceneId,
-    required this.track,
-    this.missionKey,
-    this.missionId,
-    this.characterId,
-    this.characterName,
-    this.characterRole,
-  });
+  const CallTopic({required this.title, required this.sceneId, required this.track, this.missionKey, this.missionId, this.characterId, this.characterName, this.characterRole});
 
   /// A mission's call: the server gives it the mission's character, goals and scene.
   factory CallTopic.mission(MissionLearnPlan plan) => CallTopic(
@@ -182,6 +174,10 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   Timer? _takeClock;
   int _takeTenths = 0;
   bool _recording = false;
+  RecordedTake? _pending;
+  bool _previewing = false;
+  bool _opening = false;
+  int _takeGeneration = 0;
   bool _bargeIn = false;
   bool _micRefused = false;
 
@@ -213,8 +209,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   bool get _canRecord => ref.read(takeRecorderFactoryProvider) != null && !_micRefused;
 
   /// Spoken when the device can both record and play the character, and the course's characters speak.
-  bool _voiceFor(ServerCourse course) =>
-      course.voiceConversation && ref.read(takeRecorderFactoryProvider) != null && ref.read(clipPlayerFactoryProvider) != null;
+  bool _voiceFor(ServerCourse course) => course.voiceConversation && ref.read(takeRecorderFactoryProvider) != null && ref.read(clipPlayerFactoryProvider) != null;
 
   void _onSession() {
     if (!mounted) return;
@@ -298,7 +293,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     if (url == null || player == null || !mounted) return;
     _voiceProgress.value = 0;
     setState(() => _speakingId = line.id);
-    await player.play(url);
+    final slower = ref.read(appStateProvider).learner.adventure && line.respondsTo == 'slower';
+    await player.play(url, rate: slower ? 0.65 : 1);
     if (mounted && _speakingId == line.id) setState(() => _speakingId = null);
   }
 
@@ -311,6 +307,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final create = ref.read(takeRecorderFactoryProvider);
     final session = _session;
     if (create == null || session == null || _recording || session.thinking) return;
+    if (_pending != null) return;
+    _opening = true;
     _bargeIn = _speakingId != null;
     _stopVoice();
     session.clearNotice();
@@ -325,6 +323,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       unawaited(recorder.dispose());
       return;
     }
+    _opening = false;
     if (!opened) {
       _stopTake();
       // No microphone (refused, missing or busy): the conversation goes on in writing.
@@ -361,6 +360,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
 
   /// Stops the timers and releases the microphone, dropping the take.
   void _stopTake() {
+    _takeGeneration++;
+    _opening = false;
+    _pending?.dispose();
+    _pending = null;
+    _previewing = false;
     _takeLimit?.cancel();
     _takeClock?.cancel();
     unawaited(_micLevels?.cancel());
@@ -377,6 +381,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final recorder = _recorder;
     final session = _session;
     if (recorder == null || session == null || !_recording) return;
+    final generation = _takeGeneration;
     _recorder = null;
     _takeLimit?.cancel();
     _takeClock?.cancel();
@@ -385,7 +390,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _micLevel.value = 0;
     final take = await _close(recorder);
     unawaited(recorder.dispose());
-    if (!mounted) {
+    if (!mounted || generation != _takeGeneration) {
       take?.dispose();
       return;
     }
@@ -400,9 +405,30 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       setState(() {});
       return;
     }
-    final reply = await session.sendTake(take, bargeIn: _bargeIn);
-    take.dispose();
-    if (reply != null && mounted) unawaited(_play(reply));
+    if (ref.read(appStateProvider).learner.adventure) {
+      setState(() => _pending = take);
+      return;
+    }
+    await _deliver(session, take);
+  }
+
+  Future<void> _deliver(CallSession session, RecordedTake take) async {
+    try {
+      final reply = await session.sendTake(take, bargeIn: _bargeIn);
+      if (reply != null && mounted) unawaited(_play(reply));
+    } finally {
+      take.dispose();
+    }
+  }
+
+  Future<void> _preview(RecordedTake take) async {
+    if (_previewing) {
+      take.stop();
+      return;
+    }
+    setState(() => _previewing = true);
+    await take.play();
+    if (mounted && take == _pending) setState(() => _previewing = false);
   }
 
   Future<void> _sendText() async {
@@ -497,11 +523,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
               child: switch (phase) {
                 CallPhase.idle => _IntroView(topic: topic, course: course, onCall: course == null ? null : () => _call(topic, course)),
                 CallPhase.connecting => _RingingView(topic: topic),
-                CallPhase.failed => _FailedView(
-                  failure: session!.failure,
-                  restsUntil: session.restsUntil,
-                  onRetry: course == null ? null : () => _call(topic, course),
-                ),
+                CallPhase.failed => _FailedView(failure: session!.failure, restsUntil: session.restsUntil, onRetry: course == null ? null : () => _call(topic, course)),
                 CallPhase.ending => const _EndingView(),
                 CallPhase.ended => _SummaryView(
                   session: session!,
@@ -539,7 +561,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
         ? l10n.callListening
         : session.characterEnded
         ? l10n.callSaidGoodbye(name)
-        : (session.voice && !_micRefused ? l10n.callYourTurnVoice : l10n.callYourTurnText);
+        : (session.voice && !_micRefused ? (appState.learner.adventure ? l10n.journeyByEar : l10n.callYourTurnVoice) : l10n.callYourTurnText);
     final notice = switch (session.notice) {
       CallNotice.noSpeech => l10n.callNoSpeech,
       CallNotice.turnFailed => l10n.callTurnFailed,
@@ -642,12 +664,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
           // Older lines fade out at the top as the conversation scrolls up.
           child: ShaderMask(
             blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x00000000), Color(0xFF000000)],
-              stops: [0, 0.08],
-            ).createShader(rect),
+            shaderCallback: (rect) =>
+                const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xFF000000)], stops: [0, 0.08]).createShader(rect),
             child: ListView(
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -711,6 +729,26 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final l10n = context.l10n;
     final busy = session.thinking;
     final canSpeak = session.voice && _canRecord;
+    final pending = _pending;
+    if (pending != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: ReviewTakeBar(
+          playing: _previewing,
+          onPlay: () => _preview(pending),
+          onRestart: () => setState(_stopTake),
+          onSend: () {
+            if (_pending != pending || session.thinking) return;
+            pending.stop();
+            setState(() {
+              _previewing = false;
+              _pending = null;
+            });
+            unawaited(_deliver(session, pending));
+          },
+        ),
+      );
+    }
     final missionKey = widget.missionKey;
     final plan = missionKey == null ? null : ref.watch(learnPlanProvider(missionKey));
     final help = [
@@ -803,13 +841,28 @@ class _CallScreenState extends ConsumerState<CallScreen> {
               Expanded(
                 child: Center(
                   child: canSpeak
-                      ? _MicButton(
-                          recording: _recording,
-                          enabled: !busy,
-                          level: _micLevel,
-                          clock: '0:${(_takeTenths ~/ 10).toString().padLeft(2, '0')}',
-                          onTap: _recording ? _sendTake : _startTake,
-                        )
+                      ? appState.learner.adventure
+                            ? HoldButton(
+                                active: _recording,
+                                opening: _recording && _opening,
+                                enabled: !busy,
+                                start: _startTake,
+                                cancel: _stopTake,
+                                release: () {
+                                  if (_opening) {
+                                    _stopTake();
+                                  } else {
+                                    unawaited(_sendTake());
+                                  }
+                                },
+                              )
+                            : _MicButton(
+                                recording: _recording,
+                                enabled: !busy,
+                                level: _micLevel,
+                                clock: '0:${(_takeTenths ~/ 10).toString().padLeft(2, '0')}',
+                                onTap: _recording ? _sendTake : _startTake,
+                              )
                       : const SizedBox(height: 72),
                 ),
               ),
@@ -827,9 +880,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                       ),
                     ).withMotion(
                       context,
-                      (a) => session.characterEnded
-                          ? a.shimmer(duration: 1400.ms, color: Colors.white.withValues(alpha: 0.5)).then().shake(hz: 2, duration: 500.ms)
-                          : a,
+                      (a) => session.characterEnded ? a.shimmer(duration: 1400.ms, color: Colors.white.withValues(alpha: 0.5)).then().shake(hz: 2, duration: 500.ms) : a,
                     ),
               ),
             ],
@@ -945,11 +996,7 @@ class _IntroView extends ConsumerWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: LearnPrimaryButton(
-            label: voice ? l10n.callStart : l10n.callStartText,
-            icon: voice ? LucideIcons.phone : LucideIcons.messageCircle,
-            onPressed: onCall,
-          ),
+          child: LearnPrimaryButton(label: voice ? l10n.callStart : l10n.callStartText, icon: voice ? LucideIcons.phone : LucideIcons.messageCircle, onPressed: onCall),
         ),
       ],
     );
@@ -1223,11 +1270,7 @@ class _SummaryView extends ConsumerWidget {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(
-                                    met.contains(o.id) ? LucideIcons.circleCheck : LucideIcons.circle,
-                                    size: 18,
-                                    color: met.contains(o.id) ? colors.success : colors.textMuted,
-                                  ),
+                                  Icon(met.contains(o.id) ? LucideIcons.circleCheck : LucideIcons.circle, size: 18, color: met.contains(o.id) ? colors.success : colors.textMuted),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(o.description, style: TextStyle(fontSize: 14, height: 1.35, color: colors.textSecondary)),
@@ -1292,10 +1335,7 @@ class _SummaryView extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          if (c.why.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(c.why, style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary)),
-                          ],
+                          if (c.why.isNotEmpty) ...[const SizedBox(height: 4), Text(c.why, style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary))],
                         ],
                       ),
                     ),
@@ -1334,10 +1374,7 @@ class _SummaryView extends ConsumerWidget {
       children: [
         view,
         Positioned.fill(
-          child: ConfettiBurst(
-            colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success, colors.amber],
-            origin: const Alignment(0, -0.6),
-          ),
+          child: ConfettiBurst(colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success, colors.amber], origin: const Alignment(0, -0.6)),
         ),
       ],
     );
@@ -1463,15 +1500,7 @@ class _GoalsStrip extends ConsumerWidget {
 /// A character's line: the words, highlighted as the voice reaches them; the transliteration; the translation when
 /// asked; a replay button.
 class _CharacterBubble extends ConsumerWidget {
-  const _CharacterBubble({
-    super.key,
-    required this.line,
-    required this.track,
-    required this.speaking,
-    required this.progress,
-    required this.showGloss,
-    required this.onReplay,
-  });
+  const _CharacterBubble({super.key, required this.line, required this.track, required this.speaking, required this.progress, required this.showGloss, required this.onReplay});
 
   final CallLine line;
   final CourseTrackInfo track;
@@ -1529,12 +1558,7 @@ class _CharacterBubble extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(4),
-          topRight: Radius.circular(18),
-          bottomLeft: Radius.circular(18),
-          bottomRight: Radius.circular(18),
-        ),
+        borderRadius: const BorderRadius.only(topLeft: Radius.circular(4), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(18)),
         border: Border.all(color: speaking ? accent.primary : colors.border, width: speaking ? 1.5 : 1),
       ),
       child: Row(
@@ -1576,10 +1600,7 @@ class _CharacterBubble extends ConsumerWidget {
                               : TextStyle(fontSize: 13.5, fontStyle: FontStyle.italic, color: colors.textSecondary),
                         ),
                       ],
-                      if (showGloss && line.gloss != null) ...[
-                        const SizedBox(height: 4),
-                        Text(line.gloss!, style: TextStyle(fontSize: 13.5, color: accent.primaryText)),
-                      ],
+                      if (showGloss && line.gloss != null) ...[const SizedBox(height: 4), Text(line.gloss!, style: TextStyle(fontSize: 13.5, color: accent.primaryText))],
                     ],
                   ),
                 ),
@@ -1626,12 +1647,7 @@ class _LearnerBubble extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: accent.primary,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(18),
-          topRight: Radius.circular(4),
-          bottomLeft: Radius.circular(18),
-          bottomRight: Radius.circular(18),
-        ),
+        borderRadius: const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(4), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(18)),
       ),
       child: line.pending
           ? Row(

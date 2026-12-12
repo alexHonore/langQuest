@@ -137,13 +137,7 @@ class PronunciationReport {
   });
 
   /// From a `pronunciation-report` response; [phraseOf] maps a server expression id back to the phrase it was sent for.
-  factory PronunciationReport.fromResponse(
-    String missionKey,
-    Map<String, Object?> data,
-    String? Function(String serverId) phraseOf,
-    DateTime at, {
-    bool redo = false,
-  }) {
+  factory PronunciationReport.fromResponse(String missionKey, Map<String, Object?> data, String? Function(String serverId) phraseOf, DateTime at, {bool redo = false}) {
     String text(Object? v) => v is String ? v.trim() : '';
     final lines = <ReportLine>[];
     for (final raw in (data['lines'] as List? ?? const [])) {
@@ -166,11 +160,7 @@ class PronunciationReport {
       focus: [
         for (final f in (data['focus'] as List? ?? const []))
           if (f is Map && text(f['title']).isNotEmpty)
-            ReportFocus(
-              title: text(f['title']),
-              tip: text(f['tip']),
-              phraseIds: [for (final id in (f['expressionIds'] as List? ?? const [])) ?phraseOf('$id')],
-            ),
+            ReportFocus(title: text(f['title']), tip: text(f['tip']), phraseIds: [for (final id in (f['expressionIds'] as List? ?? const [])) ?phraseOf('$id')]),
       ],
       at: at,
     );
@@ -181,8 +171,7 @@ class PronunciationReport {
     redo: json['redo'] == true,
     lines: [
       for (final l in (json['lines'] as List? ?? const []))
-        if (l is Map)
-          ReportLine(phraseId: '${l['phraseId']}', feedback: PronunciationFeedback.fromResponse((l['feedback'] as Map? ?? const {}).cast<String, Object?>())),
+        if (l is Map) ReportLine(phraseId: '${l['phraseId']}', feedback: PronunciationFeedback.fromResponse((l['feedback'] as Map? ?? const {}).cast<String, Object?>())),
     ],
     score: (json['score'] as num?)?.round(),
     band: _band(json['band']),
@@ -340,9 +329,7 @@ class ApiPronunciationReporter implements PronunciationReporter {
         enrollmentId: course.enrollmentId,
         targetVarietyId: course.targetVarietyId,
         missionId: missionServerId(chapterKey, missionKey),
-        takes: [
-          for (final take in sent) (expressionId: expressionServerId(take.referenceId), wavBase64: base64Encode(take.wav), peakLevelDb: take.peakLevelDb),
-        ],
+        takes: [for (final take in sent) (expressionId: expressionServerId(take.referenceId), wavBase64: base64Encode(take.wav), peakLevelDb: take.peakLevelDb)],
         clientRequestId: _newId(),
       );
       return PronunciationReport.fromResponse(missionKey, data, (id) => phraseByServerId[id], _clock(), redo: redo);
@@ -420,7 +407,7 @@ class MissionReports extends Notifier<Map<String, PronunciationReport>> {
   @override
   Map<String, PronunciationReport> build() {
     try {
-      final raw = jsonDecode(ref.read(learnerStoreProvider).prefs.getString(key) ?? '{}');
+      final raw = jsonDecode(ref.read(learnerStoreProvider).readHistory(key) ?? '{}');
       if (raw is Map) {
         return {
           for (final e in raw.entries)
@@ -438,13 +425,13 @@ class MissionReports extends Notifier<Map<String, PronunciationReport>> {
       next.remove(next.keys.first);
     }
     state = next;
-    unawaited(ref.read(learnerStoreProvider).prefs.setString(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
+    unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
   }
 
   /// Everything, for "Reset all progress".
   void clear() {
     state = {};
-    unawaited(ref.read(learnerStoreProvider).prefs.remove(key));
+    unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }
 }
 

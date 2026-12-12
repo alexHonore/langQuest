@@ -19,6 +19,7 @@ import 'core/layout/display_preferences.dart';
 import 'core/layout/phone_frame.dart';
 import 'core/platform/browser_url.dart';
 import 'core/services/app_state.dart';
+import 'core/services/speech_service.dart';
 import 'core/services/learner_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/account/email_link_prompt.dart';
@@ -27,6 +28,7 @@ import 'l10n/l10n.dart';
 import 'navigation/app_router.dart';
 
 Future<void> main() async {
+  final adventure = configureAdventureUrl();
   WidgetsFlutterBinding.ensureInitialized();
   // Outfit and Inter ship in assets/fonts: text never waits on, or reports to, a font CDN.
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -41,7 +43,7 @@ Future<void> main() async {
   });
 
   final prefs = await SharedPreferences.getInstance();
-  final learnerStore = LearnerStore(prefs);
+  final learnerStore = LearnerStore(prefs, adventure: adventure);
   final ContentSource source;
   final ContentBundle content;
   try {
@@ -89,6 +91,7 @@ Future<void> main() async {
         contentBundleProvider.overrideWith(() => ContentNotifier(content, read: source.read)),
         contentSourceProvider.overrideWithValue(source),
         learnerStoreProvider.overrideWithValue(learnerStore),
+        if (adventure) deviceSlowFactorProvider.overrideWithValue(0.5),
         backendConfigProvider.overrideWithValue(backend),
         startupEmailLinkProvider.overrideWithValue(emailLink),
       ],
@@ -118,10 +121,7 @@ class LangQuestApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       scrollBehavior: kIsWeb ? const PhoneScrollBehavior() : null,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: (appState.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
-          statusBarColor: Colors.transparent,
-          systemNavigationBarColor: colors.background,
-        ),
+        value: (appState.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: colors.background),
         child: DisplayPreferences(
           learner: appState.learner,
           child: PhoneFrame(

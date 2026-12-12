@@ -11,8 +11,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 /// speak MSA — variety boundaries, ADR-006). Without a matching voice the listen controls are not rendered
 /// (CONVENTIONS §8: visible means usable).
 class SpeechService {
-  SpeechService({FlutterTts? tts, this.voiceRetryDelay = const Duration(milliseconds: 400)}) : _tts = tts ?? FlutterTts();
+  SpeechService({FlutterTts? tts, this.slowFactor, this.voiceRetryDelay = const Duration(milliseconds: 400)}) : _tts = tts ?? FlutterTts();
 
+  final double? slowFactor;
   final FlutterTts _tts;
   bool _configured = false;
   final _stopListeners = <void Function()>{};
@@ -37,9 +38,7 @@ class SpeechService {
     _configured = true;
     try {
       // Play even with the ring/silent switch on, like the rest of the app's audio.
-      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
-        IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-      ], IosTextToSpeechAudioMode.defaultMode);
+      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [IosTextToSpeechAudioCategoryOptions.defaultToSpeaker], IosTextToSpeechAudioMode.defaultMode);
     } catch (_) {
       // Not iOS, or the category is already set: speaking still works.
     }
@@ -104,7 +103,7 @@ class SpeechService {
     try {
       await _tts.stop();
       await _tts.setLanguage(locale);
-      await _tts.setSpeechRate(slow ? slowRate : normalRate);
+      await _tts.setSpeechRate(slow ? (slowFactor == null ? slowRate : normalRate * slowFactor!) : normalRate);
       await _tts.speak(text);
     } catch (_) {
       // A synthesizer failure must never break the lesson; the text stays on screen.
@@ -121,8 +120,10 @@ class SpeechService {
   }
 }
 
+final deviceSlowFactorProvider = Provider<double?>((ref) => null);
+
 final speechServiceProvider = Provider<SpeechService>((ref) {
-  final service = SpeechService();
+  final service = SpeechService(slowFactor: ref.watch(deviceSlowFactorProvider));
   ref.onDispose(service.stop);
   return service;
 });

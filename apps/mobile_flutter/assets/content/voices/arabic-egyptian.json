@@ -27,7 +27,7 @@
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ahmed_slowly": {
-      "file": "assets/audio/lines/arabic-egyptian-orus-5d64d05733a90037.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-orus-5d64d05733a90037.7ecb5e31c2cc.mp3",
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_ask_directions:ask_repeat_variant_10": {
@@ -131,7 +131,7 @@
       "voice": "arabic-egyptian-puck"
     },
     "arabic_egyptian_ch1:arabic_egyptian_buy_ice_cream:youssef_please": {
-      "file": "assets/audio/lines/arabic-egyptian-orus-8b696c4235370f68.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-orus-8b696c4235370f68.b88cacca716e.mp3",
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_buy_ice_cream:yummy": {
@@ -159,7 +159,7 @@
       "voice": "arabic-egyptian-puck"
     },
     "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_bye": {
-      "file": "assets/audio/lines/arabic-egyptian-orus-c745fff5aafec284.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-orus-c745fff5aafec284.4d2fc249d522.mp3",
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_cafe_order_drink:mahmoud_hello": {
@@ -239,7 +239,7 @@
       "voice": "arabic-egyptian-aoede"
     },
     "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:my_name": {
-      "file": "assets/audio/lines/arabic-egyptian-puck-1aff46a64cf4905d.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-puck-1aff46a64cf4905d.c4b75135f2e5.mp3",
       "voice": "arabic-egyptian-puck"
     },
     "arabic_egyptian_ch1:arabic_egyptian_greet_and_introduce:nice_to_meet": {
@@ -287,7 +287,7 @@
       "voice": "arabic-egyptian-puck"
     },
     "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_deal": {
-      "file": "assets/audio/lines/arabic-egyptian-orus-f73cf350f6bf937e.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-orus-f73cf350f6bf937e.c22f3c4ca97a.mp3",
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_market_ask_price:mahmoud_guavas": {
@@ -415,7 +415,7 @@
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_price": {
-      "file": "assets/audio/lines/arabic-egyptian-orus-557741df8295d3a6.mp3",
+      "file": "assets/audio/lines/clean/arabic-egyptian-orus-557741df8295d3a6.86f285df76c7.mp3",
       "voice": "arabic-egyptian-orus"
     },
     "arabic_egyptian_ch1:arabic_egyptian_take_taxi:mahmoud_total": {

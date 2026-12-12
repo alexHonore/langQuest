@@ -53,6 +53,7 @@ void main() {
 
     Future<void> pump(
       WidgetTester tester, {
+      bool adventure = false,
       bool canRecord = true,
       String? voiceLocale = 'es-ES',
       String device = 'en',
@@ -69,7 +70,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            ...await testOverrides(device: device),
+            ...await testOverrides(device: device, adventure: adventure),
             speechServiceProvider.overrideWithValue(speech),
             // The reference voice: the course's recorded clips (the device's voice is never used).
             clipPlayerFactoryProvider.overrideWithValue(clips ? () => FakeClipPlayer(instant: true) : null),
@@ -106,6 +107,50 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    testWidgets('new-v previews a held take, can discard it and only checks the one sent', (tester) async {
+      const target = SpeechTarget(expressionId: 'ch:m:hola', chapterKey: 'ch', missionKey: 'm');
+      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood)]);
+      final first = FakeTake();
+      final second = FakeTake();
+      recorders = [FakeRecorder(take: first), FakeRecorder(take: second)];
+      await pump(tester, adventure: true, checker: checker, check: target);
+      Future<void> hold() async {
+        final pointer = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Release to review'), findsOneWidget);
+        expect(made.last.stopped, isFalse);
+        await pointer.up();
+        await tester.pump();
+        await tester.pump();
+        expect(made.last.stopped, isTrue);
+        expect(find.text('Send'), findsOneWidget);
+        expect(checker.checked, isEmpty);
+      }
+
+      await hold();
+      await tester.tap(find.text('Restart'));
+      await tester.pump();
+      expect(first.disposed, isTrue);
+      await hold();
+      await tester.tap(find.text('Send'));
+      await tester.pump();
+      expect(checker.checked, [(second, target)]);
+    });
+
+    testWidgets('new-v cancels a held recording without a review or submission', (tester) async {
+      recorders = [FakeRecorder(take: FakeTake())];
+      await pump(tester, adventure: true);
+      final pointer = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await pointer.cancel();
+      await tester.pump();
+      expect(made.single.disposed, isTrue);
+      expect(find.text('Hold to speak'), findsOneWidget);
+      expect(find.text('Confirm'), findsNothing);
+    });
 
     testWidgets('is not shown where the device cannot record (visible means usable)', (tester) async {
       recorders = [];
@@ -213,8 +258,7 @@ void main() {
       const target = SpeechTarget(expressionId: 'ch:m:hola', chapterKey: 'ch', missionKey: 'm');
       const understood = SpeechVerdict(SpeechVerdictKind.understood, heard: 'Hola');
 
-      Map<String, Map<String, KeptTake>> kept(WidgetTester tester) =>
-          ProviderScope.containerOf(tester.element(find.byType(RecordTake))).read(missionTakesProvider);
+      Map<String, Map<String, KeptTake>> kept(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(RecordTake))).read(missionTakesProvider);
 
       Future<void> say(WidgetTester tester) async {
         await tap(tester, 'Record yourself');
@@ -340,10 +384,7 @@ void main() {
       });
 
       testWidgets('not quite: what was heard, a hint, and another try is checked again', (tester) async {
-        final checker = FakeChecker([
-          const SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'ola'),
-          const SpeechVerdict(SpeechVerdictKind.understood, heard: 'hola'),
-        ]);
+        final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'ola'), const SpeechVerdict(SpeechVerdictKind.understood, heard: 'hola')]);
         recorders = [FakeRecorder(take: FakeTake()), FakeRecorder(take: FakeTake())];
         await pump(tester, checker: checker, check: target);
         await tap(tester, 'Record yourself');

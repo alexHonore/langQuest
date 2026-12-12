@@ -2381,4 +2381,260 @@ class AppLocalizationsFr extends AppLocalizations {
   String homeWithCharacter(String name) {
     return 'avec $name';
   }
+
+  @override
+  String get journeyLevel => 'Quel est votre niveau ?';
+
+  @override
+  String get journeyHint => 'Le point de départ et les indices s’adaptent à votre réponse.';
+
+  @override
+  String get journeyBeginner => 'Je débute';
+
+  @override
+  String get journeyBasics => 'Je connais quelques mots';
+
+  @override
+  String get journeyChat => 'Je peux discuter';
+
+  @override
+  String get journeyExpert => 'Niveau expert';
+
+  @override
+  String get journeyLevel0 => 'Écouter et répéter avec un modèle';
+
+  @override
+  String get journeyLevel1 => 'Répondre avec des indices';
+
+  @override
+  String get journeyLevel2 => 'Relancer la conversation';
+
+  @override
+  String get journeyLevel3 => 'Improviser face à un imprévu';
+
+  @override
+  String get journeyGoal => 'Votre priorité ?';
+
+  @override
+  String get journeyEveryday => 'La vie quotidienne';
+
+  @override
+  String get journeyPeople => 'Faire des rencontres';
+
+  @override
+  String get journeyTravel => 'Voyager';
+
+  @override
+  String get journeyTime => 'Mon rythme quotidien';
+
+  @override
+  String get journeyStart => 'Entrer dans l’histoire';
+
+  @override
+  String get journeyEdit => 'Personnaliser mon parcours';
+
+  @override
+  String get journeyExplore => 'Explorer les lieux';
+
+  @override
+  String get journeyFocus => 'À reprendre à l’oral';
+
+  @override
+  String get journeyIndependent => 'Réponses comprises sans modèle';
+
+  @override
+  String get journeyTrial => 'Essayer sans modèle';
+
+  @override
+  String get journeyScript => 'Voir le dialogue';
+
+  @override
+  String get journeyMore => 'Comprendre la phrase';
+
+  @override
+  String get journeySummary => 'Bilan de la scène';
+
+  @override
+  String get journeyChoices => 'Afficher les réponses';
+
+  @override
+  String get journeyTranslate => 'Afficher le sens';
+
+  @override
+  String get journeyHold => 'Maintenir pour parler';
+
+  @override
+  String get journeyRelease => 'Relâchez pour réécouter';
+
+  @override
+  String get journeyOpen => 'Ouverture du micro…';
+
+  @override
+  String get journeySend => 'Envoyer';
+
+  @override
+  String get journeyKeep => 'Valider';
+
+  @override
+  String get journeyRestart => 'Refaire';
+
+  @override
+  String get journeySent => 'Réponse enregistrée';
+
+  @override
+  String get journeyStop => 'Arrêter et réécouter';
+
+  @override
+  String get journeyByEar => 'Écoutez, puis répondez avec vos mots.';
+
+  @override
+  String get journeyMemory => 'Répondez de mémoire';
+
+  @override
+  String get journeyReveal => 'Voir un exemple';
+
+  @override
+  String get journeyChallenge => 'À vous de choisir';
+
+  @override
+  String get journeyAskAgain => 'Faire répéter';
+
+  @override
+  String get journeyNext => 'Poursuivre l’histoire';
+
+  @override
+  String get journeyDialogue => 'Écoutez la question. Choisissez, puis dites votre réponse à voix haute.';
+
+  @override
+  String get journeyFirst => 'Pour commencer';
+
+  @override
+  String get journeyMode => 'S’entraîner en silence';
+
+  @override
+  String get journeyRecordLocal => 'Enregistrement local uniquement';
+
+  @override
+  String get journeyWelcome => 'Entrez dans la conversation';
+
+  @override
+  String get journeyWelcomeBody =>
+      'Rencontrez quelqu’un, écoutez sa question et répondez à votre façon. À chaque scène, vous aurez un peu moins besoin du modèle.';
+
+  @override
+  String get journeyOrder => 'Un deuxième verre pour un ami. Cette fois, choisissez ce qui lui ferait plaisir.';
+
+  @override
+  String get journeyBuy => 'Vous revenez au marché. Le prix vous convient ?';
+
+  @override
+  String get journeyInvite => 'Une invitation de dernière minute. Vous avez déjà un engagement. Déclinez ou proposez un autre jour.';
+
+  @override
+  String get journeyCup => 'Commande prête';
+
+  @override
+  String get journeyPurchased => 'Achat conclu';
+
+  @override
+  String get journeyDeclined => 'Vous avez décliné poliment.';
+
+  @override
+  String get journeyRescheduled => 'C’est bon pour dimanche !';
+
+  @override
+  String get journeyShift => 'Changer de réponse';
+
+  @override
+  String get journeyTryAgain => 'Redemandez plus lentement';
+
+  @override
+  String get journeyTakeAway => 'À votre tour de parler';
+
+  @override
+  String get journeyChange => 'Changer';
+
+  @override
+  String get journeyFree => 'Répondez librement';
+
+  @override
+  String get journeyMemoryGoal => 'Donnez un détail personnel, puis posez une question en retour.';
+
+  @override
+  String get journeyNoviceGoal => 'Reprenez la phrase en changeant un détail.';
+
+  @override
+  String get journeyHardGoal => 'Justifiez votre choix, proposez une autre solution et vérifiez que vous vous êtes compris.';
+
+  @override
+  String get journeySkip => 'Passer à la suite';
+
+  @override
+  String get journeyStages => 'Mon parcours';
+
+  @override
+  String get journeyOptional => 'Cartes et jeux en option';
+
+  @override
+  String get journeySteps0 => 'Répondre à quelqu’un';
+
+  @override
+  String get journeySteps1 => 'Relancer l’échange';
+
+  @override
+  String get journeySteps2 => 'Faire des projets';
+
+  @override
+  String get journeySteps3 => 'Résoudre un imprévu';
+
+  @override
+  String get journeySteps4 => 'Tenir une conversation';
+
+  @override
+  String get journeyFreeMeet => 'Dites votre prénom et demandez celui de la personne en face de vous.';
+
+  @override
+  String get journeyFreeCafe => 'Commandez autre chose et précisez une préférence, par exemple la taille.';
+
+  @override
+  String get journeyFreeMarket => 'Le prix dépasse votre budget. Proposez un autre prix ou déclinez poliment.';
+
+  @override
+  String get journeyFreeTime => 'Le rendez-vous ne vous convient plus. Proposez un autre jour et confirmez l’heure.';
+
+  @override
+  String get journeyFreeDirections => 'Vous avez manqué la dernière indication. Faites répéter puis vérifiez où tourner.';
+
+  @override
+  String get journeyFreeLuggage => 'On vous présente la mauvaise valise. Décrivez la vôtre et demandez la livraison.';
+
+  @override
+  String get journeyFreeDebate => 'Donnez votre point de vue, puis trouvez un point d’accord avec votre interlocuteur.';
+
+  @override
+  String get journeyFreeStory => 'Racontez ce qui s’est passé en trois étapes et demandez un avis.';
+
+  @override
+  String get journeyAsked => 'Demandes de répétition';
+
+  @override
+  String get journeyPerformance => 'Essais en autonomie';
+
+  @override
+  String get journeyExplained => 'Sur le modèle de';
+
+  @override
+  String get journeyActual => 'À votre rythme, sans note. Cet essai reste sur cet appareil.';
+
+  @override
+  String get journeyCompare => 'Votre réponse exprime-t-elle la même idée ?';
+
+  @override
+  String get journeyGotIt => 'Oui, j’ai réussi';
+
+  @override
+  String get journeyPracticeAgain => 'À retravailler';
+
+  @override
+  String get journeySelf => 'Réponses autoévaluées';
 }

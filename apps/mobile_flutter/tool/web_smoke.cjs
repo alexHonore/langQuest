@@ -198,6 +198,27 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   expectCourseFiles(['chapters/arabic-egyptian.json'], 'a reload');
   ok('a reload opens Home with the French course and its saved lesson');
 
+  // The short hosted route and its canonical hash open the other edition even
+  // in a browser already enrolled in the classic app. A pasted classic hash
+  // must switch back without losing the course or the checkpoint.
+  await page.goto(new URL('/new-v', BASE).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await expectButton('Choisir un cours');
+  if (new URL(page.url()).hash !== '#/new-v/welcome') throw new Error('The comparison URL lost its prefix');
+  await tap('Choisir un cours');
+  await button('Russe', false).waitFor({ timeout: 15000 });
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForURL((url) => url.hash === '#/');
+  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await expectButton('Resume lesson');
+  await button('from French', false).waitFor({ timeout: 15000 });
+  ok('new-v starts in French, switching back restores the classic course');
+
   await browser.close();
   if (errors.length) throw new Error(`${errors.length} page error(s):\n  ${errors.join('\n  ')}`);
   ok('no page errors');

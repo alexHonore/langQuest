@@ -12,6 +12,7 @@ import '../content/content_models.dart';
 import '../content/learner_name.dart';
 import '../content/speaker_forms.dart';
 import '../learning/srs.dart';
+import '../learning/journey.dart';
 import '../theme/accents.dart';
 import '../theme/colors.dart';
 import 'learner_state.dart';
@@ -78,13 +79,16 @@ class AppState {
   bool isUnlocked(Course course, String missionKey) {
     final i = course.indexOfMission(missionKey);
     if (i <= 0) return i == 0;
+    if (learner.adventure) return true; // Free exploration never grants completion credit.
     return learner.progressOf(course.id).isMissionCompleted(course.missions[i - 1].key);
   }
 
   /// The first mission of the course not completed yet; null when the whole course is done.
   Mission? nextMission(Course course) {
     final p = learner.progressOf(course.id);
-    for (final m in course.missions) {
+    final path = learner.journeys[course.id];
+    final choices = learner.adventure && path != null ? path.itinerary(course) : course.missions;
+    for (final m in choices) {
       if (!p.isMissionCompleted(m.key)) return m;
     }
     return null;
@@ -108,10 +112,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   @override
   AppState build() {
     // A course's chapters arriving (opened, taken or restored) changes the content only; the learner stays as is.
-    ref.listen(
-      contentBundleProvider,
-      (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage),
-    );
+    ref.listen(contentBundleProvider, (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage));
     final learner = ref.read(learnerStoreProvider).load();
     return AppState(content: _contentFor(ref.read(contentBundleProvider), learner), learner: learner, deviceLanguage: ref.watch(deviceLanguageProvider));
   }
@@ -123,11 +124,15 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
 
   void _update(LearnerState learner) {
     final previous = state.learner;
-    final content = previous.speakerForm == learner.speakerForm && previous.firstName == learner.firstName
-        ? state.content
-        : _contentFor(ref.read(contentBundleProvider), learner);
+    final content = previous.speakerForm == learner.speakerForm && previous.firstName == learner.firstName ? state.content : _contentFor(ref.read(contentBundleProvider), learner);
     state = AppState(content: content, learner: learner, deviceLanguage: state.deviceLanguage);
     ref.read(learnerStoreProvider).save(learner);
+  }
+
+  void setJourney(Journey journey) {
+    final course = state.activeCourse;
+    if (!state.learner.adventure || course == null) return;
+    _update(state.learner.copyWith(journeys: {...state.learner.journeys, course.id: journey}));
   }
 
   void setUiLanguage(String code) {
@@ -218,7 +223,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   /// When the mission stop opened (sent with its completion, so the server sees a real attempt window).
   void missionOpened(String missionKey) {
     final course = state.activeCourse;
-    if (course != null) ref.read(syncLedgerProvider).missionOpened(course.id, missionKey, _now);
+    if (!state.learner.adventure && course != null) ref.read(syncLedgerProvider).missionOpened(course.id, missionKey, _now);
   }
 
   void _accountChanged() => ref.read(accountProvider.notifier).scheduleSync();
@@ -238,7 +243,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
     final courses = {...learner.courses}..remove(courseId);
     final fallback = enrollments.where((e) => e.source == preferredInstructionLanguage).firstOrNull ?? enrollments.firstOrNull;
     final active = learner.activeCourseId == courseId ? fallback?.courseId : learner.activeCourseId;
-    _update(learner.copyWith(enrollments: enrollments, courses: courses, activeCourseId: active));
+    _update(learner.copyWith(enrollments: enrollments, courses: courses, journeys: {...learner.journeys}..remove(courseId), activeCourseId: active));
     _releaseCoursesLeft();
   }
 
@@ -294,10 +299,8 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
     var learner = state.learner.withCourse(course.id, progress.withStop(missionKey, PathStop.mission).withCards(newCards));
     if (firstTime) learner = learner.withXp(XpAmounts.missionCompleted, now);
     _update(learner);
-    if (firstTime) {
-      ref
-          .read(syncLedgerProvider)
-          .missionCompleted(course.id, missionKey, now, firstTryEverywhere: ratingsByExpressionId.values.every((r) => r == ReviewRating.good));
+    if (firstTime && !state.learner.adventure) {
+      ref.read(syncLedgerProvider).missionCompleted(course.id, missionKey, now, firstTryEverywhere: ratingsByExpressionId.values.every((r) => r == ReviewRating.good));
       _accountChanged();
     }
   }
@@ -330,6 +333,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
     final l = state.learner;
     _update(
       LearnerState(
+        adventure: l.adventure,
         uiLanguage: l.uiLanguage,
         darkMode: l.darkMode,
         followDeviceTheme: l.followDeviceTheme,

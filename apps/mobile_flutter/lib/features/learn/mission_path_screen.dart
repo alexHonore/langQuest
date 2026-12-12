@@ -14,6 +14,7 @@ import '../games/game_pool.dart';
 import '../games/game_widgets.dart';
 import '../../l10n/l10n.dart';
 import '../scenes/animated_scene.dart';
+import '../adventure/encounter.dart';
 import 'learn_content.dart';
 import 'learn_logic.dart';
 import 'learn_providers.dart';
@@ -52,7 +53,7 @@ class MissionPathScreen extends ConsumerWidget {
     final done = appState.stopsDone(missionKey);
     final canPractiseSaying = ref.watch(takeRecorderFactoryProvider) != null;
     final resume = appState.progress.latestCheckpoint(missionKey, stops);
-    final next = resume?.stop ?? nextStop(stops, done);
+    final next = resume?.stop ?? (appState.learner.adventure && done.contains(PathStop.learn) && !done.contains(PathStop.mission) ? PathStop.mission : nextStop(stops, done));
     final title = plan.mission.titleIn(plan.source) ?? '';
     final sceneId = sceneIdForMission(plan.mission);
     final course = appState.activeCourse;
@@ -69,11 +70,7 @@ class MissionPathScreen extends ConsumerWidget {
         subtitle: hasDialogue ? l10n.pathLearnSubtitle(plan.characterName, plan.phrases.length) : l10n.pathLearnPhrases(plan.phrases.length),
         icon: LucideIcons.bookOpen,
       ),
-      PathStop.practise => (
-        title: l10n.stopPractise,
-        subtitle: plan.pairPhrases.length < 3 ? l10n.pathPractisePairsOnly : l10n.pathPractiseSubtitle,
-        icon: LucideIcons.dumbbell,
-      ),
+      PathStop.practise => (title: l10n.stopPractise, subtitle: plan.pairPhrases.length < 3 ? l10n.pathPractisePairsOnly : l10n.pathPractiseSubtitle, icon: LucideIcons.dumbbell),
       PathStop.play => (title: l10n.stopPlay, subtitle: game == null ? '' : l10n.pathPlaySubtitle(gameName(l10n, game)), icon: LucideIcons.gamepad2),
       PathStop.mission => (
         title: l10n.stopMission,
@@ -91,12 +88,12 @@ class MissionPathScreen extends ConsumerWidget {
 
     // The other ways to work on this mission's phrases, each only where it can be used.
     final extras = <({IconData icon, String label, String route})>[
+      if (appState.learner.adventure && Encounter.of(plan) != null) (icon: LucideIcons.signpost, label: l10n.journeyChallenge, route: '/choice/$missionKey'),
+      if (appState.learner.adventure && plan.phrases.isNotEmpty) (icon: LucideIcons.bookOpen, label: l10n.sceneLearnPhrases, route: '/learn/$missionKey/cards'),
       if (canPractiseSaying && learned) (icon: LucideIcons.mic, label: l10n.practiseSayingEntry, route: '/speak/$missionKey'),
-      if (learned && ref.watch(audioLessonAudibleProvider(missionKey)))
-        (icon: LucideIcons.headphones, label: l10n.pathAudioLesson, route: '/audio/$missionKey'),
+      if (learned && ref.watch(audioLessonAudibleProvider(missionKey))) (icon: LucideIcons.headphones, label: l10n.pathAudioLesson, route: '/audio/$missionKey'),
       // The mission's last pronunciation report (or the one being made): readable again, without another AI listen.
-      if (ref.watch(missionReportsProvider.select((r) => r.containsKey(missionKey))) ||
-          ref.watch(reportRequestsProvider.select((r) => r.containsKey(missionKey))))
+      if (ref.watch(missionReportsProvider.select((r) => r.containsKey(missionKey))) || ref.watch(reportRequestsProvider.select((r) => r.containsKey(missionKey))))
         (icon: LucideIcons.fileAudio, label: l10n.reportTitle, route: reportRoute(missionKey)),
     ];
 
@@ -207,9 +204,7 @@ class MissionPathScreen extends ConsumerWidget {
                       ],
                     )
                   : LearnPrimaryButton(
-                      label: resume != null
-                          ? l10n.resumeLesson
-                          : (done.isEmpty ? l10n.pathStartStop(describe(next).title) : l10n.pathContinueStop(describe(next).title)),
+                      label: resume != null ? l10n.resumeLesson : (done.isEmpty ? l10n.pathStartStop(describe(next).title) : l10n.pathContinueStop(describe(next).title)),
                       icon: LucideIcons.chevronRight,
                       onPressed: () => open(next),
                     ),
@@ -299,9 +294,7 @@ class _StopTile extends ConsumerWidget {
                     height: nodeSize,
                     decoration: BoxDecoration(shape: BoxShape.circle, color: done ? colors.successFill : (isNext ? accent.primary : colors.surfaceMuted)),
                     alignment: Alignment.center,
-                    child: done
-                        ? const Icon(LucideIcons.check, size: 20, color: Colors.white)
-                        : Icon(icon, size: 18, color: isNext ? accent.onPrimary : colors.textMuted),
+                    child: done ? const Icon(LucideIcons.check, size: 20, color: Colors.white) : Icon(icon, size: 18, color: isNext ? accent.onPrimary : colors.textMuted),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -391,5 +384,6 @@ bool planHasLearnStops(MissionLearnPlan plan) => plan.sceneLines.isNotEmpty && p
 
 /// The stops of [plan]'s mission, in order: Learn and Practise when it has a teaching block, Play when it has
 /// enough phrases for a round, the mission itself, and Talk when a live partner backs it ([canTalk]).
-List<PathStop> stopsOfPlan(MissionLearnPlan plan, {bool canTalk = false}) =>
-    stopsFor(hasLearnPlan: planHasLearnStops(plan), canPlay: planHasGame(plan), canTalk: canTalk);
+List<PathStop> stopsOfPlan(MissionLearnPlan plan, {bool canTalk = false, bool compact = false}) => compact
+    ? [if (planHasLearnStops(plan)) PathStop.learn, PathStop.mission, if (canTalk) PathStop.talk]
+    : stopsFor(hasLearnPlan: planHasLearnStops(plan), canPlay: planHasGame(plan), canTalk: canTalk);

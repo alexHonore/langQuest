@@ -38,7 +38,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final ui = appState.uiLanguage;
     final terms = foldDiacritics(_query).trim().split(RegExp(r'\s+'));
     final groups = <String, List<CourseTrackInfo>>{};
-    for (final track in appState.content.tracks) {
+    const priority = ['russian', 'lingala', 'swahili', 'arabic-moroccan', 'chinese-simplified', 'spanish-latin-american', 'spanish-spain'];
+    final all = appState.content.tracks;
+    final tracks = appState.learner.adventure && _source == 'fr'
+        ? [for (final id in priority) ...all.where((t) => t.id == id), ...all.where((t) => !priority.contains(t.id))]
+        : all;
+    for (final track in tracks) {
       final sources = appState.content.sourcesFor(track.id);
       if (!sources.contains(_source) && (widget.onboarding || sources.isNotEmpty)) continue;
       final names = foldDiacritics([track.id, track.nativeName, track.varietyName, ...track.names.values].join(' '));

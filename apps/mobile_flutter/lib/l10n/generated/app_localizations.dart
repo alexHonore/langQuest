@@ -4033,6 +4033,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'with {name}'**
   String homeWithCharacter(String name);
+
+  /// No description provided for @journeyLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you starting?'**
+  String get journeyLevel;
+
+  /// No description provided for @journeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your starting scene and hints will adapt.'**
+  String get journeyHint;
+
+  /// No description provided for @journeyBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get journeyBeginner;
+
+  /// No description provided for @journeyBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'I know a little'**
+  String get journeyBasics;
+
+  /// No description provided for @journeyChat.
+  ///
+  /// In en, this message translates to:
+  /// **'I can have a conversation'**
+  String get journeyChat;
+
+  /// No description provided for @journeyExpert.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert'**
+  String get journeyExpert;
+
+  /// No description provided for @journeyLevel0.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and repeat with a model'**
+  String get journeyLevel0;
+
+  /// No description provided for @journeyLevel1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply with hints'**
+  String get journeyLevel1;
+
+  /// No description provided for @journeyLevel2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a conversation going'**
+  String get journeyLevel2;
+
+  /// No description provided for @journeyLevel3.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle unexpected turns'**
+  String get journeyLevel3;
+
+  /// No description provided for @journeyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'What matters most to you?'**
+  String get journeyGoal;
+
+  /// No description provided for @journeyEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday life'**
+  String get journeyEveryday;
+
+  /// No description provided for @journeyPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting people'**
+  String get journeyPeople;
+
+  /// No description provided for @journeyTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get journeyTravel;
+
+  /// No description provided for @journeyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'My daily pace'**
+  String get journeyTime;
+
+  /// No description provided for @journeyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the story'**
+  String get journeyStart;
+
+  /// No description provided for @journeyEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust my path'**
+  String get journeyEdit;
+
+  /// No description provided for @journeyExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore places'**
+  String get journeyExplore;
+
+  /// No description provided for @journeyFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again out loud'**
+  String get journeyFocus;
+
+  /// No description provided for @journeyIndependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood without a model'**
+  String get journeyIndependent;
+
+  /// No description provided for @journeyTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Try without a model'**
+  String get journeyTrial;
+
+  /// No description provided for @journeyScript.
+  ///
+  /// In en, this message translates to:
+  /// **'View dialogue'**
+  String get journeyScript;
+
+  /// No description provided for @journeyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the phrase'**
+  String get journeyMore;
+
+  /// No description provided for @journeySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene recap'**
+  String get journeySummary;
+
+  /// No description provided for @journeyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Show replies'**
+  String get journeyChoices;
+
+  /// No description provided for @journeyTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show meaning'**
+  String get journeyTranslate;
+
+  /// No description provided for @journeyHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to speak'**
+  String get journeyHold;
+
+  /// No description provided for @journeyRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to review'**
+  String get journeyRelease;
+
+  /// No description provided for @journeyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening microphone…'**
+  String get journeyOpen;
+
+  /// No description provided for @journeySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get journeySend;
+
+  /// No description provided for @journeyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get journeyKeep;
+
+  /// No description provided for @journeyRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get journeyRestart;
+
+  /// No description provided for @journeySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply recorded'**
+  String get journeySent;
+
+  /// No description provided for @journeyStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and review'**
+  String get journeyStop;
+
+  /// No description provided for @journeyByEar.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen, then reply in your own words.'**
+  String get journeyByEar;
+
+  /// No description provided for @journeyMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply from memory'**
+  String get journeyMemory;
+
+  /// No description provided for @journeyReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'See an example'**
+  String get journeyReveal;
+
+  /// No description provided for @journeyChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice'**
+  String get journeyChallenge;
+
+  /// No description provided for @journeyAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to repeat'**
+  String get journeyAskAgain;
+
+  /// No description provided for @journeyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue the story'**
+  String get journeyNext;
+
+  /// No description provided for @journeyDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to the question. Choose, then say your answer out loud.'**
+  String get journeyDialogue;
+
+  /// No description provided for @journeyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'To begin'**
+  String get journeyFirst;
+
+  /// No description provided for @journeyMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise quietly'**
+  String get journeyMode;
+
+  /// No description provided for @journeyRecordLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stays on this device'**
+  String get journeyRecordLocal;
+
+  /// No description provided for @journeyWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Step into a conversation'**
+  String get journeyWelcome;
+
+  /// No description provided for @journeyWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet someone, listen to their question and answer in your own words. As you progress, you’ll need the example a little less.'**
+  String get journeyWelcomeBody;
+
+  /// No description provided for @journeyOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'A second drink for a friend. This time, pick what they’d like.'**
+  String get journeyOrder;
+
+  /// No description provided for @journeyBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re back at the market. Does the price work for you?'**
+  String get journeyBuy;
+
+  /// No description provided for @journeyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'A last-minute invitation. You already have plans. Decline or suggest another day.'**
+  String get journeyInvite;
+
+  /// No description provided for @journeyCup.
+  ///
+  /// In en, this message translates to:
+  /// **'Order ready'**
+  String get journeyCup;
+
+  /// No description provided for @journeyPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase made'**
+  String get journeyPurchased;
+
+  /// No description provided for @journeyDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'You politely declined.'**
+  String get journeyDeclined;
+
+  /// No description provided for @journeyRescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday works!'**
+  String get journeyRescheduled;
+
+  /// No description provided for @journeyShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my reply'**
+  String get journeyShift;
+
+  /// No description provided for @journeyTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask them to slow down'**
+  String get journeyTryAgain;
+
+  /// No description provided for @journeyTakeAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn to speak'**
+  String get journeyTakeAway;
+
+  /// No description provided for @journeyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get journeyChange;
+
+  /// No description provided for @journeyFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in your own words'**
+  String get journeyFree;
+
+  /// No description provided for @journeyMemoryGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a personal detail and ask a question back.'**
+  String get journeyMemoryGoal;
+
+  /// No description provided for @journeyNoviceGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the phrase again with one detail changed.'**
+  String get journeyNoviceGoal;
+
+  /// No description provided for @journeyHardGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain your choice, suggest an alternative and check that you understand each other.'**
+  String get journeyHardGoal;
+
+  /// No description provided for @journeySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Move on'**
+  String get journeySkip;
+
+  /// No description provided for @journeyStages.
+  ///
+  /// In en, this message translates to:
+  /// **'My path'**
+  String get journeyStages;
+
+  /// No description provided for @journeyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional cards and games'**
+  String get journeyOptional;
+
+  /// No description provided for @journeySteps0.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer someone'**
+  String get journeySteps0;
+
+  /// No description provided for @journeySteps1.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it going'**
+  String get journeySteps1;
+
+  /// No description provided for @journeySteps2.
+  ///
+  /// In en, this message translates to:
+  /// **'Make plans'**
+  String get journeySteps2;
+
+  /// No description provided for @journeySteps3.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle a surprise'**
+  String get journeySteps3;
+
+  /// No description provided for @journeySteps4.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a conversation'**
+  String get journeySteps4;
+
+  /// No description provided for @journeyFreeMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your name and ask for theirs.'**
+  String get journeyFreeMeet;
+
+  /// No description provided for @journeyFreeCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Order something else and add a preference, such as size.'**
+  String get journeyFreeCafe;
+
+  /// No description provided for @journeyFreeMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'It costs more than you planned. Offer a different price or politely decline.'**
+  String get journeyFreeMarket;
+
+  /// No description provided for @journeyFreeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'The meeting no longer works. Suggest a different day and confirm the time.'**
+  String get journeyFreeTime;
+
+  /// No description provided for @journeyFreeDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed the last direction. Ask for a repeat, then check where to turn.'**
+  String get journeyFreeDirections;
+
+  /// No description provided for @journeyFreeLuggage.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s the wrong bag. Describe yours and arrange delivery.'**
+  String get journeyFreeLuggage;
+
+  /// No description provided for @journeyFreeDebate.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain your view, then find some common ground.'**
+  String get journeyFreeDebate;
+
+  /// No description provided for @journeyFreeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the story in three parts and ask what your listener thinks.'**
+  String get journeyFreeStory;
+
+  /// No description provided for @journeyAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests for a repeat'**
+  String get journeyAsked;
+
+  /// No description provided for @journeyPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Independent practice'**
+  String get journeyPerformance;
+
+  /// No description provided for @journeyExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'A useful example'**
+  String get journeyExplained;
+
+  /// No description provided for @journeyActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time. This practice stays on your device and isn’t scored.'**
+  String get journeyActual;
+
+  /// No description provided for @journeyCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Did your answer convey the same idea?'**
+  String get journeyCompare;
+
+  /// No description provided for @journeyGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I got it'**
+  String get journeyGotIt;
+
+  /// No description provided for @journeyPracticeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs practice'**
+  String get journeyPracticeAgain;
+
+  /// No description provided for @journeySelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-assessed replies'**
+  String get journeySelf;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -23,6 +23,7 @@ import '../../core/services/speaking_stats.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
 import 'learn_widgets.dart';
+import '../adventure/hold_button.dart';
 
 /// Makes the recorder for one take; null where recording is not available, and the record action is then not shown
 /// (CONVENTIONS §8: visible means usable).
@@ -73,6 +74,9 @@ class RecordTake extends ConsumerStatefulWidget {
   final ValueChanged<TakeOutcome>? onTake;
   final VoidCallback? onRecordStart;
 
+  /// A reviewable take is pending. Hide optional onward actions until a decision.
+  final ValueChanged<bool>? onPending;
+
   final VoidCallback? onContinueWithoutRecording;
 
   /// The AI pronunciation report the take is kept for (signed in, where the server checks takes): its mission's by
@@ -87,6 +91,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onVerdict,
     this.onTake,
     this.onRecordStart,
+    this.onPending,
     this.onContinueWithoutRecording,
     this.report = TakeReport.mission,
   });
@@ -116,6 +121,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   /// The server is checking the take.
   bool _checking = false;
+  bool _submitted = false;
 
   /// The server's verdict on the take; null before (or without) a check.
   SpeechVerdict? _verdict;
@@ -161,6 +167,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final recorder = create();
     _recorder = recorder;
     setState(() {
+      _submitted = false;
       _state = _Take.starting;
       _playing = false;
       _level = minLevelDbfs;
@@ -238,10 +245,49 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       setState(() => _state = _Take.silent);
     } else {
       _take = take;
+      widget.onPending?.call(true);
       setState(() => _state = _Take.recorded);
-      final checked = _target != null && ref.read(speechCheckerProvider) != null;
-      if (!checked) widget.onTake?.call(TakeOutcome.recorded);
+      if (!ref.read(appStateProvider).learner.adventure) _submit();
+    }
+  }
+
+  void _submit() {
+    final take = _take;
+    if (_submitted || take == null || _checking) return;
+    if (_playing) take.stop();
+    widget.onPending?.call(false);
+    setState(() {
+      _submitted = true;
+      _playing = false;
+    });
+    if (_target != null && ref.read(speechCheckerProvider) != null) {
       unawaited(_check(take));
+    } else {
+      widget.onTake?.call(TakeOutcome.recorded);
+    }
+  }
+
+  void _discard() {
+    widget.onPending?.call(false);
+    if (_submitted) widget.onRecordStart?.call();
+    _endRecording();
+    _take?.dispose();
+    _take = null;
+    setState(() {
+      _state = _Take.idle;
+      _submitted = false;
+      _playing = false;
+      _verdict = null;
+      _checkFailed = false;
+    });
+  }
+
+  void _release() {
+    if (_state == _Take.starting) {
+      // Released before the browser permission prompt returned.
+      _discard();
+    } else if (_state == _Take.recording) {
+      unawaited(_stop());
     }
   }
 
@@ -294,13 +340,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     if (ref.read(pronunciationReporterProvider) == null) return;
     final wav = await _wavOf(take);
     if (!mounted || wav == null || wav.length <= 44) return;
-    final kept = KeptTake(
-      phraseId: original.expressionId,
-      referenceId: target.expressionId,
-      wav: wav,
-      peakLevelDb: take.peakLevelDb,
-      at: ref.read(clockProvider)(),
-    );
+    final kept = KeptTake(phraseId: original.expressionId, referenceId: target.expressionId, wav: wav, peakLevelDb: take.peakLevelDb, at: ref.read(clockProvider)());
     ref.read(missionTakesProvider.notifier).keep(reportKeyOf(missionKey, redo: widget.report == TakeReport.redo), kept);
   }
 
@@ -407,6 +447,57 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _Take.noMicrophone => (<Widget>[], l10n.recordNoMicrophone),
       _Take.failed => (<Widget>[], l10n.recordFailed),
     };
+
+    if (ref.watch(appStateProvider.select((s) => s.learner.adventure))) {
+      final opening = _state == _Take.starting;
+      final live = recording || opening;
+      final verdict = _verdict;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!recorded) ...[
+            HoldButton(
+              active: live,
+              opening: opening,
+              start: _start,
+              release: _release,
+              cancel: _discard,
+              elapsed: recording ? _clock(Duration(milliseconds: _tenths * 100)) : '',
+            ),
+            if (!live && retry && message != null) Text(message, style: note, textAlign: TextAlign.center),
+            if (_state == _Take.blocked) const MicHelp(centered: true),
+            if (!live && widget.onContinueWithoutRecording != null) TextButton(onPressed: widget.onContinueWithoutRecording, child: Text(l10n.journeyMode)),
+          ] else if (!_submitted) ...[
+            ReviewTakeBar(onPlay: _play, playing: _playing, onRestart: _discard, onSend: _submit, local: checker == null),
+            Text(checker == null ? l10n.journeyRecordLocal : idleNote, style: note, textAlign: TextAlign.center),
+          ] else if (_checking)
+            const _Checking(centered: true)
+          else
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                IconButton(tooltip: l10n.recordMyVoiceSemantics, onPressed: _play, icon: Icon(_playing ? LucideIcons.square : LucideIcons.play, size: 18)),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    verdict == null
+                        ? (_checkFailed ? l10n.recordCheckFailed : l10n.journeySent)
+                        : verdict.understood
+                        ? l10n.verdictUnderstood
+                        : verdict.kind == SpeechVerdictKind.unsure
+                        ? l10n.verdictUnsure
+                        : l10n.verdictNotQuite,
+                    style: note.copyWith(color: verdict?.understood == true ? colors.success : colors.textPrimary),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                TextButton(onPressed: _discard, child: Text(l10n.journeyRestart)),
+              ],
+            ),
+        ],
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -883,8 +974,7 @@ class _VerdictPanel extends ConsumerWidget {
     final (IconData icon, Color tone, Color soft, String title, String? body) = switch (verdict.kind) {
       SpeechVerdictKind.understood => (LucideIcons.circleCheck, colors.success, colors.successSoft, l10n.verdictUnderstood, null),
       SpeechVerdictKind.notUnderstood => (LucideIcons.circleAlert, colors.warning, colors.warningSoft, l10n.verdictNotQuite, l10n.verdictNotQuiteHint),
-      SpeechVerdictKind.unsure ||
-      SpeechVerdictKind.noSpeech => (LucideIcons.circleHelp, colors.info, colors.infoSoft, l10n.verdictUnsure, l10n.verdictUnsureHint),
+      SpeechVerdictKind.unsure || SpeechVerdictKind.noSpeech => (LucideIcons.circleHelp, colors.info, colors.infoSoft, l10n.verdictUnsure, l10n.verdictUnsureHint),
     };
     final heard = verdict.heard;
     final panel = Container(
@@ -898,10 +988,11 @@ class _VerdictPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20, color: tone).withMotion(
-            context,
-            (a) => verdict.understood ? a.scale(begin: const Offset(0.4, 0.4), duration: 380.ms, curve: Curves.elasticOut) : a.shake(hz: 3, duration: 380.ms),
-          ),
+          Icon(
+            icon,
+            size: 20,
+            color: tone,
+          ).withMotion(context, (a) => verdict.understood ? a.scale(begin: const Offset(0.4, 0.4), duration: 380.ms, curve: Curves.elasticOut) : a.shake(hz: 3, duration: 380.ms)),
           const SizedBox(width: 8),
           Flexible(
             child: Column(
@@ -912,10 +1003,7 @@ class _VerdictPanel extends ConsumerWidget {
                   title,
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: colors.textPrimary),
                 ),
-                if (heard != null) ...[
-                  const SizedBox(height: 2),
-                  Text(l10n.verdictHeard(heard), style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary)),
-                ],
+                if (heard != null) ...[const SizedBox(height: 2), Text(l10n.verdictHeard(heard), style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary))],
                 if (body != null) ...[const SizedBox(height: 2), Text(body, style: TextStyle(fontSize: 12.5, height: 1.35, color: colors.textMuted))],
               ],
             ),

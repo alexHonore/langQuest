@@ -57,7 +57,10 @@ class ScriptChoice extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final display in order)
+        for (final display
+            in ref.watch(appStateProvider.select((s) => s.learner.adventure))
+                ? const [ScriptDisplay.latinFirst, ScriptDisplay.latinOnly, ScriptDisplay.nativeFirst, ScriptDisplay.nativeOnly]
+                : order)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _Option(
@@ -151,24 +154,13 @@ class _Preview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          written.lead,
-          locale: written.latinLeads ? null : locale,
-          textDirection: !written.latinLeads && track.rtl ? TextDirection.rtl : TextDirection.ltr,
-          style: native,
-        ),
+        Text(written.lead, locale: written.latinLeads ? null : locale, textDirection: !written.latinLeads && track.rtl ? TextDirection.rtl : TextDirection.ltr, style: native),
         if (written.under case final under?)
           Text(
             under,
             locale: written.latinLeads ? locale : null,
             textDirection: written.latinLeads && track.rtl ? TextDirection.rtl : TextDirection.ltr,
-            style: TextStyle(
-              fontSize: 13.5,
-              height: 1.3,
-              fontStyle: written.latinLeads ? FontStyle.normal : FontStyle.italic,
-              color: colors.textMuted,
-              fontFamilyFallback: fonts,
-            ),
+            style: TextStyle(fontSize: 13.5, height: 1.3, fontStyle: written.latinLeads ? FontStyle.normal : FontStyle.italic, color: colors.textMuted, fontFamilyFallback: fonts),
           ),
       ],
     );

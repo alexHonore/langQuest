@@ -25,14 +25,15 @@ import '../features/missions/mission_player_screen.dart';
 import '../features/missions/missions_screen.dart';
 import '../features/onboarding/arrival_screen.dart';
 import '../features/onboarding/warmup_screen.dart';
+import '../features/adventure/journey_screen.dart';
+import '../features/adventure/encounter_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/review/review_screen.dart';
 import '../l10n/l10n.dart';
 
 /// Routes a learner without any course may visit (the first-run flow and the catalog it links to).
-bool isOnboardingLocation(String location) =>
-    location == '/welcome' || location.startsWith('/welcome/') || location == '/catalog' || location.startsWith('/course/');
+bool isOnboardingLocation(String location) => location == '/welcome' || location.startsWith('/welcome/') || location == '/catalog' || location.startsWith('/course/');
 
 /// Where to send [location]: first-run screens until the first enrollment, never back to them afterwards.
 String? redirectFor(String location, {required bool hasEnrollment}) {
@@ -57,8 +58,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _EnrollmentListenable(ref);
   ref.onDispose(refresh.dispose);
 
-  GoRoute page(String path, Widget Function(GoRouterState state) build) =>
-      GoRoute(path: path, parentNavigatorKey: rootKey, builder: (context, state) => build(state));
+  GoRoute page(String path, Widget Function(GoRouterState state) build) => GoRoute(path: path, parentNavigatorKey: rootKey, builder: (context, state) => build(state));
 
   final router = GoRouter(
     navigatorKey: rootKey,
@@ -123,6 +123,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/play/quick', (_) => const QuickGameScreen()),
       page('/play/ear', (_) => const EarGameScreen()),
       page('/play/dash', (_) => const DashGameScreen()),
+      if (ref.read(appStateProvider).learner.adventure) ...[
+        page('/journey', (_) => const JourneyScreen()),
+        page('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
+        page('/rehearse/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!, rehearsal: true)),
+      ],
       page('/warmup', (_) => const WarmupScreen()),
       page('/arrival', (s) => ArrivalScreen(next: s.uri.queryParameters['next'] ?? '/', askName: s.uri.queryParameters['name'] == '1')),
       page('/review', (_) => const ReviewScreen()),

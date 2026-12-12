@@ -22,6 +22,10 @@
 	templates /config.json {
 		mime application/json
 	}
+	# Both share links enter the isolated comparison route. All other static
+	# paths and the classic learner at / retain their current behaviour.
+	redir /new-v "/#/new-v/" 302
+	redir /new-v/ "/#/new-v/" 302
 	import /etc/caddy/redirects/*.caddy
 	# The app routes with URL fragments (/#/path), so there is no index.html fallback: a missing file is a 404.
 	file_server

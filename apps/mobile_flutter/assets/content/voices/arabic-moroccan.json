@@ -935,15 +935,15 @@
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_cafe_order_drink:youssef_coffee": {
-      "file": "assets/audio/lines/ary-charon-30ce959394807e6d.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-30ce959394807e6d.66790d86feb2.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_cafe_order_drink:youssef_hello": {
-      "file": "assets/audio/lines/ary-charon-91d375234c761580.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-91d375234c761580.9c344d775aab.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_cafe_order_drink:youssef_total": {
-      "file": "assets/audio/lines/ary-charon-8e89f00ab5cb19bb.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-8e89f00ab5cb19bb.74f669d5dfd1.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:bslama": {
@@ -975,7 +975,7 @@
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:sara_bye": {
-      "file": "assets/audio/lines/ary-kore-afa154618d41f904.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-afa154618d41f904.e9446d698fa2.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:sara_fine": {
@@ -983,15 +983,15 @@
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:sara_name": {
-      "file": "assets/audio/lines/ary-kore-027cec7fb93267b0.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-027cec7fb93267b0.d4c539b6ea77.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:sara_not_met": {
-      "file": "assets/audio/lines/ary-kore-61f0563dd80fd95c.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-61f0563dd80fd95c.5f725413eb3f.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:sara_welcome": {
-      "file": "assets/audio/lines/ary-kore-ce9bbefa7d4a4991.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-ce9bbefa7d4a4991.6d12571c2f22.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_greet_and_introduce:smiti": {
@@ -1007,23 +1007,23 @@
       "voice": "ary-puck"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:fatima_bye": {
-      "file": "assets/audio/lines/ary-kore-e66150a7ca195d99.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-e66150a7ca195d99.4b26570e0b6e.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:fatima_deal": {
-      "file": "assets/audio/lines/ary-kore-2a67e891826b3cbe.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-2a67e891826b3cbe.75e86906c670.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:fatima_hello": {
-      "file": "assets/audio/lines/ary-kore-d11adab722702660.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-d11adab722702660.374e6af2b409.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:fatima_midelt": {
-      "file": "assets/audio/lines/ary-kore-cdaa2d5c79ebe078.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-cdaa2d5c79ebe078.09d02b5ccff2.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:fatima_rmman": {
-      "file": "assets/audio/lines/ary-kore-9be46d6e3b0a5b9a.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-9be46d6e3b0a5b9a.2b45ee869e68.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_market_ask_price:ghali_bzzaf": {
@@ -1095,7 +1095,7 @@
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_meet_neighbour:nadia_tea": {
-      "file": "assets/audio/lines/ary-kore-68bed9b1148ea2e2.mp3",
+      "file": "assets/audio/lines/clean/ary-kore-68bed9b1148ea2e2.3e77a7d9201b.mp3",
       "voice": "ary-kore"
     },
     "ary_ch1_arrival_casablanca:ary_meet_neighbour:wach_kathder_fransawiya": {
@@ -1119,23 +1119,23 @@
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:hamid_airport": {
-      "file": "assets/audio/lines/ary-charon-2a7a67c6b97c7cfc.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-2a7a67c6b97c7cfc.bb362e86593f.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:hamid_change": {
-      "file": "assets/audio/lines/ary-charon-6097c8472761453d.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-6097c8472761453d.dc52239a4897.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:hamid_here": {
-      "file": "assets/audio/lines/ary-charon-89923008028d6463.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-89923008028d6463.f5776cfa5727.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:hamid_meter": {
-      "file": "assets/audio/lines/ary-charon-18477592d349f0e6.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-18477592d349f0e6.5ea3965bae35.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:hamid_total": {
-      "file": "assets/audio/lines/ary-charon-4fab3cb3abef45cb.mp3",
+      "file": "assets/audio/lines/clean/ary-charon-4fab3cb3abef45cb.d015ec33bc2d.mp3",
       "voice": "ary-charon"
     },
     "ary_ch1_arrival_casablanca:ary_take_taxi:khdem_lkontour": {

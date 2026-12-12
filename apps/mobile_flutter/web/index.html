@@ -59,6 +59,15 @@
     <div class="bar"></div>
   </div>
   <noscript>LangQuest needs JavaScript to run in a browser.</noscript>
+  <script>
+    // A user pasting the comparison hash into an open tab must get a new
+    // app scope, even though navigating between hashes normally keeps JS alive.
+    const adventure = () => /^#\/new-v(\/|$)/.test(location.hash);
+    const initialEdition = adventure();
+    window.addEventListener('popstate', () => {
+      if (adventure() !== initialEdition) location.reload();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

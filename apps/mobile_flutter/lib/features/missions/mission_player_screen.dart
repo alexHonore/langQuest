@@ -15,6 +15,8 @@ import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
+import '../adventure/turn_layout.dart';
+import '../adventure/free_turn.dart';
 import '../call/call_screen.dart';
 import '../characters/clay_face.dart';
 import '../games/game_pool.dart';
@@ -52,7 +54,8 @@ enum _Phase { exchange, recap, completed }
 class MissionPlayerScreen extends ConsumerStatefulWidget {
   final String missionKey;
 
-  const MissionPlayerScreen({super.key, required this.missionKey});
+  final bool rehearsal;
+  const MissionPlayerScreen({super.key, required this.missionKey, this.rehearsal = false});
 
   @override
   ConsumerState<MissionPlayerScreen> createState() => _MissionPlayerScreenState();
@@ -64,6 +67,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   int _exchange = 0;
   int? _selected;
   bool _answered = false;
+  bool _usedHelp = false;
+  bool _freeTurnDone = false;
+  bool _localReply = false;
+  bool _pendingAnswer = false;
   bool _speaking = false;
   int _utterance = 0;
   final Map<String, bool> _firstTry = {};
@@ -109,10 +116,16 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     _wasCompleted = appState.progress.isMissionCompleted(widget.missionKey);
     final plan = ref.read(learnPlanProvider(widget.missionKey));
     final saved = appState.checkpoint(widget.missionKey, PathStop.mission);
-    if (plan != null && saved != null && saved.activity == LessonActivity.mission) _resume(plan, saved);
+    if (widget.rehearsal && plan != null) {
+      final support = appState.learner.journey?.support ?? const <String>{};
+      final target = plan.exchanges.indexWhere((x) => support.contains(x.answer.id));
+      if (target >= 0) _exchange = target;
+    } else if (plan != null && saved != null && saved.activity == LessonActivity.mission) {
+      _resume(plan, saved);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(appStateProvider.notifier).missionOpened(widget.missionKey);
+      if (!widget.rehearsal) ref.read(appStateProvider.notifier).missionOpened(widget.missionKey);
       if (plan != null && plan.exchanges.isNotEmpty) _saveCheckpoint(plan);
       if (plan != null && plan.exchanges.isNotEmpty && _phase != _Phase.completed && ref.read(appStateProvider).learner.placeSounds) {
         if (ambienceOf(sceneIdForMission(plan.mission)) case final place?) _ambience.play(place);
@@ -253,6 +266,26 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     _sayLater?.cancel();
     _speech.stop();
     _saidLine = false;
+    final state = ref.read(appStateProvider);
+    final path = state.learner.journey;
+    if (state.learner.adventure && path != null) {
+      final id = plan.exchanges[_exchange].answer.id;
+      final independent = _answeredByVoice && !_usedHelp && _spoken[id] == true;
+      if (!_localReply &&
+          (independent ||
+              _spoken[id] == false ||
+              _firstTry[id] == false ||
+              (_usedHelp && !state.progress.quietMissions.contains(widget.missionKey) && !path.independent.contains(id)))) {
+        ref.read(appStateProvider.notifier).setJourney(path.observe(id, withoutHelp: independent));
+      }
+    }
+    if (widget.rehearsal) {
+      context.popOrHome();
+      return;
+    }
+    _localReply = false;
+    _pendingAnswer = false;
+    _usedHelp = false;
     setState(() {
       _selected = null;
       _answered = false;
@@ -271,6 +304,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   }
 
   void _saveCheckpoint(MissionLearnPlan plan) {
+    if (widget.rehearsal) return;
     final atRecap = _phase == _Phase.recap;
     final completed = [for (final exchange in plan.exchanges.take(atRecap ? plan.exchanges.length : _exchange)) exchange.answer.id];
     ref
@@ -349,7 +383,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final colors = appState.colors;
     final l10n = context.l10n;
     final sceneId = sceneIdForMission(plan.mission);
-    final stage = (MediaQuery.sizeOf(context).height * 0.19).clamp(96.0, 168.0);
+    final height = MediaQuery.sizeOf(context).height;
+    final stage = appState.learner.adventure ? (height * .25).clamp(90.0, 208.0) : (height * 0.19).clamp(96.0, 168.0);
     final placeSounds = ref.watch(appStateProvider.select((s) => s.learner.placeSounds));
     final segments = plan.exchanges.length + 1;
     final current = switch (_phase) {
@@ -371,7 +406,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               onClose: () => context.popOrHome(),
             ),
             // The stage: the place of the conversation, with who the learner is talking to, who reacts to each reply.
-            if (_phase == _Phase.exchange)
+            if (_phase == _Phase.exchange && (!appState.learner.adventure || height >= 520))
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: AnimatedSceneWidget(
@@ -424,11 +459,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final wrong = _selected != null && _selected != exchange.answerIndex;
     final quiet = appState.progress.quietMissions.contains(widget.missionKey);
     final canAnswerOutLoud =
-        !quiet &&
-        appState.content.referenceFor(exchange.answer.id) != null &&
-        ref.watch(speechCheckerProvider) != null &&
-        ref.watch(takeRecorderFactoryProvider) != null;
+        !quiet && appState.content.referenceFor(exchange.answer.id) != null && ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
     final waitingForTake = _answered && !_answeredByVoice && !quiet && speakingRequired(ref) && !_saidLine;
+
+    if (appState.learner.adventure) return _adventureExchange(plan, exchange, quiet: quiet, canAnswerOutLoud: canAnswerOutLoud, waiting: waitingForTake);
 
     // Where the conversation happens, then what was exchanged before, as its thread.
     final thread = <Widget>[
@@ -507,11 +541,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              _answeredByVoice || quiet ? LucideIcons.circleCheck : LucideIcons.mic,
-              size: 16,
-              color: _answeredByVoice ? colors.success : accent.primaryText,
-            ),
+            Icon(_answeredByVoice || quiet ? LucideIcons.circleCheck : LucideIcons.mic, size: 16, color: _answeredByVoice ? colors.success : accent.primaryText),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -660,10 +690,218 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     );
   }
 
+  Widget _adventureExchange(MissionLearnPlan plan, MissionExchange exchange, {required bool quiet, required bool canAnswerOutLoud, required bool waiting}) {
+    final app = ref.watch(appStateProvider);
+    final l = context.l10n;
+    final colors = app.colors;
+    final canRecall = canAnswerOutLoud || (!quiet && ref.watch(takeRecorderFactoryProvider) != null);
+    final line = _answered || _localReply ? exchange.answer : exchange.cue;
+    void assess(bool matched) {
+      final path = app.learner.journey;
+      final id = exchange.answer.id;
+      if (path != null) ref.read(appStateProvider.notifier).setJourney(path.selfCheck(id, matched: matched));
+      _firstTry.putIfAbsent(id, () => matched && !_usedHelp);
+      _nextExchange(plan);
+    }
+
+    final goal = l.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer));
+    final wrong = _selected != null && _selected != exchange.answerIndex;
+    final visible = <SceneLine>[
+      for (final x in plan.exchanges.take(_exchange + 1)) ...[
+        if (x.cue case final cue?) SceneLine(expression: cue, speakerName: plan.characterName),
+        if (x != exchange || _answered || _localReply) SceneLine(expression: x.answer, speakerName: l.you),
+      ],
+    ];
+    Future<void> choices() async {
+      _usedHelp = true;
+      final selected = await showModalBottomSheet<int>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .84),
+        builder: (context) => SafeArea(
+          top: false,
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+            children: [
+              Text(exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: colors.textPrimary)),
+              const SizedBox(height: 12),
+              for (final (i, option) in exchange.options.indexed)
+                OptionTile(
+                  semantics: option.displayLabel(display: app.scriptDisplay),
+                  locale: contentLanguageOf(plan.track),
+                  state: wrong && i == _selected ? OptionState.wrong : OptionState.idle,
+                  onTap: () => Navigator.pop(context, i),
+                  child: TargetText(expression: option, track: plan.track, fontSize: 18),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (mounted && selected != null && !_answered && _phase == _Phase.exchange && plan.exchanges[_exchange] == exchange) _choose(exchange, selected);
+    }
+
+    void stopAudio() {
+      _utterance++;
+      _sayLater?.cancel();
+      ref.read(narratorProvider)?.stop();
+      setState(() {
+        _saidLine = false;
+        _speaking = false;
+      });
+    }
+
+    return TurnLayout(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (line != null)
+            TurnLine(
+              key: ValueKey('$_exchange-$_answered-$_localReply'),
+              plan: plan,
+              line: line,
+              byLearner: _answered || _localReply,
+              heading: _localReply
+                  ? l.journeyExplained
+                  : _answered
+                  ? (_answeredByVoice ? l.missionAnsweredOutLoud : l.missionYourReply)
+                  : plan.characterName,
+              history: visible,
+              allowFade: !_answered && !_localReply,
+              onHelp: () {
+                if (!_answered) _usedHelp = true;
+              },
+            )
+          else ...[
+            Text(l.journeyMemory, style: displayStyle(size: 15, color: app.accent.primaryText)),
+            const SizedBox(height: 10),
+            Text(
+              goal,
+              textAlign: TextAlign.center,
+              style: displayStyle(size: 21, color: colors.textPrimary),
+            ),
+            ReadAloudButton(onPressed: () => _introduce(asked: true)),
+          ],
+          if (wrong && !_localReply)
+            Text(
+              l.missionWrong,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: colors.error),
+            ),
+          if (_localReply)
+            Text(l.journeyCompare, textAlign: TextAlign.center)
+          else if (!_answered && exchange.cue != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                canRecall ? l.journeyByEar : l.missionWhatDoYouAnswer,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.textSecondary),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        if (!_answered) ...[
+          if (canRecall) ...[
+            RecordTake(
+              key: ValueKey('answer-$_exchange'),
+              voiceLocale: plan.voiceLocale,
+              centered: true,
+              onRecordStart: () {
+                stopAudio();
+                setState(() => _localReply = false);
+              },
+              onPending: (v) => setState(() => _pendingAnswer = v),
+              check: canAnswerOutLoud ? SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key) : null,
+              onTake: (outcome) {
+                if (outcome == TakeOutcome.recorded || outcome == TakeOutcome.unchecked) setState(() => _localReply = true);
+              },
+              onVerdict: (verdict) => _onSpokenAnswer(exchange, verdict),
+            ),
+            if (_localReply)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                children: [
+                  TextButton(onPressed: () => assess(false), child: Text(l.journeyPracticeAgain)),
+                  FilledButton(onPressed: () => assess(true), child: Text(l.journeyGotIt)),
+                ],
+              )
+            else if (!_pendingAnswer)
+              TextButton.icon(onPressed: choices, icon: const Icon(LucideIcons.list, size: 18), label: Text(l.journeyChoices)),
+          ] else
+            LearnPrimaryButton(label: l.journeyChoices, icon: LucideIcons.list, onPressed: choices),
+        ] else ...[
+          if (!_answeredByVoice && !quiet)
+            RecordTake(
+              key: ValueKey('take-$_exchange'),
+              voiceLocale: plan.voiceLocale,
+              centered: true,
+              onRecordStart: stopAudio,
+              check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+              onVerdict: (v) => _onVerdict(exchange, v),
+              onTake: (_) => setState(() => _saidLine = true),
+              onContinueWithoutRecording: waiting
+                  ? () {
+                      ref.read(appStateProvider.notifier).setMissionQuiet(widget.missionKey, true);
+                      _nextExchange(plan);
+                    }
+                  : null,
+            ),
+          if (quiet) ResumeRecordingButton(missionKey: widget.missionKey),
+          if (!waiting) LearnPrimaryButton(label: widget.rehearsal ? l.missionComplete : l.next, icon: LucideIcons.chevronRight, onPressed: () => _nextExchange(plan)),
+        ],
+      ],
+    );
+  }
+
   Widget _recapView(MissionLearnPlan plan) {
     final appState = ref.watch(appStateProvider);
     final colors = appState.colors;
     final l10n = context.l10n;
+    if (appState.learner.adventure) {
+      final path = appState.learner.journey;
+      if (!_freeTurnDone && path != null && path.minutes >= 10) {
+        return FreeTurn(plan: plan, path: path, done: () => setState(() => _freeTurnDone = true));
+      }
+      final answers = plan.exchanges.map((e) => e.answer);
+      final independent = answers.where((e) => path?.independent.contains(e.id) == true).length;
+      final review = answers.where((e) => path?.support.contains(e.id) == true);
+      return TurnLayout(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MeloWidget(state: MeloState.happy, courseTrackId: appState.activeTrackId, size: 82),
+            const SizedBox(height: 12),
+            Text(l10n.journeySummary, style: displayStyle(size: 23, color: colors.textPrimary)),
+            const SizedBox(height: 12),
+            Text('${l10n.journeyIndependent} · $independent / ${answers.length}', textAlign: TextAlign.center),
+            if (review.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text('${l10n.journeyFocus} · ${review.length}', style: TextStyle(color: appState.accent.primaryText)),
+              const SizedBox(height: 6),
+              TargetText(expression: review.first, track: plan.track, textAlign: TextAlign.center, fontSize: 21),
+              Text(plan.shortMeaningOf(review.first), textAlign: TextAlign.center),
+            ],
+            TextButton.icon(
+              onPressed: () => dialogueSheet(context, plan, plan.sceneLines),
+              icon: const Icon(LucideIcons.messagesSquare, size: 18),
+              label: Text(l10n.journeyScript),
+            ),
+          ],
+        ),
+        actions: [
+          LearnPrimaryButton(
+            label: _wasCompleted ? l10n.missionComplete : '${l10n.missionComplete} (${l10n.xpGain(XpAmounts.missionCompleted)})',
+            icon: LucideIcons.sparkles,
+            onPressed: () => _complete(plan),
+          ),
+        ],
+      );
+    }
     final answers = <String, MissionExchange>{for (final x in plan.exchanges) x.answer.id: x};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -740,6 +978,42 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final l10n = context.l10n;
     final course = appState.activeCourse;
     final next = course == null ? null : appState.nextMission(course);
+    if (appState.learner.adventure) {
+      final talk = ref.watch(liveCallCourseProvider) != null && ref.watch(missionOnServerProvider(widget.missionKey));
+      return Stack(
+        children: [
+          TurnLayout(
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MeloWidget(state: MeloState.celebrate, courseTrackId: appState.activeTrackId, size: 90),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.missionCompleted,
+                  style: displayStyle(size: 25, color: colors.textPrimary),
+                  textAlign: TextAlign.center,
+                ),
+                Text(_wasCompleted ? l10n.missionXpOnce : l10n.xpGain(XpAmounts.missionCompleted), style: displayStyle(size: 19, color: accent.primaryText)),
+                if (_newReviewCards > 0) Text(l10n.missionJoinReview(_newReviewCards), textAlign: TextAlign.center),
+                if (_reportAsked) MissionReportCard(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey),
+                if (talk)
+                  TextButton.icon(
+                    onPressed: () => context.pushReplacement('/call/${widget.missionKey}'),
+                    icon: const Icon(LucideIcons.phoneCall, size: 18),
+                    label: Text(l10n.missionTryLiveCall),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => context.go('/'), child: Text(l10n.journeyStages)),
+              if (next != null && next.key != widget.missionKey)
+                LearnPrimaryButton(label: l10n.journeyNext, icon: LucideIcons.arrowRight, onPressed: () => context.pushReplacement('/learn/${next.key}/scene')),
+            ],
+          ),
+          Positioned.fill(child: ConfettiBurst(colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success, colors.amber])),
+        ],
+      );
+    }
     final completed = Center(
       child: SingleChildScrollView(
         child: Column(
@@ -805,11 +1079,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             if (next != null && next.key != widget.missionKey)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: LearnPrimaryButton(
-                  label: l10n.missionNext,
-                  icon: LucideIcons.chevronRight,
-                  onPressed: () => context.pushReplacement('/path/${next.key}'),
-                ),
+                child: LearnPrimaryButton(label: l10n.missionNext, icon: LucideIcons.chevronRight, onPressed: () => context.pushReplacement('/path/${next.key}')),
               ),
             if (ref.watch(liveCallCourseProvider) != null && ref.watch(missionOnServerProvider(widget.missionKey)))
               Padding(

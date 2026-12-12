@@ -39,7 +39,7 @@ class AudioListened extends Notifier<Map<String, Set<String>>> {
   @override
   Map<String, Set<String>> build() {
     try {
-      final raw = jsonDecode(ref.read(learnerStoreProvider).prefs.getString(key) ?? '{}');
+      final raw = jsonDecode(ref.read(learnerStoreProvider).readHistory(key) ?? '{}');
       if (raw is Map) {
         return {
           for (final e in raw.entries) '${e.key}': {...(e.value as List).map((v) => '$v')},
@@ -55,13 +55,13 @@ class AudioListened extends Notifier<Map<String, Set<String>>> {
       ...state,
       courseId: {...?state[courseId], missionKey},
     };
-    unawaited(ref.read(learnerStoreProvider).prefs.setString(key, jsonEncode({for (final e in state.entries) e.key: e.value.toList()..sort()})));
+    unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode({for (final e in state.entries) e.key: e.value.toList()..sort()})));
   }
 
   /// Everything, for "Reset all progress".
   void clear() {
     state = {};
-    unawaited(ref.read(learnerStoreProvider).prefs.remove(key));
+    unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }
 }
 
@@ -327,9 +327,7 @@ class _LessonTile extends ConsumerWidget {
                 // The mission's place, with whether the lesson was heard to the end.
                 Stack(
                   children: [
-                    RepaintBoundary(
-                      child: AnimatedSceneWidget(sceneId: sceneId, height: 60, width: 78, radius: 14, animate: false, showTitle: false, showTimeToggle: false),
-                    ),
+                    RepaintBoundary(child: AnimatedSceneWidget(sceneId: sceneId, height: 60, width: 78, radius: 14, animate: false, showTitle: false, showTimeToggle: false)),
                     if (listened)
                       PositionedDirectional(
                         end: 4,
@@ -356,9 +354,7 @@ class _LessonTile extends ConsumerWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        listened
-                            ? '${l10n.audioLessonMeta(lesson.phraseCount, minutes)} · ${l10n.audioListened}'
-                            : l10n.audioLessonMeta(lesson.phraseCount, minutes),
+                        listened ? '${l10n.audioLessonMeta(lesson.phraseCount, minutes)} · ${l10n.audioListened}' : l10n.audioLessonMeta(lesson.phraseCount, minutes),
                         style: TextStyle(fontSize: 13, color: listened ? colors.success : colors.textSecondary),
                       ),
                     ],
@@ -587,9 +583,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                             label: audioSectionLabel(l10n, section),
                             active: step.section == section,
                             done: step.section.index > section.index,
-                            onTap: player == null || (player.awaitingSpeech && lesson.startOf(section) > index)
-                                ? null
-                                : () => player.seek(lesson.startOf(section)),
+                            onTap: player == null || (player.awaitingSpeech && lesson.startOf(section) > index) ? null : () => player.seek(lesson.startOf(section)),
                           ),
                         ),
                       ),
@@ -624,11 +618,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                         ),
                         if (finished)
                           Positioned.fill(
-                            child: ConfettiBurst(
-                              colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success],
-                              count: 50,
-                              origin: const Alignment(0, 0),
-                            ),
+                            child: ConfettiBurst(colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success], count: 50, origin: const Alignment(0, 0)),
                           ),
                       ],
                     ),
@@ -716,8 +706,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
   }
 
   /// Whether the line at [index] answers a turn from memory (the step right before it asks for it).
-  static bool _asked(AudioLesson lesson, int index) =>
-      index > 0 && lesson.steps[index - 1].kind == AudioStepKind.yourTurn && lesson.steps[index - 1].fromMemory;
+  static bool _asked(AudioLesson lesson, int index) => index > 0 && lesson.steps[index - 1].kind == AudioStepKind.yourTurn && lesson.steps[index - 1].fromMemory;
 }
 
 class _SectionTab extends ConsumerWidget {
@@ -779,15 +768,7 @@ class _SectionTab extends ConsumerWidget {
 /// What is being said now: a line (big, with its meaning and who says it), the narration, or the learner's turn
 /// with its countdown — the phrase itself hidden when it is asked from memory.
 class _NowPlaying extends ConsumerWidget {
-  const _NowPlaying({
-    required this.track,
-    required this.step,
-    required this.origin,
-    required this.playing,
-    required this.waited,
-    required this.finished,
-    this.speak,
-  });
+  const _NowPlaying({required this.track, required this.step, required this.origin, required this.playing, required this.waited, required this.finished, this.speak});
 
   /// The turn waits for the learner to say the phrase: the step's index, the takes so far, and what each take came to.
   final ({int index, ValueChanged<TakeOutcome> onTake})? speak;

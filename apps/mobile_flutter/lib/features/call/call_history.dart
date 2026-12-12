@@ -55,14 +55,7 @@ class CallRecord {
   });
 
   /// The record of an ended [session] (its goals as the server counted them at the end, its last 60 lines).
-  factory CallRecord.fromSession(
-    CallSession session, {
-    required String courseId,
-    required DateTime at,
-    required int seconds,
-    String? missionKey,
-    String title = '',
-  }) {
+  factory CallRecord.fromSession(CallSession session, {required String courseId, required DateTime at, required int seconds, String? missionKey, String title = ''}) {
     final summary = session.summary;
     final met = summary != null
         ? summary.objectivesMet.toSet()
@@ -72,8 +65,7 @@ class CallRecord {
           };
     final heard = [
       for (final l in session.lines)
-        if (!l.pending && (l.text ?? '').trim().isNotEmpty)
-          CallRecordLine(fromLearner: l.fromLearner, text: l.text!, transliteration: l.transliteration, gloss: l.gloss),
+        if (!l.pending && (l.text ?? '').trim().isNotEmpty) CallRecordLine(fromLearner: l.fromLearner, text: l.text!, transliteration: l.transliteration, gloss: l.gloss),
     ];
     return CallRecord(
       id: session.sessionId ?? 'local-${at.microsecondsSinceEpoch}',
@@ -202,7 +194,7 @@ class CallHistory extends Notifier<List<CallRecord>> {
   @override
   List<CallRecord> build() {
     try {
-      final raw = jsonDecode(ref.read(learnerStoreProvider).prefs.getString(key) ?? '[]');
+      final raw = jsonDecode(ref.read(learnerStoreProvider).readHistory(key) ?? '[]');
       if (raw is List) return [for (final r in raw) ?CallRecord.fromJson(r)]..sort((a, b) => b.at.compareTo(a.at));
     } catch (_) {}
     return const [];
@@ -238,10 +230,10 @@ class CallHistory extends Notifier<List<CallRecord>> {
   /// Everything, for "Reset all progress".
   void clear() {
     state = const [];
-    unawaited(ref.read(learnerStoreProvider).prefs.remove(key));
+    unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }
 
-  void _save() => unawaited(ref.read(learnerStoreProvider).prefs.setString(key, jsonEncode([for (final r in state) r.toJson()])));
+  void _save() => unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode([for (final r in state) r.toJson()])));
 }
 
 final callHistoryProvider = NotifierProvider<CallHistory, List<CallRecord>>(CallHistory.new);

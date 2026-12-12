@@ -20,7 +20,8 @@ import 'server_course.dart';
 /// where the device has no voice for the course's exact variety (Darija, or a browser without that locale). Each clip
 /// is fetched once per session and kept in memory; nothing is stored on the device.
 class ServerVoice {
-  ServerVoice({required this.api, required this.course, required this.player});
+  ServerVoice({required this.api, required this.course, required this.player, this.slowRate = slowPlaybackRate});
+  final double slowRate;
 
   final LangQuestApi api;
   final ServerCourse course;
@@ -41,12 +42,7 @@ class ServerVoice {
 
   Future<String?> _fetch(String expressionId, bool slow) async {
     try {
-      final data = await api.synthesize(
-        enrollmentId: course.enrollmentId,
-        targetVarietyId: course.targetVarietyId,
-        expressionId: expressionServerId(expressionId),
-        slow: slow,
-      );
+      final data = await api.synthesize(enrollmentId: course.enrollmentId, targetVarietyId: course.targetVarietyId, expressionId: expressionServerId(expressionId), slow: slow);
       final audio = data['audio'] is Map ? data['audio'] as Map : const {};
       final url = audio['url'];
       if (url is String && url.isNotEmpty) return url;
@@ -70,7 +66,7 @@ class ServerVoice {
     player.stop();
     final url = await clip(expressionId);
     if (url == null) return false;
-    await player.play(url, rate: slow ? slowPlaybackRate : 1);
+    await player.play(url, rate: slow ? slowRate : 1);
     return true;
   }
 
@@ -88,7 +84,7 @@ final serverVoiceProvider = Provider<ServerVoice?>((ref) {
   final offer = ref.watch(serverOffersProvider(active.source)).asData?.value[active.track.id];
   if (course == null || offer == null || !offer.aiVoice) return null;
   final player = makePlayer();
-  final voice = ServerVoice(api: api, course: course, player: player);
+  final voice = ServerVoice(slowRate: _rate(ref), api: api, course: course, player: player);
   // Whatever stops the device voice (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
   speech.addStopListener(player.stop);
@@ -101,11 +97,12 @@ final serverVoiceProvider = Provider<ServerVoice?>((ref) {
 
 /// "Slowly": the clip played at this rate, at the same pitch.
 const double slowPlaybackRate = 0.72;
+double _rate(Ref ref) => ref.watch(appStateProvider.select((s) => s.learner.adventure)) ? 0.52 : slowPlaybackRate;
 
 /// The course lines pre-recorded by natural AI voices and bundled with the app (`BundledVoices`): played for every
 /// learner, signed in or not, offline too. Null where clips cannot be played.
 class BundledVoice {
-  BundledVoice({required BundledVoices Function() voices, required this.player, required this.location})
+  BundledVoice({required BundledVoices Function() voices, required this.player, required this.location, this.slowRate = slowPlaybackRate})
     : _voices = voices; // ignore: prefer_initializing_formals
 
   /// The voices of the courses in memory, as they are now (a course read later adds its own).
@@ -114,6 +111,7 @@ class BundledVoice {
 
   /// Where the clips are (the content bucket): a clip is fetched when it is played, and the browser keeps it.
   final ContentLocation location;
+  final double slowRate;
 
   BundledVoices get voices => _voices();
 
@@ -124,7 +122,7 @@ class BundledVoice {
     final clip = voices.clipOf(expressionId);
     if (clip == null) return false;
     player.stop();
-    await player.play(location.clip(clip).toString(), rate: slow ? slowPlaybackRate : 1);
+    await player.play(location.clip(clip).toString(), rate: slow ? slowRate : 1);
     return true;
   }
 
@@ -137,7 +135,7 @@ final bundledVoiceProvider = Provider<BundledVoice?>((ref) {
   final hasVoices = ref.watch(contentBundleProvider.select((b) => !b.voices.isEmpty));
   if (makePlayer == null || !hasVoices) return null;
   final player = makePlayer();
-  final voice = BundledVoice(voices: () => ref.read(contentBundleProvider).voices, player: player, location: ref.watch(contentLocationProvider));
+  final voice = BundledVoice(slowRate: _rate(ref), voices: () => ref.read(contentBundleProvider).voices, player: player, location: ref.watch(contentLocationProvider));
   // Whatever stops the device voice (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
   speech.addStopListener(player.stop);
@@ -177,8 +175,7 @@ class LineVoice {
   bool get ai => bundled != null || source == LineVoiceSource.server;
 
   /// Whether [expressionId] is read by an AI voice (its bundled clip, or the server's voice).
-  bool aiFor(String? expressionId) =>
-      (bundled?.has(_reference(expressionId)) ?? false) || (source == LineVoiceSource.server && _reference(expressionId) != null);
+  bool aiFor(String? expressionId) => (bundled?.has(_reference(expressionId)) ?? false) || (source == LineVoiceSource.server && _reference(expressionId) != null);
 
   /// Fetches the server's clip of a line ahead of time (nothing to do for the device voice).
   void prepare(String? expressionId, {bool slow = false}) {
@@ -240,7 +237,5 @@ final lineVoiceNowProvider = Provider.autoDispose.family<LineVoice?, String?>((r
   if (resolved != null) return resolved;
   final bundled = ref.watch(bundledVoiceProvider);
   final references = ref.watch(appStateProvider.select((s) => s.content.speakerReferences));
-  return bundled == null
-      ? null
-      : LineVoice(references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: ref.watch(speechServiceProvider));
+  return bundled == null ? null : LineVoice(references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: ref.watch(speechServiceProvider));
 });

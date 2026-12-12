@@ -23,7 +23,7 @@ class WelcomeScreen extends ConsumerWidget {
     final appState = ref.watch(appStateProvider);
     final colors = appState.colors;
     final l10n = context.l10n;
-    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3 || (appState.learner.adventure && MediaQuery.sizeOf(context).width < 360);
     final language = SegmentedButton<String>(
       segments: [for (final code in supportedInstructionLanguages) ButtonSegment(value: code, label: Text(code == 'en' ? 'English' : 'Français'))],
       selected: {appState.uiLanguage},
@@ -66,20 +66,20 @@ class WelcomeScreen extends ConsumerWidget {
                   Semantics(
                     header: true,
                     child: Text(
-                      l10n.welcomeTitle,
+                      appState.learner.adventure ? l10n.journeyWelcome : l10n.welcomeTitle,
                       textAlign: TextAlign.center,
                       style: displayStyle(size: 30, color: colors.textPrimary),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    l10n.welcomeBody,
+                    appState.learner.adventure ? l10n.journeyWelcomeBody : l10n.welcomeBody,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 15.5, height: 1.45, color: colors.textSecondary),
                   ),
                 ],
                 bottom: [
-                  const SurfaceCard(padding: EdgeInsets.fromLTRB(14, 14, 14, 12), child: SpeakerFormPicker()),
+                  if (!appState.learner.adventure) const SurfaceCard(padding: EdgeInsets.fromLTRB(14, 14, 14, 12), child: SpeakerFormPicker()),
                   const SizedBox(height: 16),
                   LearnPrimaryButton(label: l10n.welcomeContinue, icon: LucideIcons.chevronRight, onPressed: () => context.push('/welcome/courses')),
                 ],

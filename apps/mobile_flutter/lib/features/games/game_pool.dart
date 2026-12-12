@@ -30,13 +30,7 @@ List<GamePhrase> gamePhrasesOf(MissionLearnPlan plan) => [
   for (final e in plan.pairPhrases)
     GamePhrase(
       expression: e,
-      item: GameItem(
-        id: e.id,
-        text: e.text,
-        meaning: plan.shortMeaningOf(e),
-        intent: e.intentKey,
-        tileSource: hasPlaceholder(e, plan.tileSourceOf(e)) ? '' : plan.tileSourceOf(e),
-      ),
+      item: GameItem(id: e.id, text: e.text, meaning: plan.shortMeaningOf(e), intent: e.intentKey, tileSource: hasPlaceholder(e, plan.tileSourceOf(e)) ? '' : plan.tileSourceOf(e)),
     ),
 ];
 
@@ -139,7 +133,7 @@ class GameStats extends Notifier<Map<String, GameRecord>> {
   @override
   Map<String, GameRecord> build() {
     try {
-      final raw = jsonDecode(ref.read(learnerStoreProvider).prefs.getString(key) ?? '{}');
+      final raw = jsonDecode(ref.read(learnerStoreProvider).readHistory(key) ?? '{}');
       if (raw is Map) return {for (final e in raw.entries) '${e.key}': GameRecord.fromJson(e.value)};
     } catch (_) {}
     return {};
@@ -164,7 +158,7 @@ class GameStats extends Notifier<Map<String, GameRecord>> {
     final xpBefore = next[xpId] ?? const GameRecord();
     next[xpId] = GameRecord(plays: xpBefore.plays, best: xpBefore.best, lastXpDay: today);
     state = next;
-    unawaited(ref.read(learnerStoreProvider).prefs.setString(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
+    unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
     if (!paid) ref.read(appStateProvider.notifier).gameRoundPlayed();
     return (record: record && before.best != null, xp: !paid);
   }
@@ -172,7 +166,7 @@ class GameStats extends Notifier<Map<String, GameRecord>> {
   /// Everything, for "Reset all progress".
   void clear() {
     state = {};
-    unawaited(ref.read(learnerStoreProvider).prefs.remove(key));
+    unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }
 }
 

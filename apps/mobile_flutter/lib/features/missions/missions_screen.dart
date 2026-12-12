@@ -210,10 +210,10 @@ class _PathNode extends ConsumerWidget {
     final colors = appState.colors;
     final l10n = context.l10n;
     final plan = ref.watch(learnPlanProvider(mission.key));
-    final stops = plan == null ? const <PathStop>[] : stopsOfPlan(plan);
+    final stops = plan == null ? const <PathStop>[] : stopsOfPlan(plan, compact: appState.learner.adventure);
     final done = appState.stopsDone(mission.key);
     final checkpoint = isNext ? appState.progress.latestCheckpoint(mission.key, stops) : null;
-    final nextActivity = isNext ? (checkpoint?.stop ?? nextStop(stops, done)) : null;
+    final nextActivity = isNext ? (checkpoint?.stop ?? (appState.learner.adventure && done.contains(PathStop.learn) ? PathStop.mission : nextStop(stops, done))) : null;
     final title = mission.titleIn(source) ?? '';
     final sceneId = sceneIdForMission(mission);
 
@@ -322,15 +322,7 @@ class _PathNode extends ConsumerWidget {
                       boxShadow: [BoxShadow(color: colors.shadow, blurRadius: 10, offset: const Offset(0, 3))],
                     ),
                     child: RepaintBoundary(
-                      child: AnimatedSceneWidget(
-                        sceneId: sceneId,
-                        height: thumbH,
-                        width: thumbW,
-                        radius: 13,
-                        animate: false,
-                        showTitle: false,
-                        showTimeToggle: false,
-                      ),
+                      child: AnimatedSceneWidget(sceneId: sceneId, height: thumbH, width: thumbW, radius: 13, animate: false, showTitle: false, showTimeToggle: false),
                     ),
                   ),
                 ),
@@ -407,8 +399,7 @@ class _NodeDisc extends ConsumerWidget {
     // The next stop breathes, gently (not under reduced motion).
     return disc.withMotion(
       context,
-      (a) =>
-          a.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.05, duration: const Duration(milliseconds: 900), curve: Curves.easeInOut),
+      (a) => a.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.05, duration: const Duration(milliseconds: 900), curve: Curves.easeInOut),
     );
   }
 }
@@ -463,13 +454,7 @@ class _RoadPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RoadPainter old) =>
-      old.from != from ||
-      old.node != node ||
-      old.toX != toX ||
-      old.walkedIn != walkedIn ||
-      old.walkedOut != walkedOut ||
-      old.walked != walked ||
-      old.ahead != ahead;
+      old.from != from || old.node != node || old.toX != toX || old.walkedIn != walkedIn || old.walkedOut != walkedOut || old.walked != walked || old.ahead != ahead;
 }
 
 /// The stops of a mission, in order (learn · practise · play · mission): checked when done; the next one stands out.

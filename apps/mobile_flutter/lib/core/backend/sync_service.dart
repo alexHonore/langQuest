@@ -148,7 +148,10 @@ class SyncService {
 
     // 1. Courses of the account this device can teach, added here once their chapters are read (one that cannot be
     // read now is added by a later sync).
+    // The comparison route uses the same authenticated speech services. It has its
+    // own path, so restoring server courses must not skip first-run setup.
     for (final courseId in server.keys) {
+      if (target.current.learner.adventure) break;
       final (trackId, source) = _split(courseId);
       if (!target.current.content.isAvailable(trackId, source) || target.current.learner.isEnrolled(trackId, source)) continue;
       if (!await _loaded(trackId)) continue;
@@ -168,11 +171,12 @@ class SyncService {
         notSaved.add(enrollment.courseId);
       }
     }
-    await ledger.markSent(user.id, [for (final id in server.keys) SyncLedger.enrollmentKey(id)]);
+    if (!target.current.learner.adventure) await ledger.markSent(user.id, [for (final id in server.keys) SyncLedger.enrollmentKey(id)]);
     // The capability snapshots of the courses just created come with the account's next read.
     if (coursesSent > 0) me = await api.me();
 
     for (final MapEntry(key: courseId, value: enrollmentId) in server.entries) {
+      if (target.current.learner.adventure) break;
       final (trackId, source) = _split(courseId);
       if (!target.current.learner.isEnrolled(trackId, source) || !await _loaded(trackId)) continue;
       final course = target.current.content.course(trackId, source);

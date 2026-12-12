@@ -23,6 +23,7 @@ import 'script_choice.dart';
 String arrivalRoute({required AppState state, required bool firstRun, required String next}) {
   final track = state.activeCourse?.track;
   final askScript = track != null && hasScriptChoice(track) && !state.learner.choseScriptFor(track.id);
+  if (state.learner.adventure) next = state.learner.journey == null ? '/journey' : '/';
   if (!firstRun && !askScript) return next;
   return Uri(path: '/arrival', queryParameters: {'next': next, if (firstRun) 'name': '1'}).toString();
 }
@@ -68,7 +69,13 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
   late final bool _askScript;
 
   /// Only the routes the app opens a course with.
-  String get _next => widget.next == '/warmup' ? '/warmup' : '/';
+  String get _next => ref.read(appStateProvider).learner.adventure
+      ? widget.next == '/journey'
+            ? '/journey'
+            : '/'
+      : widget.next == '/warmup'
+      ? '/warmup'
+      : '/';
 
   @override
   void initState() {
@@ -137,11 +144,7 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
                       MeloWidget(state: MeloState.welcome, courseTrackId: track.id, size: 96),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _MeloSays(
-                          greeting: greeting,
-                          track: track,
-                          text: widget.askName ? l10n.arrivalHello : l10n.arrivalOneQuestion,
-                        ),
+                        child: _MeloSays(greeting: greeting, track: track, text: widget.askName ? l10n.arrivalHello : l10n.arrivalOneQuestion),
                       ),
                     ],
                   ),
@@ -199,7 +202,52 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                          if (appState.learner.adventure)
+                            InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              onTap: () => showModalBottomSheet<void>(
+                                context: context,
+                                isScrollControlled: true,
+                                showDragHandle: true,
+                                useSafeArea: true,
+                                builder: (context) => SafeArea(
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    child: ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                                  ),
+                                ),
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                margin: const EdgeInsets.only(bottom: 8),
+                                decoration: BoxDecoration(
+                                  color: appState.accent.primarySoft,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: appState.accent.primary, width: 2),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(LucideIcons.circleCheck, color: appState.accent.primaryText, size: 18),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(scriptChoiceLabel(l10n, appState.scriptDisplay, track.primaryScript), style: TextStyle(fontSize: 13, color: colors.textSecondary)),
+                                          if (scriptSampleOf(appState.content, track.id) case final sample?) TargetText(expression: sample, track: track, fontSize: 18),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      l10n.journeyChange,
+                                      style: TextStyle(color: appState.accent.primaryText, fontWeight: FontWeight.w600),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
                           Text(l10n.scriptChoiceNote, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
                         ],
                       ),
@@ -273,7 +321,10 @@ class _NameLine extends StatelessWidget {
           TargetText(expression: line, track: track, fontSize: 20),
           if (meaning != null && meaning.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(meaning, style: TextStyle(fontSize: 13.5, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track))),
+            Text(
+              meaning,
+              style: TextStyle(fontSize: 13.5, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
+            ),
           ],
         ],
       ),

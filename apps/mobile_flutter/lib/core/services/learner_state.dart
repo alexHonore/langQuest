@@ -6,6 +6,7 @@ import '../../features/learn/learn_logic.dart';
 import '../content/content_bundle.dart';
 import '../content/content_models.dart';
 import '../learning/srs.dart';
+import '../learning/journey.dart';
 
 /// XP per outcome, from `@langquest/contracts` `XP_AMOUNTS` (XP measures practice, never proficiency).
 abstract final class XpAmounts {
@@ -131,20 +132,10 @@ class CourseProgress {
     );
   }
 
-  CourseProgress withQuietMission(String missionKey, bool quiet) =>
-      _copyWith(quietMissions: quiet ? {...quietMissions, missionKey} : ({...quietMissions}..remove(missionKey)));
+  CourseProgress withQuietMission(String missionKey, bool quiet) => _copyWith(quietMissions: quiet ? {...quietMissions, missionKey} : ({...quietMissions}..remove(missionKey)));
 
-  CourseProgress _copyWith({
-    Map<String, Set<PathStop>>? stops,
-    Map<String, ReviewCard>? cards,
-    Map<String, LessonCheckpoint>? checkpoints,
-    Set<String>? quietMissions,
-  }) => CourseProgress(
-    stops: stops ?? this.stops,
-    cards: cards ?? this.cards,
-    checkpoints: checkpoints ?? this.checkpoints,
-    quietMissions: quietMissions ?? this.quietMissions,
-  );
+  CourseProgress _copyWith({Map<String, Set<PathStop>>? stops, Map<String, ReviewCard>? cards, Map<String, LessonCheckpoint>? checkpoints, Set<String>? quietMissions}) =>
+      CourseProgress(stops: stops ?? this.stops, cards: cards ?? this.cards, checkpoints: checkpoints ?? this.checkpoints, quietMissions: quietMissions ?? this.quietMissions);
 
   Map<String, Object?> toJson() => {
     'stops': {
@@ -231,6 +222,10 @@ class LearnerState {
 
   /// How each course whose script is not Latin is written, by track id ([scriptFor]).
   final Map<String, ScriptDisplay> scripts;
+  // The route selects the edition. Reading saved data cannot change it.
+  final bool adventure;
+  final Map<String, Journey> journeys;
+  Journey? get journey => journeys[activeEnrollment?.courseId];
   final SpeakerForm speakerForm;
   final List<Enrollment> enrollments;
   final String? activeCourseId;
@@ -252,6 +247,8 @@ class LearnerState {
     this.placeSounds = true,
     this.firstName,
     this.scripts = const {},
+    this.adventure = false,
+    this.journeys = const {},
     this.speakerForm = SpeakerForm.course,
     this.enrollments = const [],
     this.activeCourseId,
@@ -275,7 +272,7 @@ class LearnerState {
   CourseProgress progressOf(String courseId) => courses[courseId] ?? const CourseProgress();
 
   /// How the course [trackId] is written: the learner's choice, else its script with the Latin letters under it.
-  ScriptDisplay scriptFor(String? trackId) => scripts[trackId] ?? ScriptDisplay.nativeFirst;
+  ScriptDisplay scriptFor(String? trackId) => scripts[trackId] ?? (adventure ? ScriptDisplay.latinFirst : ScriptDisplay.nativeFirst);
 
   /// Whether the learner chose how [trackId] is written.
   bool choseScriptFor(String trackId) => scripts.containsKey(trackId);
@@ -293,6 +290,8 @@ class LearnerState {
     bool? soundEffects,
     bool? placeSounds,
     Object? firstName = _keep,
+    bool? adventure,
+    Map<String, Journey>? journeys,
     Map<String, ScriptDisplay>? scripts,
     SpeakerForm? speakerForm,
     List<Enrollment>? enrollments,
@@ -312,6 +311,8 @@ class LearnerState {
     placeSounds: placeSounds ?? this.placeSounds,
     firstName: identical(firstName, _keep) ? this.firstName : firstName as String?,
     scripts: scripts ?? this.scripts,
+    adventure: adventure ?? this.adventure,
+    journeys: journeys ?? this.journeys,
     speakerForm: speakerForm ?? this.speakerForm,
     enrollments: enrollments ?? this.enrollments,
     activeCourseId: identical(activeCourseId, _keep) ? this.activeCourseId : activeCourseId as String?,
@@ -342,6 +343,7 @@ class LearnerState {
     'soundEffects': soundEffects,
     'placeSounds': placeSounds,
     'firstName': firstName,
+    if (journeys.isNotEmpty) 'journeys': {for (final e in journeys.entries) e.key: e.value.toJson()},
     'scripts': {for (final e in scripts.entries) e.key: e.value.name},
     'speakerForm': speakerForm.name,
     'enrollments': [for (final e in enrollments) e.toJson()],
@@ -388,6 +390,11 @@ class LearnerState {
       placeSounds: raw['placeSounds'] is bool ? raw['placeSounds'] as bool : raw['soundEffects'] != false,
       firstName: name is String ? cleanFirstName(name) : null,
       scripts: scripts,
+      journeys: {
+        if (raw['journeys'] is Map)
+          for (final entry in (raw['journeys'] as Map).entries)
+            if (entry.value is Map) '${entry.key}': Journey.fromJson(entry.value as Map),
+      },
       speakerForm: SpeakerForm.values.where((form) => form.name == raw['speakerForm']).firstOrNull ?? SpeakerForm.course,
       enrollments: enrollments,
       activeCourseId: active is String ? active : null,

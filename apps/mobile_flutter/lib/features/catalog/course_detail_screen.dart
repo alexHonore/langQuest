@@ -65,8 +65,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final hasAudioLessons =
         hasClips &&
         course!.missions.any(
-          (mission) =>
-              planAudible(buildLearnPlan(mission: mission, track: track, source: course.source, character: appState.content.characterOf(mission)), bundled.has),
+          (mission) => planAudible(buildLearnPlan(mission: mission, track: track, source: course.source, character: appState.content.characterOf(mission)), bundled.has),
         );
 
     Widget bullet(IconData icon, Color color, String text) => Padding(
@@ -124,12 +123,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                               Text(
                                 track.nativeName,
                                 textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.textSecondary,
-                                  fontFamilyFallback: fontFallbackFor(track),
-                                ),
+                                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
                               ),
                             ],
                           ),
@@ -199,7 +193,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                             ),
                             const SizedBox(height: 12),
                             bullet(LucideIcons.check, colors.success, l10n.courseIncludesMissions(course.missions.length)),
-                            bullet(LucideIcons.check, colors.success, l10n.courseIncludesLearn),
+                            bullet(LucideIcons.check, colors.success, appState.learner.adventure ? l10n.journeyOptional : l10n.courseIncludesLearn),
                             bullet(LucideIcons.check, colors.success, l10n.courseIncludesReview),
                             bullet(LucideIcons.gamepad2, colors.success, l10n.courseIncludesGames),
                             if (hasAudioLessons)
@@ -227,8 +221,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                             ),
                             const SizedBox(height: 12),
                             if (course.isDraft) bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseMissingNativeReview),
-                            if (dialect && (liveCalls || spokenCheck || aiVoiceWithAccount))
-                              bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseLimitedForDialect),
+                            if (dialect && (liveCalls || spokenCheck || aiVoiceWithAccount)) bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseLimitedForDialect),
                             if (!hasClips && !aiVoiceWithAccount) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingLineAudio),
                             if (!liveCalls) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingConversation),
                             bullet(LucideIcons.minus, colors.textMuted, spokenCheck ? l10n.courseMissingPronunciationScore : l10n.courseMissingPronunciation),

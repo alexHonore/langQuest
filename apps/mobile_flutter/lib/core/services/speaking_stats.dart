@@ -32,7 +32,7 @@ class SpeakingStats extends Notifier<Map<String, SpeakingStat>> {
   @override
   Map<String, SpeakingStat> build() {
     try {
-      final raw = jsonDecode(ref.read(learnerStoreProvider).prefs.getString(key) ?? '{}');
+      final raw = jsonDecode(ref.read(learnerStoreProvider).readHistory(key) ?? '{}');
       if (raw is Map) return {for (final e in raw.entries) '${e.key}': SpeakingStat.fromJson(e.value)};
     } catch (_) {}
     return {};
@@ -53,12 +53,12 @@ class SpeakingStats extends Notifier<Map<String, SpeakingStat>> {
   /// Everything, for "Reset all progress".
   void clear() {
     state = {};
-    unawaited(ref.read(learnerStoreProvider).prefs.remove(key));
+    unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }
 
   void _set(String courseId, SpeakingStat stat) {
     state = {...state, courseId: stat};
-    unawaited(ref.read(learnerStoreProvider).prefs.setString(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
+    unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode({for (final e in state.entries) e.key: e.value.toJson()})));
   }
 }
 

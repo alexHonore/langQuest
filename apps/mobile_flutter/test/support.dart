@@ -46,6 +46,7 @@ Future<List<Override>> testOverrides({
   Map<String, Object> prefs = const {},
   TestClock? clock,
   String device = 'en',
+  bool adventure = false,
   ContentBundle? content,
   ContentReader read = readTestAsset,
 }) async {
@@ -54,7 +55,7 @@ Future<List<Override>> testOverrides({
   final c = clock ?? TestClock();
   return [
     contentBundleProvider.overrideWith(() => ContentNotifier(content ?? testBundle, read: read)),
-    learnerStoreProvider.overrideWithValue(LearnerStore(sp)),
+    learnerStoreProvider.overrideWithValue(LearnerStore(sp, adventure: adventure)),
     clockProvider.overrideWithValue(c.call),
     deviceLanguageProvider.overrideWithValue(device),
   ];
@@ -64,11 +65,12 @@ Future<ProviderContainer> testContainer({
   Map<String, Object> prefs = const {},
   TestClock? clock,
   String device = 'en',
+  bool adventure = false,
   ContentBundle? content,
   ContentReader read = readTestAsset,
 }) async {
   final container = ProviderContainer(
-    overrides: await testOverrides(prefs: prefs, clock: clock, device: device, content: content, read: read),
+    overrides: await testOverrides(prefs: prefs, clock: clock, device: device, adventure: adventure, content: content, read: read),
   );
   return container;
 }
@@ -77,9 +79,10 @@ Future<Widget> testApp({
   Map<String, Object> prefs = const {},
   TestClock? clock,
   String device = 'en',
+  bool adventure = false,
   ContentBundle? content,
   ContentReader read = readTestAsset,
 }) async => ProviderScope(
-  overrides: await testOverrides(prefs: prefs, clock: clock, device: device, content: content, read: read),
+  overrides: await testOverrides(prefs: prefs, clock: clock, device: device, adventure: adventure, content: content, read: read),
   child: const LangQuestApp(),
 );

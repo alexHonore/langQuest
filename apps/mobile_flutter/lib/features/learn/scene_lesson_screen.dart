@@ -18,6 +18,8 @@ import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import '../scenes/animated_scene.dart';
 import '../scenes/scene_ambience.dart';
+import '../adventure/turn_layout.dart';
+import '../adventure/encounter.dart';
 import 'episode_briefing.dart';
 import 'learn_content.dart';
 import 'learn_logic.dart';
@@ -151,7 +153,9 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
       final note = _index == 0 && !_situationRead ? plan.mission.sceneNoteIn(plan.source) : null;
       if (note != null) await read.narrator.say(note);
       if (!mounted || token != _utterance) return;
-      if (plan.sceneLines[_index].byLearner) await read.narrator.say(read.words.sceneYourLine);
+      if (plan.sceneLines[_index].byLearner && !(ref.read(appStateProvider).learner.adventure && ref.read(appStateProvider).progress.quietMissions.contains(widget.missionKey))) {
+        await read.narrator.say(read.words.sceneYourLine);
+      }
       if (!mounted || token != _utterance) return;
     }
     // The course's voice: the server's AI voice (signed in), else the device's, else none.
@@ -175,6 +179,12 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     } else {
       _utterance++;
       _speech.stop();
+      if (ref.read(appStateProvider).learner.adventure && plan.exchanges.isNotEmpty) {
+        save.completeStop(widget.missionKey, PathStop.learn);
+        final step = Encounter.of(plan) == null ? 'mission' : 'choice';
+        context.pushReplacement('/$step/${widget.missionKey}');
+        return;
+      }
       if (plan.phrases.firstOrNull case final phrase?) {
         save.saveCheckpoint(widget.missionKey, LessonCheckpoint(LessonActivity.cards, phrase.id));
       }
@@ -230,7 +240,13 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
         ? RecordTake(
             key: ValueKey('take-$index'),
             centered: true,
-            onRecordStart: () => setState(() => _saidLine = false),
+            onRecordStart: () {
+              if (appState.learner.adventure) {
+                _utterance++;
+                ref.read(narratorProvider)?.stop();
+              }
+              setState(() => _saidLine = false);
+            },
             voiceLocale: plan.voiceLocale,
             check: SpeechTarget(expressionId: line.expression.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
             onTake: (_) => setState(() => _saidLine = true),
@@ -245,10 +261,75 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     final onward = waiting
         ? null
         : LearnPrimaryButton(
-            label: learnerTurn && !quiet ? l10n.sceneISaidIt : (isLast ? l10n.sceneLearnPhrases : l10n.next),
+            label: appState.learner.adventure
+                ? (isLast ? (Encounter.of(plan) == null ? l10n.journeyTrial : l10n.journeyChallenge) : l10n.next)
+                : learnerTurn && !quiet
+                ? l10n.sceneISaidIt
+                : (isLast ? l10n.sceneLearnPhrases : l10n.next),
             icon: LucideIcons.chevronRight,
             onPressed: () => _next(plan),
           );
+
+    if (appState.learner.adventure) {
+      final h = MediaQuery.sizeOf(context).height;
+      final stage = (h * .27).clamp(88.0, 238.0);
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              LearnTopBar(title: plan.mission.titleIn(plan.source) ?? '', step: index + 1, total: plan.sceneLines.length, onClose: () => context.popOrHome()),
+              if (h >= 520)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AnimatedSceneWidget(
+                    sceneId: sceneId,
+                    title: sceneTitle(l10n, sceneId),
+                    height: stage,
+                    showTimeToggle: false,
+                    titleAction: placeSound,
+                    child: AnimatedAlign(
+                      duration: context.reduceMotion ? Duration.zero : 320.ms,
+                      curve: Curves.easeOutCubic,
+                      alignment: learnerTurn ? const Alignment(-.72, .46) : const Alignment(.72, .46),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CharacterBadge(
+                          name: learnerTurn ? l10n.you : line.speakerName,
+                          speaking: _speaking && !learnerTurn,
+                          size: (stage * .52).clamp(50.0, 106.0),
+                          look: plan.characterLook,
+                          learner: learnerTurn,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: TurnLayout(
+                    content: TurnLine(
+                      key: ValueKey(index),
+                      plan: plan,
+                      line: line.expression,
+                      heading: learnerTurn ? (quiet ? l10n.missionYourReply : l10n.sceneYourLine) : line.speakerName,
+                      byLearner: learnerTurn,
+                      history: plan.sceneLines.take(index + 1),
+                    ),
+                    actions: [
+                      if (learnerTurn && quiet) ResumeRecordingButton(missionKey: widget.missionKey),
+                      ?microphone,
+                      ?onward,
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -368,10 +449,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
                         ],
                       ),
                       // Each line arrives from its speaker's side, as in a conversation.
-                    ).withMotion(
-                      context,
-                      (a) => a.fadeIn(duration: 260.ms).slideX(begin: learnerTurn ? 0.1 : -0.1, end: 0, duration: 300.ms, curve: Curves.easeOutCubic),
-                    ),
+                    ).withMotion(context, (a) => a.fadeIn(duration: 260.ms).slideX(begin: learnerTurn ? 0.1 : -0.1, end: 0, duration: 300.ms, curve: Curves.easeOutCubic)),
                   ],
                 ),
               ),

@@ -11,6 +11,7 @@ import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../adventure/journey_screen.dart';
 import '../characters/clay_look.dart';
 import '../course_switcher/course_switcher_sheet.dart';
 import '../games/game_pool.dart';
@@ -37,6 +38,7 @@ class HomeScreen extends ConsumerWidget {
     final colors = appState.colors;
     final l10n = context.l10n;
     final now = ref.watch(clockProvider)();
+    if (appState.learner.adventure && appState.learner.journey == null) return const JourneyScreen();
     final next = appState.nextMission(course);
     final streak = appState.streak(now);
     final cards = appState.progress.cards.values.toList();
@@ -51,13 +53,14 @@ class HomeScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
             _TopBar(course: course, streak: streak),
+            if (appState.learner.adventure) ...[const SizedBox(height: 12), JourneyCard(course: course)],
             const SizedBox(height: 20),
             if (next != null) _NextMissionCard(course: course, mission: next) else const _ChapterDoneCard(),
             const SizedBox(height: 14),
             ActionRow(
               icon: LucideIcons.map,
               tint: colors.accentText,
-              title: l10n.homePathwayTitle,
+              title: appState.learner.adventure ? l10n.journeyExplore : l10n.homePathwayTitle,
               subtitle: '${l10n.chapterLabel(chapter.chapterIndex)} · ${l10n.pathwayChapterMissions(chapterDone, chapter.missions.length)}',
               onTap: () => context.go('/missions'),
             ),
@@ -77,7 +80,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
             // What the story holds next, under the day's things to do.
-            if (next != null) _ComingUp(course: course, after: next),
+            if (next != null && !appState.learner.adventure) _ComingUp(course: course, after: next),
           ],
         ),
       ),
@@ -197,11 +200,11 @@ class _NextMissionCard extends ConsumerWidget {
     final l10n = context.l10n;
     final plan = ref.watch(learnPlanProvider(mission.key));
     if (plan == null) return const SizedBox.shrink();
-    final stops = stopsOfPlan(plan);
+    final stops = stopsOfPlan(plan, compact: appState.learner.adventure);
     final done = appState.stopsDone(mission.key);
     final doneCount = done.where(stops.contains).length;
     final checkpoint = appState.progress.latestCheckpoint(mission.key, stops);
-    final nextStopValue = checkpoint?.stop ?? nextStop(stops, done) ?? PathStop.mission;
+    final nextStopValue = checkpoint?.stop ?? (appState.learner.adventure && done.contains(PathStop.learn) ? PathStop.mission : nextStop(stops, done)) ?? PathStop.mission;
     final index = course.indexOfMission(mission.key);
     final chapter = _chapterOf(course, mission);
     final sceneId = sceneIdForMission(mission);
@@ -383,7 +386,10 @@ class _ComingUp extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text(l10n.homeComingUp, style: displayStyle(size: 16, color: colors.textPrimary, bold: false))),
+          Semantics(
+            header: true,
+            child: Text(l10n.homeComingUp, style: displayStyle(size: 16, color: colors.textPrimary, bold: false)),
+          ),
           const SizedBox(height: 10),
           for (final (i, mission) in upcoming.indexed)
             Builder(
@@ -394,7 +400,14 @@ class _ComingUp extends ConsumerWidget {
                   child: Row(
                     children: [
                       if (who != null)
-                        CharacterBadge(name: who.name, speaking: false, size: 44, look: lookOf(who, trackId: course.track.id), showName: false, idle: false)
+                        CharacterBadge(
+                          name: who.name,
+                          speaking: false,
+                          size: 44,
+                          look: lookOf(who, trackId: course.track.id),
+                          showName: false,
+                          idle: false,
+                        )
                       else
                         SizedBox.square(dimension: 44, child: Icon(LucideIcons.mapPin, color: colors.textMuted)),
                       const SizedBox(width: 12),
