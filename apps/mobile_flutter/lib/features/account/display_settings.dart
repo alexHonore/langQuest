@@ -190,10 +190,20 @@ class SpeakerFormPicker extends ConsumerWidget {
         Text(l10n.speakerFormHelp, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 10),
         SegmentedButton<SpeakerForm>(
+          style: ref.watch(appStateProvider.select((s) => s.learner.adventure)) ? SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)) : null,
           segments: [
-            ButtonSegment(value: SpeakerForm.course, label: Text(l10n.speakerCourse)),
-            ButtonSegment(value: SpeakerForm.masculine, label: Text(l10n.speakerMale)),
-            ButtonSegment(value: SpeakerForm.feminine, label: Text(l10n.speakerFemale)),
+            ButtonSegment(
+              value: SpeakerForm.course,
+              label: Text(l10n.speakerCourse, textAlign: TextAlign.center),
+            ),
+            ButtonSegment(
+              value: SpeakerForm.masculine,
+              label: Text(l10n.speakerMale, textAlign: TextAlign.center),
+            ),
+            ButtonSegment(
+              value: SpeakerForm.feminine,
+              label: Text(l10n.speakerFemale, textAlign: TextAlign.center),
+            ),
           ],
           selected: {form},
           showSelectedIcon: false,

@@ -111,8 +111,19 @@ Future<ProviderContainer> launch(WidgetTester t, String path, SpeechChecker? che
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('basics checks each reply, includes the published greeting only in one pronunciation request and saves weaknesses', (t) async {
-    final checker = FakeChecker([_ok, const SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Чай'), _ok]);
+  Future<void> fullCafe(WidgetTester t, ProviderContainer c) async {
+    final path = c.read(appStateProvider).learner.journey!;
+    c.read(appStateProvider.notifier).setJourney(path.preferences(StartingLevel.expert, path.goal, 10));
+    c.read(appRouterProvider).go('/episode/$_cafe?full=1&continued=1');
+    await frames(t);
+    for (int i = 0; i < 2; i++) {
+      await say(t);
+      await tap(t, 'Suivant');
+    }
+  }
+
+  testWidgets('checked practice waits for a completed dialogue before creating one mission review', (t) async {
+    final checker = FakeChecker([_ok, const SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Чай'), _ok, _ok, _ok]);
     final reporter = FakeReporter([_feedback]);
     final c = await launch(t, '/episode/$_cafe?basics=1', checker, reporter);
     await say(t);
@@ -129,14 +140,17 @@ void main() {
     expect(checker.checked.last.$2.excerpt, 'Спасибо!');
     await tap(t, 'Reconnaître à l’oreille');
     await tap(t, 'Bonjour !');
-    expect(find.text('Voir mon bilan'), findsOneWidget);
-    expect(reporter.calls.single.takes.single.referenceId, checker.checked.first.$2.expressionId);
+    expect(find.text('Voir mon bilan'), findsNothing);
+    expect(reporter.calls, isEmpty);
+    expect(c.read(lessonHistoryProvider), isEmpty);
+    await fullCafe(t, c);
+    expect(reporter.calls.single.takes.map((take) => take.referenceId), contains(checker.checked.first.$2.expressionId));
     final review = c.read(lessonHistoryProvider).single;
-    expect(review.understood, 2);
-    expect(review.lines.last.retried, isTrue);
+    expect(review.understood, 4);
+    expect(review.lines[1].retried, isTrue);
     expect(c.read(missionTakesProvider), isEmpty);
-    await tap(t, 'Voir mon bilan');
-    expect(find.text('Bilan oral'), findsOneWidget);
+    await tap(t, 'Bilan de mission · 4/4');
+    expect(find.text('Bilan de mission'), findsOneWidget);
     expect(find.text('Rythme régulier.'), findsOneWidget);
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('La voyelle')), findsOneWidget);
     await t.scrollUntilVisible(
@@ -153,7 +167,7 @@ void main() {
     c.read(appRouterProvider).go('/progress');
     await frames(t);
     expect(find.text('Mes bilans oraux'), findsOneWidget);
-    await tap(t, 'Les bases');
+    await tap(t, 'Commander au café');
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('La voyelle')), findsOneWidget);
     expect(reporter.calls, hasLength(1));
     expect(t.takeException(), isNull);
@@ -176,9 +190,10 @@ void main() {
     expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
     final turn = find.descendant(of: find.byType(TurnLayout), matching: find.byType(Scrollable)).first;
     expect(t.state<ScrollableState>(turn).position.maxScrollExtent, 0, reason: 'The result and its replay buttons fit above the next action.');
-    await tap(t, 'Voir mon bilan');
-    expect(find.textContaining('Mot à reprendre · пожалуйста'), findsOneWidget);
-    expect(find.text('À travailler'), findsOneWidget);
+    expect(find.text('Voir mon bilan'), findsNothing);
+    expect(find.textContaining('À suivre'), findsNothing);
+    expect(find.text('Continuer · Les présentations'), findsOneWidget);
+    expect(c.read(lessonHistoryProvider), isEmpty);
     expect(t.takeException(), isNull);
   });
 
@@ -199,7 +214,7 @@ void main() {
     await tap(t, 'Suivant');
     expect(reporter.calls.single.takes, hasLength(2));
     expect(c.read(lessonHistoryProvider).single.mode, SpokenLesson.episode);
-    await tap(t, 'Voir mon bilan');
+    await tap(t, 'Bilan de mission · 2/2');
     await tap(t, 'Réessayer');
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('La voyelle')), findsOneWidget);
     expect(reporter.calls, hasLength(2));
@@ -207,7 +222,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('an audio lesson waits for feedback and includes spoken turns in its report', (t) async {
+  testWidgets('an audio lesson waits for feedback without creating its own report', (t) async {
     final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood), ...List.filled(50, _ok)]);
     final reporter = FakeReporter([_feedback]);
     final c = await launch(t, '/audio/$_cafe', checker, reporter);
@@ -227,10 +242,77 @@ void main() {
       await tap(t, 'Suivant');
     }
     expect(find.text('Leçon terminée'), findsOneWidget);
-    expect(reporter.calls.single.takes, isNotEmpty);
-    expect(c.read(lessonHistoryProvider).single.mode, SpokenLesson.audio);
-    await tap(t, 'Voir mon bilan');
-    expect(find.text('Rythme régulier.'), findsOneWidget);
+    expect(reporter.calls, isEmpty);
+    expect(c.read(lessonHistoryProvider), isEmpty);
+    expect(find.text('Voir mon bilan'), findsNothing);
+  });
+
+  testWidgets('three misses advance, skip identical repeats and save the weak phrase for the mission', (t) async {
+    const miss = SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Капучино');
+    final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.noSpeech), miss, null, const SpeechVerdict(SpeechVerdictKind.unsure), miss, miss, miss, miss, _ok, _ok]);
+    final reporter = FakeReporter([_feedback]);
+    final c = await launch(t, '/episode/$_cafe', checker, reporter);
+    // A new learner reaches the café from the completed basics.
+    final path = c.read(appStateProvider).learner.journey!;
+    c.read(appStateProvider.notifier).setJourney(path.visit('first/${Journey.basicsKey}/done'));
+    await frames(t);
+    await say(t);
+    expect(find.textContaining('Essai '), findsNothing);
+    for (final count in [1, 1, 2]) {
+      await say(t);
+      if (checker.checked.length != 3) expect(find.text('Essai $count sur 3'), findsOneWidget);
+      await tap(t, 'Refaire');
+    }
+    await say(t);
+    expect(find.textContaining('On avance'), findsOneWidget);
+    await frames(t);
+    expect(find.text('Refaire'), findsNothing);
+    expect(c.read(appStateProvider).learner.journey!.support, hasLength(1));
+    for (int i = 0; i < 3; i++) {
+      await say(t);
+      if (i != 2) await tap(t, 'Refaire');
+    }
+    await frames(t);
+    expect(find.text('Entraînement terminé'), findsOneWidget);
+    expect(find.text('Voir mon bilan'), findsNothing);
+    expect(find.text('Essayer en situation'), findsNothing);
+    expect(reporter.calls, isEmpty);
+    expect(c.read(lessonHistoryProvider), isEmpty);
+    c.read(appRouterProvider).go('/');
+    await frames(t);
+    expect(find.text('À reprendre à l’oral'), findsOneWidget);
+    await fullCafe(t, c);
+    final result = c.read(lessonHistoryProvider).single;
+    expect(result.lines.where((line) => line.deferred), hasLength(2));
+    await tap(t, 'Bilan de mission · 2/4');
+    expect(find.text('À travailler'), findsOneWidget);
+    expect(find.byType(RecordTake), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.textContaining('Mot à reprendre · пожалуйста'),
+      120,
+      scrollable: find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first,
+    );
+    expect(find.textContaining('Mot à reprendre · пожалуйста'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the full conversation plays on after three tries and the last one goes to the review', (t) async {
+    const miss = SpeechVerdict(SpeechVerdictKind.notUnderstood);
+    final checker = FakeChecker(List.filled(6, miss, growable: true));
+    final c = await launch(t, '/episode/$_cafe?full=1', checker, FakeReporter([_feedback]), expert: true);
+    for (int turn = 0; turn < 2; turn++) {
+      for (int i = 0; i < 3; i++) {
+        await say(t);
+        if (i != 2) await tap(t, 'Refaire');
+      }
+      await frames(t);
+    }
+    expect(find.text('Bilan de mission · 0/2'), findsOneWidget);
+    expect(find.text('Entraînement terminé'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
+    expect(c.read(appStateProvider).learner.journey!.support, hasLength(2));
+    expect(c.read(lessonHistoryProvider).single.lines.every((line) => line.deferred), isTrue);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('silence, uncertainty and a failed check do not record success or advance the lesson', (t) async {

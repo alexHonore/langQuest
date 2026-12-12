@@ -66,16 +66,17 @@ IconData storyIcon(Mission mission) => switch (mission.blueprintKey) {
   _ => LucideIcons.messagesSquare,
 };
 
-class StoryHeader extends StatelessWidget {
-  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, this.step, this.total = 4});
+class StoryHeader extends ConsumerWidget {
+  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, required this.ambience, this.step, this.total = 4});
   final int total;
   final String title;
   final bool sound;
-  final VoidCallback exit, toggle;
+  final VoidCallback exit, toggle, ambience;
   final int? step;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final background = ref.watch(appStateProvider.select((s) => s.learner.placeSounds));
     return Column(
       children: [
         Row(
@@ -89,6 +90,14 @@ class StoryHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: inkOf(context), fontSize: 15, fontWeight: FontWeight.w600),
               ),
+            ),
+            IconButton(
+              tooltip: background ? l.ambienceOff : l.ambienceOn,
+              onPressed: () {
+                ref.read(appStateProvider.notifier).setPlaceSounds(!background);
+                ambience();
+              },
+              icon: Icon(background ? LucideIcons.waves : LucideIcons.earOff, size: 20),
             ),
             IconButton(tooltip: sound ? l.storyMute : l.storyUnmute, onPressed: toggle, icon: Icon(sound ? LucideIcons.volume2 : LucideIcons.volumeX, size: 21)),
           ],

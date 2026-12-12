@@ -33,11 +33,11 @@ final recordingsInProgress = ValueNotifier<int>(0);
 
 /// Records one take at a time from the microphone.
 abstract class TakeRecorder {
-  /// Asks for the microphone (the browser asks the learner the first time) and starts recording. Throws a
+  /// Resolves when input is live and capture has begun. Throws a
   /// [RecorderException] when the microphone cannot be used.
   Future<void> start();
 
-  /// The input level while recording, in dBFS, about twenty times a second.
+  /// Input level in dBFS. Closing during capture signals an interruption.
   Stream<double> get levels;
 
   /// Stops and returns the take; null when nothing was captured.

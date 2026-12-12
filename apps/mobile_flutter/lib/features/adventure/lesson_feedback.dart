@@ -29,17 +29,19 @@ import 'story_widgets.dart';
 /// Includes both café paths and the short greeting used across first missions.
 Map<String, Expression> _phrases(Course course, MissionLearnPlan plan, SpokenLesson mode) {
   final lines = <Expression>[...plan.mission.expressions];
-  if (mode == SpokenLesson.basics) {
+  if (mode == SpokenLesson.basics || mode == SpokenLesson.episode) {
     for (final step in BeginnerLesson.foundations(course)?.steps ?? const <BeginnerStep>[]) {
       lines.add(step.model);
     }
-  } else if (mode == SpokenLesson.guided) {
+  }
+  if (mode == SpokenLesson.guided || mode == SpokenLesson.episode) {
     for (final tea in [false, true]) {
       for (final step in BeginnerLesson.of(plan, tea: tea)?.steps ?? const <BeginnerStep>[]) {
         lines.add(step.model);
       }
     }
-  } else if (mode == SpokenLesson.recall) {
+  }
+  if (mode == SpokenLesson.recall) {
     lines.addAll(course.missions.expand((mission) => mission.expressions));
   } else if (mode != SpokenLesson.audio) {
     for (final turn in Episode.of(plan)?.turns ?? const <EpisodeTurn>[]) {
@@ -67,10 +69,25 @@ void _open(BuildContext context, LessonReview result) {
   );
 }
 
-class LessonReviewCard extends ConsumerWidget {
-  const LessonReviewCard(this.result, {super.key, this.history = false});
+class MissionReviewLink extends StatelessWidget {
+  const MissionReviewLink(this.result, {super.key});
   final LessonReview result;
-  final bool history;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.speechReview;
+    return TextButton.icon(
+      onPressed: () => _open(context, result),
+      icon: const Icon(LucideIcons.audioLines, size: 18),
+      style: TextButton.styleFrom(foregroundColor: accentOf(context)),
+      label: Text(result.checked > 0 ? '$label · ${result.understood}/${result.checked}' : label),
+    );
+  }
+}
+
+class LessonReviewCard extends ConsumerWidget {
+  const LessonReviewCard(this.result, {super.key});
+  final LessonReview result;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,15 +134,15 @@ class LessonReviewCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        history ? title : l.reportSee,
+                        title,
                         style: displayStyle(size: 17, color: accent),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        history ? '${DateFormat('dd/MM · HH:mm').format(result.at.toLocal())} · $hint' : hint,
-                        maxLines: history ? 2 : 1,
+                        '${DateFormat('dd/MM · HH:mm').format(result.at.toLocal())} · $hint',
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: inkOf(context), fontSize: 13),
                       ),
@@ -152,12 +169,12 @@ class LessonHistoryList extends StatelessWidget {
       const SizedBox(height: 16),
       Text(context.l10n.speechHistory, style: displayStyle(size: 20, color: inkOf(context))),
       const SizedBox(height: 9),
-      LessonReviewCard(history.first, history: true),
+      LessonReviewCard(history.first),
       if (history.length > 1)
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: Text(context.l10n.speechEarlier),
-          children: [for (final item in history.skip(1)) Padding(padding: const EdgeInsets.only(bottom: 7), child: LessonReviewCard(item, history: true))],
+          children: [for (final item in history.skip(1)) Padding(padding: const EdgeInsets.only(bottom: 7), child: LessonReviewCard(item))],
         ),
     ],
   );
@@ -177,6 +194,7 @@ class _LessonSheetState extends ConsumerState<_LessonSheet> {
   @override
   void initState() {
     super.initState();
+    _practice = widget.result.lines.where((line) => line.deferred).firstOrNull?.id;
     _player = ref.read(clipPlayerFactoryProvider)?.call();
     _speech = ref.read(speechServiceProvider);
     if (_player case final player?) _speech.addStopListener(player.stop);
@@ -278,6 +296,7 @@ class _LessonSheetState extends ConsumerState<_LessonSheet> {
                   style: TextStyle(color: ink, fontWeight: FontWeight.w600),
                 ),
               if (entry != null) ...[const SizedBox(height: 8), PronunciationPanel(feedback: entry.feedback, showNote: false)],
+              if (check.deferred) Text(l.practicePrompt, style: labels),
               if (_practice == line.id)
                 RecordTake(
                   key: ValueKey('retry-${line.id}'),

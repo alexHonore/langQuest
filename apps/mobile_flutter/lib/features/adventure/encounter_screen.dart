@@ -21,7 +21,6 @@ import 'story_stage.dart';
 import '../characters/clay_face.dart';
 import 'drink.dart';
 import 'encounter.dart';
-import 'lesson_feedback.dart';
 import 'turn_layout.dart';
 
 class EncounterScreen extends ConsumerStatefulWidget {
@@ -38,7 +37,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
   bool _pending = false;
   bool _finished = false;
   final _checks = LessonSpeech();
-  LessonReview? _report;
+  bool _deferred = false;
   bool _failed = false;
   bool _speaking = false;
   int _token = 0;
@@ -95,22 +94,28 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
       Visit.market => l.journeyBuy,
       Visit.weekend => l.journeyInvite,
     };
-    final outcome = switch (script.visit) {
-      Visit.cafe => l.journeyCup,
-      Visit.market => alternate ? l.journeyDeclined : l.journeyPurchased,
-      Visit.weekend => alternate ? l.journeyRescheduled : l.journeyDeclined,
-    };
+    final outcome = _deferred
+        ? l.reviewReady
+        : switch (script.visit) {
+            Visit.cafe => l.journeyCup,
+            Visit.market => alternate ? l.journeyDeclined : l.journeyPurchased,
+            Visit.weekend => alternate ? l.journeyRescheduled : l.journeyDeclined,
+          };
 
     void next() => context.pushReplacement('/mission/${widget.missionKey}');
-    void finish() {
+    void finish({bool deferred = false}) {
       if (choice == null) return;
       if (path != null) {
-        final result = path.visit('${widget.missionKey}/${choice.key}');
+        final progress = deferred ? path.observe(choice.id, withoutHelp: false) : path;
+        final result = progress.visit('${widget.missionKey}/${choice.key}');
         ref.read(appStateProvider.notifier).setJourney(_repeat ? result.visit('${widget.missionKey}/repeat') : result);
       }
-      _report = _checks.finish(ref, plan.mission, SpokenLesson.choice);
-      setState(() => _finished = true);
-      _say(plan, alternate ? script.followUp : null);
+      _checks.stage(ref, plan.mission);
+      setState(() {
+        _deferred = deferred;
+        _finished = true;
+      });
+      _say(plan, !deferred && alternate ? script.followUp : null);
     }
 
     Widget tile(Expression line) => Padding(
@@ -145,7 +150,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
       ),
     );
 
-    final display = _finished && alternate && script.followUp != null ? script.followUp! : choice ?? cue;
+    final display = _finished && !_deferred && alternate && script.followUp != null ? script.followUp! : choice ?? cue;
     final hasAudio = !display.id.startsWith('visit/');
     final silentOption = choice != null && !_finished;
     return Scaffold(
@@ -170,8 +175,8 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                   plan: plan,
                   height: sceneHeight,
                   speaking: _speaking && !display.byLearner,
-                  cue: _finished ? const ClayCue(ClayReaction.pleased, 1) : null,
-                  prop: _finished
+                  cue: _finished && !_deferred ? const ClayCue(ClayReaction.pleased, 1) : null,
+                  prop: _finished && !_deferred
                       ? KeyedSubtree(
                           key: ValueKey(choice?.key),
                           child: _Result(visit: script.visit, alternate: alternate, track: plan.track.id),
@@ -203,10 +208,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 15, color: c.textSecondary),
                       ),
-                      if (_report != null)
-                        LessonReviewCard(_report!)
-                      else if (hasAudio)
-                        ListenButtons(text: display.text, locale: plan.voiceLocale, expressionId: display.id, compact: true),
+                      if (hasAudio) ListenButtons(text: display.text, locale: plan.voiceLocale, expressionId: display.id, compact: true),
                       if (_repeat && choice == null) TargetText(expression: script.repeat, track: plan.track, fontSize: 17, textAlign: TextAlign.center),
                       if (choice == null && !short)
                         Text(
@@ -234,6 +236,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                           centered: true,
                           check: lessonTarget(choice, plan.mission, app.content),
                           lesson: _checks,
+                          onAttemptLimit: () => finish(deferred: true),
                           onTake: (outcome) => setState(() => _failed = outcome != TakeOutcome.understood),
                           onPending: (value) => setState(() => _pending = value),
                           onRecordStart: () {
@@ -247,7 +250,7 @@ class _EncounterScreenState extends ConsumerState<EncounterScreen> {
                           onPressed: () {
                             setState(() {
                               _choice = null;
-                              _report = null;
+                              _deferred = false;
                               _failed = false;
                               _finished = false;
                             });

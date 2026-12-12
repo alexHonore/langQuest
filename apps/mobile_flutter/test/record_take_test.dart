@@ -34,6 +34,24 @@ class FakeSpeech extends SpeechService {
   Future<void> stop() async => stops++;
 }
 
+class _SlowRecorder extends FakeRecorder {
+  _SlowRecorder() : super(take: FakeTake());
+  final opening = Completer<void>();
+  final closing = Completer<void>();
+
+  @override
+  Future<void> start() async {
+    await opening.future;
+    if (!disposed) await super.start();
+  }
+
+  @override
+  Future<RecordedTake?> stop() async {
+    await closing.future;
+    return super.stop();
+  }
+}
+
 void main() {
   test('levels are dBFS of the peak sample; the silence floor is the server speech gate\'s', () {
     expect(peakToDbfs(1), 0);
@@ -107,6 +125,44 @@ void main() {
       await tester.pump();
       await tester.pump();
     }
+
+    testWidgets('red tracks capture only, including slow startup, cancelled hold and delayed file creation', (tester) async {
+      final cancelled = _SlowRecorder();
+      final live = _SlowRecorder();
+      recorders = [cancelled, live];
+      await pump(tester, adventure: true);
+      final mic = find.byKey(const ValueKey('round-microphone'));
+      bool red() {
+        final decoration = tester.widget<Container>(mic).decoration! as BoxDecoration;
+        return decoration.gradient!.colors.first == const Color(0xffff8293);
+      }
+
+      final first = await tester.startGesture(tester.getCenter(mic));
+      await tester.pump(const Duration(seconds: 2));
+      expect(red(), isFalse);
+      expect(find.text('Opening microphone…'), findsOneWidget);
+      await first.up();
+      await tester.pump();
+      cancelled.opening.complete();
+      await tester.pump();
+      expect(cancelled.disposed, isTrue);
+      expect(find.text('Restart'), findsNothing);
+      final second = await tester.startGesture(tester.getCenter(mic));
+      await tester.pump(const Duration(seconds: 2));
+      expect(red(), isFalse);
+      live.opening.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(red(), isTrue);
+      await second.up();
+      await tester.pump();
+      expect(red(), isFalse);
+      live.closing.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Restart'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('new-v previews a held take, can discard it and only checks the one sent', (tester) async {
       const target = SpeechTarget(expressionId: 'ch:m:hola', chapterKey: 'ch', missionKey: 'm');

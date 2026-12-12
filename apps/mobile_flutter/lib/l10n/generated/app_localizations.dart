@@ -4553,7 +4553,7 @@ abstract class AppLocalizations {
   /// No description provided for @storyChoose.
   ///
   /// In en, this message translates to:
-  /// **'Pick a scene. I’ll guide you through it.'**
+  /// **'You’ll practise all three scenes. Pick the first one.'**
   String get storyChoose;
 
   /// No description provided for @storyCafe.
@@ -5003,13 +5003,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstGoal.
   ///
   /// In en, this message translates to:
-  /// **'Your first goal'**
+  /// **'Where should we start?'**
   String get firstGoal;
 
   /// No description provided for @firstPlan.
   ///
   /// In en, this message translates to:
-  /// **'After hello and thank you, what would you like to learn to do?'**
+  /// **'After the basics, you’ll try all three scenes. Pick the first one.'**
   String get firstPlan;
 
   /// No description provided for @firstBasicsTitle.
@@ -5255,8 +5255,80 @@ abstract class AppLocalizations {
   /// No description provided for @speechReview.
   ///
   /// In en, this message translates to:
-  /// **'Speaking review'**
+  /// **'Mission review'**
   String get speechReview;
+
+  /// No description provided for @ambienceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute background sounds'**
+  String get ambienceOff;
+
+  /// No description provided for @ambienceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn background sounds on'**
+  String get ambienceOn;
+
+  /// No description provided for @nextCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to the café'**
+  String get nextCafe;
+
+  /// No description provided for @nextMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to the market'**
+  String get nextMarket;
+
+  /// No description provided for @nextName.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · Introductions'**
+  String get nextName;
+
+  /// No description provided for @nextWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · Directions'**
+  String get nextWay;
+
+  /// No description provided for @nextScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {scene}'**
+  String nextScene(String scene);
+
+  /// No description provided for @attemptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Try {count} of 3'**
+  String attemptNumber(int count);
+
+  /// No description provided for @attemptLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving on. You can try this again later.'**
+  String get attemptLimit;
+
+  /// No description provided for @practiceLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise later'**
+  String get practiceLater;
+
+  /// No description provided for @practicePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen slowly or try again whenever you like.'**
+  String get practicePrompt;
+
+  /// No description provided for @reviewReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice complete'**
+  String get reviewReady;
 
   /// No description provided for @speechHistory.
   ///

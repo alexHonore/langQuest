@@ -26,23 +26,24 @@ SpeechTarget lessonTarget(Expression line, Mission mission, ContentBundle conten
 /// Store the exercise id and the outcome, never a transcript or recording.
 /// A corrected word stays visible as a useful item for future rehearsal.
 class LineCheck {
-  const LineCheck(this.id, this.kind, {this.retried = false, this.focus = const []});
+  const LineCheck(this.id, this.kind, {this.retried = false, this.deferred = false, this.focus = const []});
 
   final String id;
   final SpeechVerdictKind? kind;
-  final bool retried;
+  final bool retried, deferred;
   final List<int> focus;
 
   bool get understood => kind == SpeechVerdictKind.understood;
   bool get judged => understood || kind == SpeechVerdictKind.notUnderstood;
-  bool get practise => retried || kind == SpeechVerdictKind.notUnderstood;
+  bool get practise => deferred || retried || kind == SpeechVerdictKind.notUnderstood;
 
-  Map<String, Object?> toJson() => {'id': id, 'kind': kind?.name, 'retried': retried, 'focus': focus};
+  Map<String, Object?> toJson() => {'id': id, 'kind': kind?.name, 'retried': retried, if (deferred) 'deferred': true, 'focus': focus};
 
   factory LineCheck.fromJson(Map data) => LineCheck(
     data['id'] as String,
     SpeechVerdictKind.values.where((e) => e.name == data['kind']).firstOrNull,
     retried: data['retried'] == true,
+    deferred: data['deferred'] == true,
     focus: (data['focus'] as List).whereType<int>().toList(),
   );
 }
@@ -76,8 +77,8 @@ class LessonReview {
   );
 }
 
-/// One run of a lesson. A replay, another course, and a full conversation
-/// following a rehearsal all have independent recording and report lifetimes.
+/// Practice outcomes stay in memory until the learner finishes a mission.
+/// Only a complete conversation or mission can produce a review.
 class LessonSpeech {
   final _lines = <String, LineCheck>{};
   final _takes = <String, KeptTake>{};
@@ -89,11 +90,11 @@ class LessonSpeech {
 
   void keep(KeptTake take) => _takes[take.phraseId] = take;
 
-  void record(SpeechTarget target, SpeechVerdict? verdict) {
+  void record(SpeechTarget target, SpeechVerdict? verdict, {bool deferred = false}) {
     if (verdict?.kind == SpeechVerdictKind.noSpeech) return;
     final id = target.expressionId;
     final old = _lines[id];
-    if (old?.judged == true && (verdict == null || verdict.kind == SpeechVerdictKind.unsure)) return;
+    if (!deferred && old?.judged == true && (verdict == null || verdict.kind == SpeechVerdictKind.unsure)) return;
     final missed = verdict?.kind == SpeechVerdictKind.notUnderstood;
     final focus = <int>[];
     if (missed && target.excerpt != null && verdict?.heard != null) {
@@ -104,15 +105,42 @@ class LessonSpeech {
         if (!heard.remove(word)) focus.add(i);
       }
     }
-    _lines[id] = LineCheck(id, verdict?.kind, retried: old?.practise ?? false, focus: missed ? focus : old?.focus ?? const []);
+    _lines[id] = LineCheck(id, verdict?.kind, retried: old?.practise ?? false, deferred: deferred, focus: missed ? focus : old?.focus ?? const []);
   }
 
-  LessonReview? finish(WidgetRef ref, Mission mission, SpokenLesson mode) {
+  // Never mix courses or judge an excerpt as a whole phrase. Eligible WAVs
+  // use the existing bounded in-memory take store.
+  void stage(WidgetRef ref, Mission mission) {
     final course = ref.read(appStateProvider).activeCourse;
-    if (course == null || _lines.isEmpty) return null;
+    if (course == null || _lines.isEmpty) return;
+    final key = 'practice/${course.id}/${mission.key}';
+    ref.read(lessonHistoryProvider.notifier).stage(key, _lines.values);
+    for (final take in _takes.values) {
+      ref.read(missionTakesProvider.notifier).keep(key, take);
+    }
+    reset();
+  }
+
+  LessonReview? finish(WidgetRef ref, Mission mission, {bool includeMissionTakes = false}) {
+    final course = ref.read(appStateProvider).activeCourse;
+    if (course == null) return null;
+    final prep = 'practice/${course.id}/${mission.key}';
+    final history = ref.read(lessonHistoryProvider.notifier);
+    history.stage(prep, _lines.values);
+    final lines = history.consume(prep);
+    if (lines.isEmpty) return null;
+    final store = ref.read(missionTakesProvider.notifier);
+    for (final source in [prep, if (includeMissionTakes) reportKeyOf(mission.key)]) {
+      final earlier = store.takesFor(source);
+      for (final take in earlier) {
+        final old = _takes[take.phraseId];
+        if (old == null || old.at.isBefore(take.at)) keep(take);
+      }
+      store.forget(source, earlier);
+    }
     final key = 'lesson/${course.id}/${randomUuid()}';
-    final result = LessonReview(course: course.id, mission: mission.key, mode: mode, key: key, at: ref.read(clockProvider)(), lines: _lines.values.toList());
-    ref.read(lessonHistoryProvider.notifier).add(result);
+    final result = LessonReview(course: course.id, mission: mission.key, mode: SpokenLesson.episode, key: key, at: ref.read(clockProvider)(), lines: lines);
+    history.add(result);
     if (_takes.isNotEmpty && ref.read(pronunciationReporterProvider) != null) {
       for (final take in _takes.values) {
         ref.read(missionTakesProvider.notifier).keep(key, take);
@@ -137,12 +165,32 @@ class LessonHistory extends Notifier<List<LessonReview>> {
     }
   }
 
+  final _pending = <String, Map<String, LineCheck>>{};
+
+  void stage(String key, Iterable<LineCheck> lines) {
+    final checks = _pending.putIfAbsent(key, () => {});
+    for (final line in lines) {
+      final old = checks[line.id];
+      if (old?.judged == true && !line.judged && !line.deferred) continue;
+      checks[line.id] = LineCheck(
+        line.id,
+        line.kind,
+        deferred: line.deferred,
+        retried: line.retried || old?.practise == true,
+        focus: line.focus.isEmpty ? old?.focus ?? const [] : line.focus,
+      );
+    }
+  }
+
+  List<LineCheck> consume(String key) => _pending.remove(key)?.values.toList() ?? [];
+
   void add(LessonReview result) {
     state = [result, ...state.take(MissionReports.maxReports - 1)];
     unawaited(ref.read(learnerStoreProvider).writeHistory(key, jsonEncode(state)));
   }
 
   void clear() {
+    _pending.clear();
     state = [];
     unawaited(ref.read(learnerStoreProvider).clearHistory(key));
   }

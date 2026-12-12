@@ -68,11 +68,11 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     _pointer = null;
     _tapWindow?.cancel();
     _hideTip();
-    if (mounted && (held || widget.active)) widget.cancel();
+    if (mounted && (held || widget.active || widget.opening)) widget.cancel();
   }
 
   void _begin(int pointer, Duration timeStamp) {
-    if (!widget.enabled || widget.active || _pointer != null) return;
+    if (!widget.enabled || widget.active || widget.opening || _pointer != null) return;
     _hideTip();
     _pointer = pointer;
     // Capture from the first syllable. Only decide on release whether the
@@ -106,7 +106,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
   }
 
   void _activate() {
-    if (widget.active) {
+    if (widget.active || widget.opening) {
       widget.release();
     } else if (_click.fromPointer) {
       _showTip();
@@ -191,7 +191,11 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
             enabled: widget.enabled,
             container: true,
             excludeSemantics: true,
-            label: widget.active ? l.journeyStop : l.journeyHold,
+            label: widget.opening
+                ? l.journeyOpen
+                : widget.active
+                ? l.journeyStop
+                : l.journeyHold,
             // Screen reader activation is an accessible start/stop alternative.
             onTap: widget.enabled ? _activate : null,
             child: MouseRegion(
@@ -217,7 +221,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                             : MediaQuery.sizeOf(context).height < 690
                             ? 64.0
                             : 82.0;
-                        final active = widget.active;
+                        final active = widget.active && !widget.opening;
                         final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
                         return SizedBox.square(
                           dimension: size + (widget.compact ? 16 : 32),
@@ -259,7 +263,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                         size: widget.compact ? 26 : 32,
                       ),
                     ),
-                    if (!widget.compact && (widget.showLabel || widget.active))
+                    if (!widget.compact && (widget.showLabel || widget.active || widget.opening))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(

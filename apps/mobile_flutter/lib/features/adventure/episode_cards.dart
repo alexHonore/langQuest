@@ -207,12 +207,14 @@ class EpisodeRecap extends StatelessWidget {
     final ending = conversationEnding(narrationWords(plan.source) ?? l, plan, episode, replies);
     final compact = small || episode.excerpt || replies.length > 2 || episode.farewell.isNotEmpty;
     final alt = episode.turns.last.other?.id == replies.last.line.id;
-    final title = switch (episode.visit) {
-      Visit.cafe => l.storyOrderDone,
-      Visit.market => alt ? l.journeyDeclined : l.journeyPurchased,
-      Visit.weekend => alt ? l.journeyRescheduled : l.journeyDeclined,
-      null => l.storyWin,
-    };
+    final title = replies.last.mode == ReplyMode.deferred
+        ? l.reviewReady
+        : switch (episode.visit) {
+            Visit.cafe => l.storyOrderDone,
+            Visit.market => alt ? l.journeyDeclined : l.journeyPurchased,
+            Visit.weekend => alt ? l.journeyRescheduled : l.journeyDeclined,
+            null => l.storyWin,
+          };
     final gap = SizedBox(height: small ? 10.0 : 18.0);
     return TurnLayout(
       content: Column(
@@ -277,6 +279,7 @@ class EpisodeRecap extends StatelessWidget {
                             ReplyMode.independent => l.storySolo,
                             ReplyMode.helped => l.storyHelped,
                             ReplyMode.model => l.storyRead,
+                            ReplyMode.deferred => l.practiceLater,
                             ReplyMode.local => l.storyLocal,
                             ReplyMode.typed => l.storyTyped,
                           }, style: TextStyle(fontWeight: FontWeight.w600, color: accentOf(context), fontSize: 15)),
@@ -291,7 +294,7 @@ class EpisodeRecap extends StatelessWidget {
             ),
           gap,
           if (report != null)
-            LessonReviewCard(report!)
+            MissionReviewLink(report!)
           else if (!compact)
             Container(
               decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(20)),
@@ -332,12 +335,7 @@ class EpisodeRecap extends StatelessWidget {
       ),
       actions: [
         if (fullDialogue != null) TextButton.icon(onPressed: fullDialogue, icon: const Icon(LucideIcons.messagesSquare, size: 18), label: Text(l.firstDialogue)),
-        if (next != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 9),
-            child: NextSceneLabel(mission: next!, source: plan.source),
-          ),
-        LearnPrimaryButton(color: storyPurple, label: l.storyBack, onPressed: home, icon: LucideIcons.arrowRight),
+        LearnPrimaryButton(color: storyPurple, label: continuationLabel(l, next, plan.source), onPressed: home, icon: LucideIcons.arrowRight),
         TextButton.icon(onPressed: retry, icon: const Icon(LucideIcons.rotateCcw, size: 16), label: Text(l.storyRetry)),
       ],
     );

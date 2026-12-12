@@ -23,7 +23,6 @@ import '../../core/content/content_models.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
-import '../adventure/lesson_feedback.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
@@ -399,7 +398,6 @@ class AudioLessonScreen extends ConsumerStatefulWidget {
 class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
   AudioLessonPlayer? _player;
   final _checks = LessonSpeech();
-  LessonReview? _report;
   TakeOutcome? _outcome;
   final _scroll = ScrollController();
   final _keys = <int, GlobalKey>{};
@@ -458,11 +456,6 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
             narrate: narrates ? narrator.say : null,
             onFinished: () {
               ref.read(audioListenedProvider.notifier).markListened(course.id, lesson.id);
-              if (!ref.read(appStateProvider).learner.adventure) return;
-              final plan = _originAt(lesson, 0);
-              if (plan == null) return;
-              final result = _checks.finish(ref, plan.mission, widget.mix == null ? SpokenLesson.audio : SpokenLesson.recall);
-              setState(() => _report = result);
             },
           )
           ..speakAtTurns = speakingRequiredNow(ref)
@@ -625,11 +618,13 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                             playing: playing,
                             waited: player?.waited ?? 0,
                             finished: finished,
-                            report: _report,
                             checks: appState.learner.adventure ? _checks : null,
                             mix: widget.mix != null,
                             outcome: _outcome,
-                            onOutcome: (value) => setState(() => _outcome = value),
+                            onOutcome: (value) {
+                              if (origin != null && value != null) _checks.stage(ref, origin.mission);
+                              setState(() => _outcome = value);
+                            },
                             // The turn waits for the phrase: a take, checked where the server can.
                             speak: player != null && player.awaitingSpeech ? (index: index, next: player.spoke) : null,
                           ),
@@ -644,7 +639,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
                 ),
               ),
             ),
-            if (!speaking && !(finished && _report != null && compact))
+            if (!speaking)
               Expanded(
                 flex: 4,
                 child: ListView(
@@ -795,13 +790,11 @@ class _NowPlaying extends ConsumerWidget {
     required this.waited,
     required this.finished,
     this.speak,
-    required this.report,
     required this.checks,
     required this.mix,
     required this.outcome,
     required this.onOutcome,
   });
-  final LessonReview? report;
   final LessonSpeech? checks;
   final bool mix;
   final TakeOutcome? outcome;
@@ -842,7 +835,6 @@ class _NowPlaying extends ConsumerWidget {
           ).withMotion(context, (a) => a.scale(begin: const Offset(0.4, 0.4), curve: Curves.elasticOut, duration: 700.ms)),
           const SizedBox(height: 8),
           Text(l10n.audioFinished, style: displayStyle(size: 22, color: colors.textPrimary)),
-          if (report != null) ...[const SizedBox(height: 8), LessonReviewCard(report!)],
         ],
       );
     } else {
@@ -932,6 +924,12 @@ class _NowPlaying extends ConsumerWidget {
                       : checks != null
                       ? lessonTarget(line, origin!.mission, appState.content)
                       : SpeechTarget(expressionId: line.id, chapterKey: origin!.mission.chapterKey, missionKey: origin!.mission.key),
+                  onAttemptLimit: checks == null
+                      ? null
+                      : () {
+                          onOutcome(TakeOutcome.notUnderstood);
+                          speak!.next();
+                        },
                   onRecordStart: checks == null ? null : () => onOutcome(null),
                   onTake: checks == null ? (_) => speak!.next() : onOutcome,
                 ),

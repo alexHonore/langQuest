@@ -15,6 +15,9 @@ import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
+import '../../core/services/lesson_speech.dart';
+import '../adventure/mission_story.dart';
+import '../adventure/lesson_feedback.dart';
 import '../adventure/turn_layout.dart';
 import '../adventure/story_stage.dart';
 import '../adventure/story_widgets.dart';
@@ -95,6 +98,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
 
   /// The mission's takes went to its pronunciation report on completing it (one AI listen for the whole mission).
   bool _reportAsked = false;
+  final _checks = LessonSpeech();
+  LessonReview? _review;
 
   /// The conversation's thread: it follows the latest line.
   final _thread = ScrollController();
@@ -264,7 +269,15 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     if (correct) _sayAfter(heard, exchange.answer);
   }
 
+  void _defer(MissionLearnPlan plan) {
+    final id = plan.exchanges[_exchange].answer.id;
+    _spoken[id] = false;
+    _firstTry[id] = false;
+    _nextExchange(plan);
+  }
+
   void _nextExchange(MissionLearnPlan plan) {
+    _checks.stage(ref, plan.mission);
     _utterance++;
     _sayLater?.cancel();
     _speech.stop();
@@ -368,7 +381,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       for (final x in plan.exchanges) x.answer.id: (_firstTry[x.answer.id] ?? true) && (_spoken[x.answer.id] ?? true) ? ReviewRating.good : ReviewRating.hard,
     });
     // The pronunciation report: every take of the mission (its scene and its replies), listened to once, now.
-    final hasTakes = ref.read(missionTakesProvider.notifier).takesFor(reportKeyOf(widget.missionKey)).isNotEmpty;
+    if (ref.read(appStateProvider).learner.adventure) {
+      _review = _checks.finish(ref, plan.mission, includeMissionTakes: true);
+    }
+    final hasTakes = _review == null && ref.read(missionTakesProvider.notifier).takesFor(reportKeyOf(widget.missionKey)).isNotEmpty;
     final reportAsked = hasTakes && ref.read(pronunciationReporterProvider) != null;
     if (reportAsked) unawaited(ref.read(reportRequestsProvider.notifier).request(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey));
     setState(() {
@@ -854,6 +870,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               key: ValueKey('answer-$_exchange'),
               voiceLocale: plan.voiceLocale,
               centered: true,
+              lesson: _checks,
+              onAttemptLimit: () => _defer(plan),
               onRecordStart: () {
                 stopAudio();
                 setState(() => _localReply = false);
@@ -884,6 +902,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               key: ValueKey('take-$_exchange'),
               voiceLocale: plan.voiceLocale,
               centered: true,
+              lesson: _checks,
+              onAttemptLimit: () => _defer(plan),
               onRecordStart: stopAudio,
               check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
               onVerdict: (v) => _onVerdict(exchange, v),
@@ -1039,7 +1059,14 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
                 ),
                 Text(_wasCompleted ? l10n.missionXpOnce : l10n.xpGain(XpAmounts.missionCompleted), style: displayStyle(size: 19, color: accent.primaryText)),
                 if (_newReviewCards > 0) Text(l10n.missionJoinReview(_newReviewCards), textAlign: TextAlign.center),
-                if (_reportAsked) MissionReportCard(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey),
+                if (_review != null)
+                  MissionReviewLink(_review!)
+                else if (_reportAsked)
+                  TextButton.icon(
+                    onPressed: () => context.push(reportRoute(widget.missionKey)),
+                    icon: const Icon(LucideIcons.audioLines, size: 18),
+                    label: Text(l10n.speechReview),
+                  ),
                 if (talk)
                   TextButton.icon(
                     onPressed: () => context.pushReplacement('/call/${widget.missionKey}'),
@@ -1051,7 +1078,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             actions: [
               TextButton(onPressed: () => context.go('/'), child: Text(l10n.journeyStages)),
               if (next != null && next.key != widget.missionKey)
-                LearnPrimaryButton(label: l10n.journeyNext, icon: LucideIcons.arrowRight, onPressed: () => context.pushReplacement('/learn/${next.key}/scene')),
+                LearnPrimaryButton(
+                  label: continuationLabel(l10n, next, plan.source),
+                  icon: LucideIcons.arrowRight,
+                  onPressed: () => context.pushReplacement('/learn/${next.key}/scene'),
+                ),
             ],
           ),
           Positioned.fill(child: ConfettiBurst(colors: [accent.primary, colors.celebrationA, colors.celebrationB, colors.success, colors.amber])),

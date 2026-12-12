@@ -12,6 +12,7 @@ import '../../core/backend/speech_check.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
 import '../mascot/melo_model.dart';
@@ -46,6 +47,7 @@ class SceneLessonScreen extends ConsumerStatefulWidget {
 
 class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
   int _index = 0;
+  final _checks = LessonSpeech();
   bool _speaking = false;
   int _utterance = 0;
   late final SpeechService _speech;
@@ -172,6 +174,7 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
   }
 
   void _next(MissionLearnPlan plan) {
+    _checks.stage(ref, plan.mission);
     final save = ref.read(appStateProvider.notifier);
     if (_index < plan.sceneLines.length - 1) {
       _saidLine = false;
@@ -243,6 +246,8 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
         ? RecordTake(
             key: ValueKey('take-$index'),
             centered: true,
+            lesson: appState.learner.adventure ? _checks : null,
+            onAttemptLimit: () => _next(plan),
             onRecordStart: () {
               if (appState.learner.adventure) {
                 _utterance++;

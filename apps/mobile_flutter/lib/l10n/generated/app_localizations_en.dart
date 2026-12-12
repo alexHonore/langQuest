@@ -2598,7 +2598,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyPick => 'What would you like to do first?';
 
   @override
-  String get storyChoose => 'Pick a scene. I’ll guide you through it.';
+  String get storyChoose => 'You’ll practise all three scenes. Pick the first one.';
 
   @override
   String get storyCafe => 'Order at a café';
@@ -2835,10 +2835,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstMemory => 'Try from memory';
 
   @override
-  String get firstGoal => 'Your first goal';
+  String get firstGoal => 'Where should we start?';
 
   @override
-  String get firstPlan => 'After hello and thank you, what would you like to learn to do?';
+  String get firstPlan => 'After the basics, you’ll try all three scenes. Pick the first one.';
 
   @override
   String get firstBasicsTitle => 'The basics';
@@ -2965,7 +2965,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get abcPrevious => 'Previous set';
 
   @override
-  String get speechReview => 'Speaking review';
+  String get speechReview => 'Mission review';
+
+  @override
+  String get ambienceOff => 'Mute background sounds';
+
+  @override
+  String get ambienceOn => 'Turn background sounds on';
+
+  @override
+  String get nextCafe => 'Continue to the café';
+
+  @override
+  String get nextMarket => 'Continue to the market';
+
+  @override
+  String get nextName => 'Continue · Introductions';
+
+  @override
+  String get nextWay => 'Continue · Directions';
+
+  @override
+  String nextScene(String scene) {
+    return 'Continue · $scene';
+  }
+
+  @override
+  String attemptNumber(int count) {
+    return 'Try $count of 3';
+  }
+
+  @override
+  String get attemptLimit => 'Moving on. You can try this again later.';
+
+  @override
+  String get practiceLater => 'Practise later';
+
+  @override
+  String get practicePrompt => 'Listen slowly or try again whenever you like.';
+
+  @override
+  String get reviewReady => 'Practice complete';
 
   @override
   String get speechHistory => 'My speaking reviews';

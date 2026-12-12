@@ -193,10 +193,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     if (_responding || _beat != _Beat.respond) return;
     _stop();
     final last = _index == episode.turns.length - 1;
+    final deferred = mode == ReplyMode.deferred;
     setState(() {
       _responding = true;
       _answers.add((line: line, mode: mode));
-      _cue = ClayCue(ClayReaction.pleased, ++_reaction);
+      _cue = deferred ? null : ClayCue(ClayReaction.pleased, ++_reaction);
     });
     final store = ref.read(appStateProvider.notifier);
     final journey = ref.read(appStateProvider).learner.journey;
@@ -204,14 +205,18 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       // Matching the model on a keyboard or picking a card is practice.
       // Only server-verified independent speech can fade future support.
       final updated = switch (mode) {
-        ReplyMode.independent || ReplyMode.helped => journey.observe(line.id, withoutHelp: mode == ReplyMode.independent),
+        ReplyMode.independent || ReplyMode.helped || ReplyMode.deferred => journey.observe(line.id, withoutHelp: mode == ReplyMode.independent),
         ReplyMode.local => journey.selfCheck(line.id, matched: true),
         _ => journey,
       };
       store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
     }
-    if (last) _report = _checks.finish(ref, plan.mission, SpokenLesson.episode);
-    if (!context.reduceMotion) await Future<void>.delayed(Duration(milliseconds: last ? 1650 : 760));
+    if (last && !episode.excerpt && !_byEar) {
+      _report = _checks.finish(ref, plan.mission);
+    } else {
+      _checks.stage(ref, plan.mission);
+    }
+    if (!deferred && !context.reduceMotion) await Future<void>.delayed(Duration(milliseconds: last ? 1650 : 760));
     if (!mounted) return;
     setState(() {
       _resetTurn();
@@ -492,6 +497,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                   total: dark ? episode.turns.length : 4,
                   exit: home,
                   sound: _sound,
+                  ambience: () => _room(plan),
                   toggle: sound,
                 ),
                 Expanded(
@@ -522,7 +528,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final turn = episode.turns[_index];
     final l = context.l10n;
     final line = turn.question;
-    final previous = _answers.lastOrNull?.line;
+    final previous = _answers.lastOrNull?.mode == ReplyMode.deferred ? null : _answers.lastOrNull?.line;
     final small = height < 720;
     final gap = SizedBox(height: small ? 8.0 : 16.0);
     final compact = height < 660 && (_hint || _verify || _translated);
@@ -715,6 +721,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               voiceLocale: plan.voiceLocale,
               check: lessonTarget(target, plan.mission, app.content),
               lesson: _checks,
+              onAttemptLimit: () => _answer(plan, episode, target, ReplyMode.deferred),
               onRecordStart: () {
                 _stop();
                 setState(() {

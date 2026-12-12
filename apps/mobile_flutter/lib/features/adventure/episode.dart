@@ -105,6 +105,6 @@ WordFocus? focusOf(String track, Expression line) {
   };
 }
 
-enum ReplyMode { independent, helped, typed, local, model }
+enum ReplyMode { independent, helped, typed, local, model, deferred }
 
 typedef StoryReply = ({Expression line, ReplyMode mode});

@@ -40,6 +40,7 @@ class _WebTakeRecorder implements TakeRecorder {
   web.AudioContext? _context;
   web.MediaStream? _stream;
   web.MediaRecorder? _recorder;
+  Completer<bool>? _ready;
   Completer<void>? _stopped;
   Timer? _meter;
   final _chunks = <web.Blob>[];
@@ -58,15 +59,15 @@ class _WebTakeRecorder implements TakeRecorder {
   @override
   Future<void> start() async {
     if (_recorder != null || _disposed) return;
-    // Made inside the learner's tap, before any await: browsers only start audio from a gesture.
-    web.AudioContext? context;
-    try {
-      context = web.AudioContext();
-    } catch (_) {}
-    _context = context;
     final web.MediaStream stream;
     try {
-      stream = await web.window.navigator.mediaDevices.getUserMedia(web.MediaStreamConstraints(audio: true.toJS)).toDart;
+      // Start permission/device setup first. Build the level meter in parallel
+      // within the user gesture, without keeping a microphone open between turns.
+      final request = web.window.navigator.mediaDevices.getUserMedia(web.MediaStreamConstraints(audio: true.toJS)).toDart;
+      try {
+        _context = web.AudioContext();
+      } catch (_) {}
+      stream = await request;
     } catch (error) {
       _release();
       throw RecorderException(_failureOf(error));
@@ -78,8 +79,41 @@ class _WebTakeRecorder implements TakeRecorder {
       throw const RecorderException(RecorderFailure.failed);
     }
     try {
+      final track = stream.getAudioTracks().toDart.first;
       final recorder = web.MediaRecorder(stream);
       final stopped = Completer<void>();
+      final ready = _ready = Completer<bool>();
+      var started = false;
+      // start() requests capture. Wait for the event and an unmuted track.
+      // Waiting for volume would lose the first syllable.
+      void checkReady() {
+        if (!ready.isCompleted && started && track.readyState == 'live' && !track.muted && recorder.state == 'recording') {
+          ready.complete(true);
+        }
+      }
+
+      void interrupted(web.Event _) {
+        if (_recorder != recorder) return;
+        _release();
+        if (!_levels.isClosed) unawaited(_levels.close());
+      }
+
+      recorder.addEventListener(
+        'start',
+        ((web.Event _) {
+          started = true;
+          checkReady();
+        }).toJS,
+      );
+      recorder.addEventListener('error', interrupted.toJS);
+      track.addEventListener('unmute', ((web.Event _) => checkReady()).toJS);
+      track.addEventListener(
+        'mute',
+        ((web.Event event) {
+          if (ready.isCompleted) interrupted(event);
+        }).toJS,
+      );
+      track.addEventListener('ended', interrupted.toJS);
       recorder.addEventListener(
         'dataavailable',
         ((web.BlobEvent event) {
@@ -88,11 +122,11 @@ class _WebTakeRecorder implements TakeRecorder {
       );
       recorder.addEventListener(
         'stop',
-        ((web.Event _) {
+        ((web.Event event) {
           if (!stopped.isCompleted) stopped.complete();
+          interrupted(event);
         }).toJS,
       );
-      recorder.start();
       _recorder = recorder;
       _stopped = stopped;
       if (!_counted) {
@@ -101,6 +135,11 @@ class _WebTakeRecorder implements TakeRecorder {
       }
       _peak = 0;
       _measured = false;
+      recorder.start();
+      final live = await ready.future.timeout(const Duration(seconds: 5), onTimeout: () => false);
+      if (!live || _disposed || _recorder != recorder || track.muted || track.readyState != 'live' || recorder.state != 'recording') {
+        throw const RecorderException(RecorderFailure.failed);
+      }
       _clock
         ..reset()
         ..start();
@@ -108,7 +147,7 @@ class _WebTakeRecorder implements TakeRecorder {
       _release();
       throw const RecorderException(RecorderFailure.failed);
     }
-    if (context != null) _meterFrom(context, stream);
+    if (_context case final context?) _meterFrom(context, stream);
   }
 
   /// The peak of each 50 ms of input, from an analyser on the same stream (MediaRecorder reports no level).
@@ -160,6 +199,10 @@ class _WebTakeRecorder implements TakeRecorder {
 
   /// Stops the microphone (the browser's recording indicator goes off) and the level analyser.
   void _release() {
+    final ready = _ready;
+    _ready = null;
+    if (ready != null && !ready.isCompleted) ready.complete(false);
+    _recorder = null;
     if (_counted) {
       _counted = false;
       recordingsInProgress.value--;
@@ -188,7 +231,7 @@ class _WebTakeRecorder implements TakeRecorder {
     } catch (_) {}
     _chunks.clear();
     _release();
-    await _levels.close();
+    if (!_levels.isClosed) await _levels.close();
   }
 }
 

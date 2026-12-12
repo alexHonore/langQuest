@@ -30,7 +30,7 @@ import '../adventure/hold_button.dart';
 /// (CONVENTIONS §8: visible means usable).
 final takeRecorderFactoryProvider = Provider<TakeRecorder Function()?>((ref) => canRecordTakes ? createTakeRecorder : null);
 
-enum _Take { idle, starting, recording, recorded, silent, blocked, noMicrophone, failed }
+enum _Take { idle, starting, recording, finishing, recorded, silent, blocked, noMicrophone, failed }
 
 /// What a take of a speaking step came to: [recorded] (nothing could check it), [understood] or [notUnderstood] by the
 /// server (a take it was unsure about counts as not understood: try again), or [unchecked] (the check failed).
@@ -78,6 +78,9 @@ class RecordTake extends ConsumerStatefulWidget {
   /// A reviewable take is pending. Hide optional onward actions until a decision.
   final ValueChanged<bool>? onPending;
 
+  /// Advance a structured exercise after three submitted, unsuccessful replies.
+  final VoidCallback? onAttemptLimit;
+
   final VoidCallback? onContinueWithoutRecording;
 
   /// The AI pronunciation report the take is kept for (signed in, where the server checks takes): its mission's by
@@ -94,6 +97,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onTake,
     this.onRecordStart,
     this.onPending,
+    this.onAttemptLimit,
     this.onContinueWithoutRecording,
     this.report = TakeReport.mission,
     this.lesson,
@@ -116,6 +120,8 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
   StreamSubscription<double>? _levels;
   Timer? _limit;
   Timer? _tick;
+  Timer? _advance;
+  int _attempts = 0;
 
   /// Tenths of a second since the take started (counted by the timer that redraws the clock).
   int _tenths = 0;
@@ -143,6 +149,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   @override
   void dispose() {
+    _advance?.cancel();
     _endRecording();
     _take?.dispose();
     super.dispose();
@@ -161,7 +168,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   Future<void> _start() async {
     final create = ref.read(takeRecorderFactoryProvider);
-    if (create == null || _state == _Take.starting || _state == _Take.recording) return;
+    if (create == null || _state == _Take.finishing || _state == _Take.starting || _state == _Take.recording) return;
     widget.onRecordStart?.call();
     _take?.dispose();
     _take = null;
@@ -190,7 +197,15 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       return;
     }
     _tenths = 0;
-    _levels = recorder.levels.listen((level) => _level = level);
+    _levels = recorder.levels.listen(
+      (level) => _level = level,
+      onDone: () {
+        if (mounted && _recorder == recorder) {
+          _endRecording();
+          setState(() => _state = _Take.failed);
+        }
+      },
+    );
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (mounted) setState(() => _tenths++);
     });
@@ -227,7 +242,8 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
   Future<void> _stop() async {
     final recorder = _recorder;
     if (recorder == null || _state != _Take.recording) return;
-    _recorder = null; // a second tap while stopping does nothing
+    _recorder = null;
+    setState(() => _state = _Take.finishing);
     _limit?.cancel();
     _tick?.cancel();
     unawaited(_levels?.cancel());
@@ -310,7 +326,12 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       await _keepForReport(take);
       if (!mounted || _take != take) return;
     }
-    widget.onPending?.call(false);
+    final limited = widget.onAttemptLimit != null && ref.read(appStateProvider).learner.adventure;
+    final missed = verdict?.kind == SpeechVerdictKind.notUnderstood || verdict?.kind == SpeechVerdictKind.unsure;
+    if (limited && missed) _attempts++;
+    if (verdict?.understood == true) _attempts = 0;
+    final deferred = _attempts >= 3;
+    if (!deferred) widget.onPending?.call(false);
     if (verdict?.kind == SpeechVerdictKind.noSpeech) {
       take.dispose();
       _take = null;
@@ -319,12 +340,20 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         _state = _Take.silent;
       });
     } else {
-      widget.lesson?.record(widget.check!, verdict);
-      widget.onTake?.call(switch (verdict?.kind) {
-        null => TakeOutcome.unchecked,
-        SpeechVerdictKind.understood => TakeOutcome.understood,
-        _ => TakeOutcome.notUnderstood,
-      });
+      widget.lesson?.record(widget.check!, verdict, deferred: deferred);
+      if (deferred) {
+        _advance = Timer(const Duration(milliseconds: 1450), () {
+          if (!mounted || _take != take) return;
+          widget.onPending?.call(false);
+          widget.onAttemptLimit?.call();
+        });
+      } else {
+        widget.onTake?.call(switch (verdict?.kind) {
+          null => TakeOutcome.unchecked,
+          SpeechVerdictKind.understood => TakeOutcome.understood,
+          _ => TakeOutcome.notUnderstood,
+        });
+      }
       setState(() {
         _checking = false;
         _verdict = verdict;
@@ -415,14 +444,14 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         ? l10n.recordAndCompare
         : l10n.recordYourself;
     final accent = ref.watch(appStateProvider.select((s) => s.accentFor(dark: Theme.of(context).brightness == Brightness.dark)));
-    final action = _state == _Take.starting
+    final action = _state == _Take.starting || _state == _Take.finishing
         ? null
         : recording
         ? _stop
         : _start;
 
     final (List<Widget> chips, String? message) = switch (_state) {
-      _Take.idle || _Take.starting => (<Widget>[], idleNote),
+      _Take.idle || _Take.finishing || _Take.starting => (<Widget>[], idleNote),
       _Take.recording => (
         [
           ExcludeSemantics(
@@ -465,14 +494,15 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
     if (ref.watch(appStateProvider.select((s) => s.learner.adventure))) {
       final opening = _state == _Take.starting;
-      final live = recording || opening;
+      final live = recording || opening || _state == _Take.finishing;
       final verdict = _verdict;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!recorded) ...[
             HoldButton(
-              active: live,
+              active: recording,
+              enabled: _state != _Take.finishing,
               showLabel: !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
               level: (_level + 55) / 50,
               opening: opening,
@@ -489,7 +519,17 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
             Text(checker == null ? l10n.journeyRecordLocal : idleNote, style: note, textAlign: TextAlign.center),
           ] else if (_checking)
             const _Checking(centered: true)
+          else if (_advance != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.attemptLimit,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.textPrimary, fontWeight: FontWeight.w600),
+              ),
+            )
           else ...[
+            if (verdict != null && _attempts > 0) Text(l10n.attemptNumber(_attempts), style: note, textAlign: TextAlign.center),
             if (verdict?.heard case final heard?)
               Text(
                 l10n.verdictHeard(heard),

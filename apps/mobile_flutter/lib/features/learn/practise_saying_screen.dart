@@ -73,6 +73,17 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
     final redoKey = reportKeyOf(widget.missionKey, redo: true);
     // A redo ends on its report once something was said; otherwise it just closes.
     final redoSaid = redo && ref.watch(missionTakesProvider.select((s) => s[redoKey]?.isNotEmpty ?? false));
+    void advance() {
+      if (!last) {
+        _go(index + 1);
+      } else if (redoSaid) {
+        unawaited(ref.read(reportRequestsProvider.notifier).request(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey, redo: true));
+        context.pushReplacement(reportRoute(widget.missionKey, redo: true));
+      } else {
+        context.popOrHome();
+      }
+    }
+
     final missionTitle = plan.mission.titleIn(plan.source) ?? '';
 
     return Scaffold(
@@ -127,6 +138,7 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
                             key: ValueKey('say-$index'),
                             voiceLocale: plan.voiceLocale,
                             centered: true,
+                            onAttemptLimit: advance,
                             check: SpeechTarget(expressionId: phrase.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
                             report: redo ? TakeReport.redo : TakeReport.mission,
                           ),
@@ -159,18 +171,7 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
                           ? l10n.reportSeeResult
                           : l10n.practiseSayingDone,
                       icon: last ? LucideIcons.check : LucideIcons.chevronRight,
-                      onPressed: !last
-                          ? () => _go(index + 1)
-                          : redoSaid
-                          ? () {
-                              unawaited(
-                                ref
-                                    .read(reportRequestsProvider.notifier)
-                                    .request(chapterKey: plan.mission.chapterKey, missionKey: widget.missionKey, redo: true),
-                              );
-                              context.pushReplacement(reportRoute(widget.missionKey, redo: true));
-                            }
-                          : () => context.popOrHome(),
+                      onPressed: advance,
                     ),
                   ),
                 ],

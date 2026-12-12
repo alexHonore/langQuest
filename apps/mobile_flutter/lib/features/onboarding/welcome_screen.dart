@@ -24,6 +24,10 @@ class WelcomeScreen extends ConsumerWidget {
     final colors = appState.colors;
     final l10n = context.l10n;
     final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3 || (appState.learner.adventure && MediaQuery.sizeOf(context).width < 360);
+    final adventure = appState.learner.adventure;
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
+    final compact = adventure && height < 705;
+    final mascot = adventure ? (height * (compact ? .18 : .22)).clamp(80.0, 190.0) : 196.0;
     final language = SegmentedButton<String>(
       segments: [for (final code in supportedInstructionLanguages) ButtonSegment(value: code, label: Text(code == 'en' ? 'English' : 'Français'))],
       selected: {appState.uiLanguage},
@@ -52,34 +56,37 @@ class WelcomeScreen extends ConsumerWidget {
             ),
             Expanded(
               child: SpacedPage(
+                padding: compact ? const EdgeInsets.fromLTRB(14, 4, 14, 8) : const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 top: [
                   Center(
                     child: Container(
-                      width: 196,
-                      height: 196,
+                      width: mascot,
+                      height: mascot,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: appState.accent.primarySoft, shape: BoxShape.circle),
-                      child: const MeloWidget(state: MeloState.welcome, size: 164),
+                      child: MeloWidget(state: MeloState.welcome, size: adventure ? mascot * .84 : 164),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: compact ? 10 : 24),
                   Semantics(
                     header: true,
                     child: Text(
                       appState.learner.adventure ? l10n.journeyWelcome : l10n.welcomeTitle,
                       textAlign: TextAlign.center,
-                      style: displayStyle(size: 30, color: colors.textPrimary),
+                      style: displayStyle(size: compact ? 23 : 30, color: colors.textPrimary),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    appState.learner.adventure ? l10n.journeyWelcomeBody : l10n.welcomeBody,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15.5, height: 1.45, color: colors.textSecondary),
-                  ),
+                  if (!compact || height >= 610) ...[
+                    SizedBox(height: compact ? 7 : 12),
+                    Text(
+                      adventure ? l10n.journeyWelcomeBody : l10n.welcomeBody,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: compact ? 14 : 15.5, height: compact ? 1.25 : 1.45, color: colors.textSecondary),
+                    ),
+                  ],
                 ],
                 bottom: [
-                  if (!appState.learner.adventure) const SurfaceCard(padding: EdgeInsets.fromLTRB(14, 14, 14, 12), child: SpeakerFormPicker()),
+                  SurfaceCard(padding: compact ? const EdgeInsets.all(10) : const EdgeInsets.fromLTRB(14, 14, 14, 12), child: const SpeakerFormPicker()),
                   const SizedBox(height: 16),
                   LearnPrimaryButton(label: l10n.welcomeContinue, icon: LucideIcons.chevronRight, onPressed: () => context.push('/welcome/courses')),
                 ],

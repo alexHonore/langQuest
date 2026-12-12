@@ -120,6 +120,7 @@ String drinkEnding(AppLocalizations l, String track, {required bool tea}) {
 }
 
 String? conversationEnding(AppLocalizations l, MissionLearnPlan plan, Episode episode, List<StoryReply> replies) {
+  if (replies.last.mode == ReplyMode.deferred) return null;
   if (episode.excerpt) return l.taleFirstExchange;
   final last = replies.last.line;
   return switch (plan.mission.blueprintKey) {
@@ -280,6 +281,7 @@ class _StoryOpeningState extends ConsumerState<StoryOpening> {
                   title: heading,
                   exit: () => context.go('/'),
                   sound: _sound,
+                  ambience: _ambience,
                   toggle: () {
                     if (_sound) {
                       setState(() {
@@ -406,19 +408,11 @@ class _StoryOpeningState extends ConsumerState<StoryOpening> {
   }
 }
 
-class NextSceneLabel extends StatelessWidget {
-  const NextSceneLabel({super.key, required this.mission, required this.source});
-  final Mission mission;
-  final String source;
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Text(
-      '${l.taleNext} · ${storyTitle(l, mission, source)}',
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 14, color: mutedOf(context), fontWeight: FontWeight.w600),
-    );
-  }
-}
+String continuationLabel(AppLocalizations l, Mission? next, String source) => switch (next?.blueprintKey) {
+  null => l.storyBack,
+  'cafe_order_drink' => l.nextCafe,
+  'market_ask_price' => l.nextMarket,
+  'greet_and_introduce' => l.nextName,
+  'ask_directions' => l.nextWay,
+  _ => l.nextScene(storyTitle(l, next!, source)),
+};

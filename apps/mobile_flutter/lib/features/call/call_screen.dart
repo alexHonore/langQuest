@@ -177,6 +177,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   RecordedTake? _pending;
   bool _previewing = false;
   bool _opening = false;
+  bool get _capturing => _recording && !_opening && _recorder != null;
   int _takeGeneration = 0;
   bool _bargeIn = false;
   bool _micRefused = false;
@@ -333,7 +334,13 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       });
       return;
     }
-    _micLevels = recorder.levels.listen((dbfs) => _micLevel.value = ((dbfs + 60) / 50).clamp(0.0, 1.0));
+    setState(() {});
+    _micLevels = recorder.levels.listen(
+      (dbfs) => _micLevel.value = ((dbfs + 60) / 50).clamp(0.0, 1.0),
+      onDone: () {
+        if (mounted && _recorder == recorder) _stopTake();
+      },
+    );
     _takeClock = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (mounted) setState(() => _takeTenths++);
     });
@@ -382,7 +389,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final session = _session;
     if (recorder == null || session == null || !_recording) return;
     final generation = _takeGeneration;
-    _recorder = null;
+    setState(() => _recorder = null);
     _takeLimit?.cancel();
     _takeClock?.cancel();
     unawaited(_micLevels?.cancel());
@@ -552,12 +559,12 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final sceneId = topic.sceneId;
     final speaking = _speakingId != null;
     final last = session.lastCharacterLine;
-    final expression = _recording ? 'listening' : (session.thinking ? 'listening' : (last?.expression ?? 'greeting'));
+    final expression = _capturing ? 'listening' : (session.thinking ? 'listening' : (last?.expression ?? 'greeting'));
     final status = speaking
         ? l10n.callSpeaking(name)
         : session.thinking
         ? l10n.callThinking(name)
-        : _recording
+        : _capturing
         ? l10n.callListening
         : session.characterEnded
         ? l10n.callSaidGoodbye(name)
@@ -843,11 +850,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                   child: canSpeak
                       ? appState.learner.adventure
                             ? HoldButton(
-                                active: _recording,
+                                active: _capturing,
                                 compact: true,
                                 level: _micLevel.value,
-                                opening: _recording && _opening,
-                                enabled: !busy,
+                                opening: _opening,
+                                enabled: !busy && (!_recording || _recorder != null),
                                 start: _startTake,
                                 cancel: _stopTake,
                                 release: () {
@@ -859,8 +866,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                                 },
                               )
                             : _MicButton(
-                                recording: _recording,
-                                enabled: !busy,
+                                recording: _capturing,
+                                enabled: !busy && (!_recording || _capturing),
                                 level: _micLevel,
                                 clock: '0:${(_takeTenths ~/ 10).toString().padLeft(2, '0')}',
                                 onTap: _recording ? _sendTake : _startTake,

@@ -101,6 +101,13 @@ void main() {
           final missions = j.itinerary(course);
           expect(missions, unorderedEquals(course.missions));
           expect(state.nextMission(course), missions.first);
+          const starter = ['cafe_order_drink', 'greet_and_introduce', 'ask_directions'];
+          if (j.isBeginner) {
+            expect(missions.first.blueprintKey, starter[goal.index]);
+            expect(missions.take(3).map((m) => m.blueprintKey), unorderedEquals(starter), reason: '$track $goal');
+          } else {
+            expect(missions.take(6).map((m) => m.blueprintKey), containsAll(starter));
+          }
           expect(state.isUnlocked(course, missions.last.key), isTrue);
           expect(state.learner.xpByDay, isEmpty);
           starts.add(missions.first.key);
@@ -244,6 +251,21 @@ void main() {
     }
   });
 
+  testWidgets('new-v welcome offers the three speaker forms and saves the choice', (t) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(await testApp(adventure: true));
+    await frames(t);
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    for (final label in ['Féminin', 'Masculin', 'Par défaut', 'Choisir un cours']) {
+      expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
+    }
+    await t.tap(find.text('Féminin'));
+    await frames(t);
+    expect(c.read(appStateProvider).learner.speakerForm.name, 'feminine');
+  });
+
   testWidgets('a new beginner practises hello and thanks, can retry and reaches the selected scene', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
@@ -319,7 +341,7 @@ void main() {
       for (final level in StartingLevel.values.skip(1)) {
         expect(path.preferences(level, Goal.everyday, 10).guidedOpening(first), isFalse);
       }
-      for (final mission in path.itinerary(course).take(2)) {
+      for (final mission in [first, course.missions.firstWhere((m) => m.blueprintKey == 'market_ask_price')]) {
         final plan = buildLearnPlan(mission: mission, track: course.track, source: course.source, character: testBundle.characterOf(mission));
         final lesson = BeginnerLesson.of(plan)!;
         final steps = lesson.steps;
@@ -500,11 +522,12 @@ void main() {
     expect(state.learner.journey!.visits, contains('episode/$key'));
     expect(state.progress.isMissionCompleted(key), isFalse);
     expect(state.learner.xpByDay, isEmpty);
-    await t.tap(find.text('Continuer mon histoire'));
+    expect(find.textContaining('À suivre'), findsNothing);
+    await t.tap(find.text('Continuer · Les présentations'));
     await frames(t);
-    expect(find.text('Au marché'), findsOneWidget);
+    expect(find.text('Faire connaissance'), findsOneWidget);
     expect(find.byType(StoryOpening), findsOneWidget);
-    expect(find.textContaining('Valentina'), findsWidgets);
+    expect(find.textContaining('Olga'), findsWidgets);
   });
 
   testWidgets('a narrated Russian introduction runs through the entire conversation and the goodbye', (t) async {
@@ -536,6 +559,10 @@ void main() {
     await frames(t);
     final narration = players.singleWhere((p) => p.played.any((p) => p.endsWith('russian-greet_and_introduce.mp3')));
     expect(narration.playing, isTrue);
+    await t.tap(find.byTooltip('Couper l’ambiance sonore'));
+    await frames(t);
+    expect(c.read(appStateProvider).learner.placeSounds, isFalse);
+    expect(find.byTooltip('Remettre l’ambiance sonore'), findsOneWidget);
     await t.tap(find.byTooltip('Arrêter le récit'));
     await frames(t);
     expect(narration.playing, isFalse);

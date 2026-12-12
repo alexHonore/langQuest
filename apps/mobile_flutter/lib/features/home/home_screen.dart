@@ -56,7 +56,8 @@ class HomeScreen extends ConsumerWidget {
       final upcoming = missions.where((m) => !seen.contains(m.key) && !appState.progress.isMissionCompleted(m.key)).firstOrNull;
       // A returning beginner can have visits from the previous, harder route.
       // Lead from the basics into the chosen scene even if they tried it then.
-      final hasBasics = path.isBeginner && BeginnerLesson.foundations(course) != null;
+      final foundations = path.isBeginner ? BeginnerLesson.foundations(course) : null;
+      final hasBasics = foundations != null;
       final basics = hasBasics && path.needsBasics;
       final episode = basics ? missions.first : upcoming ?? next ?? missions.first;
       final previous = missions.where((m) => m.key == seen.lastOrNull).firstOrNull;
@@ -72,8 +73,19 @@ class HomeScreen extends ConsumerWidget {
       final guided = path.guidedOpening(episode);
       final startDrink = guided && episode == cafe && hasWords;
       final inProgress = basics ? path.started(Journey.basicsKey) : guided && path.started(episode.key);
-      final reviewBasics = hasBasics && !offerFirstWord && previous == null;
-      final practice = offerFirstWord ? cafe : missions.where((m) => m.expressions.any((e) => path.support.contains(e.id))).firstOrNull ?? previous ?? episode;
+      // Short beginner excerpts have their own ids, outside the mission's
+      // full expressions. Reuse the existing review slot for these, too.
+      bool needsPractice(BeginnerLesson? lesson) => lesson?.steps.any((s) => path.support.contains(s.model.id)) ?? false;
+      bool needsReview(Mission mission) {
+        if (mission.expressions.any((e) => path.support.contains(e.id))) return true;
+        if (!path.isBeginner || !const {'cafe_order_drink', 'market_ask_price'}.contains(mission.blueprintKey)) return false;
+        final guide = ref.watch(learnPlanProvider(mission.key));
+        return guide != null && (needsPractice(BeginnerLesson.of(guide)) || needsPractice(BeginnerLesson.of(guide, tea: true)));
+      }
+
+      final weak = path.support.isEmpty ? null : missions.where(needsReview).firstOrNull;
+      final reviewBasics = hasBasics && !offerFirstWord && (needsPractice(foundations) || (previous == null && weak == null));
+      final practice = offerFirstWord ? cafe : weak ?? previous ?? episode;
       final guidedReview = path.guidedOpening(practice);
       final plan = ref.watch(learnPlanProvider(episode.key));
       final full = previous ?? episode;
@@ -214,6 +226,8 @@ class HomeScreen extends ConsumerWidget {
                                         ? l10n.firstReview
                                         : offerFirstWord
                                         ? l10n.firstCafeReview
+                                        : weak != null
+                                        ? l10n.journeyFocus
                                         : guidedReview
                                         ? l10n.storyReplay
                                         : l10n.storyPrep,
@@ -225,7 +239,7 @@ class HomeScreen extends ConsumerWidget {
                                         ? l10n.firstBasicsWhat
                                         : offerFirstWord
                                         ? l10n.firstCafeGoal
-                                        : guidedReview
+                                        : guidedReview || weak != null
                                         ? storyTitle(l10n, practice, plan.source)
                                         : l10n.storyPractice,
                                     style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35),

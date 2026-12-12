@@ -2642,7 +2642,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyPick => 'Que voulez-vous faire en premier ?';
 
   @override
-  String get storyChoose => 'Choisissez une scène. Je vous guide.';
+  String get storyChoose => 'Les trois scènes sont au programme. Choisissez la première.';
 
   @override
   String get storyCafe => 'Commander au café';
@@ -2879,10 +2879,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get firstMemory => 'Essayer de mémoire';
 
   @override
-  String get firstGoal => 'Votre premier objectif';
+  String get firstGoal => 'Par quoi commencer ?';
 
   @override
-  String get firstPlan => 'Après « bonjour » et « merci », que voulez-vous apprendre à faire ?';
+  String get firstPlan => 'Après les bases, vous vivrez les trois scènes. Choisissez la première.';
 
   @override
   String get firstBasicsTitle => 'Les bases';
@@ -3009,7 +3009,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get abcPrevious => 'Série précédente';
 
   @override
-  String get speechReview => 'Bilan oral';
+  String get speechReview => 'Bilan de mission';
+
+  @override
+  String get ambienceOff => 'Couper l’ambiance sonore';
+
+  @override
+  String get ambienceOn => 'Remettre l’ambiance sonore';
+
+  @override
+  String get nextCafe => 'Continuer au café';
+
+  @override
+  String get nextMarket => 'Continuer au marché';
+
+  @override
+  String get nextName => 'Continuer · Les présentations';
+
+  @override
+  String get nextWay => 'Continuer · Les directions';
+
+  @override
+  String nextScene(String scene) {
+    return 'Continuer · $scene';
+  }
+
+  @override
+  String attemptNumber(int count) {
+    return 'Essai $count sur 3';
+  }
+
+  @override
+  String get attemptLimit => 'On avance. Vous pourrez réessayer plus tard.';
+
+  @override
+  String get practiceLater => 'À reprendre';
+
+  @override
+  String get practicePrompt => 'Réécoutez au ralenti ou réessayez quand vous voulez.';
+
+  @override
+  String get reviewReady => 'Entraînement terminé';
 
   @override
   String get speechHistory => 'Mes bilans oraux';
