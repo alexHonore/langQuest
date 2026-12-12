@@ -528,6 +528,35 @@ void main() {
     expect(find.text('Faire connaissance'), findsOneWidget);
     expect(find.byType(StoryOpening), findsOneWidget);
     expect(find.textContaining('Olga'), findsWidgets);
+    Future<void> tap(String label) async {
+      final target = find.text(label).last;
+      await t.ensureVisible(target);
+      await t.tap(target);
+      await frames(t);
+    }
+
+    const spoken = 'Je l’ai dit sans micro';
+    for (final action in [
+      'Entrer dans la scène',
+      spoken,
+      'Essayer en situation',
+      spoken,
+      'Continuer · Les directions',
+      'Entrer dans la scène',
+      spoken,
+      'Suivant',
+      spoken,
+      'Essayer en situation',
+      spoken,
+    ]) {
+      await tap(action);
+    }
+    expect(find.text('Voir mon bilan'), findsNothing);
+    expect(find.textContaining('À suivre'), findsNothing);
+    await tap('Continuer au marché');
+    expect(find.text('Au marché'), findsOneWidget);
+    expect(find.byType(StoryOpening), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('a narrated Russian introduction runs through the entire conversation and the goodbye', (t) async {
