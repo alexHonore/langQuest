@@ -104,6 +104,7 @@ Future<ProviderContainer> launch(WidgetTester t, String path, SpeechChecker? che
     ..setJourney(Journey(level: expert ? StartingLevel.expert : StartingLevel.beginner, goal: Goal.everyday));
   c.read(appRouterProvider).go(path);
   await frames(t);
+  if (path.startsWith('/episode/')) await tap(t, 'Entrer dans la scène');
   return c;
 }
 

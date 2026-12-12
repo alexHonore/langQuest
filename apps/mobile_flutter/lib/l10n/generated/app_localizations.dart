@@ -5353,6 +5353,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Analysis is paused. You can retry the report later.'**
   String get speechRest;
+
+  /// No description provided for @taleMission.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mission'**
+  String get taleMission;
+
+  /// No description provided for @taleListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay narration'**
+  String get taleListen;
+
+  /// No description provided for @taleStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop narration'**
+  String get taleStop;
+
+  /// No description provided for @taleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get taleNext;
+
+  /// No description provided for @taleGoalCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Order your drink in one short phrase.'**
+  String get taleGoalCafe;
+
+  /// No description provided for @taleGoalCafeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Order a drink and say how you’d like it.'**
+  String get taleGoalCafeFull;
+
+  /// No description provided for @taleGoalMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the price and listen for the answer.'**
+  String get taleGoalMarket;
+
+  /// No description provided for @taleGoalMarketFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the price. You decide whether to buy.'**
+  String get taleGoalMarketFull;
+
+  /// No description provided for @taleGoalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduce yourself by name.'**
+  String get taleGoalName;
+
+  /// No description provided for @taleGoalWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the passerby’s attention and ask where the station is.'**
+  String get taleGoalWay;
+
+  /// No description provided for @taleGoalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Greet the person who welcomes you, then thank them for helping.'**
+  String get taleGoalFirst;
+
+  /// No description provided for @taleGoalFirstCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello as you arrive and thank your server for the menu.'**
+  String get taleGoalFirstCafe;
+
+  /// No description provided for @taleGoalFirstWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello, then thank them for helping you out.'**
+  String get taleGoalFirstWay;
+
+  /// No description provided for @taleInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have plans. Decline or suggest another day.'**
+  String get taleInvite;
+
+  /// No description provided for @taleSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'A table opens up. Say hello.'**
+  String get taleSeat;
+
+  /// No description provided for @taleHelloWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone stops. Say hello.'**
+  String get taleHelloWay;
+
+  /// No description provided for @taleThanksMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Here’s the menu. Say thank you.'**
+  String get taleThanksMenu;
+
+  /// No description provided for @taleThanksWay.
+  ///
+  /// In en, this message translates to:
+  /// **'They point the way. Say thank you.'**
+  String get taleThanksWay;
+
+  /// No description provided for @taleMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu unfolds… it’s bigger than the table!'**
+  String get taleMenu;
+
+  /// No description provided for @taleMap.
+  ///
+  /// In en, this message translates to:
+  /// **'They point out the station. Oh, you were holding the map upside down!'**
+  String get taleMap;
+
+  /// No description provided for @taleSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'They slow down. Your hello just started a conversation.'**
+  String get taleSmile;
+
+  /// No description provided for @taleWave.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a smile back. You’re finding your feet.'**
+  String get taleWave;
+
+  /// No description provided for @taleMenuReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu is open. Time to choose.'**
+  String get taleMenuReady;
+
+  /// No description provided for @taleOrderWord.
+  ///
+  /// In en, this message translates to:
+  /// **'One word on the menu catches your eye.'**
+  String get taleOrderWord;
+
+  /// No description provided for @taleOrderCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fancy a cappuccino? Start with its name.'**
+  String get taleOrderCoffee;
+
+  /// No description provided for @taleOrderTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea instead? Start with its name.'**
+  String get taleOrderTea;
+
+  /// No description provided for @taleTeaChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea it is. Now ask for it politely.'**
+  String get taleTeaChosen;
+
+  /// No description provided for @taleChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve made your choice. Now place the order.'**
+  String get taleChosen;
+
+  /// No description provided for @taleWaiter.
+  ///
+  /// In en, this message translates to:
+  /// **'The order pad is open, pencil poised. Your turn!'**
+  String get taleWaiter;
+
+  /// No description provided for @taleQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'They’re waiting for your order.'**
+  String get taleQuestion;
+
+  /// No description provided for @taleFoam.
+  ///
+  /// In en, this message translates to:
+  /// **'One cappuccino and, with the first sip, a foam moustache!'**
+  String get taleFoam;
+
+  /// No description provided for @taleTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tea arrives. There’s even a biscuit on the saucer.'**
+  String get taleTea;
+
+  /// No description provided for @taleDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'The drink arrives at the right table. Yours!'**
+  String get taleDrink;
+
+  /// No description provided for @taleMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'A label with no price. A good reason to speak up.'**
+  String get taleMarket;
+
+  /// No description provided for @talePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'There’s the price. Now you can decide if it’s worth it.'**
+  String get talePrice;
+
+  /// No description provided for @taleBag.
+  ///
+  /// In en, this message translates to:
+  /// **'The bag fills up. Now you have to carry it all the way home!'**
+  String get taleBag;
+
+  /// No description provided for @taleDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'A smile, and you leave with your hands free.'**
+  String get taleDecline;
+
+  /// No description provided for @taleMeet.
+  ///
+  /// In en, this message translates to:
+  /// **'Now you can greet each other by name.'**
+  String get taleMeet;
+
+  /// No description provided for @taleWay.
+  ///
+  /// In en, this message translates to:
+  /// **'The route is taking shape. Listen for the first turn.'**
+  String get taleWay;
+
+  /// No description provided for @taleRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'They turn to you. This is your moment.'**
+  String get taleRepeat;
+
+  /// No description provided for @taleNeighbour.
+  ///
+  /// In en, this message translates to:
+  /// **'The door opens a little wider. You’ve met your neighbour.'**
+  String get taleNeighbour;
+
+  /// No description provided for @taleTaxi.
+  ///
+  /// In en, this message translates to:
+  /// **'The car stops. Next, you’ll need to say where you’re going.'**
+  String get taleTaxi;
+
+  /// No description provided for @taleIce.
+  ///
+  /// In en, this message translates to:
+  /// **'One scoop it is. Hard to negotiate with melting ice cream!'**
+  String get taleIce;
+
+  /// No description provided for @taleRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'A puzzled look. Try again at your own pace.'**
+  String get taleRetry;
+
+  /// No description provided for @taleRetryWord.
+  ///
+  /// In en, this message translates to:
+  /// **'They’re unsure which drink you want. Say its name again.'**
+  String get taleRetryWord;
+
+  /// No description provided for @taleDialogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the conversation'**
+  String get taleDialogue;
+
+  /// No description provided for @taleLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The calendar stays open. You’ve suggested another day.'**
+  String get taleLater;
+
+  /// No description provided for @taleBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve said no this time. You still have someone to call next weekend.'**
+  String get taleBusy;
+
+  /// No description provided for @taleRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in your pocket, you’ve arrived.'**
+  String get taleRide;
+
+  /// No description provided for @taleMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plate is whisked away. And you’d saved room for dessert…'**
+  String get taleMeal;
+
+  /// No description provided for @taleClothes.
+  ///
+  /// In en, this message translates to:
+  /// **'One last look in the mirror. You leave with an extra bag.'**
+  String get taleClothes;
+
+  /// No description provided for @taleTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket in hand, you listen for the platform announcement.'**
+  String get taleTrain;
+
+  /// No description provided for @taleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone stopped to help. Now you know where to go.'**
+  String get taleHelp;
+
+  /// No description provided for @taleFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve got the names. Next challenge, keeping the cousins straight!'**
+  String get taleFamily;
+
+  /// No description provided for @taleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Now you know each other’s routines. You’ll have something to talk about tomorrow.'**
+  String get taleDay;
+
+  /// No description provided for @taleWork.
+  ///
+  /// In en, this message translates to:
+  /// **'A familiar face at work. The next question will be easier to ask.'**
+  String get taleWork;
+
+  /// No description provided for @taleHobby.
+  ///
+  /// In en, this message translates to:
+  /// **'A shared interest, and maybe a date for the calendar.'**
+  String get taleHobby;
+
+  /// No description provided for @taleAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'You put the guidebook away. Some of the best tips never make it into print!'**
+  String get taleAdvice;
+
+  /// No description provided for @taleDebate.
+  ///
+  /// In en, this message translates to:
+  /// **'The debate ends with a smile. A rematch over coffee?'**
+  String get taleDebate;
+
+  /// No description provided for @taleStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your audience smiles. That story might make its way around the neighbourhood.'**
+  String get taleStory;
+
+  /// No description provided for @taleHome.
+  ///
+  /// In en, this message translates to:
+  /// **'You can picture the sofa by the window. Now to get it through the door!'**
+  String get taleHome;
+
+  /// No description provided for @talePost.
+  ///
+  /// In en, this message translates to:
+  /// **'The parcel is on its way. Now to keep the surprise until it gets there.'**
+  String get talePost;
+
+  /// No description provided for @taleReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem solved. You hang on to the receipt, just in case.'**
+  String get taleReturn;
+
+  /// No description provided for @taleDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'You leave the doctor’s office knowing what to do once you’re home.'**
+  String get taleDoctor;
+
+  /// No description provided for @taleClub.
+  ///
+  /// In en, this message translates to:
+  /// **'The next meeting is in your calendar. Next time, they’ll recognise you!'**
+  String get taleClub;
+
+  /// No description provided for @taleLuggage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your suitcase got a longer holiday than you did. At least you know when it’s coming back.'**
+  String get taleLuggage;
+
+  /// No description provided for @taleFirstExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation has started. Play the full dialogue to find out what happens next.'**
+  String get taleFirstExchange;
+
+  /// No description provided for @taleGoalTaxi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hail the taxi. The destination can wait.'**
+  String get taleGoalTaxi;
+
+  /// No description provided for @taleGoalNeighbour.
+  ///
+  /// In en, this message translates to:
+  /// **'Say you’ve just moved in.'**
+  String get taleGoalNeighbour;
+
+  /// No description provided for @taleGoalIce.
+  ///
+  /// In en, this message translates to:
+  /// **'Order an ice cream. Just one for now!'**
+  String get taleGoalIce;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

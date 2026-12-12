@@ -3014,4 +3014,214 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speechRest => 'Analysis is paused. You can retry the report later.';
+
+  @override
+  String get taleMission => 'Your mission';
+
+  @override
+  String get taleListen => 'Replay narration';
+
+  @override
+  String get taleStop => 'Stop narration';
+
+  @override
+  String get taleNext => 'Up next';
+
+  @override
+  String get taleGoalCafe => 'Order your drink in one short phrase.';
+
+  @override
+  String get taleGoalCafeFull => 'Order a drink and say how you’d like it.';
+
+  @override
+  String get taleGoalMarket => 'Ask the price and listen for the answer.';
+
+  @override
+  String get taleGoalMarketFull => 'Ask the price. You decide whether to buy.';
+
+  @override
+  String get taleGoalName => 'Introduce yourself by name.';
+
+  @override
+  String get taleGoalWay => 'Get the passerby’s attention and ask where the station is.';
+
+  @override
+  String get taleGoalFirst => 'Greet the person who welcomes you, then thank them for helping.';
+
+  @override
+  String get taleGoalFirstCafe => 'Say hello as you arrive and thank your server for the menu.';
+
+  @override
+  String get taleGoalFirstWay => 'Say hello, then thank them for helping you out.';
+
+  @override
+  String get taleInvite => 'You already have plans. Decline or suggest another day.';
+
+  @override
+  String get taleSeat => 'A table opens up. Say hello.';
+
+  @override
+  String get taleHelloWay => 'Someone stops. Say hello.';
+
+  @override
+  String get taleThanksMenu => 'Here’s the menu. Say thank you.';
+
+  @override
+  String get taleThanksWay => 'They point the way. Say thank you.';
+
+  @override
+  String get taleMenu => 'The menu unfolds… it’s bigger than the table!';
+
+  @override
+  String get taleMap => 'They point out the station. Oh, you were holding the map upside down!';
+
+  @override
+  String get taleSmile => 'They slow down. Your hello just started a conversation.';
+
+  @override
+  String get taleWave => 'You get a smile back. You’re finding your feet.';
+
+  @override
+  String get taleMenuReady => 'The menu is open. Time to choose.';
+
+  @override
+  String get taleOrderWord => 'One word on the menu catches your eye.';
+
+  @override
+  String get taleOrderCoffee => 'Fancy a cappuccino? Start with its name.';
+
+  @override
+  String get taleOrderTea => 'Tea instead? Start with its name.';
+
+  @override
+  String get taleTeaChosen => 'Tea it is. Now ask for it politely.';
+
+  @override
+  String get taleChosen => 'You’ve made your choice. Now place the order.';
+
+  @override
+  String get taleWaiter => 'The order pad is open, pencil poised. Your turn!';
+
+  @override
+  String get taleQuestion => 'They’re waiting for your order.';
+
+  @override
+  String get taleFoam => 'One cappuccino and, with the first sip, a foam moustache!';
+
+  @override
+  String get taleTea => 'Your tea arrives. There’s even a biscuit on the saucer.';
+
+  @override
+  String get taleDrink => 'The drink arrives at the right table. Yours!';
+
+  @override
+  String get taleMarket => 'A label with no price. A good reason to speak up.';
+
+  @override
+  String get talePrice => 'There’s the price. Now you can decide if it’s worth it.';
+
+  @override
+  String get taleBag => 'The bag fills up. Now you have to carry it all the way home!';
+
+  @override
+  String get taleDecline => 'A smile, and you leave with your hands free.';
+
+  @override
+  String get taleMeet => 'Now you can greet each other by name.';
+
+  @override
+  String get taleWay => 'The route is taking shape. Listen for the first turn.';
+
+  @override
+  String get taleRepeat => 'They turn to you. This is your moment.';
+
+  @override
+  String get taleNeighbour => 'The door opens a little wider. You’ve met your neighbour.';
+
+  @override
+  String get taleTaxi => 'The car stops. Next, you’ll need to say where you’re going.';
+
+  @override
+  String get taleIce => 'One scoop it is. Hard to negotiate with melting ice cream!';
+
+  @override
+  String get taleRetry => 'A puzzled look. Try again at your own pace.';
+
+  @override
+  String get taleRetryWord => 'They’re unsure which drink you want. Say its name again.';
+
+  @override
+  String get taleDialogue => 'Review the conversation';
+
+  @override
+  String get taleLater => 'The calendar stays open. You’ve suggested another day.';
+
+  @override
+  String get taleBusy => 'You’ve said no this time. You still have someone to call next weekend.';
+
+  @override
+  String get taleRide => 'Change in your pocket, you’ve arrived.';
+
+  @override
+  String get taleMeal => 'Your plate is whisked away. And you’d saved room for dessert…';
+
+  @override
+  String get taleClothes => 'One last look in the mirror. You leave with an extra bag.';
+
+  @override
+  String get taleTrain => 'Ticket in hand, you listen for the platform announcement.';
+
+  @override
+  String get taleHelp => 'Someone stopped to help. Now you know where to go.';
+
+  @override
+  String get taleFamily => 'You’ve got the names. Next challenge, keeping the cousins straight!';
+
+  @override
+  String get taleDay => 'Now you know each other’s routines. You’ll have something to talk about tomorrow.';
+
+  @override
+  String get taleWork => 'A familiar face at work. The next question will be easier to ask.';
+
+  @override
+  String get taleHobby => 'A shared interest, and maybe a date for the calendar.';
+
+  @override
+  String get taleAdvice => 'You put the guidebook away. Some of the best tips never make it into print!';
+
+  @override
+  String get taleDebate => 'The debate ends with a smile. A rematch over coffee?';
+
+  @override
+  String get taleStory => 'Your audience smiles. That story might make its way around the neighbourhood.';
+
+  @override
+  String get taleHome => 'You can picture the sofa by the window. Now to get it through the door!';
+
+  @override
+  String get talePost => 'The parcel is on its way. Now to keep the surprise until it gets there.';
+
+  @override
+  String get taleReturn => 'Problem solved. You hang on to the receipt, just in case.';
+
+  @override
+  String get taleDoctor => 'You leave the doctor’s office knowing what to do once you’re home.';
+
+  @override
+  String get taleClub => 'The next meeting is in your calendar. Next time, they’ll recognise you!';
+
+  @override
+  String get taleLuggage => 'Your suitcase got a longer holiday than you did. At least you know when it’s coming back.';
+
+  @override
+  String get taleFirstExchange => 'The conversation has started. Play the full dialogue to find out what happens next.';
+
+  @override
+  String get taleGoalTaxi => 'Hail the taxi. The destination can wait.';
+
+  @override
+  String get taleGoalNeighbour => 'Say you’ve just moved in.';
+
+  @override
+  String get taleGoalIce => 'Order an ice cream. Just one for now!';
 }

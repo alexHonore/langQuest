@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
+import '../../core/backend/narrator.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/lesson_speech.dart';
 import '../../core/theme/script_fonts.dart';
@@ -15,6 +16,7 @@ import '../mascot/melo_widget.dart';
 import 'encounter.dart';
 import 'lesson_feedback.dart';
 import 'episode.dart';
+import 'mission_story.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
 
@@ -185,6 +187,9 @@ class EpisodeRecap extends StatelessWidget {
     required this.say,
     required this.retry,
     required this.home,
+    required this.next,
+    required this.farewell,
+    required this.fullDialogue,
   });
   final MissionLearnPlan plan;
   final Episode episode;
@@ -193,10 +198,14 @@ class EpisodeRecap extends StatelessWidget {
   final Expression example;
   final VoidCallback? say;
   final VoidCallback retry, home;
+  final Mission? next;
+  final VoidCallback? farewell, fullDialogue;
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final small = MediaQuery.sizeOf(context).height < 740;
+    final ending = conversationEnding(narrationWords(plan.source) ?? l, plan, episode, replies);
+    final compact = small || episode.excerpt || replies.length > 2 || episode.farewell.isNotEmpty;
     final alt = episode.turns.last.other?.id == replies.last.line.id;
     final title = switch (episode.visit) {
       Visit.cafe => l.storyOrderDone,
@@ -210,7 +219,7 @@ class EpisodeRecap extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: MeloWidget(state: MeloState.celebrate, courseTrackId: plan.track.id, size: small ? 58 : 108),
+            child: MeloWidget(state: MeloState.celebrate, courseTrackId: plan.track.id, size: compact ? 54 : 88),
           ).withMotion(context, (a) => a.scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack, duration: 520.ms)),
           Text(
             title,
@@ -218,47 +227,72 @@ class EpisodeRecap extends StatelessWidget {
             style: displayStyle(size: small ? 23 : 28, color: inkOf(context)),
           ),
           gap,
-          StoryCard(
-            padding: small ? 12 : 18,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          if (episode.farewell.isNotEmpty) ...[
+            Row(
               children: [
-                for (final (i, reply) in replies.indexed) ...[
-                  if (i > 0) Divider(height: small ? 18 : 30),
-                  Row(
-                    children: [
-                      Icon(
-                        switch (reply.mode) {
-                          ReplyMode.independent => LucideIcons.circleCheck,
-                          ReplyMode.local => LucideIcons.mic,
-                          ReplyMode.typed => LucideIcons.keyboard,
-                          _ => LucideIcons.lightbulb,
-                        },
-                        color: reply.mode == ReplyMode.independent ? const Color(0xff13ab86) : accentOf(context),
-                        size: 19,
-                      ),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(switch (reply.mode) {
-                          ReplyMode.independent => l.storySolo,
-                          ReplyMode.helped => l.storyHelped,
-                          ReplyMode.model => l.storyRead,
-                          ReplyMode.local => l.storyLocal,
-                          ReplyMode.typed => l.storyTyped,
-                        }, style: TextStyle(fontWeight: FontWeight.w600, color: accentOf(context), fontSize: 15)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(plan.shortMeaningOf(reply.line), style: TextStyle(color: inkOf(context), fontSize: 15)),
-                ],
+                Expanded(child: StorySpeaker(partnerName(plan))),
+                IconButton(
+                  tooltip: l.storyAgain,
+                  onPressed: farewell,
+                  icon: Icon(LucideIcons.volume2, color: accentOf(context)),
+                ),
               ],
             ),
-          ),
+            for (final line in episode.farewell) ...[
+              TargetText(expression: line, track: plan.track, fontSize: small ? 17 : 20),
+              Text(plan.shortMeaningOf(line), style: TextStyle(color: mutedOf(context), fontSize: 14)),
+            ],
+            gap,
+          ] else if (ending != null) ...[
+            Text(
+              ending,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: inkOf(context), fontSize: small ? 15 : 17, height: 1.3),
+            ),
+            gap,
+          ],
+          if (!compact)
+            StoryCard(
+              padding: small ? 12 : 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, reply) in replies.indexed) ...[
+                    if (i > 0) Divider(height: small ? 18 : 30),
+                    Row(
+                      children: [
+                        Icon(
+                          switch (reply.mode) {
+                            ReplyMode.independent => LucideIcons.circleCheck,
+                            ReplyMode.local => LucideIcons.mic,
+                            ReplyMode.typed => LucideIcons.keyboard,
+                            _ => LucideIcons.lightbulb,
+                          },
+                          color: reply.mode == ReplyMode.independent ? const Color(0xff13ab86) : accentOf(context),
+                          size: 19,
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(switch (reply.mode) {
+                            ReplyMode.independent => l.storySolo,
+                            ReplyMode.helped => l.storyHelped,
+                            ReplyMode.model => l.storyRead,
+                            ReplyMode.local => l.storyLocal,
+                            ReplyMode.typed => l.storyTyped,
+                          }, style: TextStyle(fontWeight: FontWeight.w600, color: accentOf(context), fontSize: 15)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(plan.shortMeaningOf(reply.line), style: TextStyle(color: inkOf(context), fontSize: 15)),
+                  ],
+                ],
+              ),
+            ),
           gap,
           if (report != null)
             LessonReviewCard(report!)
-          else
+          else if (!compact)
             Container(
               decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(20)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -288,12 +322,23 @@ class EpisodeRecap extends StatelessWidget {
                 ],
               ),
             ),
+          TextButton.icon(
+            icon: const Icon(LucideIcons.messagesSquare, size: 18),
+            label: Text(l.taleDialogue),
+            onPressed: () => dialogueSheet(context, plan, episode.transcript(plan, replies)),
+          ),
           gap,
         ],
       ),
       actions: [
-        LearnPrimaryButton(color: storyPurple, label: l.storyRetry, onPressed: retry, icon: LucideIcons.rotateCcw),
-        TextButton.icon(onPressed: home, icon: const Icon(LucideIcons.chevronRight, size: 16), label: Text(l.storyBack)),
+        if (fullDialogue != null) TextButton.icon(onPressed: fullDialogue, icon: const Icon(LucideIcons.messagesSquare, size: 18), label: Text(l.firstDialogue)),
+        if (next != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: NextSceneLabel(mission: next!, source: plan.source),
+          ),
+        LearnPrimaryButton(color: storyPurple, label: l.storyBack, onPressed: home, icon: LucideIcons.arrowRight),
+        TextButton.icon(onPressed: retry, icon: const Icon(LucideIcons.rotateCcw, size: 16), label: Text(l.storyRetry)),
       ],
     );
   }

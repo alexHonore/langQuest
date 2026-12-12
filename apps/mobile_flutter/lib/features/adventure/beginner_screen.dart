@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/audio/ambience.dart';
+import '../../core/backend/narrator.dart';
 import '../../core/audio/clip_player.dart';
 import '../../core/audio/clip_player_provider.dart';
 import '../../core/services/lesson_speech.dart';
@@ -24,6 +25,7 @@ import '../scenes/scene_ambience.dart';
 import 'beginner_lesson.dart';
 import 'drink.dart';
 import 'lesson_feedback.dart';
+import 'mission_story.dart';
 import 'episode.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
@@ -33,7 +35,8 @@ import 'write_reply.dart';
 /// A first encounter is a rehearsal. The prompt and response stay in view.
 /// Short recordings are checked against the short model, never a longer line.
 class BeginnerScreen extends ConsumerStatefulWidget {
-  const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics});
+  const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics, this.initialSound = true});
+  final bool initialSound;
   final MissionLearnPlan plan;
   final BeginnerLesson? basics;
   final bool practice;
@@ -64,6 +67,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   @override
   void initState() {
     super.initState();
+    _sound = widget.initialSound;
     final path = ref.read(appStateProvider).learner.journey!;
     final tea = path.visits.where((id) => id.startsWith('first/${_plan.mission.key}/')).lastOrNull?.contains('/tea/') ?? false;
     _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
@@ -131,6 +135,8 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     super.dispose();
   }
 
+  String? get _reaction => _retry ? null : reactionTo(narrationWords(_plan.source) ?? context.l10n, _plan, _lesson, _step.task);
+
   void _finish() {
     if (_done) return;
     _stop();
@@ -142,7 +148,11 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     });
     final path = ref.read(appStateProvider).learner.journey;
     if (path != null) ref.read(appStateProvider.notifier).setJourney(_lesson.finishStep(path, _index));
-    if (_step.reply case final line?) _play(line);
+    if (_step.reply case final line?) {
+      _play(line);
+    } else if (_sound) {
+      narrateReaction(ref, _reaction);
+    }
   }
 
   void _start(int index, {bool? tea, bool recall = false}) {
@@ -183,6 +193,10 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     bool canHear(Expression line) => BeginnerLesson.assetOf(line) != null ? _player != null : voice?.canSay(expressionId: line.id) ?? false;
     final l = context.l10n;
     final name = partnerName(_plan);
+    final script = narrationWords(_plan.source) ?? l;
+    final key = _plan.mission.blueprintKey;
+    final reaction = _done ? _reaction : null;
+    final next = _done && _last && !_basics ? nextStory(app, _plan.mission) : null;
     final step = _step;
     final model = step.model;
     final quiz = step.task == BeginnerTask.recognize;
@@ -199,10 +213,18 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       _ => name.isEmpty ? l.firstUse : l.firstPartner(name),
     };
     final guide = switch (step.task) {
-      BeginnerTask.hello => l.firstHello,
-      BeginnerTask.thanks => l.firstThanks,
+      BeginnerTask.hello => switch (key) {
+        'cafe_order_drink' => script.taleSeat,
+        'ask_directions' => script.taleHelloWay,
+        _ => l.firstHello,
+      },
+      BeginnerTask.thanks => switch (key) {
+        'cafe_order_drink' => script.taleThanksMenu,
+        'ask_directions' => script.taleThanksWay,
+        _ => l.firstThanks,
+      },
       BeginnerTask.recognize => l.firstMeaning,
-      BeginnerTask.word => l.firstRepeat,
+      BeginnerTask.word => _plan.track.id == 'russian' ? (_lesson.tea ? script.taleOrderTea : script.taleOrderCoffee) : script.taleOrderWord,
       BeginnerTask.combine => switch (_plan.track.id) {
         'chinese-simplified' || 'arabic-moroccan' => l.firstCup,
         'spanish-spain' => l.firstMilk,
@@ -215,7 +237,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
         _ => l.firstRepeat,
       },
       BeginnerTask.askPrice => l.firstAsk,
-      BeginnerTask.answer => l.firstThen,
+      BeginnerTask.answer => coffee ? script.taleQuestion : l.firstThen,
     };
     final result = quiz
         ? l.firstBasicsWhat
@@ -227,17 +249,19 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     final other = (_done ? step.reply : step.cue);
     final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
     final small = height < 705;
-    final compact = height < 660 && (other != null || (_report != null && !quiz));
+    final compact = height < 660 && (other != null || (_done && !quiz && _last) || (!_done && step.task == BeginnerTask.word));
     final gap = compact
         ? 4.0
         : small
         ? 8.0
         : 14.0;
-    final summaryOnly = _report != null && small && (other != null || height < 560);
-    final stage = compact
+    final summaryOnly = _report != null && small && (other != null || height < 560 || (!quiz && height < 655));
+    final stage = summaryOnly && other == null
+        ? (height * .205).clamp(85.0, 155.0)
+        : compact
         ? 74.0
-        : _report != null && small && other == null
-        ? (height * .19).clamp(78.0, 130.0)
+        : _report != null
+        ? (height * (other == null && !small ? .20 : .14)).clamp(78.0, 190.0)
         : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
     void home() => context.go('/');
     void advance() {
@@ -245,9 +269,10 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
         _start(_index + 1);
       } else if (_basics) {
         _stop();
-        context.replace('/episode/${_plan.mission.key}');
+        context.replace('/episode/${_plan.mission.key}?continued=1${_sound ? '' : '&muted=1'}');
       } else {
-        home();
+        _stop();
+        continueStory(context, next, sound: _sound);
       }
     }
 
@@ -295,7 +320,11 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                             speaking: _talking,
                             night: dark,
                             greet: _index == 0,
-                            cue: _done ? ClayCue(ClayReaction.pleased, _index) : null,
+                            cue: _retry
+                                ? ClayCue(ClayReaction.puzzled, _index)
+                                : _done
+                                ? ClayCue(ClayReaction.pleased, _index)
+                                : null,
                             prop: coffee
                                 ? Transform.scale(
                                     key: ValueKey((_lesson.tea, _index, _done)),
@@ -312,6 +341,15 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                               textAlign: TextAlign.center,
                               style: displayStyle(size: small ? 21 : 26, color: ink),
                             ),
+                            SizedBox(height: gap),
+                          ],
+                          if (reaction != null && (!small || other == null)) ...[
+                            Text(
+                              reaction,
+                              key: ValueKey(reaction),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: small ? 14 : 16, height: 1.3, color: ink, fontWeight: FontWeight.w500),
+                            ).withMotion(context, (a) => a.fadeIn(duration: 240.ms).slideY(begin: .15, end: 0)),
                             SizedBox(height: gap),
                           ],
                           if (other != null) ...[
@@ -410,7 +448,11 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                                     )
                                   else
                                     Text(
-                                      _recall ? l.journeyMemory : guide,
+                                      _outcome == TakeOutcome.notUnderstood
+                                          ? (step.task == BeginnerTask.word ? script.taleRetryWord : script.taleRetry)
+                                          : _recall
+                                          ? l.journeyMemory
+                                          : guide,
                                       textAlign: TextAlign.center,
                                       style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 15),
                                     ),
@@ -455,10 +497,18 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                         if (_done) ...[
                           if (_last && !_basics)
                             TextButton.icon(
-                              onPressed: () => context.replace('/episode/${_plan.mission.key}?full=1'),
+                              onPressed: () {
+                                _stop();
+                                context.replace('/episode/${_plan.mission.key}?full=1&continued=1${_sound ? '' : '&muted=1'}');
+                              },
                               icon: const Icon(LucideIcons.messagesSquare, size: 18),
                               label: Text(l.firstDialogue),
                               style: TextButton.styleFrom(foregroundColor: accent),
+                            ),
+                          if (next != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 7),
+                              child: NextSceneLabel(mission: next, source: _plan.source),
                             ),
                           LearnPrimaryButton(
                             label: switch (step.task) {

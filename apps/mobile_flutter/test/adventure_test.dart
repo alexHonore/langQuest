@@ -22,6 +22,8 @@ import 'package:langquest_mobile/features/adventure/beginner_screen.dart';
 import 'package:langquest_mobile/features/adventure/episode.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/story_stage.dart';
+import 'package:langquest_mobile/features/adventure/mission_story.dart';
+import 'package:langquest_mobile/core/backend/narrator.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
@@ -172,6 +174,31 @@ void main() {
     }
   });
 
+  test('French story openings use short narration assets and the full scenes preserve every speaker in order', () {
+    final l = narrationWords('fr')!;
+    int clips = 0, scripts = 0;
+    for (final track in tracks) {
+      final course = testBundle.course(track, 'fr')!;
+      for (final mission in course.missions) {
+        final plan = buildLearnPlan(mission: mission, track: course.track, source: 'fr', character: testBundle.characterOf(mission));
+        final story = MissionStory.of(plan, l, basics: false, guided: true);
+        expect(story.setting, isNotEmpty);
+        if (story.clip case final clip?) {
+          expect(File(clip).lengthSync(), greaterThan(1000));
+          expect(story.setting, isNot(contains(' : ')));
+          clips++;
+        }
+        final long = Episode.of(plan, complete: true);
+        if (long == null || long.visit != null) continue;
+        final transcript = long.transcript(plan, [for (final turn in long.turns) (line: turn.model, mode: ReplyMode.model)]);
+        expect(transcript.map((s) => s.expression.id), plan.sceneLines.map((s) => s.expression.id), reason: mission.key);
+        scripts++;
+      }
+    }
+    expect(clips, 37);
+    expect(scripts, greaterThan(100));
+  });
+
   test('the same two basics lead to different goals, without awarding mission credit', () {
     for (final track in testBundle.tracks) {
       for (final source in ['fr', 'en']) {
@@ -245,9 +272,16 @@ void main() {
 
     await tap('Suivant');
     await tap('Commencer par les bases');
+    expect(find.byType(StoryOpening), findsOneWidget);
+    expect(find.textContaining('Midi, sur une terrasse'), findsOneWidget);
+    expect(find.textContaining('taille,'), findsNothing);
+    expect(find.textContaining('Un bonjour en arrivant'), findsOneWidget);
+    expect(find.byType(RecordTake), findsNothing);
+    await tap('Entrer dans la scène');
     expect(find.textContaining('Dobryy'), findsOneWidget);
     expect(find.textContaining('Kapuchino'), findsNothing);
     await tap('Je l’ai dit sans micro');
+    expect(find.textContaining('plus grande que la table'), findsOneWidget);
     router.go('/');
     await frames(t);
     await tap('Continuer pas à pas');
@@ -347,12 +381,16 @@ void main() {
     final router = c.read(appRouterProvider);
     router.go('/episode/$key');
     await frames(t);
+    expect(find.byType(StoryOpening), findsOneWidget);
+    expect(players.expand((p) => p.played).single, endsWith('story/russian-cafe_order_drink.mp3'));
+    await t.tap(find.text('Entrer dans la scène'));
+    await frames(t);
     expect(find.byType(BeginnerScreen), findsOneWidget);
     expect(find.text('Kapuchino'), findsOneWidget);
     expect(find.textContaining('pozhaluysta'), findsNothing);
     expect(find.textContaining('Dobryy'), findsNothing);
     final audio = players.expand((p) => p.played);
-    expect(audio.single, endsWith('russian-word.mp3'));
+    expect(audio.last, endsWith('russian-word.mp3'));
     await t.tap(find.text('Essayer le thé'));
     await frames(t);
     expect(audio.last, endsWith('russian-tea-word.mp3'));
@@ -386,6 +424,7 @@ void main() {
     await frames(t);
     expect(find.textContaining("bol'shoy"), findsNothing);
     expect(find.text('Votre boisson est prête !'), findsOneWidget);
+    expect(find.textContaining('sur la soucoupe'), findsOneWidget);
     expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
     expect(c.read(appStateProvider).learner.xpByDay, isEmpty);
     await t.tap(find.text('Essayer le dialogue complet'));
@@ -404,6 +443,8 @@ void main() {
     c.read(appRouterProvider).go('/');
     await frames(t);
     await t.tap(find.text('Au café · Pas à pas'));
+    await frames(t);
+    await t.tap(find.text('Entrer dans la scène'));
     await frames(t);
     expect(find.text('Kapuchino'), findsOneWidget);
   });
@@ -430,6 +471,8 @@ void main() {
     c.read(appRouterProvider).go('/episode/$key?full=1');
     await frames(t);
     expect(find.byType(StoryStage), findsOneWidget);
+    await t.tap(find.text('Entrer dans la scène'));
+    await frames(t);
     await t.tap(find.text('Voir la réponse'));
     await frames(t);
     expect(find.byType(EpisodeModel), findsOneWidget);
@@ -460,6 +503,67 @@ void main() {
     await t.tap(find.text('Continuer mon histoire'));
     await frames(t);
     expect(find.text('Au marché'), findsOneWidget);
+    expect(find.byType(StoryOpening), findsOneWidget);
+    expect(find.textContaining('Valentina'), findsWidgets);
+  });
+
+  testWidgets('a narrated Russian introduction runs through the entire conversation and the goodbye', (t) async {
+    final players = <FakeClipPlayer>[];
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await testOverrides(adventure: true),
+          clipPlayerFactoryProvider.overrideWithValue(() {
+            final player = FakeClipPlayer();
+            players.add(player);
+            return player;
+          }),
+        ],
+        child: const LangQuestApp(),
+      ),
+    );
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr')
+      ..setJourney(const Journey(level: StartingLevel.expert, goal: Goal.people));
+    const key = 'russian_greet_and_introduce';
+    final course = testBundle.course('russian', 'fr')!;
+    final mission = course.missions.firstWhere((m) => m.key == key);
+    final plan = buildLearnPlan(mission: mission, track: course.track, source: 'fr', character: testBundle.characterOf(mission));
+    final episode = Episode.of(plan, complete: true)!;
+    c.read(appRouterProvider).go('/episode/$key');
+    await frames(t);
+    final narration = players.singleWhere((p) => p.played.any((p) => p.endsWith('russian-greet_and_introduce.mp3')));
+    expect(narration.playing, isTrue);
+    await t.tap(find.byTooltip('Arrêter le récit'));
+    await frames(t);
+    expect(narration.playing, isFalse);
+    await t.tap(find.byTooltip('Réécouter le récit'));
+    await frames(t);
+    expect(narration.playing, isTrue);
+    await t.tap(find.byTooltip('Couper le son'));
+    await frames(t);
+    await t.tap(find.text('Entrer dans la scène'));
+    await frames(t);
+    expect(narration.playing, isFalse);
+    expect(find.byTooltip('Activer le son'), findsOneWidget);
+    expect(episode.turns.length, greaterThan(4));
+    for (final turn in episode.turns) {
+      for (final cue in turn.cues) {
+        expect(find.text(cue.romanization ?? cue.text), findsOneWidget, reason: cue.key);
+      }
+      await t.tap(find.text('Afficher les réponses'));
+      await frames(t);
+      await t.tap(find.text('S’entraîner en silence').last);
+      await frames(t);
+    }
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(find.text(plan.shortMeaningOf(episode.farewell.last)), findsOneWidget);
+    await t.tap(find.text('Revoir l’échange'));
+    await frames(t);
+    expect(find.text('Voir le dialogue'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
   });
 
   test('a difficult answer restores guidance, even in expert mode', () {

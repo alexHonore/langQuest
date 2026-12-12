@@ -5,7 +5,10 @@ import 'encounter.dart';
 /// Only use consecutive turns that actually belong together. Variants are
 /// curated, since a shared intent does not guarantee a sensible follow-up.
 class EpisodeTurn {
-  const EpisodeTurn(this.question, this.model, [this.other]);
+  const EpisodeTurn(this.question, this.model, [this.other, this.leadIn = const []]);
+  // Sometimes a partner says several short lines before a reply.
+  final List<Expression> leadIn;
+  List<Expression> get cues => [...leadIn, ?question];
   final Expression? question;
   final Expression model;
   final Expression? other;
@@ -20,11 +23,39 @@ class EpisodeTurn {
 }
 
 class Episode {
-  const Episode(this.turns, this.visit);
+  const Episode(this.turns, this.visit, {this.farewell = const [], this.excerpt = false});
+  final List<Expression> farewell;
+  final bool excerpt;
+
+  /// Preserve the complete authored scene for independent speakers. A
+  /// character can have two consecutive lines, or let the learner start.
+  static Episode _script(MissionLearnPlan plan) {
+    final turns = <EpisodeTurn>[];
+    final pending = <Expression>[];
+    for (final scene in plan.sceneLines) {
+      if (!scene.byLearner) {
+        pending.add(scene.expression);
+        continue;
+      }
+      final question = pending.isEmpty ? null : pending.removeLast();
+      turns.add(EpisodeTurn(question, scene.expression, null, [...pending]));
+      pending.clear();
+    }
+    return Episode(turns, null, farewell: pending);
+  }
+
+  List<SceneLine> transcript(MissionLearnPlan plan, List<StoryReply> replies) => [
+    for (final (i, reply) in replies.indexed) ...[
+      for (final line in turns[i].cues) SceneLine(expression: line, speakerName: plan.characterName),
+      SceneLine(expression: reply.line, speakerName: ''),
+    ],
+    if (replies.length == turns.length)
+      for (final line in farewell) SceneLine(expression: line, speakerName: plan.characterName),
+  ];
   final List<EpisodeTurn> turns;
   final Visit? visit;
 
-  static Episode? of(MissionLearnPlan plan) {
+  static Episode? of(MissionLearnPlan plan, {bool complete = false}) {
     if (plan.exchanges.isEmpty) return null;
     final branch = Encounter.of(plan);
     final track = plan.track.id;
@@ -40,12 +71,15 @@ class Episode {
         return Episode([EpisodeTurn(opening.cue, opening.answer, variant), last], branch.visit);
       }
     }
+    // The branching scenes above have their own endings. Never follow
+    // a different order, declined purchase or invitation with a stock reply.
+    if (complete) return _script(plan);
     final dialogue = plan.exchanges;
     final index = dialogue.indexWhere((e) => e.cue != null);
     final start = index < 0 ? 0 : index;
     final first = dialogue[start];
     final second = dialogue.elementAtOrNull(start + 1);
-    return Episode([EpisodeTurn(first.cue, first.answer), if (second != null && second.cue != null) EpisodeTurn(second.cue, second.answer)], null);
+    return Episode([EpisodeTurn(first.cue, first.answer), if (second != null && second.cue != null) EpisodeTurn(second.cue, second.answer)], null, excerpt: true);
   }
 }
 

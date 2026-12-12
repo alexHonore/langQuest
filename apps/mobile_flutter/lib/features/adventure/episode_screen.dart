@@ -27,6 +27,8 @@ import 'drink.dart';
 import 'encounter.dart';
 import 'episode.dart';
 import 'episode_cards.dart';
+import 'mission_story.dart';
+import '../../core/backend/narrator.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
@@ -36,28 +38,45 @@ import 'beginner_lesson.dart';
 
 enum _Beat { meet, model, respond, recap }
 
-class EpisodeScreen extends ConsumerWidget {
-  const EpisodeScreen({super.key, required this.missionKey, this.byEar = false, this.full = false, this.basics = false});
+class EpisodeScreen extends ConsumerStatefulWidget {
+  const EpisodeScreen({super.key, required this.missionKey, this.byEar = false, this.full = false, this.basics = false, this.continued = false, this.muted = false});
   final String missionKey;
-  final bool byEar, full, basics;
+  final bool byEar, full, basics, continued, muted;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EpisodeScreen> createState() => _EpisodeEntryState();
+}
+
+class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
+  bool? _enteredWithSound;
+
+  @override
+  Widget build(BuildContext context) {
+    final missionKey = widget.missionKey;
     final path = ref.watch(appStateProvider.select((s) => s.learner.journey));
     final plan = ref.watch(learnPlanProvider(missionKey));
     if (plan == null || plan.exchanges.isEmpty) return const MissionUnavailable();
-    if (basics && path != null) {
-      final lesson = BeginnerLesson.foundations(ref.watch(appStateProvider).activeCourse!);
-      if (lesson != null) return BeginnerScreen(plan: plan, basics: lesson);
+    final basics = widget.basics && path != null ? BeginnerLesson.foundations(ref.watch(appStateProvider).activeCourse!) : null;
+    final guided = basics != null || (!widget.full && path != null && path.guidedOpening(plan.mission));
+    // A checkpoint and a by-ear drill both resume at the line itself.
+    final resume = guided && path != null && path.started(basics?.missionKey ?? missionKey);
+    if (resume || widget.byEar || widget.continued) _enteredWithSound ??= !widget.muted;
+    if (_enteredWithSound == null && path != null) {
+      return StoryOpening(plan: plan, basics: basics != null, guided: guided, initialSound: !widget.muted, enter: (on) => setState(() => _enteredWithSound = on));
     }
-    if (!full && path != null && path.guidedOpening(plan.mission)) {
-      return BeginnerScreen(plan: plan, practice: byEar);
-    }
-    return _EpisodePlayer(missionKey: missionKey, byEar: byEar);
+    final sound = _enteredWithSound ?? !widget.muted;
+    if (guided) return BeginnerScreen(plan: plan, basics: basics, practice: widget.byEar, initialSound: sound);
+    return _EpisodePlayer(
+      missionKey: missionKey,
+      byEar: widget.byEar,
+      initialSound: sound,
+      complete: widget.full || (path != null && path.level.index >= StartingLevel.conversational.index),
+    );
   }
 }
 
 class _EpisodePlayer extends ConsumerStatefulWidget {
-  const _EpisodePlayer({required this.missionKey, this.byEar = false});
+  const _EpisodePlayer({required this.missionKey, required this.initialSound, required this.complete, this.byEar = false});
+  final bool initialSound, complete;
   final String missionKey;
   final bool byEar;
   @override
@@ -82,6 +101,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   @override
   void initState() {
     super.initState();
+    _sound = widget.initialSound;
     _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     _speech = ref.read(speechServiceProvider);
     final direct = ref.read(appStateProvider).learner.journey?.directConversation ?? false;
@@ -91,7 +111,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       final plan = ref.read(learnPlanProvider(widget.missionKey));
       if (plan == null) return;
       _room(plan);
-      _say(plan, Episode.of(plan)?.turns.first.question);
+      _sayLines(plan, Episode.of(plan, complete: widget.complete)!.turns.first.cues);
     });
   }
 
@@ -117,9 +137,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     setState(() => _speaking = false);
   }
 
-  Future<void> _say(MissionLearnPlan plan, Expression? line, {bool slow = false, bool replay = false}) async {
+  Future<void> _say(MissionLearnPlan plan, Expression? line, {bool slow = false, bool replay = false}) => _sayLines(plan, [?line], slow: slow, replay: replay);
+
+  Future<void> _sayLines(MissionLearnPlan plan, List<Expression> lines, {bool slow = false, bool replay = false}) async {
     _stop();
-    if (line == null || line.id.startsWith('visit/')) return;
+    if (lines.isEmpty) return;
     if (!_sound) {
       if (!replay) return;
       setState(() => _sound = true);
@@ -127,10 +149,14 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     }
     final token = _sequence;
     final voice = await ref.read(lineVoiceProvider(plan.voiceLocale).future);
-    if (!mounted || token != _sequence || !voice.canSay(expressionId: line.id)) return;
-    setState(() => _speaking = !line.byLearner);
+    if (!mounted || token != _sequence) return;
     try {
-      await voice.say(text: line.text, expressionId: line.id, slow: slow);
+      for (final line in lines) {
+        if (!mounted || token != _sequence) return;
+        if (line.id.startsWith('visit/') || !voice.canSay(expressionId: line.id)) continue;
+        setState(() => _speaking = !line.byLearner);
+        await voice.say(text: line.text, expressionId: line.id, slow: slow);
+      }
     } finally {
       if (mounted && token == _sequence) setState(() => _speaking = false);
     }
@@ -160,7 +186,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _resetTurn();
     });
     _room(plan);
-    _say(plan, episode.turns.first.question);
+    _sayLines(plan, episode.turns.first.cues);
   }
 
   Future<void> _answer(MissionLearnPlan plan, Episode episode, Expression line, ReplyMode mode) async {
@@ -198,8 +224,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     });
     if (last) {
       _ambience.stop();
+      if (episode.farewell.isNotEmpty) {
+        _sayLines(plan, episode.farewell);
+      } else if (_sound) {
+        narrateReaction(ref, conversationEnding(narrationWords(plan.source) ?? context.l10n, plan, episode, _answers));
+      }
     } else {
-      _say(plan, episode.turns[_index].question);
+      _sayLines(plan, episode.turns[_index].cues);
     }
   }
 
@@ -316,10 +347,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final app = ref.watch(appStateProvider);
     final plan = ref.watch(learnPlanProvider(widget.missionKey));
     if (plan == null) return const MissionUnavailable();
-    final episode = Episode.of(plan);
+    final episode = Episode.of(plan, complete: widget.complete);
     if (episode == null) return const MissionUnavailable();
     final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
     final l = context.l10n;
+    final next = _beat == _Beat.recap ? nextStory(app, plan.mission) : null;
     final turn = episode.turns[_index];
     final question = turn.question;
     final model = _index == 0 ? (_selected ?? turn.model) : turn.model;
@@ -336,16 +368,22 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _Beat.recap => l.journeySummary,
     };
     final example = turn.other != null && _answers.lastOrNull?.line.id != turn.other?.id ? turn.other! : turn.model;
-    final spoken = switch (_beat) {
-      _Beat.model => model,
-      _Beat.recap => example,
-      _ => question,
-    };
+
     void home() => context.go('/');
     void sound() {
       setState(() => _sound = !_sound);
       _room(plan);
-      _say(plan, spoken);
+      if (!_sound) {
+        _stop();
+      } else if (_beat == _Beat.recap) {
+        if (episode.farewell.isNotEmpty) {
+          _sayLines(plan, episode.farewell);
+        } else {
+          narrateReaction(ref, conversationEnding(narrationWords(plan.source) ?? l, plan, episode, _answers));
+        }
+      } else {
+        _sayLines(plan, _beat == _Beat.model ? [model] : turn.cues);
+      }
     }
 
     final h = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
@@ -427,7 +465,18 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           example: example,
           say: recorded(example) ? () => _say(plan, example, replay: true) : null,
           retry: () => _practice(plan, episode, retry: true),
-          home: home,
+          next: next,
+          fullDialogue: !episode.excerpt
+              ? null
+              : () {
+                  _stop();
+                  context.replace('/episode/${plan.mission.key}?full=1&continued=1${_sound ? '' : '&muted=1'}');
+                },
+          farewell: episode.farewell.isEmpty ? null : () => _sayLines(plan, episode.farewell, replay: true),
+          home: () {
+            _stop();
+            continueStory(context, next, sound: _sound);
+          },
         ),
       };
       return Scaffold(
@@ -437,7 +486,14 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           child: SafeArea(
             child: Column(
               children: [
-                StoryHeader(title: title, step: dark ? null : _beat.index + 1, exit: home, sound: _sound, toggle: sound),
+                StoryHeader(
+                  title: title,
+                  step: dark ? (episode.turns.length > 2 ? _index + 1 : null) : _beat.index + 1,
+                  total: dark ? episode.turns.length : 4,
+                  exit: home,
+                  sound: _sound,
+                  toggle: sound,
+                ),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: inset),
@@ -545,6 +601,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               children: [
                 StorySpeaker(partnerName(plan).toUpperCase(), ai: line != null && (voice?.aiFor(line.id) ?? false)),
                 SizedBox(height: small ? 6 : 11),
+                for (final before in turn.leadIn) TargetText(expression: before, track: plan.track, fontSize: font - 3, color: Colors.white),
                 if (line != null)
                   TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white)
                 else
@@ -554,7 +611,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                   ),
                 if (line == null || (_translated && !_verify)) ...[
                   const SizedBox(height: 5),
-                  Text(line == null ? hint : plan.shortMeaningOf(line), style: TextStyle(color: mutedOf(context), fontSize: 16)),
+                  Text(line == null ? hint : turn.cues.map(plan.shortMeaningOf).join(' '), style: TextStyle(color: mutedOf(context), fontSize: 16)),
                 ],
                 gap,
                 if (!_verify)
@@ -564,7 +621,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                     child: Row(
                       children: [
                         if (line != null && (voice?.canSay(expressionId: line.id) ?? false)) ...[
-                          StoryChip(LucideIcons.rotateCcw, l.storyAgain, () => _say(plan, line, replay: true), audio: true),
+                          StoryChip(LucideIcons.rotateCcw, l.storyAgain, () => _sayLines(plan, turn.cues, replay: true), audio: true),
                           const SizedBox(width: 8),
                         ],
                         if (line != null) ...[

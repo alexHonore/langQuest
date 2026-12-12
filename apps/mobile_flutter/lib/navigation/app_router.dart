@@ -136,6 +136,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             byEar: s.uri.queryParameters['ear'] == '1',
             full: s.uri.queryParameters['full'] == '1',
             basics: s.uri.queryParameters['basics'] == '1',
+            continued: s.uri.queryParameters['continued'] == '1',
+            muted: s.uri.queryParameters['muted'] == '1',
           ),
         ),
         page('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
