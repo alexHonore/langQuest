@@ -236,6 +236,7 @@ void main() {
     final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood), ...List.filled(50, _ok)]);
     final reporter = FakeReporter([_feedback]);
     final c = await launch(t, '/audio/$_cafe', checker, reporter);
+    await tap(t, 'Passer');
     await frames(t);
     await t.tap(find.bySemanticsLabel('Lecture'));
     final mic = find.byKey(const ValueKey('round-microphone'));

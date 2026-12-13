@@ -5,7 +5,8 @@ import '../learn/learn_content.dart';
 /// The speaker's task is separate from the partner's dialogue. A statement
 /// can invite several perfectly reasonable replies, only one of which is
 /// being rehearsed. Keep the target-language example behind the hint.
-String replyGoal(AppLocalizations l, MissionLearnPlan plan, Expression target) {
+String replyGoal(AppLocalizations l, MissionLearnPlan plan, Expression target, {bool expert = true}) {
+  if (!expert) return l.expressThis(plan.promptMeaningOf(target));
   if (plan.track.id == 'english' && plan.mission.blueprintKey == 'friendly_debate') {
     switch (target.key) {
       case 'disagree':
@@ -20,25 +21,27 @@ String replyGoal(AppLocalizations l, MissionLearnPlan plan, Expression target) {
         return l.debateCommute;
     }
   }
-  return l.expressThis(plan.promptMeaningOf(target));
+  final id = plan.track.id;
+  if (plan.mission.blueprintKey == 'friendly_debate' &&
+      const {'spanish-latin-american', 'spanish-spain', 'swahili', 'lingala', 'arabic-moroccan'}.contains(id)) {
+    if (target.key == 'agree') return l.acknowledge;
+    if (target.key == 'disagree') return l.disagree;
+  }
+  if (plan.mission.blueprintKey == 'lost_luggage' &&
+      target.key == 'lost' &&
+      const {'russian', 'english', 'chinese-simplified', 'lingala', 'arabic-moroccan', 'spanish-spain'}.contains(id)) {
+    return l.lostBag;
+  }
+  return l.expertIdea(plan.promptMeaningOf(target));
 }
 
-/// Accept ordinary variations on the same response, never partial matches
-/// ("I'm sure" changes the meaning). These are local practice alternatives.
-List<String> equivalentReplies(Expression target) {
-  if (target.intentKey != 'disagree_politely' || normalizeForCompare(target.text) != "hmm i'm not so sure about that") return const [];
-  return const [
-    "I'm not so sure about that.",
-    "I'm not sure about that.",
-    "I'm not so sure.",
-    "I'm not sure I agree.",
-    "I'm not sure I agree with you.",
-    "I'm not convinced.",
-    'I am not so sure about that.',
-    'I am not sure about that.',
-    'I am not convinced.',
-    'I have my doubts.',
-    "I don't know about that.",
-    "I see your point, but I'm not so sure.",
-  ];
+/// Reveal just enough to get started, in the script the learner actually
+/// reads. A one-word response goes straight to the example on request.
+String? replyStarter(Expression line, ScriptDisplay display) {
+  if (line.personal) return null;
+  final text = writtenAs(display, line.text, line.romanization).lead.trim();
+  final parts = text.replaceFirst(RegExp(r'^Hmm,\s+', caseSensitive: false), '').split(RegExp(r'\s+'));
+  if (parts.length >= 2) return '${parts.take(parts.length >= 4 ? 2 : 1).join(' ')} …';
+  if (RegExp(r'^[\u3400-\u9fff]{4}').hasMatch(text)) return '${text.substring(0, 2)}…';
+  return null;
 }

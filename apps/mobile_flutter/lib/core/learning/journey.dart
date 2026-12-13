@@ -28,6 +28,8 @@ class Journey {
     _ => false,
   };
   bool get directConversation => level == StartingLevel.expert;
+  bool get quickVocabulary => level == StartingLevel.basics;
+  bool get startsInDialogue => level == StartingLevel.conversational || directConversation;
   bool started(String key) => !visits.contains('first/$key/done') && visits.any((v) => v.startsWith('first/$key/'));
 
   bool guidedOpening(Mission mission) =>

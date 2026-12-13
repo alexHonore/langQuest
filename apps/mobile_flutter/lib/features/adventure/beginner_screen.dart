@@ -25,6 +25,7 @@ import '../scenes/scene_ambience.dart';
 import 'beginner_lesson.dart';
 import 'drink.dart';
 import 'mission_story.dart';
+import 'meaning_check.dart';
 import 'episode.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
@@ -307,6 +308,9 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     }
 
     Widget content(BuildContext context) {
+      final check = !_done && !_basics && !_recall && !quiz && !_lesson.steps.take(_index).any((s) => s.model.id == model.id)
+          ? prepareExpression(context, ref, _plan, model, ready: () => _play(_current))
+          : null;
       final choiceAvailable = _plan.track.id == 'russian' && step.task == BeginnerTask.word;
       final muted = mutedOf(context);
       final ink = inkOf(context);
@@ -339,7 +343,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: small ? 14 : 20),
-                    child: TurnLayout(
+                    child: check ?? TurnLayout(
                       top: true,
                       content: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -2357,16 +2357,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journeyExpert => 'Expert';
 
   @override
-  String get journeyLevel0 => 'Learn hello and thank you, step by step';
+  String get journeyLevel0 => 'Learn with pictures, then build phrases';
 
   @override
-  String get journeyLevel1 => 'Reply with an example';
+  String get journeyLevel1 => 'Review key words and try an example';
 
   @override
-  String get journeyLevel2 => 'Preview and hold a conversation';
+  String get journeyLevel2 => 'Hold a conversation with optional hints';
 
   @override
-  String get journeyLevel3 => 'Respond without preparation';
+  String get journeyLevel3 => 'Express the idea in your own words';
 
   @override
   String get journeyGoal => 'What matters most to you?';
@@ -2893,6 +2893,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holdTip => 'To reply, press and hold the mic while you speak.';
+
+  @override
+  String get quickWords => 'Quick word review';
+
+  @override
+  String get newExpression => 'A new expression';
+
+  @override
+  String get checkMeaning => 'Check the meaning';
+
+  @override
+  String get reviewExpression => 'Review this expression';
+
+  @override
+  String get responseStarter => 'One way to start';
+
+  @override
+  String get otherWording => 'I didn’t recognise that wording. Compare the meaning or try again.';
+
+  @override
+  String get compareExample => 'Compare with an example';
+
+  @override
+  String get sameIdea => 'Same idea · Continue ungraded';
+
+  @override
+  String expertIdea(String meaning) {
+    return 'In your own words, say “$meaning”';
+  }
+
+  @override
+  String get exampleResponse => 'Example reply';
+
+  @override
+  String get acknowledge => 'Acknowledge that your friend is right about this point.';
+
+  @override
+  String get disagree => 'Say politely that you disagree.';
+
+  @override
+  String get lostBag => 'Explain that your suitcase hasn’t arrived.';
 
   @override
   String get sceneWords => 'Words for this scene';

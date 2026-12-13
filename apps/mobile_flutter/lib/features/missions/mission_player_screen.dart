@@ -17,7 +17,9 @@ import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/lesson_speech.dart';
 import '../adventure/mission_story.dart';
+import '../adventure/meaning_check.dart';
 import '../adventure/reply_goal.dart';
+import '../adventure/reply_match.dart';
 import '../adventure/lesson_feedback.dart';
 import '../adventure/turn_layout.dart';
 import '../adventure/story_stage.dart';
@@ -215,14 +217,16 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final token = ++_utterance;
     bool live() => mounted && token == _utterance && _phase == _Phase.exchange && !_answered;
     final exchange = plan.exchanges[_exchange];
+    if (willPrepare(context, ref, plan, exchange.answer)) return;
     final cue = exchange.cue;
     await narrationReady(ref);
     if (!live()) return;
     final read = readAloudFor(ref, asked: asked);
     final note = _exchange == 0 ? plan.mission.sceneNoteIn(plan.source) : null;
     if (read != null) {
-      final question = ref.read(appStateProvider).learner.journey?.directConversation == true
-          ? replyGoal(read.words, plan, exchange.answer)
+      final learner = ref.read(appStateProvider).learner;
+      final question = learner.adventure
+          ? replyGoal(read.words, plan, exchange.answer, expert: learner.journey?.directConversation == true)
           : cue == null
           ? read.words.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer))
           : read.words.missionWhatDoYouAnswer;
@@ -765,6 +769,19 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
   Widget _adventureExchange(MissionLearnPlan plan, MissionExchange exchange, {required bool quiet, required bool canAnswerOutLoud, required bool waiting}) {
     final app = ref.watch(appStateProvider);
     final l = context.l10n;
+    final check = _answered || _localReply
+        ? null
+        : prepareExpression(
+            context,
+            ref,
+            plan,
+            exchange.answer,
+            ready: () {
+              _usedHelp = true;
+              _introduce();
+            },
+          );
+    if (check != null) return check;
     final colors = app.callColors;
     final canRecall = canAnswerOutLoud || (!quiet && ref.watch(takeRecorderFactoryProvider) != null);
     final line = _answered || _localReply ? exchange.answer : exchange.cue;
@@ -777,7 +794,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     }
 
     final expert = app.learner.journey?.directConversation == true;
-    final goal = expert ? replyGoal(narrationWords(plan.source) ?? l, plan, exchange.answer) : l.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer));
+    final flexible = app.learner.journey?.startsInDialogue == true;
+    final goal = replyGoal(narrationWords(plan.source) ?? l, plan, exchange.answer, expert: expert);
     final wrong = _selected != null && _selected != exchange.answerIndex;
     final visible = <SceneLine>[
       for (final x in plan.exchanges.take(_exchange + 1)) ...[
@@ -799,7 +817,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
             children: [
-              Text(expert || exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: app.colors.textPrimary)),
+              Text(goal, style: displayStyle(size: 18, color: app.colors.textPrimary)),
               const SizedBox(height: 12),
               for (final (i, option) in exchange.options.indexed)
                 OptionTile(
@@ -837,7 +855,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               line: line,
               byLearner: _answered || _localReply,
               heading: _localReply
-                  ? l.journeyExplained
+                  ? (_answered ? l.exampleResponse : l.journeyExplained)
                   : _answered
                   ? (_answeredByVoice ? l.missionAnsweredOutLoud : l.missionYourReply)
                   : plan.characterName,
@@ -864,16 +882,12 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               style: TextStyle(color: colors.error),
             ),
           if (_localReply)
-            Text(l.journeyCompare, textAlign: TextAlign.center)
+            Text(_answered ? l.verdictUnderstood : l.journeyCompare, textAlign: TextAlign.center)
           else if (!_answered && exchange.cue != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                expert
-                    ? goal
-                    : canRecall
-                    ? l.journeyByEar
-                    : l.missionWhatDoYouAnswer,
+                goal,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.textSecondary),
               ),
@@ -888,9 +902,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               voiceLocale: plan.voiceLocale,
               centered: true,
               lesson: _checks,
-              equivalents: expert ? equivalentReplies(exchange.answer) : const [],
+              isEquivalent: flexible ? (heard) => acceptsParaphrase(plan, exchange.answer, heard) : null,
               onEquivalent: () {
-                _firstTry.putIfAbsent(exchange.answer.id, () => false);
+                // Correct for practice. No independent grade or recording
+                // against the reference sentence for a different wording.
+                _firstTry.putIfAbsent(exchange.answer.id, () => true);
                 setState(() {
                   _localReply = true;
                   _answered = true;
@@ -932,7 +948,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               voiceLocale: plan.voiceLocale,
               centered: true,
               lesson: _checks,
-              equivalents: expert ? equivalentReplies(exchange.answer) : const [],
+              isEquivalent: flexible ? (heard) => acceptsParaphrase(plan, exchange.answer, heard) : null,
               onEquivalent: () => setState(() => _saidLine = true),
               onAttemptLimit: () => _defer(plan),
               onRecordStart: stopAudio,

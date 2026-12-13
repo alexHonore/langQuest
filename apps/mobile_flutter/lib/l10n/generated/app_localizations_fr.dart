@@ -2401,16 +2401,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journeyExpert => 'Niveau expert';
 
   @override
-  String get journeyLevel0 => 'Dire bonjour et merci, pas à pas';
+  String get journeyLevel0 => 'Des mots en images, puis des phrases';
 
   @override
-  String get journeyLevel1 => 'Répondre avec un modèle';
+  String get journeyLevel1 => 'Un rappel de mots, puis un modèle';
 
   @override
-  String get journeyLevel2 => 'Préparer puis tenir un échange';
+  String get journeyLevel2 => 'Un dialogue avec des indices au besoin';
 
   @override
-  String get journeyLevel3 => 'Répondre sans préparation';
+  String get journeyLevel3 => 'Exprimer une idée avec vos mots';
 
   @override
   String get journeyGoal => 'Votre priorité ?';
@@ -2937,6 +2937,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get holdTip => 'Pour répondre, gardez le doigt sur le micro en parlant.';
+
+  @override
+  String get quickWords => 'Rappel express';
+
+  @override
+  String get newExpression => 'Une nouvelle expression';
+
+  @override
+  String get checkMeaning => 'Vérifier le sens';
+
+  @override
+  String get reviewExpression => 'Revoir l’expression';
+
+  @override
+  String get responseStarter => 'Un début possible';
+
+  @override
+  String get otherWording => 'Je n’ai pas reconnu cette formulation. Comparez le sens ou réessayez.';
+
+  @override
+  String get compareExample => 'Comparer avec un exemple';
+
+  @override
+  String get sameIdea => 'Même idée · Continuer sans note';
+
+  @override
+  String expertIdea(String meaning) {
+    return 'À vous de reformuler « $meaning »';
+  }
+
+  @override
+  String get exampleResponse => 'Exemple de réponse';
+
+  @override
+  String get acknowledge => 'Reconnaissez que votre ami a raison sur ce point.';
+
+  @override
+  String get disagree => 'Dites poliment que vous n’êtes pas du même avis.';
+
+  @override
+  String get lostBag => 'Expliquez que votre valise n’est pas arrivée.';
 
   @override
   String get sceneWords => 'Les mots de la scène';

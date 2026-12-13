@@ -70,9 +70,9 @@ class RecordTake extends ConsumerStatefulWidget {
 
   /// Each verdict of the server on a take of this line.
   final ValueChanged<SpeechVerdict>? onVerdict;
-  // Exact, authored alternatives for a spoken prompt. They can satisfy
+  // Full alternative replies for a spoken prompt. They can satisfy
   // local practice, but are not a recording of the reference phrase.
-  final List<String> equivalents;
+  final bool Function(String)? isEquivalent;
   final VoidCallback? onEquivalent;
 
   /// What each take came to (a speaking step moves on with it).
@@ -98,7 +98,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.centered = false,
     this.check,
     this.onVerdict,
-    this.equivalents = const [],
+    this.isEquivalent,
     this.onEquivalent,
     this.onTake,
     this.onRecordStart,
@@ -329,7 +329,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     if (widget.onEquivalent != null &&
         verdict?.heard != null &&
         (verdict!.understood || verdict.kind == SpeechVerdictKind.notUnderstood) &&
-        widget.equivalents.any((line) => spokenWords(line) == spokenWords(verdict.heard!))) {
+        widget.isEquivalent?.call(verdict.heard!) == true) {
       final practice = SpeechVerdict(SpeechVerdictKind.understood, heard: verdict.heard);
       widget.lesson?.record(widget.check!, practice, equivalent: true);
       setState(() {

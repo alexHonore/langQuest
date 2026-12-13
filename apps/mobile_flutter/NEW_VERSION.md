@@ -37,7 +37,8 @@ recording retention settings apply to explicitly submitted speech checks.
    variants have no model audio until new recordings are available.
 6. Choose English at **Niveau expert** and start the debate with Marcus.
    His opening statement should invite you to express polite doubt. Tap
-   **Indice** for a sample. Type “I’m not convinced” and check that you
+   **Indice** for a sentence starter, then **Voir un exemple** if needed.
+   Type “I see your point, but I’m not entirely convinced” and check that you
    are prompted to give your own opinion. Equivalent replies count as
    practice and do not earn a pronunciation score.
 7. Switch back to the classic URL. The original local path and language
@@ -48,6 +49,25 @@ use. Repeated independent use of an intent in different settings hides
 translations. Difficult lines restore help and can be replayed from Home.
 Quiet choices, self-checks and open prompts are separate from verified speech.
 These milestones are practice activities and do not certify a CEFR level.
+
+## What each level practises
+
+- **Je débute** introduces the illustrated words before a scene, practising
+  both directions. When a new speaking turn introduces an unfamiliar
+  expression, read the translation and check the meaning before speaking.
+  Try lost luggage or enter a mission from a direct lesson link.
+- **Je connais quelques mots** gives a short picture-to-word review, followed
+  by a model and a shorter exchange. Returning to the beginner level still
+  offers the full set of exercises.
+- **Je peux discuter** goes straight into dialogue after the story opens.
+  Each prompt gives the meaning. **Indice** offers the opening words when
+  possible. Plan the whole weekend, including the time and activity.
+- **Niveau expert** gives a communication goal. The microphone uses the
+  existing speech service. The local matcher in `reply_match.dart` accepts
+  alternative phrasings for selected turns, including all five turns with
+  Marcus. It checks the whole reply, including negative words. A learner
+  who writes a different paraphrase can compare it with the model and
+  choose to continue ungraded. Typed answers stay on the device.
 
 ## Checks
 

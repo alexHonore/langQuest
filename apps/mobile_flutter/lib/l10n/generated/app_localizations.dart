@@ -4073,25 +4073,25 @@ abstract class AppLocalizations {
   /// No description provided for @journeyLevel0.
   ///
   /// In en, this message translates to:
-  /// **'Learn hello and thank you, step by step'**
+  /// **'Learn with pictures, then build phrases'**
   String get journeyLevel0;
 
   /// No description provided for @journeyLevel1.
   ///
   /// In en, this message translates to:
-  /// **'Reply with an example'**
+  /// **'Review key words and try an example'**
   String get journeyLevel1;
 
   /// No description provided for @journeyLevel2.
   ///
   /// In en, this message translates to:
-  /// **'Preview and hold a conversation'**
+  /// **'Hold a conversation with optional hints'**
   String get journeyLevel2;
 
   /// No description provided for @journeyLevel3.
   ///
   /// In en, this message translates to:
-  /// **'Respond without preparation'**
+  /// **'Express the idea in your own words'**
   String get journeyLevel3;
 
   /// No description provided for @journeyGoal.
@@ -5119,6 +5119,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To reply, press and hold the mic while you speak.'**
   String get holdTip;
+
+  /// No description provided for @quickWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick word review'**
+  String get quickWords;
+
+  /// No description provided for @newExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'A new expression'**
+  String get newExpression;
+
+  /// No description provided for @checkMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the meaning'**
+  String get checkMeaning;
+
+  /// No description provided for @reviewExpression.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this expression'**
+  String get reviewExpression;
+
+  /// No description provided for @responseStarter.
+  ///
+  /// In en, this message translates to:
+  /// **'One way to start'**
+  String get responseStarter;
+
+  /// No description provided for @otherWording.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn’t recognise that wording. Compare the meaning or try again.'**
+  String get otherWording;
+
+  /// No description provided for @compareExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with an example'**
+  String get compareExample;
+
+  /// No description provided for @sameIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Same idea · Continue ungraded'**
+  String get sameIdea;
+
+  /// No description provided for @expertIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words, say “{meaning}”'**
+  String expertIdea(String meaning);
+
+  /// No description provided for @exampleResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Example reply'**
+  String get exampleResponse;
+
+  /// No description provided for @acknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge that your friend is right about this point.'**
+  String get acknowledge;
+
+  /// No description provided for @disagree.
+  ///
+  /// In en, this message translates to:
+  /// **'Say politely that you disagree.'**
+  String get disagree;
+
+  /// No description provided for @lostBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain that your suitcase hasn’t arrived.'**
+  String get lostBag;
 
   /// No description provided for @sceneWords.
   ///

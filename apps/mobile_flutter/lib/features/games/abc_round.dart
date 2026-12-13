@@ -8,15 +8,15 @@ typedef AbcPrompt = ({int word, bool picture, bool retry});
 class AbcRound {
   AbcRound(AbcTopic topic, int group, int seed) : this.forWords(topic.indices(group), seed);
 
-  AbcRound.forWords(this.words, this.seed) {
-    for (final picture in [false, true]) {
+  AbcRound.forWords(this.words, this.seed, {bool recallOnly = false}) : _total = words.length * (recallOnly ? 1 : 2) {
+    for (final picture in [if (!recallOnly) false, true]) {
       for (final i in seededShuffle(words, '$seed/$picture')) {
         _questions.add((word: i, picture: picture, retry: false));
       }
     }
   }
 
-  final int seed;
+  final int seed, _total;
   final List<int> words;
   final _questions = <AbcPrompt>[];
   final _missed = <int>{};
@@ -25,7 +25,7 @@ class AbcRound {
   bool get done => _index == _questions.length;
   int get index => _index;
   int get length => _questions.length;
-  int get score => words.length * 2 - _missed.length;
+  int get score => _total - _missed.length;
   AbcPrompt get current => _questions[_index];
   bool get correct => !done && picked == current.word;
   List<int> get choices => seededShuffle(words, '$seed/options/$_index');

@@ -1,7 +1,7 @@
 import '../../core/content/content_models.dart';
 import '../learn/learn_content.dart';
 import 'encounter.dart';
-import 'reply_goal.dart';
+import 'reply_match.dart';
 
 /// Only use consecutive turns that actually belong together. Variants are
 /// curated, since a shared intent does not guarantee a sensible follow-up.
@@ -15,11 +15,13 @@ class EpisodeTurn {
   final Expression? other;
   List<Expression> get replies => [model, ?other];
 
-  Expression? match(String input) {
+  Expression? match(String input, {MissionLearnPlan? flexible}) {
     String normalized(String value) => normalizeForCompare(value.replaceAll('’', "'"));
     final typed = normalized(input.trim());
     if (typed.isEmpty) return null;
-    return replies.where((line) => [line.text, ?line.romanization, ...equivalentReplies(line)].any((text) => normalized(text) == typed)).firstOrNull;
+    final exact = replies.where((line) => [line.text, ?line.romanization].any((text) => normalized(text) == typed)).firstOrNull;
+    if (exact != null || flexible == null) return exact;
+    return replies.where((line) => acceptsParaphrase(flexible, line, input)).firstOrNull;
   }
 }
 
@@ -62,7 +64,11 @@ class Episode {
     final track = plan.track.id;
     if (branch != null) {
       final last = EpisodeTurn(branch.cue, branch.first, branch.alternate);
-      if (branch.visit == Visit.weekend) return Episode([last], branch.visit);
+      if (branch.visit == Visit.weekend) {
+        // Higher levels negotiate a day, an activity and a time. A one-turn
+        // invitation is only the short scene.
+        return complete ? _script(plan) : Episode([last], branch.visit);
+      }
       final slot = branch.visit == Visit.cafe ? 'order' : 'how_much';
       final opening = plan.exchanges.where((e) => e.answer.slotId == slot && e.cue != null).firstOrNull;
       if (opening != null) {

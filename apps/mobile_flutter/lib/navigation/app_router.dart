@@ -121,7 +121,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // A mission's Play stop: a round of a mini-game with the mission's own phrases.
       lesson('/learn/:id/play', (s) => MissionPlayScreen(missionKey: s.pathParameters['id']!)),
       lesson('/mission/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!), full: true),
-      page('/speak/:id', (s) => PractiseSayingScreen(missionKey: s.pathParameters['id']!, focus: focusOf(s.uri))),
+      lesson('/speak/:id', (s) => PractiseSayingScreen(missionKey: s.pathParameters['id']!, focus: focusOf(s.uri))),
       // A mission's pronunciation report (one AI listen at the end of the mission), or its focused redo's.
       page('/report/:id', (s) => PronunciationReportScreen(missionKey: s.pathParameters['id']!, redo: s.uri.queryParameters['redo'] == '1')),
       page('/call/:id', (s) => CallScreen(missionKey: s.pathParameters['id']!)),
@@ -129,7 +129,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/calls/:id', (s) => CallRecordScreen(recordId: s.pathParameters['id']!)),
       // The chapter's mixes (every conversation back to back, a recall of what was learned) before a mission's lesson.
       page('/audio/mix/:kind', (s) => AudioLessonScreen.mix(kind: s.pathParameters['kind']!)),
-      page('/audio/:id', (s) => AudioLessonScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/audio/:id', (s) => AudioLessonScreen(missionKey: s.pathParameters['id']!)),
       // Mini-games (the Play tab opens them): the phrases already taught, another way.
       page('/play/memory', (_) => const MemoryGameScreen()),
       page('/play/quick', (_) => const QuickGameScreen()),

@@ -734,6 +734,11 @@ void main() {
     await t.tap(find.text('Essayer sans modèle'));
     await frames(t);
     await completeWords(t, 'cafe_order_drink/full');
+    expect(find.text('Une nouvelle expression'), findsOneWidget);
+    await t.tap(find.text('Vérifier le sens'));
+    await frames(t);
+    await t.tap(find.text('Bonjour !'));
+    await frames(t);
     expect(find.text('Afficher les réponses'), findsOneWidget);
   });
 

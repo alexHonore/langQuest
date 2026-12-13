@@ -11,6 +11,7 @@ import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
+import '../adventure/meaning_check.dart';
 import 'learn_providers.dart';
 import 'learn_widgets.dart';
 import 'pronunciation_report_screen.dart';
@@ -84,6 +85,7 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
       }
     }
 
+    final check = redo ? null : prepareExpression(context, ref, plan, phrase);
     final missionTitle = plan.mission.titleIn(plan.source) ?? '';
 
     return Scaffold(
@@ -97,86 +99,92 @@ class _PractiseSayingScreenState extends ConsumerState<PractiseSayingScreen> {
               total: phrases.length,
               onClose: () => context.popOrHome(),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (redo)
-                      Text(
-                        l10n.reportRedoIntro,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary),
-                      ),
-                    Padding(
-                      key: ValueKey('phrase-$index'),
-                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
-                      child: Column(
-                        children: [
-                          TargetText(expression: phrase, track: plan.track, fontSize: 26, textAlign: TextAlign.center),
-                          const SizedBox(height: 8),
-                          Text(
-                            plan.meaningOf(phrase),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, color: colors.textSecondary),
-                          ),
-                          if (note != null) ...[
-                            const SizedBox(height: 6),
+            if (check != null)
+              Expanded(
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: check),
+              )
+            else ...[
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (redo)
+                        Text(
+                          l10n.reportRedoIntro,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13.5, height: 1.4, color: colors.textSecondary),
+                        ),
+                      Padding(
+                        key: ValueKey('phrase-$index'),
+                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                        child: Column(
+                          children: [
+                            TargetText(expression: phrase, track: plan.track, fontSize: 26, textAlign: TextAlign.center),
+                            const SizedBox(height: 8),
                             Text(
-                              note,
+                              plan.meaningOf(phrase),
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 13, height: 1.35, color: colors.textMuted),
+                              style: TextStyle(fontSize: 16, color: colors.textSecondary),
+                            ),
+                            if (note != null) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                note,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 13, height: 1.35, color: colors.textMuted),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            ListenButtons(text: phrase.text, expressionId: phrase.id, locale: plan.voiceLocale),
+                            RealExamplesButton(expression: phrase, track: plan.track, source: plan.source),
+                            const SizedBox(height: 12),
+                            // A fresh recorder per phrase: the previous take is dropped with it.
+                            RecordTake(
+                              key: ValueKey('say-$index'),
+                              voiceLocale: plan.voiceLocale,
+                              centered: true,
+                              onAttemptLimit: advance,
+                              check: SpeechTarget(expressionId: phrase.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
+                              report: redo ? TakeReport.redo : TakeReport.mission,
                             ),
                           ],
-                          const SizedBox(height: 16),
-                          ListenButtons(text: phrase.text, expressionId: phrase.id, locale: plan.voiceLocale),
-                          RealExamplesButton(expression: phrase, track: plan.track, source: plan.source),
-                          const SizedBox(height: 12),
-                          // A fresh recorder per phrase: the previous take is dropped with it.
-                          RecordTake(
-                            key: ValueKey('say-$index'),
-                            voiceLocale: plan.voiceLocale,
-                            centered: true,
-                            onAttemptLimit: advance,
-                            check: SpeechTarget(expressionId: phrase.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
-                            report: redo ? TakeReport.redo : TakeReport.mission,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      ref.watch(speechCheckerProvider) == null ? l10n.practiseSayingNote : l10n.practiseSayingNoteChecked,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted),
+                      const SizedBox(height: 14),
+                      Text(
+                        ref.watch(speechCheckerProvider) == null ? l10n.practiseSayingNote : l10n.practiseSayingNoteChecked,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12.5, height: 1.4, color: colors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: Row(
+                  children: [
+                    if (index > 0) ...[
+                      IconButton.outlined(icon: const Icon(LucideIcons.chevronLeft), tooltip: l10n.previousPhrase, onPressed: () => _go(index - 1)),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: LearnPrimaryButton(
+                        label: !last
+                            ? l10n.cardsNextPhrase
+                            : redoSaid
+                            ? l10n.reportSeeResult
+                            : l10n.practiseSayingDone,
+                        icon: last ? LucideIcons.check : LucideIcons.chevronRight,
+                        onPressed: advance,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Row(
-                children: [
-                  if (index > 0) ...[
-                    IconButton.outlined(icon: const Icon(LucideIcons.chevronLeft), tooltip: l10n.previousPhrase, onPressed: () => _go(index - 1)),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: LearnPrimaryButton(
-                      label: !last
-                          ? l10n.cardsNextPhrase
-                          : redoSaid
-                          ? l10n.reportSeeResult
-                          : l10n.practiseSayingDone,
-                      icon: last ? LucideIcons.check : LucideIcons.chevronRight,
-                      onPressed: advance,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ],
         ),
       ),

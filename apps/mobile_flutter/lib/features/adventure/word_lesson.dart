@@ -27,6 +27,15 @@ import 'scene_words.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
 
+// An explicit skip applies only to the currently open lesson.
+class _Skipped extends InheritedWidget {
+  const _Skipped({required super.child});
+  @override
+  bool updateShouldNotify(_Skipped oldWidget) => false;
+}
+
+bool skippedVocabulary(BuildContext context) => context.getInheritedWidgetOfExactType<_Skipped>() != null;
+
 /// Do not mount the dialogue, start its audio or initialise its recorder
 /// until the beginner has seen the words. A skip is local to this visit.
 class WordLesson extends ConsumerStatefulWidget {
@@ -46,31 +55,41 @@ class _WordLessonState extends ConsumerState<WordLesson> {
   Widget build(BuildContext context) {
     final learner = ref.watch(appStateProvider.select((s) => s.learner));
     final journey = learner.journey;
-    if (_skipped || !learner.adventure || journey == null || !journey.isBeginner) return widget.child;
+    if (_skipped) return _Skipped(child: widget.child);
+    if (!learner.adventure || journey == null || !(journey.isBeginner || journey.quickVocabulary)) return widget.child;
     final plan = ref.watch(learnPlanProvider(widget.missionKey));
     if (plan == null) return widget.child;
     final decks = SceneWords.forScene(plan.track.id, plan.mission.blueprintKey, basics: widget.basics, full: widget.full, form: learner.speakerForm);
-    final deck = decks.where((d) => !journey.visits.contains(d.checkpoint)).firstOrNull;
+    final deck = decks.where((d) => !d.completedBy(journey)).firstOrNull;
     if (deck == null) return widget.child;
     return _PracticeWords(
-      key: ValueKey((plan.track.id, plan.source, deck.key)),
+      key: ValueKey((plan.track.id, plan.source, deck.key, journey.level)),
+      quick: journey.quickVocabulary,
       plan: plan,
       deck: deck,
       sound: widget.sound,
       skip: () => setState(() => _skipped = true),
       complete: () {
         final current = ref.read(appStateProvider).learner.journey;
-        if (current != null) ref.read(appStateProvider.notifier).setJourney(current.visit(deck.checkpoint));
+        if (current != null) ref.read(appStateProvider.notifier).setJourney(current.visit(journey.quickVocabulary ? deck.recallCheckpoint : deck.checkpoint));
       },
     );
   }
 }
 
 class _PracticeWords extends ConsumerStatefulWidget {
-  const _PracticeWords({super.key, required this.plan, required this.deck, required this.sound, required this.skip, required this.complete});
+  const _PracticeWords({
+    super.key,
+    required this.plan,
+    required this.deck,
+    required this.quick,
+    required this.sound,
+    required this.skip,
+    required this.complete,
+  });
   final MissionLearnPlan plan;
   final SceneWords deck;
-  final bool sound;
+  final bool sound, quick;
   final VoidCallback skip, complete;
 
   @override
@@ -139,7 +158,7 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
       setState(() => _playing = i);
       try {
         if (recorded) {
-          await _player.play(Uri.base.resolve(file).toString(), rate: .88);
+          await _player.play(Uri.base.resolve('assets/$file').toString(), rate: .88);
         } else if (line) {
           await voice!.say(text: model.text, expressionId: model.id);
         } else {
@@ -167,7 +186,7 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
 
   void _start() {
     _stop();
-    setState(() => _round = AbcRound.forWords(_indices, DateTime.now().microsecondsSinceEpoch));
+    setState(() => _round = AbcRound.forWords(_indices, DateTime.now().microsecondsSinceEpoch, recallOnly: widget.quick));
   }
 
   String _meaning(int i) => deck.expression(i).meaningIn(plan.source)!.meaning;
@@ -315,7 +334,11 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
         : prompt.picture
         ? l.wordRecall
         : l.wordSpot;
-    final title = widget.deck.key == 'foundations' ? l.wordFirst : l.sceneWords;
+    final title = widget.quick
+        ? l.quickWords
+        : widget.deck.key == 'foundations'
+        ? l.wordFirst
+        : l.sceneWords;
     final gap = SizedBox(height: compact ? 10 : 17);
 
     Widget exercise(AbcPrompt p) {

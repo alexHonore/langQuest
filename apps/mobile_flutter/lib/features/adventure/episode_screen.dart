@@ -16,6 +16,7 @@ import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/typography.dart';
+import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 import '../characters/clay_face.dart';
 import '../learn/learn_content.dart';
@@ -27,8 +28,10 @@ import 'drink.dart';
 import 'encounter.dart';
 import 'episode.dart';
 import 'reply_goal.dart';
+import 'reply_match.dart';
 import 'episode_cards.dart';
 import 'mission_story.dart';
+import 'meaning_check.dart';
 import '../../core/backend/narrator.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
@@ -118,7 +121,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   ReplyMode? _verified;
   int _index = 0, _sequence = 0, _reaction = 0;
   bool _responding = false, _speaking = false, _sound = true, _hint = false, _translated = false, _helped = false, _pending = false, _verify = false;
-  bool _retry = false;
+  bool _retry = false, _starter = false;
   bool get _byEar => widget.byEar || _retry;
   Expression? _selected;
   ClayCue? _cue;
@@ -129,14 +132,15 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _sound = widget.initialSound;
     _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     _speech = ref.read(speechServiceProvider);
-    final direct = ref.read(appStateProvider).learner.journey?.directConversation ?? false;
+    final direct = ref.read(appStateProvider).learner.journey?.startsInDialogue ?? false;
     _beat = widget.byEar || direct ? _Beat.respond : _Beat.meet;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final plan = ref.read(learnPlanProvider(widget.missionKey));
       if (plan == null) return;
       _room(plan);
-      _sayLines(plan, Episode.of(plan, complete: widget.complete)!.turns.first.cues);
+      final first = Episode.of(plan, complete: widget.complete)!.turns.first;
+      if (_beat != _Beat.respond || !willPrepare(context, ref, plan, first.model)) _sayLines(plan, first.cues);
     });
   }
 
@@ -191,9 +195,10 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _chosenReply = null;
     _verified = null;
     final path = ref.read(appStateProvider).learner.journey;
-    _hint = !_byEar && (path?.showModel ?? false);
+    _hint = !_byEar && path?.isBeginner == true && path!.showModel;
+    _starter = !_byEar && path?.quickVocabulary == true && path!.showModel;
     _translated = false;
-    _helped = _hint;
+    _helped = _hint || _starter;
     _responding = false;
     _pending = false;
     _verify = false;
@@ -211,7 +216,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _resetTurn();
     });
     _room(plan);
-    _sayLines(plan, episode.turns.first.cues);
+    if (!willPrepare(context, ref, plan, _selected ?? episode.turns.first.model)) _sayLines(plan, episode.turns.first.cues);
   }
 
   Future<void> _answer(MissionLearnPlan plan, Episode episode, Expression line, ReplyMode mode) async {
@@ -260,17 +265,17 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         narrateReaction(ref, conversationEnding(narrationWords(plan.source) ?? context.l10n, plan, episode, _answers));
       }
     } else {
-      _sayLines(plan, episode.turns[_index].cues);
+      if (!willPrepare(context, ref, plan, episode.turns[_index].model)) _sayLines(plan, episode.turns[_index].cues);
     }
   }
 
-  Future<void> _type(BuildContext context, MissionLearnPlan plan, Episode episode, String? goal) async {
+  Future<void> _type(BuildContext context, MissionLearnPlan plan, Episode episode, String goal, Expression target, bool flexible) async {
     final answer = await showModalBottomSheet<Expression>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => WriteReply(turn: episode.turns[_index], goal: goal),
+      builder: (context) => WriteReply(turn: episode.turns[_index], goal: goal, flexible: flexible ? plan : null, target: target),
     );
     if (mounted && answer != null) _answer(plan, episode, answer, ReplyMode.typed);
   }
@@ -555,19 +560,37 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   Widget _conversation(BuildContext context, MissionLearnPlan plan, Episode episode, LineVoice? voice, Expression target, double height, AppState app) {
     final turn = episode.turns[_index];
     final l = context.l10n;
+    if (!_responding && !_pending && _verified == null) {
+      final check = prepareExpression(
+        context,
+        ref,
+        plan,
+        target,
+        previewed: _index == 0 && !_byEar,
+        ready: () {
+          _helped = true;
+          _sayLines(plan, turn.cues);
+        },
+      );
+      if (check != null) return check;
+    }
     final line = turn.question;
     final expert = app.learner.journey?.directConversation == true;
-    final goal = expert ? replyGoal(narrationWords(plan.source) ?? l, plan, target) : null;
+    final path = app.learner.journey;
+    final flexible = path?.startsInDialogue == true;
+    final goal = replyGoal(narrationWords(plan.source) ?? l, plan, target, expert: expert);
+    final starter = replyStarter(target, app.scriptDisplay);
+    final showStarter = _starter && starter != null && !_hint && !_verify && !_translated && _verified == null;
     final previous = _answers.lastOrNull?.mode == ReplyMode.deferred ? null : _answers.lastOrNull?.line;
     final small = height < 720;
     final gap = SizedBox(
-      height: expert
+      height: flexible || showStarter
           ? (small ? 5.0 : 10.0)
           : small
           ? 8.0
           : 16.0,
     );
-    final compact = height < 660 && (expert || _hint || _verify || _translated);
+    final compact = height < 660 && (flexible || showStarter || _hint || _verify || _translated);
     final stage =
         (height *
                 (compact
@@ -584,7 +607,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         ? 22
         : 27;
     final canRecord = ref.watch(takeRecorderFactoryProvider) != null && !app.progress.quietMissions.contains(plan.mission.key);
-    final fallback = previous == null ? l.storyLead : l.storyHoldTip;
+
     void heard(TakeOutcome outcome) {
       switch (outcome) {
         case TakeOutcome.understood:
@@ -597,7 +620,12 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           setState(() {
             _cue = ClayCue(ClayReaction.puzzled, ++_reaction);
             _helped = true;
-            _hint = true;
+            if (flexible && !_starter && starter != null && !_hint) {
+              _starter = true;
+            } else {
+              _hint = true;
+            }
+            _translated = false;
           });
         case TakeOutcome.recorded || TakeOutcome.unchecked:
           setState(() => _verify = true);
@@ -606,8 +634,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
 
     void help() {
       setState(() {
-        _hint = !_hint;
-        if (_hint) _translated = false;
+        if (flexible && starter != null && !_hint) {
+          _starter = !_starter;
+        } else {
+          _hint = !_hint;
+          _starter = false;
+        }
+        _translated = false;
         _helped = true;
       });
       if (_hint) _say(plan, target);
@@ -623,7 +656,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           gap,
           // Expert replies can use different wording. Don't quote the
           // reference line back to the learner as their own words.
-          if (!expert && previous != null && !compact && !(small && (_hint || _verify || _translated))) ...[
+          if (!flexible && !showStarter && previous != null && !compact && !(small && (_hint || _verify || _translated))) ...[
             Align(
               alignment: Alignment.centerRight,
               child: Container(
@@ -651,18 +684,12 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                 if (line != null) StorySpeaker(partnerName(plan).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
                 SizedBox(height: small ? 6 : 11),
                 for (final before in turn.leadIn) TargetText(expression: before, track: plan.track, fontSize: font - 3, color: Colors.white),
-                if (line != null)
-                  TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white)
-                else if (!expert)
-                  Text(
-                    fallback,
-                    style: displayStyle(size: font, color: Colors.white),
-                  ),
-                if (line == null && !expert || _translated && !_verify && line != null) ...[
+                if (line != null) TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white),
+                if (_translated && !_verify && line != null) ...[
                   const SizedBox(height: 5),
-                  Text(line == null ? hint : turn.cues.map(plan.shortMeaningOf).join(' '), style: TextStyle(color: mutedOf(context), fontSize: 16)),
+                  Text(turn.cues.map(plan.shortMeaningOf).join(' '), style: TextStyle(color: mutedOf(context), fontSize: 16)),
                 ],
-                if (goal != null && !_verify && !_hint && _verified == null) ...[
+                if (!_verify && !_hint && _verified == null) ...[
                   gap,
                   Semantics(
                     liveRegion: true,
@@ -713,7 +740,38 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                       ],
                     ),
                   ),
-                if (_hint || _verify) ...[
+                if (showStarter)
+                  Row(
+                    key: const ValueKey('reply-starter'),
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          label: l.responseStarter,
+                          child: Text(
+                            starter,
+                            style: TextStyle(
+                              color: accentOf(context),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17,
+                              fontFamilyFallback: fontFallbackFor(plan.track),
+                            ),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            _hint = true;
+                            _starter = false;
+                            _helped = true;
+                          });
+                          _say(plan, target);
+                        },
+                        child: Text(l.journeyReveal, style: TextStyle(color: accentOf(context))),
+                      ),
+                    ],
+                  )
+                else if (_hint || _verify) ...[
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -753,11 +811,6 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                           ),
                       ],
                     ),
-                  )
-                else if (_index == 0 && !_byEar && app.learner.journey?.level == StartingLevel.beginner && line != null && !_translated)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(hint, style: TextStyle(fontSize: 15, color: accentOf(context))),
                   ),
               ],
             ).withMotion(context, (a) => a.fadeIn(duration: 280.ms).slideX(begin: -.045, end: 0, duration: 300.ms))
@@ -791,7 +844,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               centered: true,
               voiceLocale: plan.voiceLocale,
               check: lessonTarget(target, plan.mission, app.content),
-              equivalents: expert ? equivalentReplies(target) : const [],
+              isEquivalent: flexible ? (heard) => acceptsParaphrase(plan, target, heard) : null,
               onEquivalent: () => setState(() {
                 _verified = ReplyMode.local;
                 _cue = ClayCue(ClayReaction.pleased, ++_reaction);
@@ -822,7 +875,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               fit: BoxFit.scaleDown,
               child: Row(
                 children: [
-                  StoryKeyboard(() => _type(context, plan, episode, goal)),
+                  StoryKeyboard(() => _type(context, plan, episode, goal, target, flexible)),
                   const SizedBox(width: 8),
                   TextButton.icon(
                     onPressed: () => _showReplies(context, plan, episode),

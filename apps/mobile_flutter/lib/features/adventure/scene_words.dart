@@ -11,6 +11,10 @@ class SceneWords {
   final String key;
   final List<SceneWord> words;
   String get checkpoint => 'words/$key';
+  String get recallCheckpoint => 'recall/$key';
+
+  // Short practice cannot exempt a learner who later switches to Easy.
+  bool completedBy(Journey path) => path.visits.contains(checkpoint) || path.quickVocabulary && path.visits.contains(recallCheckpoint);
 
   static List<SceneWords> forScene(String track, String blueprint, {bool basics = false, bool full = false, SpeakerForm form = SpeakerForm.course}) {
     final source = track == 'chinese-mandarin' ? 'chinese-simplified' : track;
