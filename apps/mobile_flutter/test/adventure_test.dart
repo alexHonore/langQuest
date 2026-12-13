@@ -423,13 +423,12 @@ void main() {
     expect(find.text('Chay'), findsOneWidget);
     final gesture = await t.startGesture(t.getCenter(find.byKey(const ValueKey('round-microphone'))));
     await frames(t);
-    await gesture.up();
-    await frames(t);
-    expect(find.text('Envoyer'), findsOneWidget);
+    expect(find.text('Relâchez pour envoyer'), findsOneWidget);
     expect(find.text('Passer à la phrase'), findsNothing);
     expect(checker.checked, isEmpty);
-    await t.tap(find.text('Envoyer'));
+    await gesture.up();
     await frames(t);
+    expect(find.text('Envoyer'), findsNothing);
     expect(checker.checked.single.$2.excerpt, 'Чай');
     expect(checker.checked.single.$2.missionKey, isNull);
     expect(find.text('Compris !'), findsOneWidget);
@@ -662,7 +661,7 @@ void main() {
     }
   });
 
-  testWidgets('French role-play on a small phone, no auto-send, independent evidence only after a checked reply', (t) async {
+  testWidgets('French role-play on a small phone sends on release and counts only checked replies', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -689,12 +688,10 @@ void main() {
     await frames(t);
     final gesture = await t.startGesture(t.getCenter(find.text('Maintenir pour parler')));
     await frames(t);
+    expect(checker.checked, isEmpty);
     await gesture.up();
     await frames(t);
-    expect(checker.checked, isEmpty);
-    expect(find.text('Refaire'), findsOneWidget);
-    await t.tap(find.text('Envoyer'));
-    await frames(t);
+    expect(find.text('Envoyer'), findsNothing);
     expect(checker.checked, hasLength(1));
     await t.tap(find.text('Suivant'));
     await frames(t);
@@ -766,10 +763,8 @@ void main() {
     await frames(t);
     await gesture.up();
     await frames(t);
-    expect(find.text('Valider'), findsOneWidget);
+    expect(find.text('Valider'), findsNothing);
     expect(find.text('Envoyer'), findsNothing);
-    await t.tap(find.text('Valider'));
-    await frames(t);
     await t.tap(find.text('À retravailler'));
     await frames(t);
     final value = c.read(appStateProvider).learner.journey!;

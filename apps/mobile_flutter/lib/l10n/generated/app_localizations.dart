@@ -4205,8 +4205,14 @@ abstract class AppLocalizations {
   /// No description provided for @journeyRelease.
   ///
   /// In en, this message translates to:
-  /// **'Release to review'**
+  /// **'Release to send'**
   String get journeyRelease;
+
+  /// No description provided for @journeyReleaseLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to confirm'**
+  String get journeyReleaseLocal;
 
   /// No description provided for @journeyOpen.
   ///
@@ -4241,8 +4247,14 @@ abstract class AppLocalizations {
   /// No description provided for @journeyStop.
   ///
   /// In en, this message translates to:
-  /// **'Stop and review'**
+  /// **'Stop and send'**
   String get journeyStop;
+
+  /// No description provided for @journeyStopLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and confirm'**
+  String get journeyStopLocal;
 
   /// No description provided for @journeyByEar.
   ///
@@ -5453,8 +5465,8 @@ abstract class AppLocalizations {
   /// No description provided for @attemptNumber.
   ///
   /// In en, this message translates to:
-  /// **'Try {count} of 3'**
-  String attemptNumber(int count);
+  /// **'Try {count} of {limit}'**
+  String attemptNumber(int count, int limit);
 
   /// No description provided for @attemptLimit.
   ///

@@ -79,10 +79,10 @@ class RecordTake extends ConsumerStatefulWidget {
   final ValueChanged<TakeOutcome>? onTake;
   final VoidCallback? onRecordStart;
 
-  /// A reviewable take is pending. Hide optional onward actions until a decision.
+  /// Hide optional onward actions while a take awaits a verdict or confirmation.
   final ValueChanged<bool>? onPending;
 
-  /// Advance a structured exercise after three submitted, unsuccessful replies.
+  /// Advance a structured exercise after [maxAttempts] unsuccessful replies.
   final VoidCallback? onAttemptLimit;
 
   final VoidCallback? onContinueWithoutRecording;
@@ -114,6 +114,9 @@ class RecordTake extends ConsumerStatefulWidget {
 
   /// Shorter than this is a slip of the finger, not a take.
   static const minTake = Duration(milliseconds: 500);
+
+  /// Per speaking prompt. Silence and unavailable checks do not cost a try.
+  static const maxAttempts = 5;
 
   @override
   ConsumerState<RecordTake> createState() => _RecordTakeState();
@@ -215,7 +218,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     _tick = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (mounted) setState(() => _tenths++);
     });
-    _limit = Timer(RecordTake.maxTake, _stop);
+    _limit = Timer(RecordTake.maxTake, () => _stop(timedOut: true));
     setState(() => _state = _Take.recording);
   }
 
@@ -245,7 +248,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     }
   }
 
-  Future<void> _stop() async {
+  Future<void> _stop({bool timedOut = false}) async {
     final recorder = _recorder;
     if (recorder == null || _state != _Take.recording) return;
     _recorder = null;
@@ -272,7 +275,8 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _take = take;
       widget.onPending?.call(true);
       setState(() => _state = _Take.recorded);
-      if (!ref.read(appStateProvider).learner.adventure) _submit();
+      // A timer ending a forgotten hold is not a deliberate release.
+      if (!timedOut || !ref.read(appStateProvider).learner.adventure) _submit();
     }
   }
 
@@ -351,7 +355,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final missed = verdict?.kind == SpeechVerdictKind.notUnderstood || verdict?.kind == SpeechVerdictKind.unsure;
     if (limited && missed) _attempts++;
     if (verdict?.understood == true) _attempts = 0;
-    final deferred = _attempts >= 3;
+    final deferred = _attempts >= RecordTake.maxAttempts;
     if (!deferred) widget.onPending?.call(false);
     if (verdict?.kind == SpeechVerdictKind.noSpeech) {
       take.dispose();
@@ -534,6 +538,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
           if (!recorded) ...[
             HoldButton(
               active: recording,
+              local: checker == null,
               enabled: _state != _Take.finishing,
               showLabel: !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
               level: (_level + 55) / 50,
@@ -561,7 +566,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               ),
             )
           else ...[
-            if (verdict != null && _attempts > 0) Text(l10n.attemptNumber(_attempts), style: note, textAlign: TextAlign.center),
+            if (verdict != null && _attempts > 0) Text(l10n.attemptNumber(_attempts, RecordTake.maxAttempts), style: note, textAlign: TextAlign.center),
             if (verdict?.heard case final heard?)
               Text(
                 l10n.verdictHeard(heard),

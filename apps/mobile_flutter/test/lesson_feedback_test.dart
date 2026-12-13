@@ -71,14 +71,14 @@ Future<void> tap(WidgetTester t, String label) async {
   await frames(t);
 }
 
-Future<void> say(WidgetTester t, {String submit = 'Envoyer'}) async {
+Future<void> say(WidgetTester t) async {
   final mic = find.byKey(const ValueKey('round-microphone')).last;
   await t.ensureVisible(mic);
   final gesture = await t.startGesture(t.getCenter(mic));
   await frames(t);
   await gesture.up();
   await frames(t);
-  await tap(t, submit);
+  expect(find.text('Envoyer'), findsNothing);
 }
 
 Future<ProviderContainer> launch(
@@ -258,17 +258,14 @@ void main() {
     expect(find.text('Voir mon bilan'), findsNothing);
   });
 
-  testWidgets('three misses advance, skip identical repeats and save the weak phrase for the mission', (t) async {
+  testWidgets('five misses advance, skip identical repeats and save the weak phrase for the mission', (t) async {
     const miss = SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Капучино');
     final checker = FakeChecker([
       const SpeechVerdict(SpeechVerdictKind.noSpeech),
       miss,
       null,
       const SpeechVerdict(SpeechVerdictKind.unsure),
-      miss,
-      miss,
-      miss,
-      miss,
+      ...List.filled(8, miss),
       _ok,
       _ok,
     ]);
@@ -280,9 +277,14 @@ void main() {
     await frames(t);
     await say(t);
     expect(find.textContaining('Essai '), findsNothing);
-    for (final count in [1, 1, 2]) {
+    // Neither silence nor an unavailable check consumes a try.
+    for (final count in [1, null, 2, 3, 4]) {
       await say(t);
-      if (checker.checked.length != 3) expect(find.text('Essai $count sur 3'), findsOneWidget);
+      if (count == null) {
+        expect(find.textContaining('Essai '), findsNothing);
+      } else {
+        expect(find.text('Essai $count sur 5'), findsOneWidget);
+      }
       await tap(t, 'Refaire');
     }
     await say(t);
@@ -290,9 +292,12 @@ void main() {
     await frames(t);
     expect(find.text('Refaire'), findsNothing);
     expect(c.read(appStateProvider).learner.journey!.support, hasLength(1));
-    for (int i = 0; i < 3; i++) {
+    for (int i = 1; i <= 5; i++) {
       await say(t);
-      if (i != 2) await tap(t, 'Refaire');
+      if (i < 5) {
+        expect(find.text('Essai $i sur 5'), findsOneWidget);
+        await tap(t, 'Refaire');
+      }
     }
     await frames(t);
     expect(find.text('Entraînement terminé'), findsOneWidget);
@@ -318,14 +323,14 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the full conversation plays on after three tries and the last one goes to the review', (t) async {
+  testWidgets('the full conversation plays on after five tries per prompt and the last one goes to the review', (t) async {
     const miss = SpeechVerdict(SpeechVerdictKind.notUnderstood);
-    final checker = FakeChecker(List.filled(6, miss, growable: true));
+    final checker = FakeChecker(List.filled(10, miss, growable: true));
     final c = await launch(t, '/episode/$_cafe?full=1', checker, FakeReporter([_feedback]), expert: true);
     for (int turn = 0; turn < 2; turn++) {
-      for (int i = 0; i < 3; i++) {
+      for (int i = 1; i <= 5; i++) {
         await say(t);
-        if (i != 2) await tap(t, 'Refaire');
+        if (i < 5) await tap(t, 'Refaire');
       }
       await frames(t);
     }

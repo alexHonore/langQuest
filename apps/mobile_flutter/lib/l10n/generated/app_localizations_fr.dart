@@ -2467,7 +2467,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journeyHold => 'Maintenir pour parler';
 
   @override
-  String get journeyRelease => 'Relâchez pour réécouter';
+  String get journeyRelease => 'Relâchez pour envoyer';
+
+  @override
+  String get journeyReleaseLocal => 'Relâchez pour valider';
 
   @override
   String get journeyOpen => 'Ouverture du micro…';
@@ -2485,7 +2488,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journeySent => 'Réponse enregistrée';
 
   @override
-  String get journeyStop => 'Arrêter et réécouter';
+  String get journeyStop => 'Arrêter et envoyer';
+
+  @override
+  String get journeyStopLocal => 'Arrêter et valider';
 
   @override
   String get journeyByEar => 'Écoutez, puis répondez avec vos mots.';
@@ -3114,8 +3120,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String attemptNumber(int count) {
-    return 'Essai $count sur 3';
+  String attemptNumber(int count, int limit) {
+    return 'Essai $count sur $limit';
   }
 
   @override

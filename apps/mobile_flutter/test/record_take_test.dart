@@ -169,25 +169,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('new-v previews a held take, can discard it and only checks the one sent', (tester) async {
+    testWidgets('a held take is checked exactly once on release, including retries', (tester) async {
       const target = SpeechTarget(expressionId: 'ch:m:hola', chapterKey: 'ch', missionKey: 'm');
-      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood)]);
+      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood), const SpeechVerdict(SpeechVerdictKind.understood)]);
       final first = FakeTake();
       final second = FakeTake();
       recorders = [FakeRecorder(take: first), FakeRecorder(take: second)];
       await pump(tester, adventure: true, checker: checker, check: target);
       Future<void> hold() async {
+        final sent = checker.checked.length;
         final pointer = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        expect(find.text('Release to review'), findsOneWidget);
+        expect(find.text('Release to send'), findsOneWidget);
         expect(made.last.stopped, isFalse);
+        expect(checker.checked, hasLength(sent));
         await pointer.up();
         await tester.pump();
         await tester.pump();
         expect(made.last.stopped, isTrue);
-        expect(find.text('Send'), findsOneWidget);
-        expect(checker.checked, isEmpty);
+        expect(find.text('Send'), findsNothing);
+        expect(checker.checked, hasLength(sent + 1));
       }
 
       await hold();
@@ -195,13 +197,11 @@ void main() {
       await tester.pump();
       expect(first.disposed, isTrue);
       await hold();
-      await tester.tap(find.text('Send'));
-      await tester.pump();
-      expect(checker.checked, [(second, target)]);
+      expect(checker.checked, [(first, target), (second, target)]);
     });
 
-    testWidgets('a failed preview explains the error and allows a restart without submitting', (tester) async {
-      final checker = FakeChecker([]);
+    testWidgets('a failed replay after release allows a restart without resubmitting', (tester) async {
+      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood)]);
       final take = _BlockedPreview();
       recorders = [FakeRecorder(take: take)];
       await pump(
@@ -223,6 +223,52 @@ void main() {
       await tester.tap(find.text('Restart'));
       await tester.pump();
       expect(take.disposed, isTrue);
+      expect(checker.checked.single.$1, take);
+    });
+
+    testWidgets('a timer stopping a forgotten hold does not send it', (tester) async {
+      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood)]);
+      final take = FakeTake();
+      recorders = [FakeRecorder(take: take)];
+      await pump(tester, adventure: true, checker: checker, check: const SpeechTarget(expressionId: 'ch:m:hola'));
+      final pointer = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump();
+      await tester.pump(RecordTake.maxTake);
+      await tester.pump();
+      await pointer.up();
+      await tester.pump();
+      expect(made.single.stopped, isTrue);
+      expect(checker.checked, isEmpty);
+      await tester.tap(find.text('Send'));
+      await tester.pump();
+      expect(checker.checked.single.$1, take);
+    });
+
+    testWidgets('taps, cancelled holds, short clips and silence never reach the checker', (tester) async {
+      final checker = FakeChecker([]);
+      recorders = [
+        FakeRecorder(take: FakeTake()),
+        FakeRecorder(take: FakeTake()),
+        FakeRecorder(take: FakeTake(duration: const Duration(milliseconds: 200))),
+        FakeRecorder(take: FakeTake(peakLevelDb: -65)),
+      ];
+      await pump(tester, adventure: true, checker: checker, check: const SpeechTarget(expressionId: 'ch:m:hola'));
+      final mic = find.byKey(const ValueKey('round-microphone'));
+      await tester.tap(mic);
+      await tester.pump();
+      for (var i = 0; i < 3; i++) {
+        final hold = await tester.startGesture(tester.getCenter(mic));
+        await tester.pump(const Duration(seconds: 1));
+        if (i == 0) {
+          await hold.cancel();
+        } else {
+          await hold.up();
+        }
+        await tester.pump();
+        await tester.pump();
+      }
+      expect(made, hasLength(4));
+      expect(made.every((r) => r.disposed), isTrue);
       expect(checker.checked, isEmpty);
     });
 
@@ -245,10 +291,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(tip, findsNothing);
+      expect(find.text('Release to confirm'), findsOneWidget);
       await hold.up();
       await tester.pump();
       await tester.pump();
-      expect(find.text('Confirm'), findsOneWidget);
+      expect(find.text('Confirm'), findsNothing);
+      expect(find.byTooltip('Play your recording'), findsOneWidget);
     });
 
     testWidgets('new-v cancels a held recording without a review or submission', (tester) async {

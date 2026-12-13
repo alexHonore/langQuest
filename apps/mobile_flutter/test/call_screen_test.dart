@@ -57,6 +57,7 @@ void main() {
     FakeConversationServer? server,
     FakeClipPlayer? player,
     bool canRecord = true,
+    bool adventure = false,
     ServerCourse? call = course,
     String route = '/call/$missionKey',
     List<CourseCharacter> characters = const [],
@@ -69,7 +70,7 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          ...await testOverrides(),
+          ...await testOverrides(adventure: adventure),
           liveCallCourseProvider.overrideWithValue(call),
           apiProvider.overrideWithValue(api),
           takeRecorderFactoryProvider.overrideWithValue(canRecord ? () => FakeRecorder(take: FakeTake()) : null),
@@ -87,6 +88,29 @@ void main() {
     await settle(t, 1200);
     return container;
   }
+
+  testWidgets('a live conversation sends once on release and ignores cancelled holds', (t) async {
+    final server = FakeConversationServer(
+      turns: [const ScriptedTurn(heard: 'Hola', reply: '¡Encantado, Alex!', objectives: ['greet'])],
+    );
+    await pump(t, adventure: true, server: server, player: FakeClipPlayer(instant: true));
+    await tapLabel(t, 'Appeler', ms: 1500);
+    final mic = find.byKey(const ValueKey('round-microphone'));
+    final cancelled = await t.startGesture(t.getCenter(mic));
+    await settle(t);
+    await cancelled.cancel();
+    await settle(t);
+    expect(server.turnBodies(), isEmpty);
+    final hold = await t.startGesture(t.getCenter(mic));
+    await settle(t);
+    expect(find.text('Relâchez pour envoyer'), findsOneWidget);
+    expect(server.turnBodies(), isEmpty);
+    await hold.up();
+    await settle(t, 1500);
+    expect(server.turnBodies(), hasLength(1));
+    expect(find.text('¡Encantado, Alex!'), findsOneWidget);
+    await tapLabel(t, 'Raccrocher', ms: 1500);
+  });
 
   testWidgets('a live call: Pablo picks up, speaks, hears the learner, helps, and the evaluation shows on hanging up', (t) async {
     final semantics = t.ensureSemantics();

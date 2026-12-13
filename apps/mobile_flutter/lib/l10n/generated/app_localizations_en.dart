@@ -2423,7 +2423,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journeyHold => 'Hold to speak';
 
   @override
-  String get journeyRelease => 'Release to review';
+  String get journeyRelease => 'Release to send';
+
+  @override
+  String get journeyReleaseLocal => 'Release to confirm';
 
   @override
   String get journeyOpen => 'Opening microphone…';
@@ -2441,7 +2444,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journeySent => 'Reply recorded';
 
   @override
-  String get journeyStop => 'Stop and review';
+  String get journeyStop => 'Stop and send';
+
+  @override
+  String get journeyStopLocal => 'Stop and confirm';
 
   @override
   String get journeyByEar => 'Listen, then reply in your own words.';
@@ -3070,8 +3076,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String attemptNumber(int count) {
-    return 'Try $count of 3';
+  String attemptNumber(int count, int limit) {
+    return 'Try $count of $limit';
   }
 
   @override

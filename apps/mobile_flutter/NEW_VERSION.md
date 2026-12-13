@@ -28,9 +28,11 @@ recording retention settings apply to explicitly submitted speech checks.
    polite request separately before trying the full order. **Passer** skips
    word practice for this visit only. Reopening a completed set goes
    straight to the lesson.
-3. Hold the microphone, release, play back and restart. Only **Envoyer** submits
-   to a checker. **Valider** confirms a local practice take. The user can switch
-   to quiet practice and restore the microphone from the next speaking turn.
+3. Hold the microphone and release to send a spoken answer or confirm a
+   local take. Check that taps, cancellations and silent takes send nothing.
+   If the recording times out while held, it waits for confirmation.
+   After five missed replies to one prompt the lesson moves on and flags
+   the phrase for review. Silence and failed checks do not use a try.
 4. On Home, change the starting level and goal. Choosing a level awards no XP.
    **Mon parcours** links to five conversation milestones. The 5, 10 and
    15 minute targets select a short session, one open prompt or up to three

@@ -344,7 +344,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _takeClock = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (mounted) setState(() => _takeTenths++);
     });
-    _takeLimit = Timer(CallScreen.maxTake, _sendTake);
+    _takeLimit = Timer(CallScreen.maxTake, () => _sendTake(timedOut: true));
   }
 
   /// Starts [recorder]: whether it records (a helper returning the outcome: see `RecordTake._open`).
@@ -384,7 +384,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _recording = false;
   }
 
-  Future<void> _sendTake() async {
+  Future<void> _sendTake({bool timedOut = false}) async {
     final recorder = _recorder;
     final session = _session;
     if (recorder == null || session == null || !_recording) return;
@@ -412,7 +412,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       setState(() {});
       return;
     }
-    if (ref.read(appStateProvider).learner.adventure) {
+    if (timedOut && ref.read(appStateProvider).learner.adventure) {
       setState(() => _pending = take);
       return;
     }
@@ -570,7 +570,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
         : session.thinking
         ? l10n.callThinking(name)
         : _capturing
-        ? l10n.callListening
+        ? (appState.learner.adventure ? l10n.journeyRelease : l10n.callListening)
         : session.characterEnded
         ? l10n.callSaidGoodbye(name)
         : (session.voice && !_micRefused ? (appState.learner.adventure ? l10n.journeyByEar : l10n.callYourTurnVoice) : l10n.callYourTurnText);

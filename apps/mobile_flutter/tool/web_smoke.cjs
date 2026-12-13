@@ -60,11 +60,12 @@ async function checkTabletReplay(browser) {
   const box = await button('Maintenir pour parler').boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await button('Arrêter et réécouter').waitFor({ timeout: 8000 });
+  await button('Arrêter et valider').waitFor({ timeout: 8000 });
   await page.waitForTimeout(1100);
   await page.mouse.up();
   const replay = button('Écouter votre enregistrement');
   await replay.waitFor({ timeout: 8000 });
+  if (await button('Valider').isVisible() || await button('Envoyer').isVisible()) throw new Error('Release should confirm local practice automatically');
   const duration = await page.evaluate(async () => {
     if (window.testStream.active) throw new Error('The tablet microphone was not released');
     if (window.preview.blob.type !== 'audio/wav') throw new Error('Expected a PCM recording on iPad');

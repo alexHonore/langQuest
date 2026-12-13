@@ -339,8 +339,6 @@ void main() {
     await _wait(t);
     await hold.up();
     await _wait(t);
-    await t.tap(find.text('Envoyer'));
-    await _wait(t);
     expect(checker.checked.single.$2.expressionId, endsWith(':disagree'));
     expect(find.text('Compris !'), findsOneWidget);
     await t.tap(find.text('Suivant'));
@@ -357,8 +355,6 @@ void main() {
     final hold = await t.startGesture(t.getCenter(find.byKey(const ValueKey('round-microphone'))));
     await _wait(t);
     await hold.up();
-    await _wait(t);
-    await t.tap(find.text('Envoyer'));
     await _wait(t);
     expect(checker.checked.single.$2.expressionId, endsWith(':disagree'));
     expect(find.text('Je n’ai pas bien compris'), findsOneWidget);

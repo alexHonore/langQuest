@@ -10,7 +10,7 @@ import '../../core/platform/click_origin.dart';
 import '../../l10n/l10n.dart';
 
 /// A single pointer owns the microphone. Capture starts on down (important for
-/// browser permissions). Neither releasing the pointer nor losing focus sends it.
+/// browser permissions). Only a deliberate release submits the recording.
 class HoldButton extends StatefulWidget {
   const HoldButton({
     super.key,
@@ -23,9 +23,10 @@ class HoldButton extends StatefulWidget {
     this.enabled = true,
     this.level = 0,
     this.compact = false,
+    this.local = false,
     this.showLabel = true,
   });
-  final bool active, opening, enabled, compact, showLabel;
+  final bool active, opening, enabled, compact, showLabel, local;
   final double level;
   final VoidCallback start, release, cancel;
   final String elapsed;
@@ -167,7 +168,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     final label = widget.opening
         ? l.journeyOpen
         : widget.active
-        ? l.journeyRelease
+        ? (widget.local ? l.journeyReleaseLocal : l.journeyRelease)
         : l.journeyHold;
     final theme = Theme.of(context).colorScheme;
     return OverlayPortal(
@@ -194,7 +195,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
             label: widget.opening
                 ? l.journeyOpen
                 : widget.active
-                ? l.journeyStop
+                ? (widget.local ? l.journeyStopLocal : l.journeyStop)
                 : l.journeyHold,
             // Screen reader activation is an accessible start/stop alternative.
             onTap: widget.enabled ? _activate : null,

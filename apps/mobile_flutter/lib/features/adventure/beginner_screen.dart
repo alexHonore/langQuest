@@ -161,7 +161,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
 
   void _moveOn() {
     // Skip an identical model if this rehearsal and the in-context
-    // prompt would otherwise require a fourth attempt at the same line.
+    // prompt would otherwise require another attempt at the same line.
     final id = _step.model.id;
     final path = ref.read(appStateProvider).learner.journey;
     if (path == null) return;
