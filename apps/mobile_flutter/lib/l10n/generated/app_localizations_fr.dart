@@ -2939,6 +2939,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get holdTip => 'Pour répondre, gardez le doigt sur le micro en parlant.';
 
   @override
+  String get sceneWords => 'Les mots de la scène';
+
+  @override
+  String get wordFirst => 'Les premiers mots';
+
+  @override
+  String get wordSpot => 'Quelle image correspond ?';
+
+  @override
+  String get wordRecall => 'Comment le dire ?';
+
+  @override
+  String expressThis(String meaning) {
+    return 'Comment dire « $meaning » ?';
+  }
+
+  @override
+  String get debateDoubt => 'Vous avez des doutes. Comment le dire poliment ?';
+
+  @override
+  String get debatePrefer => 'Dites que le centre-ville est plus sympa.';
+
+  @override
+  String get debateReason => 'Expliquez qu’on peut tout faire à pied, sans voiture.';
+
+  @override
+  String get debatePoint => 'Reconnaissez que votre ami marque un point.';
+
+  @override
+  String get debateCommute => 'Demandez-lui son avis sur les trajets domicile-travail.';
+
+  @override
+  String get responseAim => 'Votre objectif';
+
+  @override
   String get abcTitle => 'Les ABC';
 
   @override

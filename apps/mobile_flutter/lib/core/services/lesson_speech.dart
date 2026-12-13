@@ -20,7 +20,11 @@ SpeechTarget lessonTarget(Expression line, Mission mission, ContentBundle conten
     return SpeechTarget(expressionId: line.id, excerpt: line.text, reading: line.romanization);
   }
   final parts = line.id.split(':');
-  return SpeechTarget(expressionId: line.id, chapterKey: parts.length == 3 ? parts.first : mission.chapterKey, missionKey: parts.length == 3 ? parts[1] : mission.key);
+  return SpeechTarget(
+    expressionId: line.id,
+    chapterKey: parts.length == 3 ? parts.first : mission.chapterKey,
+    missionKey: parts.length == 3 ? parts[1] : mission.key,
+  );
 }
 
 /// Store the exercise id and the outcome, never a transcript or recording.
@@ -90,7 +94,8 @@ class LessonSpeech {
 
   void keep(KeptTake take) => _takes[take.phraseId] = take;
 
-  void record(SpeechTarget target, SpeechVerdict? verdict, {bool deferred = false}) {
+  void record(SpeechTarget target, SpeechVerdict? verdict, {bool deferred = false, bool equivalent = false}) {
+    if (equivalent) _takes.remove(target.expressionId);
     if (verdict?.kind == SpeechVerdictKind.noSpeech) return;
     final id = target.expressionId;
     final old = _lines[id];

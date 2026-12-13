@@ -70,6 +70,10 @@ class RecordTake extends ConsumerStatefulWidget {
 
   /// Each verdict of the server on a take of this line.
   final ValueChanged<SpeechVerdict>? onVerdict;
+  // Exact, authored alternatives for a spoken prompt. They can satisfy
+  // local practice, but are not a recording of the reference phrase.
+  final List<String> equivalents;
+  final VoidCallback? onEquivalent;
 
   /// What each take came to (a speaking step moves on with it).
   final ValueChanged<TakeOutcome>? onTake;
@@ -94,6 +98,8 @@ class RecordTake extends ConsumerStatefulWidget {
     this.centered = false,
     this.check,
     this.onVerdict,
+    this.equivalents = const [],
+    this.onEquivalent,
     this.onTake,
     this.onRecordStart,
     this.onPending,
@@ -320,6 +326,21 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     final verdict = await _assess(checker, take, target);
     // Another take started meanwhile, or the line closed: this verdict is about nothing on screen.
     if (!mounted || _take != take) return;
+    if (widget.onEquivalent != null &&
+        verdict?.heard != null &&
+        (verdict!.understood || verdict.kind == SpeechVerdictKind.notUnderstood) &&
+        widget.equivalents.any((line) => spokenWords(line) == spokenWords(verdict.heard!))) {
+      final practice = SpeechVerdict(SpeechVerdictKind.understood, heard: verdict.heard);
+      widget.lesson?.record(widget.check!, practice, equivalent: true);
+      setState(() {
+        _verdict = practice;
+        _checking = false;
+        _attempts = 0;
+      });
+      widget.onPending?.call(false);
+      widget.onEquivalent!();
+      return;
+    }
     // The next line can replace this widget as soon as the verdict arrives.
     // Finish preparing the report audio first, including the very last line.
     if (verdict?.kind != SpeechVerdictKind.noSpeech && (verdict != null || widget.lesson == null)) {
@@ -380,7 +401,13 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     if (ref.read(pronunciationReporterProvider) == null) return;
     final wav = await _wavOf(take);
     if (!mounted || _take != take || wav == null || wav.length <= 44) return;
-    final kept = KeptTake(phraseId: original.expressionId, referenceId: target.expressionId, wav: wav, peakLevelDb: take.peakLevelDb, at: ref.read(clockProvider)());
+    final kept = KeptTake(
+      phraseId: original.expressionId,
+      referenceId: target.expressionId,
+      wav: wav,
+      peakLevelDb: take.peakLevelDb,
+      at: ref.read(clockProvider)(),
+    );
     if (widget.lesson case final lesson?) {
       lesson.keep(kept);
     } else {
@@ -1053,7 +1080,8 @@ class _VerdictPanel extends ConsumerWidget {
     final (IconData icon, Color tone, Color soft, String title, String? body) = switch (verdict.kind) {
       SpeechVerdictKind.understood => (LucideIcons.circleCheck, colors.success, colors.successSoft, l10n.verdictUnderstood, null),
       SpeechVerdictKind.notUnderstood => (LucideIcons.circleAlert, colors.warning, colors.warningSoft, l10n.verdictNotQuite, l10n.verdictNotQuiteHint),
-      SpeechVerdictKind.unsure || SpeechVerdictKind.noSpeech => (LucideIcons.circleHelp, colors.info, colors.infoSoft, l10n.verdictUnsure, l10n.verdictUnsureHint),
+      SpeechVerdictKind.unsure ||
+      SpeechVerdictKind.noSpeech => (LucideIcons.circleHelp, colors.info, colors.infoSoft, l10n.verdictUnsure, l10n.verdictUnsureHint),
     };
     final heard = verdict.heard;
     final panel = Container(
@@ -1067,11 +1095,10 @@ class _VerdictPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 20,
-            color: tone,
-          ).withMotion(context, (a) => verdict.understood ? a.scale(begin: const Offset(0.4, 0.4), duration: 380.ms, curve: Curves.elasticOut) : a.shake(hz: 3, duration: 380.ms)),
+          Icon(icon, size: 20, color: tone).withMotion(
+            context,
+            (a) => verdict.understood ? a.scale(begin: const Offset(0.4, 0.4), duration: 380.ms, curve: Curves.elasticOut) : a.shake(hz: 3, duration: 380.ms),
+          ),
           const SizedBox(width: 8),
           Flexible(
             child: Column(
@@ -1082,7 +1109,10 @@ class _VerdictPanel extends ConsumerWidget {
                   title,
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: colors.textPrimary),
                 ),
-                if (heard != null) ...[const SizedBox(height: 2), Text(l10n.verdictHeard(heard), style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary))],
+                if (heard != null) ...[
+                  const SizedBox(height: 2),
+                  Text(l10n.verdictHeard(heard), style: TextStyle(fontSize: 13, height: 1.35, color: colors.textSecondary)),
+                ],
                 if (body != null) ...[const SizedBox(height: 2), Text(body, style: TextStyle(fontSize: 12.5, height: 1.35, color: colors.textMuted))],
               ],
             ),

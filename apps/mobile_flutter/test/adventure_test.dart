@@ -33,6 +33,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'call_fakes.dart' show FakeClipPlayer;
 import 'recording_fakes.dart';
 import 'support.dart';
+import 'word_steps.dart';
 
 const tracks = ['russian', 'lingala', 'swahili', 'arabic-moroccan', 'chinese-simplified', 'spanish-latin-american', 'spanish-spain'];
 const path = Journey(level: StartingLevel.beginner, goal: Goal.everyday);
@@ -300,6 +301,7 @@ void main() {
     expect(find.textContaining('Un bonjour en arrivant'), findsOneWidget);
     expect(find.byType(RecordTake), findsNothing);
     await tap('Entrer dans la scène');
+    await completeWords(t, 'foundations');
     expect(find.textContaining('Dobryy'), findsOneWidget);
     expect(find.textContaining('Kapuchino'), findsNothing);
     await tap('Je l’ai dit sans micro');
@@ -322,6 +324,7 @@ void main() {
     expect(learner.journey!.episodesPractised, 0);
     expect(learner.xpByDay, isEmpty);
     await tap('Commander au café');
+    await completeWords(t, 'cafe_order_drink');
     for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
       expect(find.text(label), findsNothing);
     }
@@ -407,6 +410,7 @@ void main() {
     expect(players.expand((p) => p.played).single, endsWith('story/russian-cafe_order_drink.mp3'));
     await t.tap(find.text('Entrer dans la scène'));
     await frames(t);
+    await completeWords(t, 'cafe_order_drink');
     expect(find.byType(BeginnerScreen), findsOneWidget);
     expect(find.text('Kapuchino'), findsOneWidget);
     expect(find.textContaining('pozhaluysta'), findsNothing);
@@ -452,6 +456,7 @@ void main() {
     await t.tap(find.text('Essayer le dialogue complet'));
     await frames(t);
     expect(find.byType(BeginnerScreen), findsNothing);
+    await completeWords(t, 'cafe_order_drink/full');
     expect(find.textContaining('Dobryy'), findsOneWidget);
   });
 
@@ -494,6 +499,8 @@ void main() {
     await frames(t);
     expect(find.byType(StoryStage), findsOneWidget);
     await t.tap(find.text('Entrer dans la scène'));
+    await frames(t);
+    await t.tap(find.text('Passer'));
     await frames(t);
     await t.tap(find.text('Voir la réponse'));
     await frames(t);
@@ -538,11 +545,13 @@ void main() {
     const spoken = 'Je l’ai dit sans micro';
     for (final action in [
       'Entrer dans la scène',
+      'Passer',
       spoken,
       'Essayer en situation',
       spoken,
       'Continuer · Les directions',
       'Entrer dans la scène',
+      'Passer',
       spoken,
       'Suivant',
       spoken,
@@ -676,6 +685,8 @@ void main() {
     const key = 'russian_greet_and_introduce';
     c.read(appRouterProvider).go('/mission/$key');
     await frames(t);
+    await t.tap(find.text('Passer'));
+    await frames(t);
     final gesture = await t.startGesture(t.getCenter(find.text('Maintenir pour parler')));
     await frames(t);
     await gesture.up();
@@ -707,6 +718,7 @@ void main() {
     const key = 'russian_cafe_order_drink';
     c.read(appRouterProvider).go('/choice/$key');
     await frames(t);
+    await completeWords(t, 'cafe_order_drink');
     await t.tap(find.text('Faire répéter'));
     await frames(t);
     expect(find.text('Повторите, пожалуйста.'), findsOneWidget);
@@ -721,6 +733,7 @@ void main() {
     expect(state.progress.isMissionCompleted(key), isFalse);
     await t.tap(find.text('Essayer sans modèle'));
     await frames(t);
+    await completeWords(t, 'cafe_order_drink/full');
     expect(find.text('Afficher les réponses'), findsOneWidget);
   });
 
@@ -741,6 +754,8 @@ void main() {
       ..enroll('russian', 'fr')
       ..setJourney(path);
     c.read(appRouterProvider).go('/mission/russian_greet_and_introduce');
+    await frames(t);
+    await t.tap(find.text('Passer'));
     await frames(t);
     final gesture = await t.startGesture(t.getCenter(find.text('Maintenir pour parler')));
     await frames(t);

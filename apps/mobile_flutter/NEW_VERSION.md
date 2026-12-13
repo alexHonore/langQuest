@@ -18,8 +18,12 @@ recording retention settings apply to explicitly submitted speech checks.
 
 1. Start Russian on the comparison route. Check that the Latin reading leads,
    with Cyrillic below it. Pick a beginner level and the everyday goal.
-2. Enter the first scene. At the introduction, listen to the normal and slow
-   examples. Both should use the repaired 1.3 second recording.
+2. Enter the first scene. Match the greetings to pictures, then choose the
+   words from pictures. Miss one and check that it returns once. Finish
+   the set to unlock speaking. At the café, practise the drink and the
+   polite request separately before trying the full order. **Passer** skips
+   word practice for this visit only. Reopening a completed set goes
+   straight to the lesson.
 3. Hold the microphone, release, play back and restart. Only **Envoyer** submits
    to a checker. **Valider** confirms a local practice take. The user can switch
    to quiet practice and restore the microphone from the next speaking turn.
@@ -31,7 +35,12 @@ recording retention settings apply to explicitly submitted speech checks.
    Moroccan Arabic, Simplified Chinese or either Spanish variety. Choose a
    different reply, request a repeat and compare the result. New text-only
    variants have no model audio until new recordings are available.
-6. Switch back to the classic URL. The original local path and language
+6. Choose English at **Niveau expert** and start the debate with Marcus.
+   His opening statement should invite you to express polite doubt. Tap
+   **Indice** for a sample. Type “I’m not convinced” and check that you
+   are prompted to give your own opinion. Equivalent replies count as
+   practice and do not earn a pronunciation score.
+7. Switch back to the classic URL. The original local path and language
    should be unchanged. Repeat with both URLs open in separate tabs.
 
 Checked first-try answers without revealed help count towards independent
@@ -47,3 +56,7 @@ against the Caddy image. The web smoke test needs the previous-content
 fixture and local course files, as mounted by the web-image CI job.
 `test/adventure_test.dart` covers priority tracks, audio compatibility,
 placement, independent responses and an offline self-check.
+`test/scene_words_test.dart` checks vocabulary coverage, the small-screen
+flow and the Expert response prompts. When adding chapters, update the
+course entries in `lib/features/adventure/word_bank.dart` and check font
+coverage with `test/script_fonts_test.dart`.

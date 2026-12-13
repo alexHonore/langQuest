@@ -5120,6 +5120,72 @@ abstract class AppLocalizations {
   /// **'To reply, press and hold the mic while you speak.'**
   String get holdTip;
 
+  /// No description provided for @sceneWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Words for this scene'**
+  String get sceneWords;
+
+  /// No description provided for @wordFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First words'**
+  String get wordFirst;
+
+  /// No description provided for @wordSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Which picture matches?'**
+  String get wordSpot;
+
+  /// No description provided for @wordRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you say it?'**
+  String get wordRecall;
+
+  /// No description provided for @expressThis.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you say “{meaning}”?'**
+  String expressThis(String meaning);
+
+  /// No description provided for @debateDoubt.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re not convinced. How would you say so politely?'**
+  String get debateDoubt;
+
+  /// No description provided for @debatePrefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Say downtown is more fun.'**
+  String get debatePrefer;
+
+  /// No description provided for @debateReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain that you can walk everywhere without a car.'**
+  String get debateReason;
+
+  /// No description provided for @debatePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Acknowledge that your friend has a point.'**
+  String get debatePoint;
+
+  /// No description provided for @debateCommute.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask what your friend thinks about the commute.'**
+  String get debateCommute;
+
+  /// No description provided for @responseAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get responseAim;
+
   /// No description provided for @abcTitle.
   ///
   /// In en, this message translates to:

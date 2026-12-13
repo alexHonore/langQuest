@@ -1723,6 +1723,24 @@
   "firstExcuse": "Get their attention",
   "firstWhere": "Ask where the station is",
   "holdTip": "To reply, press and hold the mic while you speak.",
+  "sceneWords": "Words for this scene",
+  "wordFirst": "First words",
+  "wordSpot": "Which picture matches?",
+  "wordRecall": "How do you say it?",
+  "expressThis": "How would you say “{meaning}”?",
+  "@expressThis": {
+    "placeholders": {
+      "meaning": {
+        "type": "String"
+      }
+    }
+  },
+  "debateDoubt": "You’re not convinced. How would you say so politely?",
+  "debatePrefer": "Say downtown is more fun.",
+  "debateReason": "Explain that you can walk everywhere without a car.",
+  "debatePoint": "Acknowledge that your friend has a point.",
+  "debateCommute": "Ask what your friend thinks about the commute.",
+  "responseAim": "Your goal",
   "abcTitle": "The ABCs",
   "abcAbout": "First words in pictures",
   "abcNumbers": "Numbers",

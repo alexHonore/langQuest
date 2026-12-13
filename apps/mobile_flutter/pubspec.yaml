@@ -93,6 +93,7 @@ flutter:
     # The art roster's clay portraits (repo `assets/characters`, owner-approved C2) of the bundled courses'
     # characters, one SVG per conversation expression: `<roster id>.<expression>.svg`. Loaded only when shown.
     - assets/characters/
+    - assets/words/
     # Outfit + Inter, bundled so text never waits on (or reports to) a font CDN; google_fonts finds them by name.
     # SIL Open Font License 1.1 (OFL-*.txt), registered with the LicenseRegistry in main().
     - assets/fonts/

@@ -6,7 +6,9 @@ import 'abc_words.dart';
 typedef AbcPrompt = ({int word, bool picture, bool retry});
 
 class AbcRound {
-  AbcRound(AbcTopic topic, int group, this.seed) : words = topic.indices(group) {
+  AbcRound(AbcTopic topic, int group, int seed) : this.forWords(topic.indices(group), seed);
+
+  AbcRound.forWords(this.words, this.seed) {
     for (final picture in [false, true]) {
       for (final i in seededShuffle(words, '$seed/$picture')) {
         _questions.add((word: i, picture: picture, retry: false));

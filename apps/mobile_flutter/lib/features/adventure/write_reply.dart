@@ -5,7 +5,8 @@ import '../../l10n/l10n.dart';
 import 'episode.dart';
 
 class WriteReply extends StatefulWidget {
-  const WriteReply({super.key, required this.turn});
+  const WriteReply({super.key, required this.turn, this.goal});
+  final String? goal;
   final EpisodeTurn turn;
   @override
   State<WriteReply> createState() => _WriteReplyState();
@@ -39,7 +40,7 @@ class _WriteReplyState extends State<WriteReply> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.storyModelType),
+            Text(widget.goal ?? l.storyModelType),
             const SizedBox(height: 14),
             TextField(
               controller: _text,

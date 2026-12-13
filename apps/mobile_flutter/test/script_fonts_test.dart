@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/theme/script_fonts.dart';
+import 'package:langquest_mobile/features/adventure/word_bank.dart';
 
 import 'support.dart';
 
@@ -102,6 +103,8 @@ void main() {
       };
       final texts = [
         track.nativeName,
+        for (final set in sceneVocabulary[track.id]?.values ?? const <List<SceneWord>>[])
+          for (final word in set) ...[word.text, ?word.latin],
         for (final c in chapters)
           if ((c as Map)['courseTrackId'] == track.id) ...stringsIn(c),
         for (final e in examples.entries)

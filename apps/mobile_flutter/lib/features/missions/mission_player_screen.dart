@@ -17,6 +17,7 @@ import '../../core/backend/speech_check.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/lesson_speech.dart';
 import '../adventure/mission_story.dart';
+import '../adventure/reply_goal.dart';
 import '../adventure/lesson_feedback.dart';
 import '../adventure/turn_layout.dart';
 import '../adventure/story_stage.dart';
@@ -220,7 +221,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final read = readAloudFor(ref, asked: asked);
     final note = _exchange == 0 ? plan.mission.sceneNoteIn(plan.source) : null;
     if (read != null) {
-      final question = cue == null ? read.words.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer)) : read.words.missionWhatDoYouAnswer;
+      final question = ref.read(appStateProvider).learner.journey?.directConversation == true
+          ? replyGoal(read.words, plan, exchange.answer)
+          : cue == null
+          ? read.words.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer))
+          : read.words.missionWhatDoYouAnswer;
       read.narrator.prepare(question);
       if (note != null) {
         await read.narrator.say(note);
@@ -519,7 +524,10 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final wrong = _selected != null && _selected != exchange.answerIndex;
     final quiet = appState.progress.quietMissions.contains(widget.missionKey);
     final canAnswerOutLoud =
-        !quiet && appState.content.referenceFor(exchange.answer.id) != null && ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
+        !quiet &&
+        appState.content.referenceFor(exchange.answer.id) != null &&
+        ref.watch(speechCheckerProvider) != null &&
+        ref.watch(takeRecorderFactoryProvider) != null;
     final waitingForTake = _answered && !_answeredByVoice && !quiet && speakingRequired(ref) && !_saidLine;
 
     if (appState.learner.adventure) return _adventureExchange(plan, exchange, quiet: quiet, canAnswerOutLoud: canAnswerOutLoud, waiting: waitingForTake);
@@ -601,7 +609,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(_answeredByVoice || quiet ? LucideIcons.circleCheck : LucideIcons.mic, size: 16, color: _answeredByVoice ? colors.success : accent.primaryText),
+            Icon(
+              _answeredByVoice || quiet ? LucideIcons.circleCheck : LucideIcons.mic,
+              size: 16,
+              color: _answeredByVoice ? colors.success : accent.primaryText,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -764,7 +776,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
       _nextExchange(plan);
     }
 
-    final goal = l.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer));
+    final expert = app.learner.journey?.directConversation == true;
+    final goal = expert ? replyGoal(narrationWords(plan.source) ?? l, plan, exchange.answer) : l.missionHowDoYouSay(plan.promptMeaningOf(exchange.answer));
     final wrong = _selected != null && _selected != exchange.answerIndex;
     final visible = <SceneLine>[
       for (final x in plan.exchanges.take(_exchange + 1)) ...[
@@ -786,7 +799,7 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
             children: [
-              Text(exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: app.colors.textPrimary)),
+              Text(expert || exchange.cue == null ? goal : l.missionWhatDoYouAnswer, style: displayStyle(size: 18, color: app.colors.textPrimary)),
               const SizedBox(height: 12),
               for (final (i, option) in exchange.options.indexed)
                 OptionTile(
@@ -856,7 +869,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                canRecall ? l.journeyByEar : l.missionWhatDoYouAnswer,
+                expert
+                    ? goal
+                    : canRecall
+                    ? l.journeyByEar
+                    : l.missionWhatDoYouAnswer,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.textSecondary),
               ),
@@ -871,13 +888,25 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               voiceLocale: plan.voiceLocale,
               centered: true,
               lesson: _checks,
+              equivalents: expert ? equivalentReplies(exchange.answer) : const [],
+              onEquivalent: () {
+                _firstTry.putIfAbsent(exchange.answer.id, () => false);
+                setState(() {
+                  _localReply = true;
+                  _answered = true;
+                  _answeredByVoice = true;
+                  _cue = _reaction(true);
+                });
+              },
               onAttemptLimit: () => _defer(plan),
               onRecordStart: () {
                 stopAudio();
                 setState(() => _localReply = false);
               },
               onPending: (v) => setState(() => _pendingAnswer = v),
-              check: canAnswerOutLoud ? SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key) : null,
+              check: canAnswerOutLoud
+                  ? SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key)
+                  : null,
               onTake: (outcome) {
                 if (outcome == TakeOutcome.recorded || outcome == TakeOutcome.unchecked) setState(() => _localReply = true);
               },
@@ -903,6 +932,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
               voiceLocale: plan.voiceLocale,
               centered: true,
               lesson: _checks,
+              equivalents: expert ? equivalentReplies(exchange.answer) : const [],
+              onEquivalent: () => setState(() => _saidLine = true),
               onAttemptLimit: () => _defer(plan),
               onRecordStart: stopAudio,
               check: SpeechTarget(expressionId: exchange.answer.id, chapterKey: plan.mission.chapterKey, missionKey: plan.mission.key),
@@ -916,7 +947,8 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
                   : null,
             ),
           if (quiet) ResumeRecordingButton(missionKey: widget.missionKey),
-          if (!waiting) LearnPrimaryButton(label: widget.rehearsal ? l.missionComplete : l.next, icon: LucideIcons.chevronRight, onPressed: () => _nextExchange(plan)),
+          if (!waiting)
+            LearnPrimaryButton(label: widget.rehearsal ? l.missionComplete : l.next, icon: LucideIcons.chevronRight, onPressed: () => _nextExchange(plan)),
         ],
       ],
     );
@@ -1154,7 +1186,11 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
             if (next != null && next.key != widget.missionKey)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: LearnPrimaryButton(label: l10n.missionNext, icon: LucideIcons.chevronRight, onPressed: () => context.pushReplacement('/path/${next.key}')),
+                child: LearnPrimaryButton(
+                  label: l10n.missionNext,
+                  icon: LucideIcons.chevronRight,
+                  onPressed: () => context.pushReplacement('/path/${next.key}'),
+                ),
               ),
             if (ref.watch(liveCallCourseProvider) != null && ref.watch(missionOnServerProvider(widget.missionKey)))
               Padding(

@@ -23,6 +23,7 @@ import hashlib
 import io
 import json
 import pathlib
+import re
 import sys
 import unicodedata
 import urllib.request
@@ -100,10 +101,14 @@ def needed_by_family(ui_cmap: set[int]) -> dict[str, set[int]]:
     examples_path = ROOT / "assets/content/examples.json"
     examples = json.loads(examples_path.read_text("utf-8"))["phrases"] if examples_path.exists() else {}
     track_of_phrase = {e["id"]: c["courseTrackId"] for c in chapters for m in c["missions"] for e in m["expressions"]}
+    # Scene words are bundled in Dart, outside the downloadable chapter files.
+    bank = (ROOT / "lib/features/adventure/word_bank.dart").read_text("utf-8")
+    vocabulary = dict(re.findall(r"^  '([a-z-]+)': \{(.*?)^  \},", bank, re.MULTILINE | re.DOTALL))
     texts_by_script: dict[str, list[str]] = {}
     for track in catalog["tracks"]:
         texts = [track["nativeName"]] + [s for c in chapters if c["courseTrackId"] == track["id"] for s in strings(c)]
         texts += [s for pid, e in examples.items() if track_of_phrase.get(pid) == track["id"] for s in strings(e)]
+        texts.append(vocabulary.get(track["id"], ""))
         texts_by_script.setdefault(track["primaryScript"], []).extend(texts)
     needed = {}
     for family, (_, _, _, scripts, blocks, _) in FONTS.items():

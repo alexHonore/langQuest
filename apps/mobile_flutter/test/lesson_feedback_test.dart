@@ -81,7 +81,14 @@ Future<void> say(WidgetTester t, {String submit = 'Envoyer'}) async {
   await tap(t, submit);
 }
 
-Future<ProviderContainer> launch(WidgetTester t, String path, SpeechChecker? checker, FakeReporter reporter, {FakeTake Function()? take, bool expert = false}) async {
+Future<ProviderContainer> launch(
+  WidgetTester t,
+  String path,
+  SpeechChecker? checker,
+  FakeReporter reporter, {
+  FakeTake Function()? take,
+  bool expert = false,
+}) async {
   t.view.physicalSize = const Size(320, 568);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -104,7 +111,10 @@ Future<ProviderContainer> launch(WidgetTester t, String path, SpeechChecker? che
     ..setJourney(Journey(level: expert ? StartingLevel.expert : StartingLevel.beginner, goal: Goal.everyday));
   c.read(appRouterProvider).go(path);
   await frames(t);
-  if (path.startsWith('/episode/')) await tap(t, 'Entrer dans la scène');
+  if (path.startsWith('/episode/')) {
+    await tap(t, 'Entrer dans la scène');
+    if (!expert) await tap(t, 'Passer');
+  }
   return c;
 }
 
@@ -249,7 +259,18 @@ void main() {
 
   testWidgets('three misses advance, skip identical repeats and save the weak phrase for the mission', (t) async {
     const miss = SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Капучино');
-    final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.noSpeech), miss, null, const SpeechVerdict(SpeechVerdictKind.unsure), miss, miss, miss, miss, _ok, _ok]);
+    final checker = FakeChecker([
+      const SpeechVerdict(SpeechVerdictKind.noSpeech),
+      miss,
+      null,
+      const SpeechVerdict(SpeechVerdictKind.unsure),
+      miss,
+      miss,
+      miss,
+      miss,
+      _ok,
+      _ok,
+    ]);
     final reporter = FakeReporter([_feedback]);
     final c = await launch(t, '/episode/$_cafe', checker, reporter);
     // A new learner reaches the café from the completed basics.

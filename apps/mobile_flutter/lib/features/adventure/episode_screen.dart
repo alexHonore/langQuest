@@ -26,6 +26,7 @@ import '../scenes/scene_ambience.dart';
 import 'drink.dart';
 import 'encounter.dart';
 import 'episode.dart';
+import 'reply_goal.dart';
 import 'episode_cards.dart';
 import 'mission_story.dart';
 import '../../core/backend/narrator.dart';
@@ -33,13 +34,22 @@ import 'story_stage.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
 import 'write_reply.dart';
+import 'word_lesson.dart';
 import 'beginner_screen.dart';
 import 'beginner_lesson.dart';
 
 enum _Beat { meet, model, respond, recap }
 
 class EpisodeScreen extends ConsumerStatefulWidget {
-  const EpisodeScreen({super.key, required this.missionKey, this.byEar = false, this.full = false, this.basics = false, this.continued = false, this.muted = false});
+  const EpisodeScreen({
+    super.key,
+    required this.missionKey,
+    this.byEar = false,
+    this.full = false,
+    this.basics = false,
+    this.continued = false,
+    this.muted = false,
+  });
   final String missionKey;
   final bool byEar, full, basics, continued, muted;
   @override
@@ -61,15 +71,30 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
     final resume = guided && path != null && path.started(basics?.missionKey ?? missionKey);
     if (resume || widget.byEar || widget.continued) _enteredWithSound ??= !widget.muted;
     if (_enteredWithSound == null && path != null) {
-      return StoryOpening(plan: plan, basics: basics != null, guided: guided, initialSound: !widget.muted, enter: (on) => setState(() => _enteredWithSound = on));
+      return StoryOpening(
+        plan: plan,
+        basics: basics != null,
+        guided: guided,
+        initialSound: !widget.muted,
+        enter: (on) => setState(() => _enteredWithSound = on),
+      );
     }
     final sound = _enteredWithSound ?? !widget.muted;
-    if (guided) return BeginnerScreen(plan: plan, basics: basics, practice: widget.byEar, initialSound: sound);
-    return _EpisodePlayer(
+    final player = guided
+        ? BeginnerScreen(plan: plan, basics: basics, practice: widget.byEar, initialSound: sound)
+        : _EpisodePlayer(
+            missionKey: missionKey,
+            byEar: widget.byEar,
+            initialSound: sound,
+            complete: widget.full || (path != null && path.level.index >= StartingLevel.conversational.index),
+          );
+    return WordLesson(
+      key: ValueKey((missionKey, basics != null, widget.full)),
       missionKey: missionKey,
-      byEar: widget.byEar,
-      initialSound: sound,
-      complete: widget.full || (path != null && path.level.index >= StartingLevel.conversational.index),
+      basics: basics != null,
+      full: widget.full,
+      sound: sound,
+      child: player,
     );
   }
 }
@@ -239,13 +264,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     }
   }
 
-  Future<void> _type(BuildContext context, MissionLearnPlan plan, Episode episode) async {
+  Future<void> _type(BuildContext context, MissionLearnPlan plan, Episode episode, String? goal) async {
     final answer = await showModalBottomSheet<Expression>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => WriteReply(turn: episode.turns[_index]),
+      builder: (context) => WriteReply(turn: episode.turns[_index], goal: goal),
     );
     if (mounted && answer != null) _answer(plan, episode, answer, ReplyMode.typed);
   }
@@ -334,7 +359,10 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final swapped = (_answers.firstOrNull?.line ?? _selected)?.key == 'request_drink_variant_7';
     final juice = swapped && track == 'spanish-latin-american';
     final large = finished && (track == 'russian' && other || track == 'spanish-latin-american' && !other);
-    final milk = track == 'russian' && !swapped || track == 'chinese-simplified' && !swapped || const ['swahili', 'arabic-moroccan', 'spanish-spain'].contains(track) && !other;
+    final milk =
+        track == 'russian' && !swapped ||
+        track == 'chinese-simplified' && !swapped ||
+        const ['swahili', 'arabic-moroccan', 'spanish-spain'].contains(track) && !other;
     return Transform.scale(
       key: ValueKey((swapped, finished, other)),
       alignment: Alignment.bottomCenter,
@@ -528,10 +556,18 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final turn = episode.turns[_index];
     final l = context.l10n;
     final line = turn.question;
+    final expert = app.learner.journey?.directConversation == true;
+    final goal = expert ? replyGoal(narrationWords(plan.source) ?? l, plan, target) : null;
     final previous = _answers.lastOrNull?.mode == ReplyMode.deferred ? null : _answers.lastOrNull?.line;
     final small = height < 720;
-    final gap = SizedBox(height: small ? 8.0 : 16.0);
-    final compact = height < 660 && (_hint || _verify || _translated);
+    final gap = SizedBox(
+      height: expert
+          ? (small ? 5.0 : 10.0)
+          : small
+          ? 8.0
+          : 16.0,
+    );
+    final compact = height < 660 && (expert || _hint || _verify || _translated);
     final stage =
         (height *
                 (compact
@@ -585,7 +621,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           const SizedBox(height: 4),
           StoryStage(plan: plan, height: stage, speaking: _speaking, cue: _cue, greet: false, night: true, prop: _prop(plan, episode)),
           gap,
-          if (previous != null && !compact && !(small && (_hint || _verify || _translated))) ...[
+          // Expert replies can use different wording. Don't quote the
+          // reference line back to the learner as their own words.
+          if (!expert && previous != null && !compact && !(small && (_hint || _verify || _translated))) ...[
             Align(
               alignment: Alignment.centerRight,
               child: Container(
@@ -593,7 +631,12 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: const BoxDecoration(
                   color: Color(0xff4a4166),
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(4)),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(18),
+                    topRight: Radius.circular(18),
+                    bottomLeft: Radius.circular(18),
+                    bottomRight: Radius.circular(4),
+                  ),
                 ),
                 child: Text(writtenAs(app.scriptDisplay, previous.text, previous.romanization).lead, style: const TextStyle(fontSize: 15, color: Colors.white)),
               ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideX(begin: .12, end: 0, duration: 280.ms)),
@@ -605,19 +648,43 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               key: ValueKey(_index),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                StorySpeaker(partnerName(plan).toUpperCase(), ai: line != null && (voice?.aiFor(line.id) ?? false)),
+                if (line != null) StorySpeaker(partnerName(plan).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
                 SizedBox(height: small ? 6 : 11),
                 for (final before in turn.leadIn) TargetText(expression: before, track: plan.track, fontSize: font - 3, color: Colors.white),
                 if (line != null)
                   TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white)
-                else
+                else if (!expert)
                   Text(
                     fallback,
                     style: displayStyle(size: font, color: Colors.white),
                   ),
-                if (line == null || (_translated && !_verify)) ...[
+                if (line == null && !expert || _translated && !_verify && line != null) ...[
                   const SizedBox(height: 5),
                   Text(line == null ? hint : turn.cues.map(plan.shortMeaningOf).join(' '), style: TextStyle(color: mutedOf(context), fontSize: 16)),
+                ],
+                if (goal != null && !_verify && !_hint && _verified == null) ...[
+                  gap,
+                  Semantics(
+                    liveRegion: true,
+                    label: l.responseAim,
+                    child: Container(
+                      key: const ValueKey('reply-goal'),
+                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 8 : 12),
+                      decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(16)),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.messageCircleReply, size: 19, color: accentOf(context)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              goal,
+                              style: TextStyle(fontSize: small ? 15 : 17, height: 1.25, fontWeight: FontWeight.w600, color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
                 gap,
                 if (!_verify)
@@ -697,7 +764,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           else
             Column(
               children: [
-                const Icon(LucideIcons.circleCheck, size: 35, color: Color(0xff57dabb)).withMotion(context, (a) => a.scale(duration: 360.ms, curve: Curves.easeOutBack)),
+                const Icon(
+                  LucideIcons.circleCheck,
+                  size: 35,
+                  color: Color(0xff57dabb),
+                ).withMotion(context, (a) => a.scale(duration: 360.ms, curve: Curves.easeOutBack)),
                 if (_answers.length == episode.turns.length && episode.visit == Visit.cafe) ...[
                   gap,
                   Text(l.journeyCup, style: displayStyle(size: 24, color: Colors.white)),
@@ -720,6 +791,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               centered: true,
               voiceLocale: plan.voiceLocale,
               check: lessonTarget(target, plan.mission, app.content),
+              equivalents: expert ? equivalentReplies(target) : const [],
+              onEquivalent: () => setState(() {
+                _verified = ReplyMode.local;
+                _cue = ClayCue(ClayReaction.pleased, ++_reaction);
+              }),
               lesson: _checks,
               onAttemptLimit: () => _answer(plan, episode, target, ReplyMode.deferred),
               onRecordStart: () {
@@ -746,7 +822,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               fit: BoxFit.scaleDown,
               child: Row(
                 children: [
-                  StoryKeyboard(() => _type(context, plan, episode)),
+                  StoryKeyboard(() => _type(context, plan, episode, goal)),
                   const SizedBox(width: 8),
                   TextButton.icon(
                     onPressed: () => _showReplies(context, plan, episode),

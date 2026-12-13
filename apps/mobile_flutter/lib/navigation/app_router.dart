@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/services/app_state.dart';
+import '../features/adventure/word_lesson.dart';
 import '../features/audio/audio_screens.dart';
 import '../features/call/call_record_screen.dart';
 import '../features/call/call_screen.dart';
@@ -35,7 +36,8 @@ import '../features/review/review_screen.dart';
 import '../l10n/l10n.dart';
 
 /// Routes a learner without any course may visit (the first-run flow and the catalog it links to).
-bool isOnboardingLocation(String location) => location == '/welcome' || location.startsWith('/welcome/') || location == '/catalog' || location.startsWith('/course/');
+bool isOnboardingLocation(String location) =>
+    location == '/welcome' || location.startsWith('/welcome/') || location == '/catalog' || location.startsWith('/course/');
 
 /// Where to send [location]: first-run screens until the first enrollment, never back to them afterwards.
 String? redirectFor(String location, {required bool hasEnrollment}) {
@@ -60,7 +62,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _EnrollmentListenable(ref);
   ref.onDispose(refresh.dispose);
 
-  GoRoute page(String path, Widget Function(GoRouterState state) build) => GoRoute(path: path, parentNavigatorKey: rootKey, builder: (context, state) => build(state));
+  GoRoute page(String path, Widget Function(GoRouterState state) build) =>
+      GoRoute(path: path, parentNavigatorKey: rootKey, builder: (context, state) => build(state));
+
+  GoRoute lesson(String path, Widget Function(GoRouterState state) build, {bool full = false}) => page(path, (s) {
+    final screen = build(s);
+    if (!ref.read(appStateProvider).learner.adventure) return screen;
+    final id = s.pathParameters['id']!;
+    return WordLesson(key: ValueKey((id, path)), missionKey: id, full: full, child: screen);
+  });
 
   final router = GoRouter(
     navigatorKey: rootKey,
@@ -105,12 +115,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Learn path (approved L1 + L3 inside N2): a mission node, then its learn, practise, play and mission stops.
       page('/path/:id', (s) => MissionPathScreen(missionKey: s.pathParameters['id']!)),
       page('/admin/models', (s) => const AdminModelsScreen()),
-      page('/learn/:id/scene', (s) => SceneLessonScreen(missionKey: s.pathParameters['id']!)),
-      page('/learn/:id/cards', (s) => CardsScreen(missionKey: s.pathParameters['id']!)),
-      page('/learn/:id/practice', (s) => PracticeScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/learn/:id/scene', (s) => SceneLessonScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/learn/:id/cards', (s) => CardsScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/learn/:id/practice', (s) => PracticeScreen(missionKey: s.pathParameters['id']!)),
       // A mission's Play stop: a round of a mini-game with the mission's own phrases.
-      page('/learn/:id/play', (s) => MissionPlayScreen(missionKey: s.pathParameters['id']!)),
-      page('/mission/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/learn/:id/play', (s) => MissionPlayScreen(missionKey: s.pathParameters['id']!)),
+      lesson('/mission/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!), full: true),
       page('/speak/:id', (s) => PractiseSayingScreen(missionKey: s.pathParameters['id']!, focus: focusOf(s.uri))),
       // A mission's pronunciation report (one AI listen at the end of the mission), or its focused redo's.
       page('/report/:id', (s) => PronunciationReportScreen(missionKey: s.pathParameters['id']!, redo: s.uri.queryParameters['redo'] == '1')),
@@ -140,8 +150,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             muted: s.uri.queryParameters['muted'] == '1',
           ),
         ),
-        page('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
-        page('/rehearse/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!, rehearsal: true)),
+        lesson('/choice/:id', (s) => EncounterScreen(missionKey: s.pathParameters['id']!)),
+        lesson('/rehearse/:id', (s) => MissionPlayerScreen(missionKey: s.pathParameters['id']!, rehearsal: true), full: true),
       ],
       page('/warmup', (_) => const WarmupScreen()),
       page('/arrival', (s) => ArrivalScreen(next: s.uri.queryParameters['next'] ?? '/', askName: s.uri.queryParameters['name'] == '1')),
