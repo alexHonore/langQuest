@@ -22,7 +22,16 @@ async function checkTabletReplay(browser) {
   });
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+    window.micRequests = 0;
+    // Check ordering, not CPU speed. A physical press must not wait for
+    // Flutter Web's accessibility click debounce before opening the device.
+    document.addEventListener('pointerdown', () => {
+      window.freshPress = true;
+      setTimeout(() => { window.freshPress = false; }, 0);
+    }, true);
     const getUserMedia = async () => {
+      window.immediatePress = window.freshPress;
+      window.micRequests++;
       const audio = new AudioContext();
       const tone = audio.createOscillator();
       const gain = audio.createGain();
@@ -49,6 +58,8 @@ async function checkTabletReplay(browser) {
     };
   });
   const page = await context.newPage();
+  let modules = 0;
+  page.on('request', (r) => { if (new URL(r.url()).pathname === '/microphone.js') modules++; });
   const button = (name) => page.getByRole('button', { name }).first();
   await page.goto(BASE);
   await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
@@ -58,9 +69,11 @@ async function checkTabletReplay(browser) {
     await page.waitForTimeout(800);
   }
   const box = await button('Maintenir pour parler').boundingBox();
+  if (await page.evaluate(() => window.micRequests !== 0)) throw new Error('Microphone requested before a press');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await button('Arrêter et valider').waitFor({ timeout: 8000 });
+  if (!await page.evaluate(() => window.immediatePress)) throw new Error('Microphone request was delayed past pointer down');
   await page.waitForTimeout(1100);
   await page.mouse.up();
   const replay = button('Écouter votre enregistrement');
@@ -83,6 +96,18 @@ async function checkTabletReplay(browser) {
     const end = await page.evaluate(() => window.preview.ends.at(-1));
     if (Math.abs(end - duration) > 0.1) throw new Error('The preview stopped before the end of the recording');
   }
+  await button('Refaire').click();
+  const second = await button('Maintenir pour parler').boundingBox();
+  await page.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
+  await page.mouse.down();
+  await button('Arrêter et valider').waitFor({ timeout: 8000 });
+  await page.waitForTimeout(330);
+  await page.mouse.up();
+  await replay.waitFor({ timeout: 8000 });
+  if (!await page.evaluate(() => window.immediatePress && window.micRequests === 2 && !window.testStream.active && !window.preview.ends.length)) {
+    throw new Error('Short second word did not create a fresh recording on release');
+  }
+  if (modules !== 1) throw new Error(`Expected one worklet download across both holds, got ${modules}`);
   await context.close();
   console.log('ok - tablet recording includes both ends, releases the microphone and replays twice');
 }

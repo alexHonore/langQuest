@@ -12,6 +12,9 @@ import '../../l10n/l10n.dart';
 /// A single pointer owns the microphone. Capture starts on down (important for
 /// browser permissions). Only a deliberate release submits the recording.
 class HoldButton extends StatefulWidget {
+  /// Leave room for short words while filtering accidental taps.
+  static const minHold = Duration(milliseconds: 220);
+
   const HoldButton({
     super.key,
     required this.active,
@@ -19,6 +22,7 @@ class HoldButton extends StatefulWidget {
     required this.release,
     required this.cancel,
     this.opening = false,
+    this.finishing = false,
     this.elapsed = '',
     this.enabled = true,
     this.level = 0,
@@ -26,7 +30,7 @@ class HoldButton extends StatefulWidget {
     this.local = false,
     this.showLabel = true,
   });
-  final bool active, opening, enabled, compact, showLabel, local;
+  final bool active, opening, finishing, enabled, compact, showLabel, local;
   final double level;
   final VoidCallback start, release, cancel;
   final String elapsed;
@@ -38,7 +42,6 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
   final _click = ClickOrigin();
   final _anchor = LayerLink();
   final _tip = OverlayPortalController();
-  static const _tapDuration = Duration(milliseconds: 400);
   Timer? _tapWindow, _dismiss;
   Duration _pressedAt = Duration.zero;
   int? _pointer;
@@ -80,7 +83,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     // user meant to hold. A quick tap never creates a review or sends audio.
     _pressedAt = timeStamp;
     // Some keyboard and synthetic pointer events lack hardware timestamps.
-    _tapWindow = Timer(_tapDuration, () => _tapWindow = null);
+    _tapWindow = Timer(HoldButton.minHold, () => _tapWindow = null);
     widget.start();
   }
 
@@ -88,7 +91,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     if (_pointer != pointer) return;
     _pointer = null;
     final elapsed = timeStamp - _pressedAt;
-    final tapped = elapsed > Duration.zero ? elapsed < _tapDuration : _tapWindow != null;
+    final tapped = elapsed > Duration.zero ? elapsed < HoldButton.minHold : _tapWindow != null;
     _tapWindow?.cancel();
     _tapWindow = null;
     if (tapped) {
@@ -165,7 +168,9 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final label = widget.opening
+    final label = widget.finishing
+        ? l.recordFinishing
+        : widget.opening
         ? l.journeyOpen
         : widget.active
         ? (widget.local ? l.journeyReleaseLocal : l.journeyRelease)
@@ -188,15 +193,12 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
             return KeyEventResult.handled;
           },
           child: Semantics(
+            identifier: 'hold-to-speak',
             button: true,
             enabled: widget.enabled,
             container: true,
             excludeSemantics: true,
-            label: widget.opening
-                ? l.journeyOpen
-                : widget.active
-                ? (widget.local ? l.journeyStopLocal : l.journeyStop)
-                : l.journeyHold,
+            label: widget.active && !widget.opening ? (widget.local ? l.journeyStopLocal : l.journeyStop) : label,
             // Screen reader activation is an accessible start/stop alternative.
             onTap: widget.enabled ? _activate : null,
             child: MouseRegion(
@@ -255,7 +257,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                         );
                       },
                       child: Icon(
-                        widget.opening
+                        widget.opening || widget.finishing
                             ? LucideIcons.ellipsis
                             : widget.active
                             ? LucideIcons.audioLines
@@ -264,7 +266,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                         size: widget.compact ? 26 : 32,
                       ),
                     ),
-                    if (!widget.compact && (widget.showLabel || widget.active || widget.opening))
+                    if (!widget.compact && (widget.showLabel || widget.active || widget.opening || widget.finishing))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(

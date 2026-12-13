@@ -11,11 +11,37 @@ import '../audio/wav.dart';
 /// holds. Collect microphone samples on the audio thread instead. The level,
 /// duration, replay and submitted audio all come from the same samples.
 class PcmCapture {
+  static final _script = Uri.base.resolve('microphone.js').toString();
+  static Future<String>? _module;
+
+  /// Fetch just the processor code once per page. A new AudioContext needs
+  /// to register it on every press, including on a slow or offline connection.
+  /// This never opens a device or starts an audio context.
+  static Future<String> warmUp() => _module ??= _load();
+
+  static Future<String> _load() async {
+    try {
+      final response = await web.window.fetch(_script.toJS).toDart.timeout(const Duration(seconds: 2));
+      if (response.ok) return web.URL.createObjectURL(await response.blob().toDart);
+    } catch (_) {
+      // Fall through to the regular module URL. A later lesson may be online.
+    }
+    _module = null;
+    return _script;
+  }
+
   static Future<bool> prepare(web.AudioContext context) async {
     try {
-      // Both calls begin in the press gesture, while permission is pending.
+      // Resume within the press gesture, in parallel with permission.
       if (context.state != 'running') context.resume().toDart.ignore();
-      await context.audioWorklet.addModule(Uri.base.resolve('microphone.js').toString()).toDart.timeout(const Duration(seconds: 2));
+      final url = await warmUp();
+      try {
+        await context.audioWorklet.addModule(url).toDart.timeout(const Duration(seconds: 2));
+      } catch (_) {
+        // Some browser policies only allow modules from the original URL.
+        if (url == _script || context.state == 'closed') return false;
+        await context.audioWorklet.addModule(_script).toDart.timeout(const Duration(seconds: 2));
+      }
       return true;
     } catch (_) {
       return false;

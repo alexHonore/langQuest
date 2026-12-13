@@ -43,6 +43,12 @@ enum CallFailure {
 
 /// Something to tell the learner about the last turn (shown briefly, never blocking).
 enum CallNotice {
+  /// The learner released before there was enough audio to send.
+  tooShort,
+
+  /// The recorder was interrupted or could not finish the file.
+  recordingFailed,
+
   /// The take held no speech: nothing was sent to the character.
   noSpeech,
 

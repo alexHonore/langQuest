@@ -38,6 +38,10 @@
   <!-- Shown until Flutter paints its first frame (flutter_bootstrap.js removes it). -->
   <style>
     html, body { margin: 0; height: 100%; background: #0B0913; }
+    /* Flutter Web buffers presses on tappable accessibility nodes for 200 ms.
+       Route physical input straight to the Flutter Listener. The semantic
+       button remains available for keyboard and screen reader activation. */
+    [flt-semantics-identifier="hold-to-speak"] { pointer-events: none !important; }
     #splash {
       position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 20px; color: #F4F1FA; font: 600 18px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;

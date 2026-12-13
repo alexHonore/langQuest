@@ -151,6 +151,7 @@ void main() {
       cancelled.opening.complete();
       await tester.pump();
       expect(cancelled.disposed, isTrue);
+      expect(find.textContaining('Too short.'), findsOneWidget);
       expect(find.text('Restart'), findsNothing);
       final second = await tester.startGesture(tester.getCenter(mic));
       await tester.pump(const Duration(seconds: 2));
@@ -162,11 +163,61 @@ void main() {
       await second.up();
       await tester.pump();
       expect(red(), isFalse);
+      expect(find.text('Finishing recording…'), findsOneWidget);
       live.closing.complete();
       await tester.pump();
       await tester.pump();
       expect(find.text('Restart'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('each short word starts on down and is sent once on release, even after a slow start', (tester) async {
+      const target = SpeechTarget(expressionId: 'beginner/russian-tea-word', excerpt: 'Чай');
+      const ok = SpeechVerdict(SpeechVerdictKind.understood);
+      final checker = FakeChecker([ok, ok]);
+      final word = FakeTake(duration: const Duration(milliseconds: 305));
+      final again = FakeTake(duration: const Duration(milliseconds: 240));
+      recorders = [FakeRecorder(take: word), FakeRecorder(take: again)];
+      await pump(tester, adventure: true, checker: checker, check: target);
+      for (final take in [word, again]) {
+        final mic = find.byKey(const ValueKey('round-microphone'));
+        final pointer = await tester.startGesture(tester.getCenter(mic));
+        expect(made.last.started, isTrue);
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: take == word ? 320 : 550));
+        await pointer.up();
+        await tester.pump();
+        await tester.pump();
+        expect(checker.checked.last, (take, target));
+        await tester.tap(find.text('Restart'));
+        await tester.pump();
+      }
+      expect(checker.checked, hasLength(2));
+    });
+
+    testWidgets('a failed speech request can resend the same clip without double-sending or reopening the mic', (tester) async {
+      const target = SpeechTarget(expressionId: 'ch:m:hola');
+      final checker = FakeChecker([null, const SpeechVerdict(SpeechVerdictKind.understood)]);
+      final take = FakeTake();
+      recorders = [FakeRecorder(take: take)];
+      await pump(tester, adventure: true, checker: checker, check: target);
+      final hold = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump(const Duration(seconds: 1));
+      await hold.up();
+      await tester.pump();
+      await tester.pump();
+      expect(checker.checked, [(take, target)]);
+      checker.gate = Completer<void>();
+      await tester.tap(find.text('Resend'));
+      await tester.tap(find.text('Resend'));
+      await tester.pump();
+      expect(find.text('Resend'), findsNothing);
+      checker.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Understood!'), findsOneWidget);
+      expect(checker.checked, [(take, target), (take, target)]);
+      expect(made, hasLength(1));
     });
 
     testWidgets('a held take is checked exactly once on release, including retries', (tester) async {
@@ -266,6 +317,7 @@ void main() {
         }
         await tester.pump();
         await tester.pump();
+        if (i == 1) expect(find.textContaining('Too short.'), findsOneWidget);
       }
       expect(made, hasLength(4));
       expect(made.every((r) => r.disposed), isTrue);

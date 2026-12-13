@@ -319,14 +319,18 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       _recording = true;
       _takeTenths = 0;
     });
-    final opened = await _open(recorder);
+    final failure = await _open(recorder);
     if (!mounted || _recorder != recorder) {
       unawaited(recorder.dispose());
       return;
     }
     _opening = false;
-    if (!opened) {
+    if (failure != null) {
       _stopTake();
+      if (failure == RecorderFailure.failed) {
+        setState(() => session.notice = CallNotice.recordingFailed);
+        return;
+      }
       // No microphone (refused, missing or busy): the conversation goes on in writing.
       setState(() {
         _micRefused = true;
@@ -338,7 +342,10 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _micLevels = recorder.levels.listen(
       (dbfs) => _micLevel.value = ((dbfs + 60) / 50).clamp(0.0, 1.0),
       onDone: () {
-        if (mounted && _recorder == recorder) _stopTake();
+        if (mounted && _recorder == recorder) {
+          _stopTake();
+          setState(() => session.notice = CallNotice.recordingFailed);
+        }
       },
     );
     _takeClock = Timer.periodic(const Duration(milliseconds: 100), (_) {
@@ -347,13 +354,15 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _takeLimit = Timer(CallScreen.maxTake, () => _sendTake(timedOut: true));
   }
 
-  /// Starts [recorder]: whether it records (a helper returning the outcome: see `RecordTake._open`).
-  static Future<bool> _open(TakeRecorder recorder) async {
+  /// A transient startup failure should leave the mic available for another hold.
+  static Future<RecorderFailure?> _open(TakeRecorder recorder) async {
     try {
       await recorder.start();
-      return true;
+      return null;
+    } on RecorderException catch (e) {
+      return e.failure;
     } catch (_) {
-      return false;
+      return RecorderFailure.failed;
     }
   }
 
@@ -402,8 +411,10 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       return;
     }
     setState(() => _recording = false);
-    if (take == null || take.duration < RecordTake.minTake) {
+    final held = ref.read(appStateProvider).learner.adventure;
+    if (take == null || RecordTake.tooShort(take, held: held)) {
       take?.dispose();
+      if (held) setState(() => session.notice = take == null ? CallNotice.recordingFailed : CallNotice.tooShort);
       return;
     }
     if (isSilentTake(take.peakLevelDb)) {
@@ -412,7 +423,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       setState(() {});
       return;
     }
-    if (timedOut && ref.read(appStateProvider).learner.adventure) {
+    if (timedOut && held) {
       setState(() => _pending = take);
       return;
     }
@@ -569,12 +580,18 @@ class _CallScreenState extends ConsumerState<CallScreen> {
         ? l10n.callSpeaking(name)
         : session.thinking
         ? l10n.callThinking(name)
+        : _opening
+        ? l10n.journeyOpen
+        : _recording && !_capturing
+        ? l10n.recordFinishing
         : _capturing
         ? (appState.learner.adventure ? l10n.journeyRelease : l10n.callListening)
         : session.characterEnded
         ? l10n.callSaidGoodbye(name)
         : (session.voice && !_micRefused ? (appState.learner.adventure ? l10n.journeyByEar : l10n.callYourTurnVoice) : l10n.callYourTurnText);
     final notice = switch (session.notice) {
+      CallNotice.tooShort => l10n.recordTooShort,
+      CallNotice.recordingFailed => l10n.recordFailed,
       CallNotice.noSpeech => l10n.callNoSpeech,
       CallNotice.turnFailed => l10n.callTurnFailed,
       null => null,
@@ -859,12 +876,14 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                                 compact: true,
                                 level: _micLevel.value,
                                 opening: _opening,
+                                finishing: _recording && !_opening && !_capturing,
                                 enabled: !busy && (!_recording || _recorder != null),
                                 start: _startTake,
                                 cancel: _stopTake,
                                 release: () {
                                   if (_opening) {
                                     _stopTake();
+                                    setState(() => session.notice = CallNotice.tooShort);
                                   } else {
                                     unawaited(_sendTake());
                                   }

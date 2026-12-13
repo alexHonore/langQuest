@@ -28,9 +28,13 @@ import '../adventure/hold_button.dart';
 
 /// Makes the recorder for one take; null where recording is not available, and the record action is then not shown
 /// (CONVENTIONS §8: visible means usable).
-final takeRecorderFactoryProvider = Provider<TakeRecorder Function()?>((ref) => canRecordTakes ? createTakeRecorder : null);
+final takeRecorderFactoryProvider = Provider<TakeRecorder Function()?>((ref) {
+  if (!canRecordTakes) return null;
+  prepareTakeRecorder();
+  return createTakeRecorder;
+});
 
-enum _Take { idle, starting, recording, finishing, recorded, silent, blocked, noMicrophone, failed }
+enum _Take { idle, starting, recording, finishing, recorded, tooShort, silent, blocked, noMicrophone, failed }
 
 /// What a take of a speaking step came to: [recorded] (nothing could check it), [understood] or [notUnderstood] by the
 /// server (a take it was unsure about counts as not understood: try again), or [unchecked] (the check failed).
@@ -112,8 +116,10 @@ class RecordTake extends ConsumerStatefulWidget {
   /// A take stops by itself after this long: a line takes a few seconds; this ends a forgotten recording.
   static const maxTake = Duration(seconds: 15);
 
-  /// Shorter than this is a slip of the finger, not a take.
+  /// Classic uses two taps. A deliberate hold can be a single short word.
   static const minTake = Duration(milliseconds: 500);
+
+  static bool tooShort(RecordedTake take, {required bool held}) => take.duration < (held ? HoldButton.minHold : minTake);
 
   /// Per speaking prompt. Silence and unavailable checks do not cost a try.
   static const maxAttempts = 5;
@@ -263,11 +269,12 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       take?.dispose();
       return;
     }
+    final held = ref.read(appStateProvider).learner.adventure;
     if (take == null) {
       setState(() => _state = _Take.failed);
-    } else if (take.duration < RecordTake.minTake) {
+    } else if (RecordTake.tooShort(take, held: held)) {
       take.dispose();
-      setState(() => _state = _Take.idle);
+      setState(() => _state = held ? _Take.tooShort : _Take.idle);
     } else if (isSilentTake(take.peakLevelDb)) {
       take.dispose();
       setState(() => _state = _Take.silent);
@@ -276,16 +283,24 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       widget.onPending?.call(true);
       setState(() => _state = _Take.recorded);
       // A timer ending a forgotten hold is not a deliberate release.
-      if (!timedOut || !ref.read(appStateProvider).learner.adventure) _submit();
+      if (!timedOut || !held) _submit();
     }
   }
 
   void _submit() {
     final take = _take;
-    if (_submitted || take == null || _checking) return;
+    if (take == null || _checking || (_submitted && !_checkFailed)) return;
+    if (_checkFailed) {
+      // Explicit retry of this same clip. Do not send a second request in
+      // the background or turn a lost connection into a practice miss.
+      if (_target == null || ref.read(speechCheckerProvider) == null) return;
+      widget.onRecordStart?.call();
+      widget.onPending?.call(true);
+    }
     if (_playing) take.stop();
     setState(() {
       _submitted = true;
+      _checkFailed = false;
       _playing = false;
     });
     if (_target != null && ref.read(speechCheckerProvider) != null) {
@@ -314,8 +329,9 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
 
   void _release() {
     if (_state == _Take.starting) {
-      // Released before the browser permission prompt returned.
-      _discard();
+      // A permission prompt or device startup outlasted the hold.
+      _endRecording();
+      setState(() => _state = _Take.tooShort);
     } else if (_state == _Take.recording) {
       unawaited(_stop());
     }
@@ -422,7 +438,9 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
   /// [take] as 16 kHz mono WAV (what listening models hear), or null when it cannot be decoded here.
   static Future<Uint8List?> _wavOf(RecordedTake take) async {
     try {
-      return await take.wav();
+      // A stalled browser decoder must not keep an already checked answer
+      // waiting forever for its optional mission report.
+      return await take.wav().timeout(const Duration(seconds: 4));
     } catch (_) {
       return null;
     }
@@ -522,6 +540,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
             ? (hasVoice ? '${l10n.recordCheckFailed} ${l10n.recordCompare(l10n.listen, l10n.recordMyVoice)}' : l10n.recordCheckFailed)
             : (hasVoice ? l10n.recordCompare(l10n.listen, l10n.recordMyVoice) : null),
       ),
+      _Take.tooShort => (<Widget>[], l10n.recordTooShort),
       _Take.silent => (<Widget>[], l10n.recordSilent),
       _Take.blocked => (<Widget>[], l10n.recordBlocked),
       _Take.noMicrophone => (<Widget>[], l10n.recordNoMicrophone),
@@ -543,6 +562,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               showLabel: !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
               level: (_level + 55) / 50,
               opening: opening,
+              finishing: _state == _Take.finishing,
               start: _start,
               release: _release,
               cancel: _discard,
@@ -607,7 +627,11 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
                     ),
                   ),
                 ),
-                TextButton(onPressed: _discard, child: Text(l10n.journeyRestart)),
+                if (_checkFailed && checker != null) ...[
+                  IconButton(tooltip: l10n.journeyRestart, onPressed: _discard, icon: const Icon(LucideIcons.rotateCcw, size: 18)),
+                  TextButton(onPressed: _submit, child: Text(l10n.recordResend)),
+                ] else
+                  TextButton(onPressed: _discard, child: Text(l10n.journeyRestart)),
               ],
             ),
           ],

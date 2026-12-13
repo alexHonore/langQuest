@@ -960,6 +960,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordSilent => 'I didn’t hear anything. Check your microphone and try again.';
 
   @override
+  String get recordTooShort => 'Too short. Hold the mic and speak as soon as it turns red.';
+
+  @override
+  String get recordResend => 'Resend';
+
+  @override
+  String get recordFinishing => 'Finishing recording…';
+
+  @override
   String get recordBlocked => 'The microphone is blocked. Allow it for this site, then try again.';
 
   @override

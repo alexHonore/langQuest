@@ -58,6 +58,7 @@ void main() {
     FakeClipPlayer? player,
     bool canRecord = true,
     bool adventure = false,
+    TakeRecorder Function()? makeRecorder,
     ServerCourse? call = course,
     String route = '/call/$missionKey',
     List<CourseCharacter> characters = const [],
@@ -73,7 +74,7 @@ void main() {
           ...await testOverrides(adventure: adventure),
           liveCallCourseProvider.overrideWithValue(call),
           apiProvider.overrideWithValue(api),
-          takeRecorderFactoryProvider.overrideWithValue(canRecord ? () => FakeRecorder(take: FakeTake()) : null),
+          takeRecorderFactoryProvider.overrideWithValue(canRecord ? makeRecorder ?? () => FakeRecorder(take: FakeTake()) : null),
           clipPlayerFactoryProvider.overrideWithValue(player == null ? null : () => player),
           courseCharactersProvider.overrideWith((ref) async => characters),
           if (manifest != null) courseManifestProvider.overrideWith((ref) async => manifest),
@@ -93,13 +94,29 @@ void main() {
     final server = FakeConversationServer(
       turns: [const ScriptedTurn(heard: 'Hola', reply: '¡Encantado, Alex!', objectives: ['greet'])],
     );
-    await pump(t, adventure: true, server: server, player: FakeClipPlayer(instant: true));
+    final recorders = [
+      FakeRecorder(failure: RecorderFailure.failed),
+      FakeRecorder(take: FakeTake()),
+      FakeRecorder(take: FakeTake(duration: const Duration(milliseconds: 140))),
+      FakeRecorder(take: FakeTake(duration: const Duration(milliseconds: 310))),
+    ];
+    await pump(t, adventure: true, server: server, player: FakeClipPlayer(instant: true), makeRecorder: () => recorders.removeAt(0));
     await tapLabel(t, 'Appeler', ms: 1500);
     final mic = find.byKey(const ValueKey('round-microphone'));
+    final failed = await t.startGesture(t.getCenter(mic));
+    await settle(t);
+    await failed.up();
+    await settle(t);
+    expect(find.text('L’enregistrement n’a pas fonctionné.'), findsOneWidget);
     final cancelled = await t.startGesture(t.getCenter(mic));
     await settle(t);
     await cancelled.cancel();
     await settle(t);
+    final short = await t.startGesture(t.getCenter(mic));
+    await settle(t);
+    await short.up();
+    await settle(t);
+    expect(find.textContaining('Prise trop courte'), findsOneWidget);
     expect(server.turnBodies(), isEmpty);
     final hold = await t.startGesture(t.getCenter(mic));
     await settle(t);

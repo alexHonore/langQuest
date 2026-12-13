@@ -31,6 +31,9 @@ recording retention settings apply to explicitly submitted speech checks.
 3. Hold the microphone and release to send a spoken answer or confirm a
    local take. Check that taps, cancellations and silent takes send nothing.
    If the recording times out while held, it waits for confirmation.
+   Try a quick word such as **Чай** once the mic turns red. Releasing
+   before the device starts should show guidance. If a speech request
+   fails, **Renvoyer** retries the same recording without opening the mic.
    After five missed replies to one prompt the lesson moves on and flags
    the phrase for review. Silence and failed checks do not use a try.
 4. On Home, change the starting level and goal. Choosing a level awards no XP.

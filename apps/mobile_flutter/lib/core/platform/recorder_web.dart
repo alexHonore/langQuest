@@ -24,6 +24,12 @@ bool get canRecordTakes {
 
 TakeRecorder createTakeRecorder() => _WebTakeRecorder();
 
+bool get _usePcm => currentBrowserKind() == BrowserKind.iosSafari || !web.window.has('MediaRecorder');
+
+void prepareTakeRecorder() {
+  if (_usePcm) unawaited(PcmCapture.warmUp());
+}
+
 /// getUserMedia refusals are DOMExceptions named NotAllowedError (refused), NotFoundError (no microphone), …
 RecorderFailure _failureOf(Object error) {
   var name = '';
@@ -67,14 +73,13 @@ class _WebTakeRecorder implements TakeRecorder {
     Future<bool>? preparing;
     final web.MediaStream stream;
     try {
-      // Start permission/device setup first. Build the level meter in parallel
-      // within the user gesture, without keeping a microphone open between turns.
+      // Pause the room before Safari switches to the microphone audio route.
+      _counted = true;
+      recordingsInProgress.value++;
       final request = web.window.navigator.mediaDevices.getUserMedia(web.MediaStreamConstraints(audio: true.toJS)).toDart;
       try {
         final context = _context = web.AudioContext();
-        if (currentBrowserKind() == BrowserKind.iosSafari || !web.window.has('MediaRecorder')) {
-          preparing = PcmCapture.prepare(context);
-        }
+        if (_usePcm) preparing = PcmCapture.prepare(context);
       } catch (_) {}
       stream = await request;
     } catch (error) {
@@ -112,8 +117,6 @@ class _WebTakeRecorder implements TakeRecorder {
         }).toJS,
       );
       track.addEventListener('ended', ((web.Event _) => interrupted()).toJS);
-      _counted = true;
-      recordingsInProgress.value++;
       _peak = 0;
       _measured = false;
 

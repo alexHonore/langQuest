@@ -232,6 +232,23 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('a stalled report decoder cannot hide a successful speech check indefinitely', (t) async {
+    final checker = FakeChecker([_ok]);
+    final stalled = _SlowTake();
+    await launch(t, '/episode/$_cafe?full=1', checker, FakeReporter([]), expert: true, take: () => stalled);
+    await say(t);
+    expect(checker.checked, hasLength(1));
+    expect(find.text('Suivant'), findsNothing);
+    await t.pump(const Duration(seconds: 5));
+    await frames(t);
+    expect(find.text('Compris !'), findsOneWidget);
+    expect(find.text('Suivant'), findsOneWidget);
+    stalled.gate.complete();
+    await frames(t);
+    expect(checker.checked, hasLength(1));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('an audio lesson waits for feedback without creating its own report', (t) async {
     final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.notUnderstood), ...List.filled(50, _ok)]);
     final reporter = FakeReporter([_feedback]);
@@ -278,13 +295,15 @@ void main() {
     await say(t);
     expect(find.textContaining('Essai '), findsNothing);
     // Neither silence nor an unavailable check consumes a try.
-    for (final count in [1, null, 2, 3, 4]) {
+    for (final count in [1, 2, 3, 4]) {
       await say(t);
-      if (count == null) {
+      if (count == 2) {
         expect(find.textContaining('Essai '), findsNothing);
-      } else {
-        expect(find.text('Essai $count sur 5'), findsOneWidget);
+        final clip = checker.checked.last.$1;
+        await tap(t, 'Renvoyer');
+        expect(checker.checked.last.$1, same(clip));
       }
+      expect(find.text('Essai $count sur 5'), findsOneWidget);
       await tap(t, 'Refaire');
     }
     await say(t);

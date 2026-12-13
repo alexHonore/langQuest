@@ -1682,6 +1682,24 @@ abstract class AppLocalizations {
   /// **'I didn’t hear anything. Check your microphone and try again.'**
   String get recordSilent;
 
+  /// No description provided for @recordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short. Hold the mic and speak as soon as it turns red.'**
+  String get recordTooShort;
+
+  /// No description provided for @recordResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend'**
+  String get recordResend;
+
+  /// No description provided for @recordFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing recording…'**
+  String get recordFinishing;
+
   /// No description provided for @recordBlocked.
   ///
   /// In en, this message translates to:

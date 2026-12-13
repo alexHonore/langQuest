@@ -565,6 +565,9 @@
     }
   },
   "recordSilent": "I didn’t hear anything. Check your microphone and try again.",
+  "recordTooShort": "Too short. Hold the mic and speak as soon as it turns red.",
+  "recordResend": "Resend",
+  "recordFinishing": "Finishing recording…",
   "recordBlocked": "The microphone is blocked. Allow it for this site, then try again.",
   "recordNoMicrophone": "No microphone found.",
   "recordFailed": "Recording didn’t work.",
