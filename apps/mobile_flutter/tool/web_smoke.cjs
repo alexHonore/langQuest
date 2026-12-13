@@ -101,7 +101,7 @@ async function checkTabletReplay(browser) {
   await page.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
   await page.mouse.down();
   await button('Arrêter et valider').waitFor({ timeout: 8000 });
-  await page.waitForTimeout(330);
+  await page.waitForTimeout(530);
   await page.mouse.up();
   await replay.waitFor({ timeout: 8000 });
   if (!await page.evaluate(() => window.immediatePress && window.micRequests === 2 && !window.testStream.active && !window.preview.ends.length)) {

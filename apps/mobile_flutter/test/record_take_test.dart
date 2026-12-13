@@ -184,7 +184,7 @@ void main() {
         final pointer = await tester.startGesture(tester.getCenter(mic));
         expect(made.last.started, isTrue);
         await tester.pump();
-        await tester.pump(Duration(milliseconds: take == word ? 320 : 550));
+        await tester.pump(Duration(milliseconds: take == word ? 480 : 550));
         await pointer.up();
         await tester.pump();
         await tester.pump();
@@ -324,6 +324,22 @@ void main() {
       expect(checker.checked, isEmpty);
     });
 
+    testWidgets('a brief press that captured audible audio shows a hold hint and never sends', (tester) async {
+      final checker = FakeChecker([]);
+      recorders = [FakeRecorder(take: FakeTake(duration: const Duration(milliseconds: 320)))];
+      await pump(tester, adventure: true, checker: checker, check: const SpeechTarget(expressionId: 'ch:m:hola'));
+      final hold = await tester.startGesture(tester.getCenter(find.byKey(const ValueKey('round-microphone'))));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 375));
+      expect(find.text('Release to send'), findsOneWidget);
+      await hold.up();
+      await tester.pump();
+      expect(find.textContaining('press and hold the mic'), findsOneWidget);
+      expect(checker.checked, isEmpty);
+      expect(made.single.disposed, isTrue);
+      await tester.pump(const Duration(seconds: 4));
+    });
+
     testWidgets('a quick tap gives a transient hold hint and never submits a take', (tester) async {
       recorders = [FakeRecorder(take: FakeTake()), FakeRecorder(take: FakeTake()), FakeRecorder(take: FakeTake())];
       await pump(tester, adventure: true);
@@ -351,17 +367,48 @@ void main() {
       expect(find.byTooltip('Play your recording'), findsOneWidget);
     });
 
-    testWidgets('new-v cancels a held recording without a review or submission', (tester) async {
-      recorders = [FakeRecorder(take: FakeTake())];
-      await pump(tester, adventure: true);
+    testWidgets('a cancelled hold explains the interruption and a fresh press can send immediately', (tester) async {
+      const target = SpeechTarget(expressionId: 'ch:m:hola');
+      final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood)]);
+      final next = FakeTake();
+      recorders = [FakeRecorder(take: FakeTake()), FakeRecorder(take: next)];
+      await pump(tester, adventure: true, checker: checker, check: target);
       final pointer = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await pointer.cancel();
       await tester.pump();
       expect(made.single.disposed, isTrue);
+      expect(checker.checked, isEmpty);
       expect(find.text('Hold to speak'), findsOneWidget);
-      expect(find.text('Confirm'), findsNothing);
+      expect(find.text('Recording interrupted. Nothing was sent.'), findsOneWidget);
+      expect(find.text('Send'), findsNothing);
+      final retry = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('Recording interrupted'), findsNothing);
+      await retry.up();
+      await tester.pump();
+      await tester.pump();
+      expect(checker.checked, [(next, target)]);
+    });
+
+    testWidgets('backgrounding during permission cannot send or erase the explanation on return', (tester) async {
+      final slow = _SlowRecorder();
+      final checker = FakeChecker([]);
+      recorders = [slow];
+      await pump(tester, adventure: true, checker: checker, check: const SpeechTarget(expressionId: 'ch:m:hola'));
+      final hold = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump(const Duration(milliseconds: 500));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      slow.opening.complete();
+      await hold.up();
+      await tester.pump();
+      await tester.pump();
+      expect(slow.disposed, isTrue);
+      expect(checker.checked, isEmpty);
+      expect(find.text('Recording interrupted. Nothing was sent.'), findsOneWidget);
     });
 
     testWidgets('is not shown where the device cannot record (visible means usable)', (tester) async {

@@ -344,7 +344,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       onDone: () {
         if (mounted && _recorder == recorder) {
           _stopTake();
-          setState(() => session.notice = CallNotice.recordingFailed);
+          setState(() => session.notice = CallNotice.interrupted);
         }
       },
     );
@@ -591,6 +591,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
         : (session.voice && !_micRefused ? (appState.learner.adventure ? l10n.journeyByEar : l10n.callYourTurnVoice) : l10n.callYourTurnText);
     final notice = switch (session.notice) {
       CallNotice.tooShort => l10n.recordTooShort,
+      CallNotice.interrupted => l10n.recordInterrupted,
       CallNotice.recordingFailed => l10n.recordFailed,
       CallNotice.noSpeech => l10n.callNoSpeech,
       CallNotice.turnFailed => l10n.callTurnFailed,
@@ -879,7 +880,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
                                 finishing: _recording && !_opening && !_capturing,
                                 enabled: !busy && (!_recording || _recorder != null),
                                 start: _startTake,
-                                cancel: _stopTake,
+                                cancel: (reason) {
+                                  if (_recorder == null) return;
+                                  _stopTake();
+                                  if (reason == HoldCancellation.interrupted) setState(() => session.notice = CallNotice.interrupted);
+                                },
                                 release: () {
                                   if (_opening) {
                                     _stopTake();

@@ -46,7 +46,10 @@ enum CallNotice {
   /// The learner released before there was enough audio to send.
   tooShort,
 
-  /// The recorder was interrupted or could not finish the file.
+  /// The browser cancelled an active hold or the audio track stopped.
+  interrupted,
+
+  /// The recorder could not open or finish the file.
   recordingFailed,
 
   /// The take held no speech: nothing was sent to the character.

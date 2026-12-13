@@ -9,11 +9,16 @@ import '../../core/layout/motion.dart';
 import '../../core/platform/click_origin.dart';
 import '../../l10n/l10n.dart';
 
+/// A tap gets the hold hint. System interruptions must explain why the
+/// recording disappeared, even when the page was hidden during the hold.
+enum HoldCancellation { tap, interrupted }
+
 /// A single pointer owns the microphone. Capture starts on down (important for
 /// browser permissions). Only a deliberate release submits the recording.
 class HoldButton extends StatefulWidget {
-  /// Leave room for short words while filtering accidental taps.
-  static const minHold = Duration(milliseconds: 220);
+  /// A deliberate hold is measured from contact, including device startup.
+  /// The usable audio may be shorter, particularly for a one-word answer.
+  static const minHold = Duration(milliseconds: 450);
 
   const HoldButton({
     super.key,
@@ -32,7 +37,8 @@ class HoldButton extends StatefulWidget {
   });
   final bool active, opening, finishing, enabled, compact, showLabel, local;
   final double level;
-  final VoidCallback start, release, cancel;
+  final VoidCallback start, release;
+  final ValueChanged<HoldCancellation> cancel;
   final String elapsed;
   @override
   State<HoldButton> createState() => _HoldButtonState();
@@ -72,7 +78,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     _pointer = null;
     _tapWindow?.cancel();
     _hideTip();
-    if (mounted && (held || widget.active || widget.opening)) widget.cancel();
+    if (mounted && (held || widget.active || widget.opening)) widget.cancel(HoldCancellation.interrupted);
   }
 
   void _begin(int pointer, Duration timeStamp) {
@@ -95,7 +101,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     _tapWindow?.cancel();
     _tapWindow = null;
     if (tapped) {
-      widget.cancel();
+      widget.cancel(HoldCancellation.tap);
       _showTip();
       return;
     }

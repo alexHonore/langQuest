@@ -1688,6 +1688,12 @@ abstract class AppLocalizations {
   /// **'Too short. Hold the mic and speak as soon as it turns red.'**
   String get recordTooShort;
 
+  /// No description provided for @recordInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording interrupted. Nothing was sent.'**
+  String get recordInterrupted;
+
   /// No description provided for @recordResend.
   ///
   /// In en, this message translates to:
@@ -5153,7 +5159,7 @@ abstract class AppLocalizations {
   /// No description provided for @holdTip.
   ///
   /// In en, this message translates to:
-  /// **'To reply, press and hold the mic while you speak.'**
+  /// **'To reply, press and hold the mic while you speak, then release.'**
   String get holdTip;
 
   /// No description provided for @quickWords.

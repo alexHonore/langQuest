@@ -983,6 +983,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordTooShort => 'Prise trop courte. Maintenez le bouton et parlez dès qu’il devient rouge.';
 
   @override
+  String get recordInterrupted => 'Enregistrement interrompu. Rien n’a été envoyé.';
+
+  @override
   String get recordResend => 'Renvoyer';
 
   @override
@@ -2954,7 +2957,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get firstWhere => 'Demandez où est la gare';
 
   @override
-  String get holdTip => 'Pour répondre, gardez le doigt sur le micro en parlant.';
+  String get holdTip => 'Maintenez le micro pendant que vous parlez, puis relâchez.';
 
   @override
   String get quickWords => 'Rappel express';

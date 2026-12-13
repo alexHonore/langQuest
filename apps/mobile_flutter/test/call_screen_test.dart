@@ -112,6 +112,7 @@ void main() {
     await settle(t);
     await cancelled.cancel();
     await settle(t);
+    expect(find.text('Enregistrement interrompu. Rien n’a été envoyé.'), findsOneWidget);
     final short = await t.startGesture(t.getCenter(mic));
     await settle(t);
     await short.up();

@@ -34,7 +34,7 @@ final takeRecorderFactoryProvider = Provider<TakeRecorder Function()?>((ref) {
   return createTakeRecorder;
 });
 
-enum _Take { idle, starting, recording, finishing, recorded, tooShort, silent, blocked, noMicrophone, failed }
+enum _Take { idle, starting, recording, finishing, recorded, tooShort, silent, interrupted, blocked, noMicrophone, failed }
 
 /// What a take of a speaking step came to: [recorded] (nothing could check it), [understood] or [notUnderstood] by the
 /// server (a take it was unsure about counts as not understood: try again), or [unchecked] (the check failed).
@@ -119,7 +119,8 @@ class RecordTake extends ConsumerStatefulWidget {
   /// Classic uses two taps. A deliberate hold can be a single short word.
   static const minTake = Duration(milliseconds: 500);
 
-  static bool tooShort(RecordedTake take, {required bool held}) => take.duration < (held ? HoldButton.minHold : minTake);
+  static const minCapturedWord = Duration(milliseconds: 220);
+  static bool tooShort(RecordedTake take, {required bool held}) => take.duration < (held ? minCapturedWord : minTake);
 
   /// Per speaking prompt. Silence and unavailable checks do not cost a try.
   static const maxAttempts = 5;
@@ -217,7 +218,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       onDone: () {
         if (mounted && _recorder == recorder) {
           _endRecording();
-          setState(() => _state = _Take.failed);
+          setState(() => _state = _Take.interrupted);
         }
       },
     );
@@ -325,6 +326,14 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _verdict = null;
       _checkFailed = false;
     });
+  }
+
+  void _cancelHold(HoldCancellation reason) {
+    // A late pointer cancellation must not clear a permission error or a
+    // recording that is already being finalised after a real release.
+    if (_state != _Take.starting && _state != _Take.recording) return;
+    _endRecording();
+    setState(() => _state = reason == HoldCancellation.tap ? _Take.idle : _Take.interrupted);
   }
 
   void _release() {
@@ -541,6 +550,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
             : (hasVoice ? l10n.recordCompare(l10n.listen, l10n.recordMyVoice) : null),
       ),
       _Take.tooShort => (<Widget>[], l10n.recordTooShort),
+      _Take.interrupted => (<Widget>[], l10n.recordInterrupted),
       _Take.silent => (<Widget>[], l10n.recordSilent),
       _Take.blocked => (<Widget>[], l10n.recordBlocked),
       _Take.noMicrophone => (<Widget>[], l10n.recordNoMicrophone),
@@ -565,10 +575,11 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               finishing: _state == _Take.finishing,
               start: _start,
               release: _release,
-              cancel: _discard,
+              cancel: _cancelHold,
               elapsed: recording ? _clock(Duration(milliseconds: _tenths * 100)) : '',
             ),
-            if (!live && retry && message != null) Text(message, style: note, textAlign: TextAlign.center),
+            if (!live && retry && message != null)
+              Semantics(liveRegion: true, child: Text(message, style: note, textAlign: TextAlign.center)),
             if (_state == _Take.blocked) const MicHelp(centered: true),
             if (!live && widget.onContinueWithoutRecording != null) TextButton(onPressed: widget.onContinueWithoutRecording, child: Text(l10n.journeyMode)),
           ] else if (!_submitted) ...[

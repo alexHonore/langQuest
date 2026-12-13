@@ -963,6 +963,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordTooShort => 'Too short. Hold the mic and speak as soon as it turns red.';
 
   @override
+  String get recordInterrupted => 'Recording interrupted. Nothing was sent.';
+
+  @override
   String get recordResend => 'Resend';
 
   @override
@@ -2910,7 +2913,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstWhere => 'Ask where the station is';
 
   @override
-  String get holdTip => 'To reply, press and hold the mic while you speak.';
+  String get holdTip => 'To reply, press and hold the mic while you speak, then release.';
 
   @override
   String get quickWords => 'Quick word review';
