@@ -568,6 +568,7 @@
   "recordBlocked": "The microphone is blocked. Allow it for this site, then try again.",
   "recordNoMicrophone": "No microphone found.",
   "recordFailed": "Recording didn’t work.",
+  "recordReplayFailed": "Couldn’t play your recording. Try listening again or record a new take.",
   "display": "Display",
   "themeDark": "Dark",
   "themeLight": "Light",

@@ -270,6 +270,7 @@
   "recordBlocked": "Le micro est bloqué. Autorisez-le pour ce site, puis réessayez.",
   "recordNoMicrophone": "Aucun micro trouvé.",
   "recordFailed": "L’enregistrement n’a pas fonctionné.",
+  "recordReplayFailed": "Lecture impossible. Réessayez ou refaites l’enregistrement.",
   "display": "Affichage",
   "themeDark": "Sombre",
   "themeLight": "Clair",

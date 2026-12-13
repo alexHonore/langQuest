@@ -442,8 +442,13 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     }
     unawaited(ref.read(speechServiceProvider).stop());
     setState(() => _playing = true);
-    await take.play();
-    if (mounted && _take == take) setState(() => _playing = false);
+    try {
+      await take.play();
+    } on ReplayException {
+      if (mounted && _take == take) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.recordReplayFailed)));
+    } finally {
+      if (mounted && _take == take) setState(() => _playing = false);
+    }
   }
 
   @override

@@ -44,7 +44,8 @@ class AmbienceController {
   /// Whether a place is playing (or fading out at the end).
   bool get playing => _loop != null;
 
-  double get _target => recordingsInProgress.value > 0 ? 0 : (voicesPlaying.value > 0 ? underVoices : 1);
+  bool get _muted => recordingsInProgress.value > 0 || previewsInProgress.value > 0;
+  double get _target => _muted ? 0 : (voicesPlaying.value > 0 ? underVoices : 1);
 
   /// Starts [ambience] (stopping any other), faded in.
   void play(Ambience ambience) {
@@ -55,16 +56,18 @@ class AmbienceController {
     _loop = loop;
     voicesPlaying.addListener(_follow);
     recordingsInProgress.addListener(_follow);
+    previewsInProgress.addListener(_follow);
     loop.fadeTo(_target, over: fadeIn);
   }
 
   // Silent at once when the microphone opens; smoothly under and back from a voice.
-  void _follow() => _loop?.fadeTo(_target, over: recordingsInProgress.value > 0 ? Duration.zero : follow);
+  void _follow() => _loop?.fadeTo(_target, over: _muted ? Duration.zero : follow);
 
   /// Fades the place out and lets it go.
   void stop() {
     voicesPlaying.removeListener(_follow);
     recordingsInProgress.removeListener(_follow);
+    previewsInProgress.removeListener(_follow);
     final loop = _loop;
     _loop = null;
     loop?.dispose();

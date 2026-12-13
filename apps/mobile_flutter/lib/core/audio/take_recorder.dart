@@ -31,6 +31,14 @@ class RecorderException implements Exception {
 /// the microphone would hear it.
 final recordingsInProgress = ValueNotifier<int>(0);
 
+/// iPad Safari ignores audio element volume settings. Pause background
+/// sounds during a preview so the learner can hear a quiet microphone.
+final previewsInProgress = ValueNotifier<int>(0);
+
+class ReplayException implements Exception {
+  const ReplayException();
+}
+
 /// Records one take at a time from the microphone.
 abstract class TakeRecorder {
   /// Resolves when input is live and capture has begun. Throws a
@@ -64,7 +72,7 @@ abstract class RecordedTake {
   /// AI pronunciation feedback. Null when the take cannot be decoded on this device.
   Future<Uint8List?> wav({int sampleRate = 16000});
 
-  /// Plays the take; completes when it has ended or was stopped.
+  /// Plays the take until it ends or is stopped. Throws [ReplayException] if playback fails.
   Future<void> play();
 
   void stop();

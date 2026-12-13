@@ -1,4 +1,4 @@
-/// Recording the learner's voice: in the browser (MediaRecorder); not offered elsewhere yet (no recorder plugin in this
+/// Recording the learner's voice: in the browser (Web Audio or MediaRecorder); not offered elsewhere yet (no recorder plugin in this
 /// build), so callers check [canRecordTakes] and hide the action (visible means usable).
 library;
 

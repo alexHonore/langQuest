@@ -7,12 +7,16 @@ import 'package:web/web.dart' as web;
 
 import '../audio/take_recorder.dart';
 import '../audio/wav.dart';
+import 'browser_kind.dart';
+import 'pcm_capture_web.dart';
 
-/// The browser can record: a secure context (https or localhost) with the microphone API and MediaRecorder.
+/// The microphone needs a secure context and a supported capture path.
 bool get canRecordTakes {
   try {
     final window = web.window;
-    return window.isSecureContext && window.navigator.has('mediaDevices') && window.has('MediaRecorder');
+    return window.isSecureContext &&
+        window.navigator.has('mediaDevices') &&
+        (window.has('MediaRecorder') || (window.has('AudioContext') && window.has('AudioWorkletNode')));
   } catch (_) {
     return false;
   }
@@ -40,6 +44,7 @@ class _WebTakeRecorder implements TakeRecorder {
   web.AudioContext? _context;
   web.MediaStream? _stream;
   web.MediaRecorder? _recorder;
+  PcmCapture? _pcm;
   Completer<bool>? _ready;
   Completer<void>? _stopped;
   Timer? _meter;
@@ -58,14 +63,18 @@ class _WebTakeRecorder implements TakeRecorder {
 
   @override
   Future<void> start() async {
-    if (_recorder != null || _disposed) return;
+    if (_recorder != null || _pcm != null || _disposed) return;
+    Future<bool>? preparing;
     final web.MediaStream stream;
     try {
       // Start permission/device setup first. Build the level meter in parallel
       // within the user gesture, without keeping a microphone open between turns.
       final request = web.window.navigator.mediaDevices.getUserMedia(web.MediaStreamConstraints(audio: true.toJS)).toDart;
       try {
-        _context = web.AudioContext();
+        final context = _context = web.AudioContext();
+        if (currentBrowserKind() == BrowserKind.iosSafari || !web.window.has('MediaRecorder')) {
+          preparing = PcmCapture.prepare(context);
+        }
       } catch (_) {}
       stream = await request;
     } catch (error) {
@@ -80,64 +89,78 @@ class _WebTakeRecorder implements TakeRecorder {
     }
     try {
       final track = stream.getAudioTracks().toDart.first;
-      final recorder = web.MediaRecorder(stream);
-      final stopped = Completer<void>();
       final ready = _ready = Completer<bool>();
       var started = false;
-      // start() requests capture. Wait for the event and an unmuted track.
-      // Waiting for volume would lose the first syllable.
+
       void checkReady() {
-        if (!ready.isCompleted && started && track.readyState == 'live' && !track.muted && recorder.state == 'recording') {
+        if (!ready.isCompleted && started && track.readyState == 'live' && !track.muted && (_pcm != null || _recorder?.state == 'recording')) {
           ready.complete(true);
         }
       }
 
-      void interrupted(web.Event _) {
-        if (_recorder != recorder) return;
+      void interrupted() {
+        if (_recorder == null && _pcm == null) return;
         _release();
         if (!_levels.isClosed) unawaited(_levels.close());
       }
 
-      recorder.addEventListener(
-        'start',
-        ((web.Event _) {
-          started = true;
-          checkReady();
-        }).toJS,
-      );
-      recorder.addEventListener('error', interrupted.toJS);
       track.addEventListener('unmute', ((web.Event _) => checkReady()).toJS);
       track.addEventListener(
         'mute',
-        ((web.Event event) {
-          if (ready.isCompleted) interrupted(event);
+        ((web.Event _) {
+          if (ready.isCompleted) interrupted();
         }).toJS,
       );
-      track.addEventListener('ended', interrupted.toJS);
-      recorder.addEventListener(
-        'dataavailable',
-        ((web.BlobEvent event) {
-          if (event.data.size > 0) _chunks.add(event.data);
-        }).toJS,
-      );
-      recorder.addEventListener(
-        'stop',
-        ((web.Event event) {
-          if (!stopped.isCompleted) stopped.complete();
-          interrupted(event);
-        }).toJS,
-      );
-      _recorder = recorder;
-      _stopped = stopped;
-      if (!_counted) {
-        _counted = true;
-        recordingsInProgress.value++;
-      }
+      track.addEventListener('ended', ((web.Event _) => interrupted()).toJS);
+      _counted = true;
+      recordingsInProgress.value++;
       _peak = 0;
       _measured = false;
-      recorder.start();
+
+      if (preparing != null && await preparing) {
+        if (_disposed) throw const RecorderException(RecorderFailure.failed);
+        try {
+          _pcm = PcmCapture(_context!, stream, (db) {
+            if (_pcm == null) return;
+            // Wait for the first block, even a quiet one. A loudness gate
+            // would throw away the beginning of a word.
+            started = true;
+            checkReady();
+            _levels.add(db);
+          }, interrupted);
+        } catch (_) {
+          // Older WebKit builds may have AudioWorklet but no usable node.
+        }
+      }
+      if (_disposed) throw const RecorderException(RecorderFailure.failed);
+      if (_pcm == null) {
+        final recorder = _recorder = web.MediaRecorder(stream);
+        final stopped = _stopped = Completer<void>();
+        recorder.addEventListener(
+          'start',
+          ((web.Event _) {
+            started = true;
+            checkReady();
+          }).toJS,
+        );
+        recorder.addEventListener('error', ((web.Event _) => interrupted()).toJS);
+        recorder.addEventListener(
+          'dataavailable',
+          ((web.BlobEvent event) {
+            if (event.data.size > 0) _chunks.add(event.data);
+          }).toJS,
+        );
+        recorder.addEventListener(
+          'stop',
+          ((web.Event _) {
+            if (!stopped.isCompleted) stopped.complete();
+            if (_recorder == recorder) interrupted();
+          }).toJS,
+        );
+        recorder.start();
+      }
       final live = await ready.future.timeout(const Duration(seconds: 5), onTimeout: () => false);
-      if (!live || _disposed || _recorder != recorder || track.muted || track.readyState != 'live' || recorder.state != 'recording') {
+      if (!live || _disposed || track.muted || track.readyState != 'live' || (_pcm == null && _recorder?.state != 'recording')) {
         throw const RecorderException(RecorderFailure.failed);
       }
       _clock
@@ -147,7 +170,7 @@ class _WebTakeRecorder implements TakeRecorder {
       _release();
       throw const RecorderException(RecorderFailure.failed);
     }
-    if (_context case final context?) _meterFrom(context, stream);
+    if (_pcm == null && _context != null) _meterFrom(_context!, stream);
   }
 
   /// The peak of each 50 ms of input, from an analyser on the same stream (MediaRecorder reports no level).
@@ -176,6 +199,18 @@ class _WebTakeRecorder implements TakeRecorder {
 
   @override
   Future<RecordedTake?> stop() async {
+    final pcm = _pcm;
+    if (pcm != null) {
+      _pcm = null;
+      try {
+        final blob = await pcm.finish();
+        if (blob == null || _disposed) return null;
+        return _WebTake(blob, web.URL.createObjectURL(blob), pcm.duration, pcm.peakDb);
+      } finally {
+        pcm.dispose();
+        _release();
+      }
+    }
     final recorder = _recorder;
     if (recorder == null) return null;
     _recorder = null;
@@ -185,10 +220,13 @@ class _WebTakeRecorder implements TakeRecorder {
       if (recorder.state != 'inactive') recorder.stop();
       await _stopped!.future.timeout(const Duration(seconds: 2));
     } catch (_) {
-      // The chunks received so far are the take.
+      // A missing final chunk can leave a truncated or unplayable file.
+      _chunks.clear();
+      return null;
+    } finally {
+      _release();
     }
     final peak = _measured ? peakToDbfs(_peak) : null;
-    _release();
     if (_chunks.isEmpty) return null;
     // Chrome names the codec (`audio/webm;codecs=opus`), Safari `audio/mp4`; an empty type is Chrome's WebM.
     final mime = recorder.mimeType.isEmpty ? (_chunks.first.type.isEmpty ? 'audio/webm' : _chunks.first.type) : recorder.mimeType;
@@ -201,12 +239,10 @@ class _WebTakeRecorder implements TakeRecorder {
   void _release() {
     final ready = _ready;
     _ready = null;
+    _pcm?.dispose();
+    _pcm = null;
     if (ready != null && !ready.isCompleted) ready.complete(false);
     _recorder = null;
-    if (_counted) {
-      _counted = false;
-      recordingsInProgress.value--;
-    }
     _meter?.cancel();
     _meter = null;
     final stream = _stream;
@@ -219,6 +255,11 @@ class _WebTakeRecorder implements TakeRecorder {
     final context = _context;
     _context = null;
     if (context != null && context.state != 'closed') context.close().toDart.ignore();
+    // Only bring the room audio back after releasing the input track.
+    if (_counted) {
+      _counted = false;
+      recordingsInProgress.value--;
+    }
   }
 
   @override
@@ -251,34 +292,39 @@ class _WebTake implements RecordedTake {
   @override
   Future<Uint8List> bytes() async => (await _blob.arrayBuffer().toDart).toDart.asUint8List();
 
-  /// Decodes the take (WebM/Opus in Chrome, AAC in MP4 in Safari) and renders it mono at [sampleRate] in an offline
+  /// Decodes the take (WAV, WebM/Opus or AAC in MP4) and renders it mono at [sampleRate] in an offline
   /// audio context, then writes 16-bit WAV.
   @override
   Future<Uint8List?> wav({int sampleRate = 16000}) => _toWav(_blob, sampleRate);
   web.HTMLAudioElement? _audio;
-  Completer<void>? _done;
+  Completer<bool>? _done;
   bool _disposed = false;
 
   @override
   Future<void> play() async {
     if (_disposed) return;
     stop();
-    final done = Completer<void>();
-    void finish() {
-      if (!done.isCompleted) done.complete();
+    final done = Completer<bool>();
+    void finish(bool played) {
+      if (!done.isCompleted) done.complete(played);
     }
 
     final audio = web.HTMLAudioElement()..src = _url;
-    audio.addEventListener('ended', ((web.Event _) => finish()).toJS);
-    audio.addEventListener('error', ((web.Event _) => finish()).toJS);
+    audio.addEventListener('ended', ((web.Event _) => finish(true)).toJS);
+    audio.addEventListener('error', ((web.Event _) => finish(false)).toJS);
     _audio = audio;
     _done = done;
+    previewsInProgress.value++;
     try {
-      await audio.play().toDart;
-    } catch (_) {
-      finish();
+      // A blocked or undecodable preview must not look like a normal end.
+      unawaited(audio.play().toDart.then<void>((_) {}, onError: (Object _) => finish(false)));
+      if (!await done.future.timeout(duration + const Duration(seconds: 5), onTimeout: () => false)) {
+        throw const ReplayException();
+      }
+    } finally {
+      if (_audio == audio) stop();
+      previewsInProgress.value--;
     }
-    return done.future;
   }
 
   @override
@@ -287,7 +333,7 @@ class _WebTake implements RecordedTake {
     _audio = null;
     audio?.pause();
     final done = _done;
-    if (done != null && !done.isCompleted) done.complete();
+    if (done != null && !done.isCompleted) done.complete(true);
   }
 
   @override

@@ -1700,6 +1700,12 @@ abstract class AppLocalizations {
   /// **'Recording didn’t work.'**
   String get recordFailed;
 
+  /// No description provided for @recordReplayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t play your recording. Try listening again or record a new take.'**
+  String get recordReplayFailed;
+
   /// No description provided for @display.
   ///
   /// In en, this message translates to:

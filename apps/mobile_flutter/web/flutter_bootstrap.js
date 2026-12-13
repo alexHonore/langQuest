@@ -12,7 +12,7 @@ const keepForOffline = async () => {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   try {
     const registration = await navigator.serviceWorker.register('sw.js');
-    const urls = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map((entry) => entry.name)];
+    const urls = [location.href.split('#')[0], new URL('microphone.js', document.baseURI).href, ...performance.getEntriesByType('resource').map((entry) => entry.name)];
     const send = (worker) => worker.postMessage({ type: 'precache', urls });
     if (registration.active) {
       send(registration.active);

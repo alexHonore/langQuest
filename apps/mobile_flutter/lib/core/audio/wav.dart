@@ -27,7 +27,9 @@ Uint8List pcm16ToWav(Uint8List pcm, int sampleRate) {
   header.setUint16(34, 16, Endian.little); // bits per sample
   ascii(36, 'data');
   header.setUint32(40, pcm.length, Endian.little);
-  return Uint8List.fromList([...header.buffer.asUint8List(), ...pcm]);
+  return Uint8List(44 + pcm.length)
+    ..setRange(0, 44, header.buffer.asUint8List())
+    ..setRange(44, 44 + pcm.length, pcm);
 }
 
 /// Whether [bytes] already are a WAV (RIFF) file.

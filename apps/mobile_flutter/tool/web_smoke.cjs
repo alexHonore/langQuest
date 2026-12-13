@@ -10,6 +10,82 @@ const { createHash } = require('node:crypto');
 
 const BASE = process.argv[2] || 'http://localhost:8080/';
 
+// Safari on iPad can identify as desktop Safari. Feed a known, continuous tone
+// through the real worklet, Flutter hold control and preview player. A nonempty
+// blob alone does not prove that a short recording can be heard to the end.
+async function checkTabletReplay(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 820, height: 1024 },
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.5 Safari/605.1.15',
+    hasTouch: true,
+    serviceWorkers: 'block',
+  });
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+    const getUserMedia = async () => {
+      const audio = new AudioContext();
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      gain.gain.value = 0.25;
+      const input = audio.createMediaStreamDestination();
+      tone.connect(gain).connect(input);
+      tone.start();
+      await audio.resume();
+      window.testStream = input.stream;
+      return input.stream;
+    };
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } });
+    const create = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      if (blob.type?.startsWith('audio/')) window.preview = { url, blob, ends: [] };
+      return url;
+    };
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      const preview = window.preview;
+      if (preview && this.src === preview.url) this.addEventListener('ended', () => preview.ends.push(this.currentTime), { once: true });
+      return play.call(this);
+    };
+  });
+  const page = await context.newPage();
+  const button = (name) => page.getByRole('button', { name }).first();
+  await page.goto(BASE);
+  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  for (const label of ['Féminin', 'Choisir un cours', 'Russe', 'Commencer ce cours', 'C’est parti', 'Suivant', 'Commencer par les bases', 'Entrer dans la scène', 'Passer']) {
+    await button(label).click({ timeout: 15000 });
+    await page.waitForTimeout(800);
+  }
+  const box = await button('Maintenir pour parler').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await button('Arrêter et réécouter').waitFor({ timeout: 8000 });
+  await page.waitForTimeout(1100);
+  await page.mouse.up();
+  const replay = button('Écouter votre enregistrement');
+  await replay.waitFor({ timeout: 8000 });
+  const duration = await page.evaluate(async () => {
+    if (window.testStream.active) throw new Error('The tablet microphone was not released');
+    if (window.preview.blob.type !== 'audio/wav') throw new Error('Expected a PCM recording on iPad');
+    const wav = await window.preview.blob.arrayBuffer();
+    const rate = new DataView(wav).getUint32(24, true);
+    const samples = new Int16Array(wav, 44);
+    if (samples.length < rate) throw new Error('The held recording was truncated');
+    const quiet = (part) => part.every((sample) => Math.abs(sample) < 1000);
+    if (quiet(samples.slice(0, rate / 5)) || quiet(samples.slice(-rate / 5))) throw new Error('Missing sound at the start or end');
+    return samples.length / rate;
+  });
+  for (const count of [1, 2]) {
+    await replay.click();
+    await page.waitForFunction((n) => window.preview.ends.length === n, count, { timeout: 10000 });
+    const end = await page.evaluate(() => window.preview.ends.at(-1));
+    if (Math.abs(end - duration) > 0.1) throw new Error('The preview stopped before the end of the recording');
+  }
+  await context.close();
+  console.log('ok - tablet recording includes both ends, releases the microphone and replays twice');
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -232,6 +308,7 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   await button('from French', false).waitFor({ timeout: 15000 });
   ok('the root shares new-v preferences, switching to classic restores its own course');
 
+  await checkTabletReplay(browser);
   await browser.close();
   if (errors.length) throw new Error(`${errors.length} page error(s):\n  ${errors.join('\n  ')}`);
   ok('no page errors');

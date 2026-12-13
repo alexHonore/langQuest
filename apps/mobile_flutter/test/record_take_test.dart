@@ -34,6 +34,11 @@ class FakeSpeech extends SpeechService {
   Future<void> stop() async => stops++;
 }
 
+class _BlockedPreview extends FakeTake {
+  @override
+  Future<void> play() async => throw const ReplayException();
+}
+
 class _SlowRecorder extends FakeRecorder {
   _SlowRecorder() : super(take: FakeTake());
   final opening = Completer<void>();
@@ -193,6 +198,32 @@ void main() {
       await tester.tap(find.text('Send'));
       await tester.pump();
       expect(checker.checked, [(second, target)]);
+    });
+
+    testWidgets('a failed preview explains the error and allows a restart without submitting', (tester) async {
+      final checker = FakeChecker([]);
+      final take = _BlockedPreview();
+      recorders = [FakeRecorder(take: take)];
+      await pump(
+        tester,
+        adventure: true,
+        checker: checker,
+        check: const SpeechTarget(expressionId: 'ch:m:hola'),
+      );
+      final hold = await tester.startGesture(tester.getCenter(find.text('Hold to speak')));
+      await tester.pump(const Duration(seconds: 1));
+      await hold.up();
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.byTooltip('Play your recording'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.textContaining('Couldn’t play your recording'), findsOneWidget);
+      expect(find.byTooltip('Play your recording'), findsOneWidget);
+      await tester.tap(find.text('Restart'));
+      await tester.pump();
+      expect(take.disposed, isTrue);
+      expect(checker.checked, isEmpty);
     });
 
     testWidgets('a quick tap gives a transient hold hint and never submits a take', (tester) async {

@@ -989,6 +989,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordFailed => 'L’enregistrement n’a pas fonctionné.';
 
   @override
+  String get recordReplayFailed => 'Lecture impossible. Réessayez ou refaites l’enregistrement.';
+
+  @override
   String get display => 'Affichage';
 
   @override

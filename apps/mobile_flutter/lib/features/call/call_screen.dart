@@ -434,8 +434,13 @@ class _CallScreenState extends ConsumerState<CallScreen> {
       return;
     }
     setState(() => _previewing = true);
-    await take.play();
-    if (mounted && take == _pending) setState(() => _previewing = false);
+    try {
+      await take.play();
+    } on ReplayException {
+      if (mounted && take == _pending) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.recordReplayFailed)));
+    } finally {
+      if (mounted && take == _pending) setState(() => _previewing = false);
+    }
   }
 
   Future<void> _sendText() async {

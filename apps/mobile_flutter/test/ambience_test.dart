@@ -54,6 +54,7 @@ void main() {
   tearDown(() {
     voicesPlaying.value = 0;
     recordingsInProgress.value = 0;
+    previewsInProgress.value = 0;
   });
 
   group('AmbienceController', () {
@@ -89,6 +90,19 @@ void main() {
       expect(loops.single.volume, 0.0);
       recordingsInProgress.value--;
       expect(loops.single.volume, 1.0);
+    });
+
+    test('a replay silences the room until both the preview and microphone stop', () {
+      controller.play(Ambience.cafe);
+      previewsInProgress.value++;
+      expect(loops.single.fades.last, (0.0, Duration.zero));
+      recordingsInProgress.value++;
+      previewsInProgress.value--;
+      expect(loops.single.volume, 0);
+      recordingsInProgress.value--;
+      expect(loops.single.volume, 1);
+      controller.stop();
+      previewsInProgress.value++;
     });
 
     test('starts under a voice already playing, and silent while recording', () {
