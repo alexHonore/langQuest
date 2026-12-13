@@ -51,7 +51,7 @@ Widget? prepareExpression(BuildContext context, WidgetRef ref, MissionLearnPlan 
   ref.watch(appStateProvider.select((app) => app.learner.journey));
   if (!willPrepare(context, ref, plan, line)) return null;
   final key = meaningCheckpoint(line, ref.read(appStateProvider).learner.speakerForm);
-  return _MeaningCheck(
+  return MeaningCheck(
     key: ValueKey(key),
     plan: plan,
     line: line,
@@ -65,18 +65,30 @@ Widget? prepareExpression(BuildContext context, WidgetRef ref, MissionLearnPlan 
   );
 }
 
-class _MeaningCheck extends StatefulWidget {
-  const _MeaningCheck({super.key, required this.plan, required this.line, required this.previewed, required this.done});
+class MeaningCheck extends StatefulWidget {
+  const MeaningCheck({
+    super.key,
+    required this.plan,
+    required this.line,
+    required this.previewed,
+    required this.done,
+    this.partner = false,
+    this.audio,
+    this.alternatives = const [],
+  });
   final MissionLearnPlan plan;
   final Expression line;
+  final bool partner;
+  final Widget? audio;
+  final List<Expression> alternatives;
   final bool previewed;
   final VoidCallback done;
 
   @override
-  State<_MeaningCheck> createState() => _MeaningCheckState();
+  State<MeaningCheck> createState() => _MeaningCheckState();
 }
 
-class _MeaningCheckState extends State<_MeaningCheck> {
+class _MeaningCheckState extends State<MeaningCheck> {
   late final _answer = widget.plan.shortMeaningOf(widget.line);
   late final _options = _choices();
   late bool _quiz = widget.previewed && _options.length > 1;
@@ -85,10 +97,17 @@ class _MeaningCheckState extends State<_MeaningCheck> {
 
   List<String> _choices() {
     final line = widget.line;
+    // A polite expansion of the same order can be a perfectly good
+    // translation. Do not offer it as the one "wrong" answer.
+    String comparable(String text) => ' ${normalizeForCompare(text.replaceAll(RegExp("[’']"), ' '))} ';
+    final answer = comparable(_answer);
     final options = <String>{
-      for (final e in widget.plan.phrases)
-        if (e.intentKey != line.intentKey && e.id != line.id) widget.plan.shortMeaningOf(e),
-    }..removeWhere((m) => m.isEmpty || normalizeForCompare(m) == normalizeForCompare(_answer));
+      for (final e
+          in widget.alternatives.isNotEmpty
+              ? widget.alternatives
+              : [...widget.plan.phrases, if (widget.partner) ...widget.plan.sceneLines.where((l) => !l.byLearner).map((l) => l.expression)])
+        if (e.intentKey != line.intentKey && e.id != line.id && comparable(e.text) != comparable(line.text)) widget.plan.shortMeaningOf(e),
+    }..removeWhere((m) => m.isEmpty || comparable(m).contains(answer) || answer.contains(comparable(m)));
     final other = stableShuffle(options.toList(), line.id, (s) => s);
     return stableShuffle([_answer, ...other.take(1)], 'sense/${line.id}', (s) => s);
   }
@@ -123,7 +142,11 @@ class _MeaningCheckState extends State<_MeaningCheck> {
         children: [
           if (!small) ...[StoryBadge(storyIcon(plan.mission), warm: true), gap],
           Text(
-            _quiz ? l.firstMeaning : l.newExpression,
+            _quiz
+                ? l.firstMeaning
+                : widget.partner
+                ? l.practiceHear
+                : l.newExpression,
             style: displayStyle(size: small ? 20 : 24, color: inkOf(context)),
             textAlign: TextAlign.center,
           ),
@@ -148,9 +171,10 @@ class _MeaningCheckState extends State<_MeaningCheck> {
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  if (!line.id.startsWith('visit/') && !line.id.startsWith('beginner/') && !line.personal)
+                  if (widget.audio == null && !line.id.startsWith('visit/') && !line.id.startsWith('beginner/') && !line.personal)
                     ListenButtons(text: line.text, expressionId: line.id, locale: plan.voiceLocale, compact: true),
                 ],
+                if (widget.audio != null) widget.audio!,
               ],
             ),
           ),

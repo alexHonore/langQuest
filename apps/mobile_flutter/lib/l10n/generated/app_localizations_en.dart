@@ -2960,6 +2960,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sceneWords => 'Words for this scene';
 
   @override
+  String get practicePrefix => 'Say only the words shown';
+
+  @override
+  String get rehearseWord => 'Say the word';
+
+  @override
+  String get rehearseLine => 'Say the phrase';
+
+  @override
+  String get practiceMatch => 'Match the pairs';
+
+  @override
+  String get practiceBuild => 'Put the words in order';
+
+  @override
+  String get practiceFill => 'What’s missing?';
+
+  @override
+  String get practiceHear => 'What you’ll hear';
+
+  @override
+  String get practiceRemember => 'Say it from memory';
+
+  @override
+  String get practiceReveal => 'Show the model';
+
+  @override
+  String get practiceTitle => 'Practice';
+
+  @override
+  String get practiceTry => 'Almost! Try again.';
+
+  @override
+  String get practiceClear => 'Clear all';
+
+  @override
+  String get practiceCheck => 'Check';
+
+  @override
   String get wordFirst => 'First words';
 
   @override

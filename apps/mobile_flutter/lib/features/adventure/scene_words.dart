@@ -27,6 +27,17 @@ class SceneWords {
     ];
   }
 
+  /// The course's illustrated dictionary, including words whose first
+  /// occurrence depends on the route through the chapters.
+  static Iterable<SceneWord> glossary(String track, SpeakerForm form) sync* {
+    final source = track == 'chinese-mandarin' ? 'chinese-simplified' : track;
+    final bank = sceneVocabulary[source];
+    if (bank == null) return;
+    for (final word in [...?replyVocabulary[source], ...bank.values.expand((deck) => deck)]) {
+      yield _inflect(word, source, form);
+    }
+  }
+
   // Use the same agreements that speakers will see in the next line.
   static SceneWord _inflect(SceneWord word, String track, SpeakerForm form) {
     if (form != SpeakerForm.feminine) return word;

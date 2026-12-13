@@ -12,6 +12,7 @@ import '../../core/audio/sound_effects.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/learning/journey.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
@@ -23,6 +24,9 @@ import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import 'beginner_lesson.dart';
+import 'lesson_practice.dart';
+import 'practice_speech.dart';
+import 'practice_workshop.dart';
 import 'scene_words.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
@@ -39,9 +43,20 @@ bool skippedVocabulary(BuildContext context) => context.getInheritedWidgetOfExac
 /// Do not mount the dialogue, start its audio or initialise its recorder
 /// until the beginner has seen the words. A skip is local to this visit.
 class WordLesson extends ConsumerStatefulWidget {
-  const WordLesson({super.key, required this.missionKey, required this.child, this.basics = false, this.full = false, this.sound = true});
+  const WordLesson({
+    super.key,
+    required this.missionKey,
+    required this.child,
+    this.prepared,
+    this.scene = PracticeScene.short,
+    this.basics = false,
+    this.full = false,
+    this.sound = true,
+  });
   final String missionKey;
   final Widget child;
+  final Widget? prepared;
+  final PracticeScene scene;
   final bool basics, full, sound;
 
   @override
@@ -50,6 +65,12 @@ class WordLesson extends ConsumerStatefulWidget {
 
 class _WordLessonState extends ConsumerState<WordLesson> {
   bool _skipped = false;
+  bool _skipWorkshop = false;
+  // Freeze this at entry. The last answer marks a resumed scene complete
+  // before its ending is shown, and must not put practice over that ending.
+  late final bool _resume =
+      (widget.scene == PracticeScene.foundations || widget.scene == PracticeScene.guided) &&
+      ref.read(appStateProvider).learner.journey!.started(widget.basics ? Journey.basicsKey : widget.missionKey);
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +81,35 @@ class _WordLessonState extends ConsumerState<WordLesson> {
     final plan = ref.watch(learnPlanProvider(widget.missionKey));
     if (plan == null) return widget.child;
     final decks = SceneWords.forScene(plan.track.id, plan.mission.blueprintKey, basics: widget.basics, full: widget.full, form: learner.speakerForm);
-    final deck = decks.where((d) => !d.completedBy(journey)).firstOrNull;
-    if (deck == null) return widget.child;
+    // Resume an existing guided encounter at the chosen line. In particular
+    // don't send learners back to a new exercise after a version upgrade.
+    if (_resume) return widget.child;
+    // The original 'words/' flag only covered picture questions. Give
+    // returning beginners the spoken sequence once, in the chosen form.
+    String cycle(SceneWords deck) => 'practice/${learner.speakerForm.name}/words/${deck.key}';
+    final deck = decks.where((d) => journey.isBeginner ? !journey.visits.contains(cycle(d)) : !d.completedBy(journey)).firstOrNull;
+    if (deck == null) {
+      if (!journey.isBeginner || _skipWorkshop || decks.isEmpty) return widget.child;
+      final practice = LessonPractice.planFor(
+        plan,
+        journey,
+        learner.speakerForm,
+        widget.scene,
+        decks,
+        foundations: widget.basics ? BeginnerLesson.foundations(ref.watch(appStateProvider).activeCourse!) : null,
+      );
+      final next = practice.steps.indexWhere((step) => !journey.visits.contains(step.key));
+      if (next == -1) return widget.prepared ?? widget.child;
+      return PracticeWorkshop(
+        key: ValueKey((plan.track.id, plan.source, practice.steps[next].key)),
+        plan: plan,
+        step: practice.steps[next],
+        index: next,
+        total: practice.steps.length,
+        sound: widget.sound,
+        skip: () => setState(() => _skipWorkshop = true),
+      );
+    }
     return _PracticeWords(
       key: ValueKey((plan.track.id, plan.source, deck.key, journey.level)),
       quick: journey.quickVocabulary,
@@ -71,7 +119,9 @@ class _WordLessonState extends ConsumerState<WordLesson> {
       skip: () => setState(() => _skipped = true),
       complete: () {
         final current = ref.read(appStateProvider).learner.journey;
-        if (current != null) ref.read(appStateProvider.notifier).setJourney(current.visit(journey.quickVocabulary ? deck.recallCheckpoint : deck.checkpoint));
+        if (current == null) return;
+        final next = journey.quickVocabulary ? current.visit(deck.recallCheckpoint) : current.visit(deck.checkpoint).visit(cycle(deck));
+        ref.read(appStateProvider.notifier).setJourney(next);
       },
     );
   }
@@ -102,6 +152,7 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
   late final List<Expression?> _audio;
   late final List<int> _indices;
   AbcRound? _round;
+  bool _say = false;
   Timer? _advance;
   int? _playing;
   int _generation = 0;
@@ -179,14 +230,20 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
     if (!round.correct) return;
     _advance = Timer(const Duration(milliseconds: 720), () {
       if (!mounted) return;
-      setState(round.advance);
+      setState(() {
+        round.advance();
+        _say = !widget.quick && !round.done && !round.current.picture && !round.current.retry;
+      });
       if (round.done) widget.complete();
     });
   }
 
   void _start() {
     _stop();
-    setState(() => _round = AbcRound.forWords(_indices, DateTime.now().microsecondsSinceEpoch, recallOnly: widget.quick));
+    setState(() {
+      _round = AbcRound.forWords(_indices, DateTime.now().microsecondsSinceEpoch, recallOnly: widget.quick, ordered: !widget.quick);
+      _say = !widget.quick;
+    });
   }
 
   String _meaning(int i) => deck.expression(i).meaningIn(plan.source)!.meaning;
@@ -344,6 +401,29 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
     Widget exercise(AbcPrompt p) {
       final i = p.word;
       final hear = !p.picture ? _listen(i) : null;
+      if (_say) {
+        return Column(
+          key: ValueKey(('say', i)),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _art(i, compact ? 84 : 136),
+            gap,
+            Text(
+              l.rehearseWord,
+              style: displayStyle(size: compact ? 18 : 20, color: accent),
+            ),
+            const SizedBox(height: 8),
+            _word(i, compact ? 25 : 31),
+            const SizedBox(height: 6),
+            Text(
+              _meaning(i),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, color: mutedOf(context)),
+            ),
+            if (hear != null) IconButton.filledTonal(tooltip: l.storyAgain, onPressed: hear, icon: const Icon(LucideIcons.volume2)),
+          ],
+        ).withMotion(context, (a) => a.fadeIn(duration: 160.ms));
+      }
       return Column(
         key: ValueKey(round!.index),
         mainAxisSize: MainAxisSize.min,
@@ -460,6 +540,23 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
                           icon: LucideIcons.arrowRight,
                           color: storyPurple,
                           onPressed: _start,
+                        )
+                      else if (_say)
+                        PracticeSpeech(
+                          key: ValueKey(('word-take', prompt!.word)),
+                          plan: plan,
+                          line: deck.expression(prompt.word),
+                          onLimit: () {
+                            _stop();
+                            setState(() {
+                              round.reviewCurrent();
+                              _say = false;
+                            });
+                          },
+                          done: () {
+                            _stop();
+                            setState(() => _say = false);
+                          },
                         )
                       else if (round.picked != null)
                         SizedBox(

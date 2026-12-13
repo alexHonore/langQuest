@@ -147,6 +147,7 @@ class MissionLearnPlan {
   /// Sentences are built from tiles in the course's own script (a learner who reads it alone, in a script with word
   /// tiles: [tilesInOwnScript]), not from its Latin letters.
   final bool ownScriptTiles;
+  final ScriptDisplay script;
 
   const MissionLearnPlan({
     required this.mission,
@@ -161,6 +162,7 @@ class MissionLearnPlan {
     this.choices = const [],
     this.gap,
     this.ownScriptTiles = false,
+    this.script = ScriptDisplay.nativeFirst,
   });
 
   String? get voiceLocale => track.voiceLocale;
@@ -341,6 +343,7 @@ MissionLearnPlan buildLearnPlan({
     choices: choices,
     gap: gap,
     ownScriptTiles: ownScriptTiles,
+    script: script,
   );
 }
 

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/features/adventure/word_bank.dart';
 
 /// Answer from the actual question on screen, regardless of shuffle order.
-Future<void> completeWords(WidgetTester t, String key, {bool missFirst = false}) async {
+Future<void> completeWords(WidgetTester t, String key, {bool missFirst = false, bool skipWorkshop = true}) async {
   final words = sceneVocabulary['russian']![key]!;
   const start = ValueKey('practise-words');
   for (final word in words) {
@@ -16,6 +16,13 @@ Future<void> completeWords(WidgetTester t, String key, {bool missFirst = false})
   await t.pump();
   final prompts = <(bool, int)>[];
   for (var n = 0; n < words.length * 2 + (missFirst ? 1 : 0); n++) {
+    if (n < words.length) {
+      expect(find.text('Dites le mot'), findsOneWidget);
+      expect(find.text(words[n].latin!), findsOneWidget);
+      expect(find.text(words[n].idea.fr), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('practice-no-mic')));
+      await t.pump();
+    }
     final recall = find.text('Comment le dire ?').evaluate().isNotEmpty;
     final i = words.indexWhere((w) => find.text(recall ? w.idea.fr : w.latin!).evaluate().isNotEmpty);
     expect(i, greaterThanOrEqualTo(0));
@@ -35,5 +42,12 @@ Future<void> completeWords(WidgetTester t, String key, {bool missFirst = false})
   }
   expect(prompts.toSet(), hasLength(words.length * 2));
   if (missFirst) expect(prompts.first, prompts.last);
+  if (skipWorkshop) {
+    // Exercise the original guided, keyboard, and story paths as explicit
+    // skips. The full, uninterrupted path is covered in scene_words_test.
+    await t.tap(find.byKey(const ValueKey('skip-workshop')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+  }
   expect(t.takeException(), isNull);
 }

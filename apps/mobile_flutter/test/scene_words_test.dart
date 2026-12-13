@@ -15,6 +15,9 @@ import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/lesson_speech.dart';
 import 'package:langquest_mobile/features/adventure/beginner_lesson.dart';
 import 'package:langquest_mobile/features/adventure/episode.dart';
+import 'package:langquest_mobile/features/adventure/lesson_practice.dart';
+import 'package:langquest_mobile/features/adventure/practice_workshop.dart';
+import 'package:langquest_mobile/features/adventure/beginner_screen.dart';
 import 'package:langquest_mobile/features/adventure/reply_goal.dart';
 import 'package:langquest_mobile/features/adventure/scene_words.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
@@ -159,6 +162,9 @@ void main() {
     await _wait(t);
     c.read(appRouterProvider).go(route);
     await _wait(t);
+    expect(find.text('Associez les paires'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('skip-workshop')));
+    await _wait(t);
     expect(mic, findsOneWidget);
     expect(t.takeException(), isNull);
   });
@@ -182,6 +188,9 @@ void main() {
     await _wait(t);
     expect(find.text('Les mots de la scène'), findsOneWidget);
     await t.tap(find.text('À vous de jouer'));
+    await _wait(t);
+    expect(find.text('Dites le mot'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('practice-no-mic')));
     await _wait(t);
     expect(find.text('Quelle image correspond ?'), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -273,11 +282,11 @@ void main() {
     expect(intro.single.words.last.text, 'Новая');
   });
 
-  testWidgets('missed words return once, both directions precede speaking and no lesson points or report are awarded', (t) async {
+  testWidgets('missed words return once, both directions precede the story and no lesson points or report are awarded', (t) async {
     final c = await _run(t, StartingLevel.beginner, '/episode/$_key?continued=1');
     await completeWords(t, 'cafe_order_drink', missFirst: true);
     final learner = c.read(appStateProvider).learner;
-    expect(learner.journey!.visits, {'words/cafe_order_drink'});
+    expect(learner.journey!.visits, {'words/cafe_order_drink', 'practice/${learner.speakerForm.name}/words/cafe_order_drink'});
     expect(learner.journey!.episodesPractised, 0);
     expect(learner.xpByDay, isEmpty);
     expect(c.read(lessonHistoryProvider), isEmpty);
@@ -287,6 +296,9 @@ void main() {
     c.read(appRouterProvider).go('/episode/$_key?continued=1');
     await _wait(t);
     expect(find.byKey(const ValueKey('practise-words')), findsNothing);
+    expect(find.text('Associez les paires'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('skip-workshop')));
+    await _wait(t);
     expect(find.text('Kapuchino'), findsOneWidget);
   });
 
@@ -367,6 +379,274 @@ void main() {
   testWidgets('the direct expert mission shows the same response objective', (t) async {
     await _run(t, StartingLevel.expert, '/mission/$_debate');
     expect(find.text(_doubt), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  test('Easy prepares every reply and partner cue across tracks, chapters and course languages', () {
+    const path = Journey(level: StartingLevel.beginner, goal: Goal.everyday, visits: {'words/foundations'});
+    const priority = ['russian', 'lingala', 'swahili', 'arabic-moroccan', 'chinese-simplified', 'spanish-latin-american', 'spanish-spain'];
+    var missions = 0, scripts = 0, phrases = 0, builders = 0, keywords = 0;
+    final art = Directory('assets/words').listSync().map((f) => f.path).toSet();
+    final ids = {...priority, ...testBundle.tracks.map((t) => t.id)};
+    for (final source in ['fr', 'en']) {
+      for (final id in ids) {
+        final course = testBundle.course(id, source);
+        if (course == null) continue;
+        final track = course.track;
+        final basics = BeginnerLesson.foundations(course);
+        if (basics != null) {
+          final first = course.missions.first;
+          final firstPlan = buildLearnPlan(mission: first, track: track, source: source);
+          final decks = SceneWords.forScene(id, first.blueprintKey, basics: true);
+          final prep = LessonPractice.planFor(firstPlan, path, SpeakerForm.course, PracticeScene.foundations, decks, foundations: basics);
+          final covered = {
+            for (final w in decks.first.words) normalizeForCompare(w.text),
+            for (final s in prep.steps.where((e) => e.kind == PracticeKind.say)) normalizeForCompare(s.line!.text),
+          };
+          for (final item in basics.steps) {
+            expect(covered, contains(normalizeForCompare(item.model.text)));
+          }
+          if (id == 'russian') expect(prep.steps.last.tiles, hasLength(2));
+        }
+        for (final m in course.missions) {
+          missions++;
+          final plan = buildLearnPlan(mission: m, track: track, source: source);
+          for (final mode in [PracticeScene.guided, PracticeScene.short, PracticeScene.full, PracticeScene.script]) {
+            final complete = mode == PracticeScene.full || mode == PracticeScene.script;
+            final decks = SceneWords.forScene(id, m.blueprintKey, full: complete);
+            final steps = LessonPractice.planFor(plan, path, SpeakerForm.course, mode, decks).steps;
+            expect(steps.first.kind, PracticeKind.match, reason: m.key);
+            expect(steps.first.words.length, inInclusiveRange(2, 4));
+            expect(steps[1].kind, PracticeKind.remember);
+            expect(steps.map((s) => s.key).toSet(), hasLength(steps.length));
+            final taught = <String>{};
+            final heard = <String>{};
+            final spoken = <String>{};
+            for (final s in steps.skip(2)) {
+              if (s.kind == PracticeKind.match) {
+                expect(s.words, hasLength(2));
+                continue;
+              }
+              final line = s.line!;
+              if (s.kind == PracticeKind.keyword) {
+                expect(art, contains('assets/words/${s.picture}.png'));
+                if (track.usesRomanization) expect(line.romanization, isNotNull);
+                keywords++;
+              }
+              expect(plan.shortMeaningOf(line), isNotEmpty, reason: '${m.key} ${line.id} $source');
+              if (s.kind == PracticeKind.meaning) taught.add(line.id);
+              if (s.kind == PracticeKind.listen) heard.add(line.id);
+              if (s.kind == PracticeKind.say) {
+                expect(taught, contains(line.id));
+                spoken.add(line.id);
+                phrases++;
+              }
+              if (s.kind == PracticeKind.build) {
+                expect(taught, contains(line.id));
+                expect(s.tiles.length, inInclusiveRange(2, 6));
+                expect(shuffledTiles(s.tiles, s.key).bank.map((e) => e.text), isNot(orderedEquals(s.tiles)));
+                builders++;
+              }
+            }
+            if (mode == PracticeScene.guided) {
+              final guided = BeginnerLesson.of(plan)!;
+              expect(spoken, contains(guided.steps.last.model.id));
+              if (guided.steps.last.cue case final cue?) expect(heard, contains(cue.id));
+            } else if (mode == PracticeScene.script) {
+              for (final l in plan.sceneLines) {
+                expect(l.byLearner ? spoken : heard, contains(l.expression.id));
+              }
+            } else {
+              final episode = Episode.of(plan, complete: complete)!;
+              for (final turn in episode.turns) {
+                for (final line in turn.replies) {
+                  expect(spoken, contains(line.id));
+                }
+                for (final line in turn.cues) {
+                  expect(heard, contains(line.id));
+                }
+              }
+              expect(heard, containsAll(episode.farewell.map((e) => e.id)));
+            }
+            scripts++;
+          }
+        }
+      }
+    }
+    debugPrint('Checked $missions localized missions, $scripts routes, $phrases spoken steps, $keywords extra terms, $builders builders');
+  });
+
+  test('Native-only tiles keep Chinese chunks and Arabic word order, and skip name placeholders', () {
+    for (final id in ['chinese-simplified', 'arabic-moroccan']) {
+      final course = testBundle.course(id, 'fr')!;
+      final m = course.missions.firstWhere((m) => m.blueprintKey == 'cafe_order_drink');
+      final plan = buildLearnPlan(mission: m, track: course.track, source: 'fr', script: ScriptDisplay.nativeOnly);
+      final deck = SceneWords.forScene(id, m.blueprintKey).first;
+      final line = BeginnerLesson.of(plan)!.steps.last.model;
+      final tiles = practiceTiles(plan, line, [for (int i = 0; i < deck.words.length; i++) deck.expression(i)]);
+      expect(tiles, id == 'chinese-simplified' ? ['一杯', '拿铁'] : ['واحد', 'القهوة']);
+    }
+    final intro = planFor('russian', 'greet_and_introduce');
+    final name = BeginnerLesson.of(intro)!.steps.last.model;
+    expect(hasPlaceholder(name), isTrue);
+    expect(practiceTiles(intro, name, const []), isEmpty);
+  });
+
+  testWidgets('Easy teaches a word before a checked take and auto-sends exactly that word', (t) async {
+    final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.understood)]);
+    final c = await _run(t, StartingLevel.beginner, '/episode/$_key?continued=1', checker: checker);
+    await t.tap(find.byKey(const ValueKey('practise-words')));
+    await _wait(t);
+    expect(find.text('Dites le mot'), findsOneWidget);
+    final mic = find.byKey(const ValueKey('round-microphone'));
+    final tap = await t.startGesture(t.getCenter(mic));
+    await t.pump(const Duration(milliseconds: 350));
+    await tap.up();
+    await _wait(t);
+    expect(checker.checked, isEmpty);
+    final hold = await t.startGesture(t.getCenter(mic));
+    await _wait(t);
+    await hold.up();
+    await _wait(t);
+    expect(checker.checked.single.$2.excerpt, 'Капучино');
+    expect(find.text('Quelle image correspond ?'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
+    expect(c.read(lessonHistoryProvider), isEmpty);
+  });
+
+  testWidgets('Easy builds both café orders, mixes earlier words, resumes and enters the conversation', (t) async {
+    const route = '/episode/$_key?continued=1';
+    final c = await _run(t, StartingLevel.beginner, route);
+    final prev = c.read(appStateProvider).learner.journey!;
+    c.read(appStateProvider.notifier).setJourney(prev.visit('words/foundations'));
+    await _wait(t);
+    await completeWords(t, 'cafe_order_drink', skipWorkshop: false);
+    Future<void> tap(String key) async {
+      await t.tap(find.byKey(ValueKey(key)));
+      await _wait(t);
+      expect(t.takeException(), isNull);
+    }
+
+    final workshop = find.byType(PracticeWorkshop);
+    PracticeStep step() => t.widget<PracticeWorkshop>(workshop).step;
+    final pairs = step().words;
+    expect(pairs, hasLength(4));
+    expect(pairs.last.id, startsWith('word/foundations/'));
+    await tap('pair-phrase:${pairs.first.id}');
+    await tap('pair-meaning:${pairs.last.id}');
+    expect(step().kind, PracticeKind.match);
+    for (final word in pairs) {
+      await tap('pair-meaning:${word.id}');
+      await tap('pair-phrase:${word.id}');
+    }
+    expect(step().kind, PracticeKind.remember);
+    await tap('practice-hint');
+    expect(find.text(pairs.last.romanization!), findsOneWidget);
+    await tap('practice-no-mic');
+    expect(step().kind, PracticeKind.meaning);
+    c.read(appRouterProvider).go('/');
+    await _wait(t);
+    c.read(appRouterProvider).go(route);
+    await _wait(t);
+    expect(step().kind, PracticeKind.meaning);
+    var built = 0, said = 0, heard = 0;
+    for (int i = 0; i < 12 && workshop.evaluate().isNotEmpty; i++) {
+      final task = step();
+      switch (task.kind) {
+        case PracticeKind.listen:
+        case PracticeKind.meaning:
+          if (task.kind == PracticeKind.listen) heard++;
+          final meaning = t.widget<PracticeWorkshop>(workshop).plan.shortMeaningOf(task.line!);
+          expect(find.text(meaning), findsOneWidget);
+          await tap('check-meaning');
+          if (task.kind == PracticeKind.meaning) {
+            expect(find.text('Un cappuccino, s’il vous plaît.'), findsOneWidget);
+            expect(find.text('Un thé, s’il vous plaît.'), findsOneWidget);
+          }
+          await t.tap(find.byKey(ValueKey(('meaning-option', meaning))));
+          await _wait(t);
+        case PracticeKind.build:
+          expect(task.tiles, hasLength(2));
+          if (built == 0) {
+            await tap('tile-1');
+            await tap('tile-0');
+            await tap('check-tiles');
+            expect(find.text('Presque ! Essayez encore.'), findsOneWidget);
+            await tap('placed-1');
+            await tap('placed-0');
+          }
+          await tap('tile-0');
+          await tap('tile-1');
+          await tap('check-tiles');
+          built++;
+        case PracticeKind.say:
+          expect(find.text('Dites la phrase'), findsOneWidget);
+          await tap('practice-no-mic');
+          said++;
+        default:
+          fail('Unexpected step ${task.kind}');
+      }
+    }
+    expect((built, said, heard), (2, 2, 1));
+    expect(find.byType(BeginnerScreen), findsOneWidget);
+    expect(find.text('Kapuchino, pozhaluysta.'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.episodesPractised, 0);
+    expect(c.read(appStateProvider).learner.xpByDay, isEmpty);
+    await t.tap(find.text('Essayer le thé'));
+    await _wait(t);
+    expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
+    await t.tap(find.text('Je l’ai dit sans micro'));
+    await _wait(t);
+    expect(find.text('Votre boisson est prête !'), findsOneWidget);
+    expect(c.read(appStateProvider).learner.journey!.episodesPractised, 1);
+    expect(t.takeException(), isNull);
+  });
+  testWidgets('Directions introduces here, then tests the missing word and the full order before speaking', (t) async {
+    final c = await _run(t, StartingLevel.beginner, '/episode/russian_ask_directions?continued=1');
+    final user = c.read(appStateProvider).learner;
+    final plan = planFor('russian', 'ask_directions');
+    final decks = SceneWords.forScene('russian', 'ask_directions');
+    var path = user.journey!.visit('words/ask_directions');
+    c.read(appStateProvider.notifier).setJourney(path);
+    await _wait(t);
+    // A returning learner with the previous picture-only checkpoint gets the new activities.
+    expect(find.byKey(const ValueKey('practise-words')), findsOneWidget);
+    path = path.visit('practice/${user.speakerForm.name}/words/ask_directions');
+    final practice = LessonPractice.planFor(plan, path, user.speakerForm, PracticeScene.guided, decks);
+    final here = practice.steps.indexWhere((s) => s.kind == PracticeKind.keyword && s.line?.text == 'Здесь');
+    final builder = practice.steps.indexWhere((s) => s.kind == PracticeKind.build && s.line?.slotId == 'where_is');
+    expect(here, greaterThan(0));
+    expect(builder, greaterThan(here));
+    for (final step in practice.steps.take(here)) {
+      path = path.visit(step.key);
+    }
+    c.read(appStateProvider.notifier).setJourney(path);
+    await _wait(t);
+    expect(find.text('Ici'), findsOneWidget);
+    expect(find.text('Здесь'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('practice-no-mic')));
+    await _wait(t);
+    expect(find.text('Associez les paires'), findsOneWidget);
+    for (final step in practice.steps.take(builder)) {
+      path = path.visit(step.key);
+    }
+    c.read(appStateProvider.notifier).setJourney(path);
+    await _wait(t);
+    expect(find.text('Quel mot manque ?'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('tile-0')));
+    await _wait(t);
+    expect(find.text('Presque ! Essayez encore.'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('tile-1')));
+    await _wait(t);
+    expect(find.text('Remettez dans l’ordre'), findsOneWidget);
+    for (final i in [0, 1, 2]) {
+      await t.tap(find.byKey(ValueKey('tile-$i')));
+      await t.pump();
+    }
+    await t.tap(find.byKey(const ValueKey('check-tiles')));
+    await _wait(t);
+    expect(find.text('Dites la phrase'), findsOneWidget);
+    expect(find.text('Где здесь вокзал?'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 }

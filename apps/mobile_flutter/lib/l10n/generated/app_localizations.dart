@@ -5246,6 +5246,84 @@ abstract class AppLocalizations {
   /// **'Words for this scene'**
   String get sceneWords;
 
+  /// No description provided for @practicePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Say only the words shown'**
+  String get practicePrefix;
+
+  /// No description provided for @rehearseWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the word'**
+  String get rehearseWord;
+
+  /// No description provided for @rehearseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the phrase'**
+  String get rehearseLine;
+
+  /// No description provided for @practiceMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Match the pairs'**
+  String get practiceMatch;
+
+  /// No description provided for @practiceBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the words in order'**
+  String get practiceBuild;
+
+  /// No description provided for @practiceFill.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s missing?'**
+  String get practiceFill;
+
+  /// No description provided for @practiceHear.
+  ///
+  /// In en, this message translates to:
+  /// **'What you’ll hear'**
+  String get practiceHear;
+
+  /// No description provided for @practiceRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it from memory'**
+  String get practiceRemember;
+
+  /// No description provided for @practiceReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the model'**
+  String get practiceReveal;
+
+  /// No description provided for @practiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practiceTitle;
+
+  /// No description provided for @practiceTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost! Try again.'**
+  String get practiceTry;
+
+  /// No description provided for @practiceClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get practiceClear;
+
+  /// No description provided for @practiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get practiceCheck;
+
   /// No description provided for @wordFirst.
   ///
   /// In en, this message translates to:

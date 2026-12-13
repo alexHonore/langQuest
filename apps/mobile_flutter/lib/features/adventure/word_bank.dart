@@ -2,6 +2,19 @@
 // expressions such as “por favor” together, including their own reading.
 // The two mainland Mandarin tracks share these words and pictures.
 enum WordIdea {
+  blackTea('Un thé noir', 'Black tea', 'teacup_without_handle'),
+  noSugar('Sans sucre', 'Without sugar', 'candy'),
+  noMilk('Sans lait', 'Without milk', 'glass_of_milk'),
+  orangeJuice('Un jus d’orange', 'Orange juice', 'cup_with_straw'),
+  mayI('Est-ce que je peux… ?', 'May I…?', 'person_raising_hand'),
+  howMuchPlural('Combien coûtent… ?', 'How much are…?', 'money_bag'),
+  howMuchOne('Combien coûte… ?', 'How much is…?', 'money_bag'),
+  located('Se trouve', 'Is located', 'round_pushpin'),
+  whereIs('Où se trouve… ?', 'Where is…?', 'round_pushpin'),
+  perKilo('Au kilo', 'Per kilo', 'label'),
+  tomorrow('Demain', 'Tomorrow', 'sun'),
+  nextTime('Une autre fois', 'Another time', 'calendar'),
+  toOrder('Je voudrais commander', 'I’d like to order', 'person_raising_hand'),
   afternoon('L’après-midi', 'Afternoon', 'sun'),
   americano('Un americano', 'An americano', 'hot_beverage'),
   ankle('La cheville', 'Ankle', 'foot'),
@@ -1062,4 +1075,47 @@ const sceneVocabulary = <String, Map<String, List<SceneWord>>>{
     'join_a_club': [SceneWord(WordIdea.club, '會所', 'Wui6 so2'), SceneWord(WordIdea.training, '訓練', 'Fan3 lin6')],
     'lost_luggage': [SceneWord(WordIdea.suitcase, '喼', 'Gip1'), SceneWord(WordIdea.flight, '航班', 'Hong4 baan1')],
   },
+};
+
+// Additional, context-specific chunks. Offer these only when they occur in
+// a reply, without making the early picture decks longer.
+const replyVocabulary = <String, List<SceneWord>>{
+  'russian': [
+    SceneWord(WordIdea.here, 'Здесь', 'Zdes\''),
+    SceneWord(WordIdea.blackTea, 'Чёрный чай', 'Chyornyy chay'),
+    SceneWord(WordIdea.mayI, 'Можно', 'Mozhno'),
+    SceneWord(WordIdea.howMuchPlural, 'Сколько стоят', "Skol'ko stoyat"),
+    SceneWord(WordIdea.nextTime, 'В другой раз', 'V drugoy raz'),
+    SceneWord(WordIdea.tomorrow, 'Завтра', 'Zavtra'),
+  ],
+  'lingala': [
+    SceneWord(WordIdea.noSugar, 'Na sukali te'),
+    SceneWord(WordIdea.today, 'Lelo'),
+  ],
+  'swahili': [
+    SceneWord(WordIdea.noMilk, 'Bila maziwa'),
+    SceneWord(WordIdea.milkWith, 'Na maziwa'),
+    SceneWord(WordIdea.located, 'Iko'),
+    SceneWord(WordIdea.perKilo, 'Kwa kilo'),
+    SceneWord(WordIdea.tomorrow, 'Kesho'),
+  ],
+  'arabic-moroccan': [
+    SceneWord(WordIdea.located, 'كاينة', 'Kayna'),
+    SceneWord(WordIdea.tomorrow, 'غدا', 'Ghedda'),
+  ],
+  'chinese-simplified': [
+    SceneWord(WordIdea.whereIs, '在哪里', 'Zài nǎlǐ'),
+    SceneWord(WordIdea.americano, '美式咖啡', 'Měishì kāfēi'),
+    SceneWord(WordIdea.toOrder, '我想点', 'Wǒ xiǎng diǎn'),
+    SceneWord(WordIdea.tomorrow, '明天', 'Míngtiān'),
+  ],
+  'spanish-latin-american': [
+    SceneWord(WordIdea.whereIs, 'Dónde está'),
+    SceneWord(WordIdea.howMuchPlural, 'Cuánto cuestan'),
+    SceneWord(WordIdea.orangeJuice, 'Un jugo de naranja'),
+  ],
+  'spanish-spain': [
+    SceneWord(WordIdea.whereIs, 'Dónde está'),
+    SceneWord(WordIdea.howMuchOne, 'Cuánto cuesta'),
+  ],
 };

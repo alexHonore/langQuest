@@ -8,9 +8,9 @@ typedef AbcPrompt = ({int word, bool picture, bool retry});
 class AbcRound {
   AbcRound(AbcTopic topic, int group, int seed) : this.forWords(topic.indices(group), seed);
 
-  AbcRound.forWords(this.words, this.seed, {bool recallOnly = false}) : _total = words.length * (recallOnly ? 1 : 2) {
+  AbcRound.forWords(this.words, this.seed, {bool recallOnly = false, bool ordered = false}) : _total = words.length * (recallOnly ? 1 : 2) {
     for (final picture in [if (!recallOnly) false, true]) {
-      for (final i in seededShuffle(words, '$seed/$picture')) {
+      for (final i in ordered && !picture ? words : seededShuffle(words, '$seed/$picture')) {
         _questions.add((word: i, picture: picture, retry: false));
       }
     }
@@ -33,9 +33,13 @@ class AbcRound {
   void choose(int i) {
     if (done || correct || !words.contains(i)) return;
     picked = i;
-    if (!correct && !current.retry && _missed.add(_index)) {
-      _questions.add((word: current.word, picture: current.picture, retry: true));
-    }
+    if (!correct) reviewCurrent();
+  }
+
+  /// Revisit a difficult word once as a low-pressure recognition task.
+  void reviewCurrent() {
+    if (done || current.retry || !_missed.add(_index)) return;
+    _questions.add((word: current.word, picture: current.picture, retry: true));
   }
 
   void advance() {

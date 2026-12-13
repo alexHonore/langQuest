@@ -38,6 +38,7 @@ import 'story_widgets.dart';
 import 'turn_layout.dart';
 import 'write_reply.dart';
 import 'word_lesson.dart';
+import 'lesson_practice.dart';
 import 'beginner_screen.dart';
 import 'beginner_lesson.dart';
 
@@ -97,6 +98,10 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
       basics: basics != null,
       full: widget.full,
       sound: sound,
+      scene: basics != null ? PracticeScene.foundations : guided ? PracticeScene.guided : widget.full ? PracticeScene.full : PracticeScene.short,
+      prepared: guided && basics == null
+          ? BeginnerScreen(plan: plan, practice: widget.byEar, initialSound: sound, rehearsed: true)
+          : null,
       child: player,
     );
   }

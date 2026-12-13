@@ -35,7 +35,8 @@ import 'write_reply.dart';
 /// A first encounter is a rehearsal. The prompt and response stay in view.
 /// Short recordings are checked against the short model, never a longer line.
 class BeginnerScreen extends ConsumerStatefulWidget {
-  const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics, this.initialSound = true});
+  const BeginnerScreen({super.key, required this.plan, this.practice = false, this.basics, this.initialSound = true, this.rehearsed = false});
+  final bool rehearsed;
   final bool initialSound;
   final MissionLearnPlan plan;
   final BeginnerLesson? basics;
@@ -73,7 +74,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     _lesson = widget.basics ?? BeginnerLesson.of(_plan, tea: tea)!;
     final finished = path.visits.contains('first/${_plan.mission.key}/done');
     _recall = widget.practice && finished;
-    _index = _recall ? _lesson.steps.length - 1 : _lesson.resume(path);
+    _index = _recall || widget.rehearsed ? _lesson.steps.length - 1 : _lesson.resume(path);
     _speech = ref.read(speechServiceProvider);
     _room = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     _player = ref.read(clipPlayerFactoryProvider)?.call();
@@ -311,7 +312,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       final check = !_done && !_basics && !_recall && !quiz && !_lesson.steps.take(_index).any((s) => s.model.id == model.id)
           ? prepareExpression(context, ref, _plan, model, ready: () => _play(_current))
           : null;
-      final choiceAvailable = _plan.track.id == 'russian' && step.task == BeginnerTask.word;
+      final choiceAvailable = _plan.track.id == 'russian' && (step.task == BeginnerTask.word || widget.rehearsed && coffee && _last);
       final muted = mutedOf(context);
       final ink = inkOf(context);
       final accent = accentOf(context);
@@ -515,7 +516,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                           ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideY(begin: .08, end: 0, duration: 280.ms)),
                           if (choiceAvailable && !_pending && !_done)
                             TextButton.icon(
-                              onPressed: () => _start(0, tea: !_lesson.tea),
+                              onPressed: () => _start(widget.rehearsed ? _index : 0, tea: !_lesson.tea),
                               icon: const Icon(LucideIcons.refreshCw, size: 16),
                               label: Text(_lesson.tea ? l.firstCoffee : l.firstTea),
                             ),

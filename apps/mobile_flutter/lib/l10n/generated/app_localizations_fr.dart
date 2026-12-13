@@ -3004,6 +3004,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sceneWords => 'Les mots de la scène';
 
   @override
+  String get practicePrefix => 'Dites seulement les mots affichés';
+
+  @override
+  String get rehearseWord => 'Dites le mot';
+
+  @override
+  String get rehearseLine => 'Dites la phrase';
+
+  @override
+  String get practiceMatch => 'Associez les paires';
+
+  @override
+  String get practiceBuild => 'Remettez dans l’ordre';
+
+  @override
+  String get practiceFill => 'Quel mot manque ?';
+
+  @override
+  String get practiceHear => 'Ce que vous allez entendre';
+
+  @override
+  String get practiceRemember => 'Dites-le de mémoire';
+
+  @override
+  String get practiceReveal => 'Voir le modèle';
+
+  @override
+  String get practiceTitle => 'Entraînement';
+
+  @override
+  String get practiceTry => 'Presque ! Essayez encore.';
+
+  @override
+  String get practiceClear => 'Tout effacer';
+
+  @override
+  String get practiceCheck => 'Vérifier';
+
+  @override
   String get wordFirst => 'Les premiers mots';
 
   @override

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/services/app_state.dart';
 import '../features/adventure/word_lesson.dart';
+import '../features/adventure/lesson_practice.dart';
 import '../features/audio/audio_screens.dart';
 import '../features/call/call_record_screen.dart';
 import '../features/call/call_screen.dart';
@@ -69,7 +70,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     final screen = build(s);
     if (!ref.read(appStateProvider).learner.adventure) return screen;
     final id = s.pathParameters['id']!;
-    return WordLesson(key: ValueKey((id, path)), missionKey: id, full: full, child: screen);
+    final scene = full ? PracticeScene.script : path == '/choice/:id' ? PracticeScene.choice : PracticeScene.short;
+    return WordLesson(key: ValueKey((id, path)), missionKey: id, full: full, scene: scene, child: screen);
   });
 
   final router = GoRouter(
