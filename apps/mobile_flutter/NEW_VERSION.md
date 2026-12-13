@@ -1,14 +1,18 @@
-# Comparing learner editions
+# Web learner editions
 
-The same Flutter release serves both editions. The default route `/#/` uses
-the classic flow. Caddy redirects `/new-v` and `/new-v/` to `/#/new-v/`.
-The hash prefix selects the edition before the Flutter binding starts.
-Pasting a different edition into the current tab reloads the app scope.
+The main address `/` and unprefixed routes such as `/#/welcome` open the
+adventure experience. Existing `/new-v`, `/new-v/` and `/#/new-v/…` links
+open that same experience with the same saved progress.
+
+Use `/classic` or `/classic/` to open the previous version at `/#/classic/`.
+Classic deep links use the same prefix, for example `/#/classic/play`.
+Switching prefixes in the same tab reloads the app before a different
+learner store can be used.
 
 ## What is shared
 
 The backend, account session, course enrollments needed for speech checks,
-content cache and corrected audio files are shared. The comparison edition
+content cache and corrected audio files are shared. The adventure edition
 uses separate browser storage for learner progress, activity, calls, reports,
 placement and review. It does not restore or upload mission completions.
 It can create a server enrollment for a new course. The existing speech and
@@ -16,7 +20,7 @@ recording retention settings apply to explicitly submitted speech checks.
 
 ## Testing in French
 
-1. Start Russian on the comparison route. Check that the Latin reading leads,
+1. Start Russian at `/`. Check that the Latin reading leads,
    with Cyrillic below it. Pick a beginner level and the everyday goal.
 2. Enter the first scene. Match the greetings to pictures, then choose the
    words from pictures. Miss one and check that it returns once. Finish
@@ -41,8 +45,8 @@ recording retention settings apply to explicitly submitted speech checks.
    Type “I see your point, but I’m not entirely convinced” and check that you
    are prompted to give your own opinion. Equivalent replies count as
    practice and do not earn a pronunciation score.
-7. Switch back to the classic URL. The original local path and language
-   should be unchanged. Repeat with both URLs open in separate tabs.
+7. Open `/new-v` in the same browser and check the same learner is present.
+   Open `/classic` to check that its original path and language are unchanged.
 
 Checked first-try answers without revealed help count towards independent
 use. Repeated independent use of an intent in different settings hides

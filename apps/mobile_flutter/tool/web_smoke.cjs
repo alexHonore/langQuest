@@ -71,12 +71,25 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
     await button(name).waitFor({ timeout: 15000 });
   };
 
-  await page.goto(BASE, { waitUntil: 'load' });
-  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  // Flutter builds its accessibility tree on demand: the placeholder turns it on, and the steps below use it.
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
-  await page.waitForTimeout(800);
+  const waitForApp = async () => {
+    await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    // Flutter builds its accessibility tree on demand.
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(800);
+  };
+  const openApp = async (path) => {
+    await page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
+    await waitForApp();
+  };
+  const switchHash = async (hash) => {
+    const loaded = page.waitForEvent('load', { timeout: 30000 });
+    await page.evaluate((value) => { location.hash = value; }, hash);
+    await loaded;
+    await waitForApp();
+  };
+
+  await openApp('/classic');
   ok('first frame');
   for (const stem of ['flutter_bootstrap', 'main.dart']) {
     const entry = [...scripts].find(([path]) => path.startsWith(`/${stem}.`));
@@ -152,7 +165,7 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   // app runs as JavaScript numbers): the session opens on its pairs, each card a button named by its phrase; the
   // games wait for a Learn stop to be done, and say so.
   await page.evaluate(() => {
-    location.hash = '#/learn/arabic_egyptian_greet_and_introduce/practice';
+    location.hash = '#/classic/learn/arabic_egyptian_greet_and_introduce/practice';
   });
   await page.waitForTimeout(2000);
   await expectButton('صباح الخير, sabah el-kheir');
@@ -162,7 +175,7 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   await expectButton('صباح الخير, sabah el-kheir, matched');
   ok('the practice session starts with French meanings, and a pair matches');
   await page.evaluate(() => {
-    location.hash = '#/play';
+    location.hash = '#/classic/play';
   });
   await page.waitForTimeout(1500);
   // The Play tab is always there; before a Learn stop it leads to the first lesson.
@@ -171,7 +184,7 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   ok('the Play tab waits for a first Learn stop, and leads to it');
 
   await page.evaluate(() => {
-    location.hash = '#/account';
+    location.hash = '#/classic/account';
   });
   await page.waitForTimeout(2000);
   await tap('Light');
@@ -186,38 +199,38 @@ const BASE = process.argv[2] || 'http://localhost:8080/';
   // Coming back: the learner's course is read before the first frame (no other), and Home offers its next mission.
   content.length = 0;
   await page.evaluate(() => {
-    location.hash = '#/';
+    location.hash = '#/classic/';
   });
   await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
-  await page.waitForTimeout(800);
+  await waitForApp();
   await expectButton('Resume lesson');
   await button('from French', false).waitFor({ timeout: 15000 });
   expectCourseFiles(['chapters/arabic-egyptian.json'], 'a reload');
   ok('a reload opens Home with the French course and its saved lesson');
 
-  // The short hosted route and its canonical hash open the other edition even
-  // in a browser already enrolled in the classic app. A pasted classic hash
-  // must switch back without losing the course or the checkpoint.
-  await page.goto(new URL('/new-v', BASE).href, { waitUntil: 'load' });
-  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  // A previous classic enrollment must not swallow the new welcome screen.
+  await openApp('/');
   await expectButton('Choisir un cours');
-  if (new URL(page.url()).hash !== '#/new-v/welcome') throw new Error('The comparison URL lost its prefix');
+  if (new URL(page.url()).hash !== '#/welcome') throw new Error('The main route must stay unprefixed');
+  await page.getByRole('heading', { name: 'Entrez dans la conversation' }).waitFor({ timeout: 15000 });
   await tap('Choisir un cours');
   await button('Russe', false).waitFor({ timeout: 15000 });
-  await page.evaluate(() => { location.hash = '#/'; });
-  await page.waitForURL((url) => url.hash === '#/');
-  await page.waitForTimeout(1500);
-  await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  ok('the main route opens the French adventure and its course list');
+
+  // Existing testers can still use their bookmarked link. Change a preference
+  // there, paste a main-route hash in this tab and check it survived the switch.
+  await openApp('/new-v');
+  await expectButton('Choisir un cours');
+  if (new URL(page.url()).hash !== '#/new-v/welcome') throw new Error('The bookmarked URL lost its prefix');
+  await page.getByText('English', { exact: true }).first().click({ timeout: 15000 });
+  await expectButton('Choose a course');
+  await switchHash('#/');
+  await page.getByRole('heading', { name: 'Step into a conversation' }).waitFor({ timeout: 15000 });
+  if (new URL(page.url()).hash !== '#/welcome') throw new Error('The main route kept the bookmark prefix');
+  await switchHash('#/classic/');
   await expectButton('Resume lesson');
   await button('from French', false).waitFor({ timeout: 15000 });
-  ok('new-v starts in French, switching back restores the classic course');
+  ok('the root shares new-v preferences, switching to classic restores its own course');
 
   await browser.close();
   if (errors.length) throw new Error(`${errors.length} page error(s):\n  ${errors.join('\n  ')}`);
