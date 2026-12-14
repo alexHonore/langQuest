@@ -223,6 +223,12 @@ const wordClips = <String, Map<String, String>>{
     'Table': 'assets/sounds/words/french-puck-ed21342190f0c873.mp3',
     'Taille': 'assets/sounds/words/french-puck-d752039b5410122a.mp3',
     'Taxi': 'assets/sounds/words/french-puck-1bf4950010121714.mp3',
+    'Train': 'assets/sounds/words/french-puck-ac81a62d230b07b1.mp3',
+    'Travail': 'assets/sounds/words/french-puck-e3fb2953b4e7898b.mp3',
+    'Valise': 'assets/sounds/words/french-puck-88f32531fb04ff29.mp3',
+    'Ville': 'assets/sounds/words/french-puck-fca521c49371133b.mp3',
+    'Voisin': 'assets/sounds/words/french-puck-3482dd130b8230a3.mp3',
+    'Vol': 'assets/sounds/words/french-puck-772205daa534062e.mp3',
   },
   'lingala': {
     'Awa': 'assets/sounds/words/lingala-puck-88c4ffa85bcbe557.mp3',
