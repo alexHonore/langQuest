@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/io';
 import { BUNDLE_VOICES } from './lib/bundle-voices';
-import { SCENE_WORDS, WORD_BANK, accentNotes, bankWords, maxWordSeconds, wordClipsDart, wordLines, wordPrompt } from './synthesize-word-audio';
+import { listenPrompt } from './synthesize-bundle-audio';
+import { SCENE_WORDS, WORD_BANK, accentNotes, bankWords, maxWordSeconds, takePrompt, wordClipsDart, wordLines, wordPrompt } from './synthesize-word-audio';
 
 const read = (path: string): string => readFileSync(resolve(repoRoot(), path), 'utf8');
 
@@ -30,6 +31,17 @@ describe('synthesize-word-audio', () => {
     expect(line!.prompt).toBe(wordPrompt(line!.voice, '拿铁'));
     expect(line!.prompt).toBe(`${accentNotes('chinese-simplified')}\n拿铁`);
     expect(line!.prompt).toMatch(/^### DIRECTOR'S NOTES\nAccent: standard Mandarin Chinese.*\n### TRANSCRIPT\n拿铁$/);
+  });
+
+  it('asks a retake otherwise, and tells the listener the variety', () => {
+    const [line] = wordLines(new Map([['german', new Set(['Name'])]]), 'google/gemini-3.8-flash-tts');
+    expect(line!.variety).toMatch(/German/);
+    expect(takePrompt(line!, 1)).toBe(line!.prompt);
+    expect(takePrompt(line!, 2)).toBe(`[${line!.variety}] Name`);
+    expect(takePrompt(line!, 3)).toBe('Name');
+    expect(takePrompt(line!, 4)).toBe(line!.prompt);
+    expect(listenPrompt('Name', line!.variety)).toContain(`meant to be in ${line!.variety}`);
+    expect(listenPrompt('Name')).not.toContain('meant to be in');
   });
 
   it('turns down a take long enough to hold more than the word', () => {

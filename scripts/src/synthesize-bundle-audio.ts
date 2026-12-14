@@ -220,8 +220,11 @@ export const LISTENER_MODEL = 'google/gemini-3.5-flash-lite';
 export const SECOND_LISTENER_MODEL = 'google/gemini-3.8-flash';
 
 /** The listening check of a clip: what is heard (written before comparing), whether it is the line, how natural. */
-export function listenPrompt(text: string): string {
+/** [language], when given, names the variety the clip is meant to be in: a single word shared with English («Glace»,
+ * «Name») is otherwise transcribed as the English word it sounds like. */
+export function listenPrompt(text: string, language?: string): string {
   return [
+    ...(language ? [`The clip is meant to be in ${language}: transcribe it as that language.`] : []),
     'First write exactly what you hear in this clip, in its own script, as if you did not know what was expected ("heard").',
     'Transcribe the entire recording, including any instructions, introduction or repetition. Any extra spoken words make matches false.',
     `Then compare it with the expected words: "${text}".`,
@@ -229,12 +232,19 @@ export function listenPrompt(text: string): string {
   ].join('\n');
 }
 
-export async function listen(file: string, text: string, providers: Providers, model: string = LISTENER_MODEL, minNaturalness = 8): Promise<{ ok: boolean; note: string }> {
+export async function listen(
+  file: string,
+  text: string,
+  providers: Providers,
+  model: string = LISTENER_MODEL,
+  minNaturalness = 8,
+  language?: string,
+): Promise<{ ok: boolean; note: string }> {
   const audio = readFileSync(file).toString('base64');
   const content = await providers.call(
     async () => {
       const j = await google(model, {
-        contents: [{ role: 'user', parts: [{ text: listenPrompt(text) }, { inlineData: { mimeType: 'audio/mp3', data: audio } }] }],
+        contents: [{ role: 'user', parts: [{ text: listenPrompt(text, language) }, { inlineData: { mimeType: 'audio/mp3', data: audio } }] }],
         generationConfig: { temperature: 0, responseMimeType: 'application/json' },
       });
       const answer = (j.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('');
@@ -249,7 +259,7 @@ export async function listen(file: string, text: string, providers: Providers, m
           model,
           temperature: 0,
           response_format: { type: 'json_object' },
-          messages: [{ role: 'user', content: [{ type: 'text', text: listenPrompt(text) }, { type: 'input_audio', input_audio: { data: audio, format: 'mp3' } }] }],
+          messages: [{ role: 'user', content: [{ type: 'text', text: listenPrompt(text, language) }, { type: 'input_audio', input_audio: { data: audio, format: 'mp3' } }] }],
         }),
       });
       if (!res.ok) throw new Error(`OpenRouter ${model}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);

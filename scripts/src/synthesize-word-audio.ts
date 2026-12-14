@@ -10,8 +10,11 @@
  * Each word is read once by the course's learner voice (`lib/bundle-voices.ts`, the voice of the learner's lines and of
  * the cut beginner clips). A word alone after the course lines' plain-language instructions is often read together with
  * them («Speak in natural standard Russian… Бассейн»), so the variety is given as director's notes ({@link wordPrompt}),
- * which the voice does not read. A take is kept only when it is short enough to be the word alone
- * ({@link maxWordSeconds}) and the stronger listening model hears the word, nothing else, said naturally; saved as `apps/mobile_flutter/assets/sounds/words/<voice>-<sha>.mp3` and mapped in
+ * which the voice reads less often. When it still reads them, or says a word spelled like an English one the English
+ * way («Name», «Glace»), the next takes ask otherwise ({@link takePrompt}: a short `[variety]` tag, then the word
+ * alone). A take is kept only when it is short enough to be the word alone ({@link maxWordSeconds}) and the stronger
+ * listening model, told the variety, hears the word, nothing else, said naturally; saved as
+ * `apps/mobile_flutter/assets/sounds/words/<voice>-<sha>.mp3` and mapped in
  * `apps/mobile_flutter/lib/features/adventure/word_clips.g.dart`. The clips are bundled with the app (small, offline).
  *
  * Google's Gemini API first (its daily quota is small: 100 voice requests per model), OpenRouter when Google refuses
@@ -98,18 +101,30 @@ export interface Word {
   trackId: string;
   text: string;
   voice: BundleVoice;
+  /** The variety the word is said in (`VOICE_INSTRUCTIONS`): asked of the voice, and told to the listener. */
+  variety: string;
   prompt: string;
 }
 
 /** The variety, as director's notes: part of the voice's identity (and so of the clip's name). */
-export const accentNotes = (trackId: string): string => {
+export const accentNotes = (trackId: string): string => `### DIRECTOR'S NOTES\nAccent: ${varietyOf(trackId)}.\n### TRANSCRIPT`;
+
+export function varietyOf(trackId: string): string {
   const variety = VOICE_INSTRUCTIONS[SHARED_VOICES[trackId] ?? trackId] ?? VOICE_INSTRUCTIONS[trackId];
   if (!variety) throw new Error(`No variety for ${trackId}`);
-  return `### DIRECTOR'S NOTES\nAccent: ${variety}.\n### TRANSCRIPT`;
-};
+  return variety;
+}
 
 /** What the voice is asked: the notes, then the word alone. */
 export const wordPrompt = (voice: BundleVoice, text: string): string => `${voice.instructions}\n${text}`;
+
+/** What take [attempt] (from 1) asks: the director's notes, then a `[variety]` tag (rarely read aloud, and it keeps
+ * «Name» German), then the word alone (never read aloud, but in the voice's own guess at the language); and again.
+ * The clip's name does not depend on it: only the voice's notes are part of its identity. */
+export function takePrompt(word: Pick<Word, 'text' | 'variety' | 'prompt'>, attempt: number): string {
+  const prompts = [word.prompt, `[${word.variety}] ${word.text}`, word.text];
+  return prompts[(attempt - 1) % prompts.length]!;
+}
 
 /** The longest a clip of [text] may be (with the encoder's 0.37 s of padding): any instructions read aloud exceed it. */
 export function maxWordSeconds(text: string): number {
@@ -132,7 +147,8 @@ export function wordLines(words: Map<string, Set<string>>, model: string, onlyTr
     const learner = BUNDLE_VOICES[trackId]?.learner;
     if (!learner) throw new Error(`No bundle voice for ${trackId}`);
     const voice = { ...learner, model, instructions: accentNotes(trackId) };
-    for (const text of [...texts].sort()) lines.push({ trackId, text, voice, prompt: wordPrompt(voice, text) });
+    const variety = varietyOf(trackId);
+    for (const text of [...texts].sort()) lines.push({ trackId, text, voice, variety, prompt: wordPrompt(voice, text) });
   }
   return lines;
 }
@@ -195,7 +211,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
       try {
         let kept = false;
         for (let attempt = 1; attempt <= attempts && !kept; attempt++) {
-          await synthesize(line, `${out}.mp3`, providers);
+          await synthesize({ ...line, prompt: takePrompt(line, attempt) }, `${out}.mp3`, providers);
           renameSync(`${out}.mp3`, out);
           if (!verify) {
             renameSync(out, clip);
@@ -209,7 +225,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
           }
           // The light listener missed instructions read aloud before a single word: the stronger one hears it. It rates
           // a word said alone a little less natural than a conversational line (7/10 for a clean «Билет»).
-          const heard = await listen(out, line.text, providers, SECOND_LISTENER_MODEL, WORD_NATURALNESS);
+          const heard = await listen(out, line.text, providers, SECOND_LISTENER_MODEL, WORD_NATURALNESS, line.variety);
           kept = heard.ok;
           if (kept) renameSync(out, clip);
           io.log(`  ${kept ? 'kept' : 'retry'} ${line.trackId} ${name}  ${line.text}  (${heard.note})`);
