@@ -233,6 +233,17 @@ const wordClips = <String, Map<String, String>>{
   },
   'german': {
     'Abend': 'assets/sounds/words/german-puck-59bd086cc2baba93.mp3',
+    'Arbeit': 'assets/sounds/words/german-puck-893e15f1b3cd7881.mp3',
+    'Arzt': 'assets/sounds/words/german-puck-6db134968f7a7415.mp3',
+    'Bahnhof': 'assets/sounds/words/german-puck-993bd6caf95d22c4.mp3',
+    'Bitte': 'assets/sounds/words/german-puck-7edc9dcb6bf0775f.mp3',
+    'Büro': 'assets/sounds/words/german-puck-3e616b8cf2e9fd89.mp3',
+    'Danke': 'assets/sounds/words/german-puck-4182d5d2fbbd7f08.mp3',
+    'Dort': 'assets/sounds/words/german-puck-c10b2f598ae58af3.mp3',
+    'Eis': 'assets/sounds/words/german-puck-1dec6b72919cde41.mp3',
+    'Fahrkarte': 'assets/sounds/words/german-puck-761bc15c1f1e605e.mp3',
+    'Fieber': 'assets/sounds/words/german-puck-f500d1df07407ec7.mp3',
+    'Flug': 'assets/sounds/words/german-puck-dd35138b818f3604.mp3',
   },
   'italian': {
     'Affitto': 'assets/sounds/words/italian-puck-00637ec14efdc963.mp3',
