@@ -4789,6 +4789,10 @@
    "file": "assets/audio/lines/ary-charon-7d474baaf7733034.mp3",
    "voice": "ary-charon"
   },
+  "ary_ch1_arrival_casablanca:ary_ask_directions:omar_bye": {
+   "file": "assets/audio/lines/ary-charon-29e5ec1697ab4e4f.mp3",
+   "voice": "ary-charon"
+  },
   "ary_ch1_arrival_casablanca:ary_ask_directions:omar_slowly": {
    "file": "assets/audio/lines/ary-charon-945bbde30afc798a.mp3",
    "voice": "ary-charon"
@@ -15029,6 +15033,10 @@
    "file": "assets/audio/lines/haitian-creole-aoede-4a341fd139c139b1.mp3",
    "voice": "haitian-creole-aoede"
   },
+  "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_not_met": {
+   "file": "assets/audio/lines/haitian-creole-aoede-9c80c60c9a29f654.mp3",
+   "voice": "haitian-creole-aoede"
+  },
   "haitian_creole_ch1:haitian_creole_greet_and_introduce:marie_rushing": {
    "file": "assets/audio/lines/haitian-creole-aoede-f4da7baf7efbcaa2.mp3",
    "voice": "haitian-creole-aoede"
@@ -15107,6 +15115,10 @@
   },
   "haitian_creole_ch1:haitian_creole_market_ask_price:rose_mangoes": {
    "file": "assets/audio/lines/haitian-creole-aoede-cbda883e50329ecf.mp3",
+   "voice": "haitian-creole-aoede"
+  },
+  "haitian_creole_ch1:haitian_creole_market_ask_price:rose_sweet": {
+   "file": "assets/audio/lines/haitian-creole-aoede-dcec606362f82493.mp3",
    "voice": "haitian-creole-aoede"
   },
   "haitian_creole_ch1:haitian_creole_meet_neighbour:from": {
@@ -20620,6 +20632,11 @@
   "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_again": {
    "file": "assets/audio/lines/kinyarwanda-orus-56c0f72c4bd84041.mp3",
    "voice": "kinyarwanda-orus"
+  },
+  "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_bye": {
+   "file": "assets/audio/lines/kinyarwanda-orus-9f2d7588a9daa568.mp3",
+   "voice": "kinyarwanda-orus",
+   "model": "google/gemini-3.8-flash-lite-tts"
   },
   "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_slowly": {
    "file": "assets/audio/lines/kinyarwanda-orus-fcb92c252f2feaaf.mp3",

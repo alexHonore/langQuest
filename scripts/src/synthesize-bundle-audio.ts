@@ -27,6 +27,7 @@
  *
  * Usage: pnpm --filter @langquest/scripts synthesize-bundle-audio [-- --track spanish-spain] [-- --limit 5] [-- --dry-run]
  */
+import { isCreationVoiceModel } from '@langquest/contracts';
 import { loadCreationSettings } from './lib/development-models';
 import audioRepairs from '../../apps/mobile_flutter/assets/audio/repairs.json';
 import { encodeRecordedSpeech } from './lib/recorded-speech';
@@ -95,6 +96,20 @@ export function bundleLines(chapters: readonly BundleChapter[], onlyTrack?: stri
     }
   }
   return lines;
+}
+
+type Recording = { file: string; voice: string; model?: string };
+type VoiceMap = { voices: Record<string, { model: string }>; lines: Record<string, Recording> };
+
+/** Reuse a reviewed alternate take only when the text, cast, model selection
+ * and directions still match the recording. Never trust a saved path directly. */
+export function reviewedLine(line: Line, saved: VoiceMap | null): Line {
+  const take = saved?.lines[line.expressionId];
+  if (!take?.model || !isCreationVoiceModel(take.model) || take.voice !== line.voice.id ||
+      saved?.voices[take.voice]?.model !== line.voice.model) return line;
+  const voice = { ...line.voice, model: take.model };
+  if (take.file !== 'assets/audio/lines/' + clipName(voice, line.text)) return line;
+  return { ...line, voice };
 }
 
 // --- Providers: Google's Gemini API first, OpenRouter when it fails ---------------------------------------------
@@ -274,7 +289,10 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   const root = repoRoot();
   const only = flagString(args, 'track');
   const { voiceModel } = await loadCreationSettings();
-  const all = bundleLines(readBundleChapters<BundleChapter>(root), undefined, voiceModel);
+  const manifest = resolve(root, VOICES_FILE);
+  const prior: VoiceMap | null = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : null;
+  const all = bundleLines(readBundleChapters<BundleChapter>(root), undefined, voiceModel)
+    .map((line) => reviewedLine(line, prior));
   const lines = only ? all.filter(l => l.trackId === only) : all;
   io.log('Lesson dialogue model ' + voiceModel);
   const dir = resolve(root, LINES_DIR);
@@ -338,21 +356,16 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
 
   // The map of every bundle line whose clip exists; clips no line uses any more are removed.
   const used = new Set<string>();
-  const map: Record<string, { file: string; voice: string }> = {};
+  const map: Record<string, Recording> = {};
   for (const l of all) {
     const name = clipName(l.voice, l.text);
     if (!existsSync(resolve(dir, name))) continue;
     used.add(name);
-    map[l.expressionId] = { file: `assets/audio/lines/${name}`, voice: l.voice.id };
+    map[l.expressionId] = { file: `assets/audio/lines/${name}`, voice: l.voice.id, ...(l.voice.model !== voiceModel ? { model: l.voice.model } : {}) };
   }
   // A switch changes every clip hash. Never retire a complete cast after a
   // limited run or a failed batch. New clips remain available for the next run.
-  const manifest = resolve(root, VOICES_FILE);
-  if (existsSync(manifest)) {
-    const prior = JSON.parse(readFileSync(manifest, 'utf8')) as {
-      voices: Record<string, {model: string}>;
-      lines: Record<string, unknown>;
-    };
+  if (prior) {
     if (Object.values(prior.voices).some(v => v.model !== voiceModel)
         && all.some(line => prior.lines[line.expressionId] && !map[line.expressionId])) {
       io.log('Kept the previous voice manifest until replacement dialogue clips are complete.');

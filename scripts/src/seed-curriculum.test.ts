@@ -252,13 +252,15 @@ const describeWithStack = (() => {
 })();
 
 describeWithStack('seed-curriculum against the local stack', () => {
-  it('applies arabic-moroccan idempotently and the fr / en manifests list its published chapter with 7 missions and their cast', async () => {
+  it('applies arabic-moroccan idempotently and the fr / en manifests list all four published chapters with their missions and cast', async () => {
     const db = resolved!.client;
     const plan = buildCurriculumSeedPlan({ tracks: ['arabic-moroccan'] });
+    const missionCount = 7 + 6 + 6 + 6;
+    expect(plan.rows.missions).toHaveLength(missionCount);
     const first = await applyCurriculumSeedPlan(db, plan, memoryIo());
     const second = await applyCurriculumSeedPlan(db, plan, memoryIo());
     expect(second.missions.inserted).toBe(0);
-    expect(second.missions.updated).toBe(7);
+    expect(second.missions.updated).toBe(missionCount);
     expect(second.mission_steps.deleted).toBe(0);
     expect(second.dialogue_scenarios.inserted).toBe(0);
     expect(second.dialogue_scenarios.updated).toBe(plan.rows.dialogueScenarios.length);
@@ -271,11 +273,12 @@ describeWithStack('seed-curriculum against the local stack', () => {
     expect(checks.map((c) => c.sourceLanguageCode).sort()).toEqual(['en', 'fr']);
     for (const c of checks) {
       expect(c.ok, `${c.courseTrackId} × ${c.sourceLanguageCode}`).toBe(true);
-      expect(c.seededMissions).toBe(7);
-      expect(c.titledInSource).toBe(7);
+      expect(c.seededChapters).toBe(4);
+      expect(c.seededMissions).toBe(missionCount);
+      expect(c.titledInSource).toBe(missionCount);
       expect(c.expectedCast).toBe(plan.rows.dialogueScenarios.length);
       expect(c.castListed).toBe(c.expectedCast);
-      expect(c.uncast).toBe(7 - c.expectedCast);
+      expect(c.uncast).toBe(missionCount - c.expectedCast);
       // Drafts: the overlay exists but is not reviewed, so the manifest must NOT claim localizationComplete.
       expect(c.localizationComplete).toBe(0);
     }

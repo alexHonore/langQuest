@@ -34,6 +34,11 @@
       "file": "assets/audio/lines/kinyarwanda-orus-56c0f72c4bd84041.mp3",
       "voice": "kinyarwanda-orus"
     },
+    "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_bye": {
+      "file": "assets/audio/lines/kinyarwanda-orus-9f2d7588a9daa568.mp3",
+      "voice": "kinyarwanda-orus",
+      "model": "google/gemini-3.8-flash-lite-tts"
+    },
     "kinyarwanda_ch1:kinyarwanda_ask_directions:eric_slowly": {
       "file": "assets/audio/lines/kinyarwanda-orus-fcb92c252f2feaaf.mp3",
       "voice": "kinyarwanda-orus"

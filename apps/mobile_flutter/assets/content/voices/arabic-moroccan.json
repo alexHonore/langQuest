@@ -838,6 +838,10 @@
       "file": "assets/audio/lines/ary-charon-7d474baaf7733034.mp3",
       "voice": "ary-charon"
     },
+    "ary_ch1_arrival_casablanca:ary_ask_directions:omar_bye": {
+      "file": "assets/audio/lines/ary-charon-29e5ec1697ab4e4f.mp3",
+      "voice": "ary-charon"
+    },
     "ary_ch1_arrival_casablanca:ary_ask_directions:omar_slowly": {
       "file": "assets/audio/lines/ary-charon-945bbde30afc798a.mp3",
       "voice": "ary-charon"

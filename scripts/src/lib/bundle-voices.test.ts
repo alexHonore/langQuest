@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Providers, bundleLines, clipName, googleModelId, googleRetryDelay, listenPrompt, speechPrompt, type BundleChapter } from '../synthesize-bundle-audio';
+import { Providers, reviewedLine, VOICES_FILE, bundleLines, clipName, googleModelId, googleRetryDelay, listenPrompt, speechPrompt, type BundleChapter } from '../synthesize-bundle-audio';
 import { BUNDLE_VOICES, voiceForLine } from './bundle-voices';
 import { readBundleChapters } from './flutter-bundle';
 import { repoRoot } from './io';
@@ -30,6 +32,21 @@ describe('the bundled course voices', () => {
       byMission.set(mission, sides);
     }
     for (const [mission, sides] of byMission) expect([...sides.learner].filter((v) => sides.character.has(v)), mission).toEqual([]);
+  });
+
+  it('maps every authored line to an existing clip and invalidates stale alternate takes', () => {
+    const root = repoRoot();
+    const saved = JSON.parse(readFileSync(resolve(root, VOICES_FILE), 'utf8'));
+    const lines = bundleLines(chapters);
+    const missing = lines.filter((original) => {
+      const line = reviewedLine(original, saved);
+      const file = 'assets/audio/lines/' + clipName(line.voice, line.text);
+      const take = saved.lines[line.expressionId];
+      return take?.file !== file || take.voice !== line.voice.id || !existsSync(resolve(root, 'apps/mobile_flutter', file));
+    });
+    expect(missing.map((l) => l.expressionId)).toEqual([]);
+    const line = lines.find((l) => l.expressionId === 'kinyarwanda_ch1:kinyarwanda_ask_directions:eric_bye')!;
+    expect(reviewedLine({ ...line, text: 'Different text' }, saved).voice.model).toBe(line.voice.model);
   });
 
   it('names a clip by its voice and what it says (a changed line gets a new clip); the listener writes what it hears first', () => {

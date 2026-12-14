@@ -31,9 +31,12 @@ export function LessonAudio({ onModels }: { onModels: () => void }) {
   const update = (next: StudioAudioJob | null) => {
     if (mounted.current) setData((old) => old && { ...old, job: next });
   };
-  async function refresh() {
+  function refresh() {
     setBusy('refresh');
     setError('');
+    void loadCatalog();
+  }
+  async function loadCatalog() {
     try {
       const state = await browserLongApi().call('adminCourseAudio');
       if (mounted.current) setData(state);
@@ -45,7 +48,7 @@ export function LessonAudio({ onModels }: { onModels: () => void }) {
   }
   useEffect(() => {
     mounted.current = true;
-    void refresh();
+    void loadCatalog();
     return () => {
       mounted.current = false;
       running.current = false;
