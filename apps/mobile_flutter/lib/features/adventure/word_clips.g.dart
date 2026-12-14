@@ -76,6 +76,7 @@ const wordClips = <String, Map<String, String>>{
     'فين': 'assets/sounds/words/ary-puck-5aadc51e4bab1e81.mp3',
     'كاينة': 'assets/sounds/words/ary-puck-365824455938a52b.mp3',
     'كنبغي': 'assets/sounds/words/ary-puck-7d055e7898e6158c.mp3',
+    'كنشوف': 'assets/sounds/words/ary-puck-0051aafe983a807c.mp3',
     'نص نص': 'assets/sounds/words/ary-puck-a3e317c57915c4d8.mp3',
   },
   'chinese-simplified': {
