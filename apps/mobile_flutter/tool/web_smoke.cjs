@@ -317,7 +317,17 @@ async function checkTabletReplay(browser) {
   await page.getByRole('heading', { name: 'Entrez dans la conversation' }).waitFor({ timeout: 15000 });
   await tap('Choisir un cours');
   await button('Russe', false).waitFor({ timeout: 15000 });
-  ok('the main route opens the French adventure and its course list');
+  if (await button('Arabe (marocain)', false).count()) throw new Error('The first list should only show the language');
+  await tap('Arabe', { exact: false });
+  await button('Marocain (darija)', false).waitFor({ timeout: 15000 });
+  await button('Égyptien', false).waitFor({ timeout: 15000 });
+  await tap('Fermer');
+  await tap('Chinois', { exact: false });
+  for (const name of ['Simplifié', 'Mandarin', 'Cantonais']) {
+    await button(name, false).waitFor({ timeout: 15000 });
+  }
+  await tap('Fermer');
+  ok('the French catalog lets the learner choose a language before its version');
 
   // Existing testers can still use their bookmarked link. Change a preference
   // there, paste a main-route hash in this tab and check it survived the switch.

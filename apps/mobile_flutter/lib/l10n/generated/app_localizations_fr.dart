@@ -792,6 +792,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get catalogSearch => 'Rechercher une langue ou un dialecte';
 
   @override
+  String catalogVersions(int count) {
+    return '$count versions';
+  }
+
+  @override
+  String get catalogChooseVersion => 'Choisissez une version';
+
+  @override
+  String get catalogDarija => 'Marocain (darija)';
+
+  @override
+  String get catalogLevantine => 'Oriental (levantin)';
+
+  @override
   String get catalogReady => 'Prêt · brouillon';
 
   @override

@@ -1340,6 +1340,30 @@ abstract class AppLocalizations {
   /// **'Search languages and dialects'**
   String get catalogSearch;
 
+  /// No description provided for @catalogVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} versions'**
+  String catalogVersions(int count);
+
+  /// No description provided for @catalogChooseVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a version'**
+  String get catalogChooseVersion;
+
+  /// No description provided for @catalogDarija.
+  ///
+  /// In en, this message translates to:
+  /// **'Moroccan (Darija)'**
+  String get catalogDarija;
+
+  /// No description provided for @catalogLevantine.
+  ///
+  /// In en, this message translates to:
+  /// **'Eastern (Levantine)'**
+  String get catalogLevantine;
+
   /// No description provided for @catalogReady.
   ///
   /// In en, this message translates to:

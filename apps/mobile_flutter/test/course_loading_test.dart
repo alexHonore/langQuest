@@ -15,6 +15,7 @@ import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
+import 'package:langquest_mobile/features/catalog/course_detail_screen.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
 
@@ -76,6 +77,120 @@ Map<String, Object> enrolledIn(String trackId, String source) => {
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  group('Adventure language picker', () {
+    testWidgets('French onboarding groups all variants and loads only the selected course', (t) async {
+      usePhone(t);
+      final reader = LoggingReader();
+      await t.pumpWidget(await testApp(adventure: true, content: await ContentBundle.load(reader.call), read: reader.call));
+      await settle(t);
+      await tapText(t, 'Choisir un cours');
+      final rows = ['Russe', 'Lingala', 'Swahili', 'Arabe', 'Chinois', 'Espagnol'];
+      for (var i = 1; i < rows.length; i++) {
+        expect(t.getTopLeft(find.text(rows[i])).dy, greaterThan(t.getTopLeft(find.text(rows[i - 1])).dy));
+      }
+      expect(find.text('4 versions'), findsOneWidget);
+      expect(find.text('3 versions'), findsOneWidget);
+      expect(find.text('Arabe (marocain)'), findsNothing);
+      expect(find.text('Chinois (simplifié)'), findsNothing);
+      expect(find.text('Espagnol (Amérique latine)'), findsNothing);
+      await tapText(t, 'Arabe');
+      expect(find.text('Choisissez une version'), findsOneWidget);
+      for (final name in ['Marocain (darija)', 'Oriental (levantin)', 'Égyptien', 'Standard moderne']) {
+        expect(find.text(name).hitTestable(), findsOneWidget);
+      }
+      expect(reader.chapterReads, isEmpty);
+      await t.tap(find.byTooltip('Fermer'));
+      await settle(t);
+      await tapText(t, 'Chinois');
+      expect(t.getTopLeft(find.text('Simplifié')).dy, lessThan(t.getTopLeft(find.text('Mandarin')).dy));
+      expect(find.text('Cantonais'), findsOneWidget);
+      expect(reader.chapterReads, isEmpty);
+      await tapText(t, 'Simplifié');
+      final detail = t.widget<CourseDetailScreen>(find.byType(CourseDetailScreen));
+      expect((detail.trackId, detail.initialSource), ('chinese-simplified', 'fr'));
+      expect(reader.chapterReads, [chapters('chinese-simplified')]);
+      expect(containerOf(t).read(appStateProvider).learner.enrollments, isEmpty);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('search keeps a version choice, remembers the query on dismissal and puts a matching variety first', (t) async {
+      usePhone(t, width: 320, height: 568);
+      await t.pumpWidget(await testApp(adventure: true));
+      await settle(t);
+      await tapText(t, 'Choisir un cours');
+      final search = find.byType(TextField);
+      await t.enterText(search, 'darija');
+      await settle(t);
+      expect(find.text('Arabe'), findsOneWidget);
+      expect(find.text('Russe'), findsNothing);
+      await tapText(t, 'Arabe');
+      expect(find.text('Marocain (darija)'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(t.widget<EditableText>(find.byType(EditableText)).controller.text, 'darija');
+      await t.enterText(search, 'arabe egyptien');
+      await settle(t);
+      await tapText(t, 'Arabe');
+      expect(t.getTopLeft(find.text('Égyptien')).dy, lessThan(t.getTopLeft(find.text('Marocain (darija)')).dy));
+      await tapText(t, 'Égyptien');
+      expect(t.widget<CourseDetailScreen>(find.byType(CourseDetailScreen)).trackId, 'arabic-egyptian');
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('catalog shows existing enrollments and preserves the chosen instruction language', (t) async {
+      usePhone(t);
+      await t.pumpWidget(await testApp(adventure: true));
+      await settle(t);
+      final c = containerOf(t);
+      c.read(appStateProvider.notifier)
+        ..setUiLanguage('en')
+        ..enroll('portuguese-brazilian', 'fr');
+      await settle(t);
+      c.read(appRouterProvider).go('/catalog');
+      await settle(t);
+      await tapText(t, 'French');
+      await t.enterText(find.byType(TextField), 'portugues');
+      await settle(t);
+      await tapText(t, 'Portuguese');
+      expect(find.text('Choose a version'), findsOneWidget);
+      expect(find.text('Brazilian'), findsOneWidget);
+      expect(find.text('European'), findsOneWidget);
+      expect(find.text('Enrolled'), findsOneWidget);
+      await tapText(t, 'European');
+      final detail = t.widget<CourseDetailScreen>(find.byType(CourseDetailScreen));
+      expect((detail.trackId, detail.initialSource), ('portuguese-european', 'fr'));
+      expect(c.read(appStateProvider).activeCourse?.id, 'portuguese-brazilian|fr');
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('one version in the selected source opens directly, even if another source offers both', (t) async {
+      usePhone(t);
+      final json = jsonDecode(await readTestAsset(ContentBundle.catalogAsset));
+      for (final track in json['tracks']) {
+        if (track['id'] == 'spanish-latin-american') track['sources'] = ['en'];
+      }
+      final catalog = ContentBundle.parse(catalogJson: jsonEncode(json));
+      await t.pumpWidget(await testApp(adventure: true, content: catalog));
+      await settle(t);
+      await tapText(t, 'Choisir un cours');
+      await t.enterText(find.byType(TextField), 'espagn');
+      await settle(t);
+      expect(find.text('Espagnol (Espagne, castillan)'), findsOneWidget);
+      await tapText(t, 'anglais');
+      await tapText(t, 'Espagnol');
+      expect(find.text('Amérique latine'), findsOneWidget);
+      expect(find.text('Espagne, castillan'), findsOneWidget);
+      await t.tap(find.byTooltip('Fermer'));
+      await settle(t);
+      await tapText(t, 'français');
+      await tapText(t, 'Espagnol (Espagne, castillan)');
+      expect(find.text('Choisissez une version'), findsNothing);
+      final detail = t.widget<CourseDetailScreen>(find.byType(CourseDetailScreen));
+      expect((detail.trackId, detail.initialSource), ('spanish-spain', 'fr'));
+      expect(t.takeException(), isNull);
+    });
+  });
 
   group('start-up', () {
     test('without a course: the catalog and the shared files only; every course is offered from the catalog', () async {
