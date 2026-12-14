@@ -219,6 +219,17 @@ const wordClips = <String, Map<String, String>>{
     'من فضلك': 'assets/sounds/words/arabic-msa-puck-f6f3f439892bf14a.mp3',
     'هناك': 'assets/sounds/words/arabic-msa-puck-9c54c909eb07b9cf.mp3',
   },
+  'chinese-cantonese': {
+    '你好': 'assets/sounds/words/chinese-cantonese-puck-8f64e6f32c32615a.mp3',
+    '價錢': 'assets/sounds/words/chinese-cantonese-puck-df14842f0280ea95.mp3',
+    '兩個': 'assets/sounds/words/chinese-cantonese-puck-e27cddf1a0b92067.mp3',
+    '凍檸茶': 'assets/sounds/words/chinese-cantonese-puck-1e4839b461861230.mp3',
+    '名': 'assets/sounds/words/chinese-cantonese-puck-f2a73a16aa80508a.mp3',
+    '唔該': 'assets/sounds/words/chinese-cantonese-puck-6a76dd5e56c890ed.mp3',
+    '單位': 'assets/sounds/words/chinese-cantonese-puck-27811a6503475405.mp3',
+    '喼': 'assets/sounds/words/chinese-cantonese-puck-26127c5252f64df0.mp3',
+    '嗰度': 'assets/sounds/words/chinese-cantonese-puck-902e9376daecaac8.mp3',
+  },
   'chinese-simplified': {
     '一个': 'assets/sounds/words/chinese-mandarin-puck-ea3df9bc3ae0b4dd.mp3',
     '一个小时前': 'assets/sounds/words/chinese-mandarin-puck-8c414b6c191bd290.mp3',
