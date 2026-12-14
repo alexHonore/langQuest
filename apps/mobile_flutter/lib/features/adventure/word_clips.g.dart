@@ -143,6 +143,10 @@ const wordClips = <String, Map<String, String>>{
     '那里': 'assets/sounds/words/chinese-mandarin-puck-10a546fffc8efe5f.mp3',
     '邻居': 'assets/sounds/words/chinese-mandarin-puck-b3aa09b284b811d9.mp3',
   },
+  'danish': {
+    'Aften': 'assets/sounds/words/danish-puck-a26ab05b4651f6c0.mp3',
+    'Billet': 'assets/sounds/words/danish-puck-c7a2c5cff62ece77.mp3',
+  },
   'english': {
     'A little': 'assets/sounds/words/en-us-puck-daea6343c382be69.mp3',
     'Ankle': 'assets/sounds/words/en-us-puck-80871b1291413ebf.mp3',
