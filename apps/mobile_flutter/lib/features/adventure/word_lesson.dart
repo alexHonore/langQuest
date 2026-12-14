@@ -194,10 +194,11 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
   }
 
   // Like the ABCs, a device voice is offered only for the exact variety.
-  // Prefer an existing whole-word recording whenever there is one.
+  // Prefer an existing whole-word recording whenever there is one: an
+  // excerpt, else the word's own bundled clip (every bank word has one).
   VoidCallback? _listen(int i) {
     final model = _audio[i];
-    final file = deck.clipFor(plan.track.id, i) ?? (model == null ? null : BeginnerLesson.assetOf(model));
+    final file = deck.clipFor(plan.track.id, i) ?? (model == null ? null : BeginnerLesson.assetOf(model)) ?? deck.recordingFor(plan.track.id, i);
     final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
     final recorded = file != null && _player != null;
     final line = file == null && model != null && voice?.canSay(expressionId: model.id) == true;

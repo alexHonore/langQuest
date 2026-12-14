@@ -186,9 +186,13 @@ export function googleRetryDelay(body: string): number | null {
 const googleKey = (): string => process.env.LANG_GEMINI_API_KEY || process.env.GEMINI_API_KEY || 'proxy-injected';
 const openRouterKey = (): string => process.env.OPENROUTER_API_KEY || 'proxy-injected';
 
+/** Models whose daily quota Google said is spent: not asked again in this run (nor paced for). */
+const spentToday = new Set<string>();
+
 async function google(model: string, body: unknown): Promise<{ candidates?: { content?: { parts?: { text?: string; inlineData?: { mimeType?: string; data?: string } }[] } }[] }> {
   // A rate limit (429) is waited out and retried on Google, as Google says; only a lasting failure goes to OpenRouter.
   for (let attempt = 1; ; attempt++) {
+    if (spentToday.has(model)) throw new Error(`Google ${googleModelId(model)}: daily quota spent`);
     await paceGoogle(model);
     const res = await fetch(`${GOOGLE_API}/${googleModelId(model)}:generateContent`, {
       method: 'POST',
@@ -198,7 +202,8 @@ async function google(model: string, body: unknown): Promise<{ candidates?: { co
     if (res.ok) return (await res.json()) as never;
     const text = await res.text();
     const delay = res.status === 429 ? googleRetryDelay(text) ?? 30_000 : null;
-    // A daily quota names no short delay worth waiting for: give up on Google then.
+    // A daily quota names no short delay worth waiting for: give up on Google for this model then.
+    if (res.status === 429 && /PerDay/.test(text)) spentToday.add(model);
     if (delay !== null && attempt < 5 && !/PerDay/.test(text)) {
       await wait(delay + 1000);
       continue;
@@ -224,7 +229,7 @@ export function listenPrompt(text: string): string {
   ].join('\n');
 }
 
-export async function listen(file: string, text: string, providers: Providers, model: string = LISTENER_MODEL): Promise<{ ok: boolean; note: string }> {
+export async function listen(file: string, text: string, providers: Providers, model: string = LISTENER_MODEL, minNaturalness = 8): Promise<{ ok: boolean; note: string }> {
   const audio = readFileSync(file).toString('base64');
   const content = await providers.call(
     async () => {
@@ -253,19 +258,21 @@ export async function listen(file: string, text: string, providers: Providers, m
   );
   try {
     const j = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1)) as { heard?: string; matches?: boolean; naturalness?: number; issues?: string };
-    return { ok: j.matches === true && (j.naturalness ?? 0) >= 8, note: `heard "${j.heard ?? ''}", natural ${j.naturalness ?? '?'}/10${j.issues && j.issues !== 'none' ? `, ${j.issues}` : ''}` };
+    return { ok: j.matches === true && (j.naturalness ?? 0) >= minNaturalness, note: `heard "${j.heard ?? ''}", natural ${j.naturalness ?? '?'}/10${j.issues && j.issues !== 'none' ? `, ${j.issues}` : ''}` };
   } catch {
     return { ok: false, note: 'no usable answer from the listener' };
   }
 }
 
-export async function synthesize(line: Pick<Line, 'text' | 'voice'>, out: string, providers: Providers): Promise<void> {
+/** [line]'s `prompt`, when given, is what the voice is asked instead of {@link speechPrompt} or OpenRouter's separate
+ * instructions (see `synthesize-word-audio`). */
+export async function synthesize(line: Pick<Line, 'text' | 'voice'> & { prompt?: string }, out: string, providers: Providers): Promise<void> {
   const v = line.voice;
   const viaOpenRouter = async (): Promise<{ bytes: Buffer; rate: string; format: 'pcm' | 'mp3' }> => {
     const res = await fetch(`${OPENROUTER_API}/audio/speech`, {
       method: 'POST',
       headers: { authorization: `Bearer ${openRouterKey()}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: v.model, input: line.text, voice: v.voice, response_format: v.format, ...(v.instructions ? { instructions: v.instructions } : {}) }),
+      body: JSON.stringify({ model: v.model, input: line.prompt ?? line.text, voice: v.voice, response_format: v.format, ...(v.instructions && !line.prompt ? { instructions: v.instructions } : {}) }),
     });
     if (!res.ok) throw new Error(`OpenRouter ${v.model} ${v.voice}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
     return { bytes: Buffer.from(await res.arrayBuffer()), rate: /rate=(\d+)/.exec(res.headers.get('content-type') ?? '')?.[1] ?? '24000', format: v.format };
@@ -274,7 +281,7 @@ export async function synthesize(line: Pick<Line, 'text' | 'voice'>, out: string
   const viaGoogle = async (): Promise<{ bytes: Buffer; rate: string; format: 'pcm' | 'mp3' }> => {
     if (!v.model.startsWith('google/')) throw new Error(`${v.model} is not on Google's API`);
     const j = await google(v.model, {
-      contents: [{ role: 'user', parts: [{ text: speechPrompt(v.instructions, line.text) }] }],
+      contents: [{ role: 'user', parts: [{ text: line.prompt ?? speechPrompt(v.instructions, line.text) }] }],
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v.voice } } } },
     });
     const part = (j.candidates?.[0]?.content?.parts ?? []).find((p) => p.inlineData?.data);
