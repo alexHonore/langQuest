@@ -47,6 +47,7 @@ export const spec: CliSpec = {
     { name: 'attempts', type: 'number', description: 'Takes tried per clip before giving up.', default: 3 },
     { name: 'provider', type: 'string', description: 'auto (Google, then OpenRouter when Google refuses; default), google or openrouter.', default: 'auto' },
     { name: 'google-rpm', type: 'number', description: "Voice requests per minute on Google's API.", default: 10 },
+    { name: 'map-only', type: 'boolean', description: 'Only rewrite word_clips.g.dart from the clips on disk (e.g. while another run records).', default: false },
   ],
   examples: ['synthesize-word-audio -- --dry-run', 'synthesize-word-audio -- --track russian --limit 3'],
 };
@@ -171,6 +172,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   }
   io.log(`${lines.length} words, ${todo.size} clips to synthesize (${[...todo.values()].reduce((n, l) => n + l.text.length, 0)} characters)`);
   if (args.dryRun) return 0;
+  if (flagBool(args, 'map-only')) return writeMap(root, all, io);
   const mode = flagString(args, 'provider') ?? 'auto';
   if (mode !== 'auto' && mode !== 'google' && mode !== 'openrouter') {
     io.error(`--provider must be auto, google or openrouter (got ${mode})`);
@@ -227,22 +229,30 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
     for (const e of providers.googleErrors) io.log(`  Google said: ${e}`);
   }
 
-  // The map of every word whose clip exists; clips no word uses any more are removed (on a full run).
-  const used = new Set<string>();
+  if (!only && !limit && !failed) {
+    const used = new Set(all.map((l) => clipName(l.voice, l.text)));
+    for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !used.has(f)) rmSync(resolve(dir, f));
+  }
+  writeMap(root, all, io);
+  if (failed) io.log(`${failed} failed`);
+  return failed ? 1 : 0;
+}
+
+/** Writes the map of every word whose clip is on disk (every `.mp3` there passed the checks; takes are not `.mp3`). */
+function writeMap(root: string, all: Word[], io: CliIo): number {
+  const dir = resolve(root, WORDS_DIR);
   const map = new Map<string, Map<string, string>>();
   for (const l of all) {
     const name = clipName(l.voice, l.text);
     if (!existsSync(resolve(dir, name))) continue;
-    used.add(name);
     if (!map.has(l.trackId)) map.set(l.trackId, new Map());
     map.get(l.trackId)!.set(l.text, `assets/sounds/words/${name}`);
   }
-  if (!only && !limit && !failed) for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !used.has(f)) rmSync(resolve(dir, f));
   writeTextFileSync(resolve(root, WORD_CLIPS), wordClipsDart(map));
   const missing = all.filter((l) => !map.get(l.trackId)?.has(l.text));
-  io.log(`wrote ${WORD_CLIPS}: ${all.length - missing.length} of ${all.length} words recorded${failed ? `, ${failed} failed` : ''}`);
+  io.log(`wrote ${WORD_CLIPS}: ${all.length - missing.length} of ${all.length} words recorded`);
   for (const l of missing.slice(0, 20)) io.log(`  missing: ${l.trackId} «${l.text}»`);
-  return failed ? 1 : 0;
+  return 0;
 }
 
 if (isDirectRun(import.meta.url)) {
