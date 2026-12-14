@@ -466,6 +466,8 @@ const wordClips = <String, Map<String, String>>{
     'Olá': 'assets/sounds/words/portuguese-european-puck-4a2355cf977d93f2.mp3',
     'Ontem': 'assets/sounds/words/portuguese-european-puck-631401c8aa4dcf7d.mp3',
     'Por favor': 'assets/sounds/words/portuguese-european-puck-f3561457989c1932.mp3',
+    'Porquê': 'assets/sounds/words/portuguese-european-puck-16d1e110d4eeccd0.mp3',
+    'Preço': 'assets/sounds/words/portuguese-european-puck-042ab2ce43f29dcd.mp3',
   },
   'russian': {
     'Абонемент': 'assets/sounds/words/russian-puck-57b4e82a4f43fee2.mp3',
