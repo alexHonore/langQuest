@@ -968,6 +968,7 @@ const wordClips = <String, Map<String, String>>{
     'Varför': 'assets/sounds/words/swedish-puck-356d5de87b9b302d.mp3',
   },
   'vietnamese': {
+    'Áo sơ mi': 'assets/sounds/words/vietnamese-puck-f97cffb4bbad1e11.mp3',
     'Bác sĩ': 'assets/sounds/words/vietnamese-puck-a991d36ac3854fa0.mp3',
     'Bàn': 'assets/sounds/words/vietnamese-puck-c4a790d073390ac0.mp3',
     'Bạn': 'assets/sounds/words/vietnamese-puck-59dc1121ad472c0b.mp3',
@@ -998,6 +999,8 @@ const wordClips = <String, Map<String, String>>{
     'Mới': 'assets/sounds/words/vietnamese-puck-297405debbbd295a.mp3',
     'Nhà ga': 'assets/sounds/words/vietnamese-puck-911a31c5da57c213.mp3',
     'Nông thôn': 'assets/sounds/words/vietnamese-puck-c5065ae4cba702bd.mp3',
+    'Ở đâu': 'assets/sounds/words/vietnamese-puck-c15dba230f4df2da.mp3',
+    'Ở đó': 'assets/sounds/words/vietnamese-puck-da696eea2c1c54f5.mp3',
     'Sô cô la': 'assets/sounds/words/vietnamese-puck-2c894e8f9b0f28a7.mp3',
     'Sốt': 'assets/sounds/words/vietnamese-puck-667890826f44dbe2.mp3',
     'Sữa đá': 'assets/sounds/words/vietnamese-puck-804b1f65fcca5a5d.mp3',
