@@ -130,6 +130,9 @@ const wordClips = <String, Map<String, String>>{
     'Na sukali te': 'assets/sounds/words/lingala-puck-3f7bcdf081f39a2e.mp3',
     'Nakanisi': 'assets/sounds/words/lingala-puck-948623e490e27320.mp3',
     'Nakoki te': 'assets/sounds/words/lingala-puck-de20aec7bcbf5c99.mp3',
+    'Nalingi': 'assets/sounds/words/lingala-puck-97af10f52e037613.mp3',
+    'Ndako': 'assets/sounds/words/lingala-puck-b4af7c5073b9b734.mp3',
+    'Ndembo': 'assets/sounds/words/lingala-puck-9fa7ae3a73808de0.mp3',
     'S’il vous plaît': 'assets/sounds/words/lingala-puck-88d62b970e6bfde7.mp3',
   },
   'russian': {
