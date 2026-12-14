@@ -512,6 +512,12 @@ const wordClips = <String, Map<String, String>>{
     'Yè': 'assets/sounds/words/haitian-creole-puck-13298226d757fc43.mp3',
     'Zanmi': 'assets/sounds/words/haitian-creole-puck-9a4d2189edbe41d5.mp3',
   },
+  'hebrew': {
+    'אימון': 'assets/sounds/words/hebrew-puck-ad0667a1798a5a47.mp3',
+    'איפה': 'assets/sounds/words/hebrew-puck-da4419a48a5510b2.mp3',
+    'אמא': 'assets/sounds/words/hebrew-puck-0c2fdfae85a246d7.mp3',
+    'אני': 'assets/sounds/words/hebrew-puck-c6e554094735883f.mp3',
+  },
   'italian': {
     'Affitto': 'assets/sounds/words/italian-puck-00637ec14efdc963.mp3',
     'Aiuto!': 'assets/sounds/words/italian-puck-d32d9e7c276c6ea5.mp3',
