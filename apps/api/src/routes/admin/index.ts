@@ -1,5 +1,7 @@
 /** §6.4 administrator routes (role-gated per route; every mutation audit-logged). */
 import type { DefineRoute } from '../../app';
+import { registerStudioAudio } from './lesson-audio';
+import { registerSpendRoutes } from './spending';
 import { registerAnalyticsRoutes } from './analytics';
 import { registerAssetRoutes } from './assets';
 import { registerContentRoutes } from './content';
@@ -23,6 +25,8 @@ export function registerAdminRoutes(define: DefineRoute): void {
   registerContentRoutes(define);
   registerModelRoutes(define);
   registerAnalyticsRoutes(define);
+  registerStudioAudio(define);
+  registerSpendRoutes(define);
   registerSpeakerRoutes(define);
   registerStructureRoutes(define);
   registerRightsRoutes(define);

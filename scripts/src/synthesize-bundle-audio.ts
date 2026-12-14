@@ -27,6 +27,7 @@
  *
  * Usage: pnpm --filter @langquest/scripts synthesize-bundle-audio [-- --track spanish-spain] [-- --limit 5] [-- --dry-run]
  */
+import { loadCreationSettings } from './lib/development-models';
 import audioRepairs from '../../apps/mobile_flutter/assets/audio/repairs.json';
 import { encodeRecordedSpeech } from './lib/recorded-speech';
 import { createHash } from 'node:crypto';
@@ -81,7 +82,7 @@ export type BundleChapter = {
 };
 
 /** Every line of the bundle's chapters ({@link readBundleChapters}) with the voice cast for it. */
-export function bundleLines(chapters: readonly BundleChapter[], onlyTrack?: string): Line[] {
+export function bundleLines(chapters: readonly BundleChapter[], onlyTrack?: string, model?: string): Line[] {
   const lines: Line[] = [];
   for (const ch of chapters) {
     if (onlyTrack && ch.courseTrackId !== onlyTrack) continue;
@@ -89,7 +90,7 @@ export function bundleLines(chapters: readonly BundleChapter[], onlyTrack?: stri
     for (const m of ch.missions) {
       for (const e of m.expressions) {
         const voice = voiceForLine(ch.courseTrackId, e.speaker === 'character' ? 'character' : 'learner', cast.get(m.characterKey) ?? null);
-        if (voice) lines.push({ expressionId: e.id, trackId: ch.courseTrackId, text: e.text, voice });
+        if (voice) lines.push({ expressionId: e.id, trackId: ch.courseTrackId, text: e.text, voice: model ? { ...voice, model } : voice });
       }
     }
   }
@@ -272,7 +273,10 @@ export async function synthesize(line: Pick<Line, 'text' | 'voice'>, out: string
 export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   const root = repoRoot();
   const only = flagString(args, 'track');
-  const lines = bundleLines(readBundleChapters<BundleChapter>(root), only);
+  const { voiceModel } = await loadCreationSettings();
+  const all = bundleLines(readBundleChapters<BundleChapter>(root), undefined, voiceModel);
+  const lines = only ? all.filter(l => l.trackId === only) : all;
+  io.log('Lesson dialogue model ' + voiceModel);
   const dir = resolve(root, LINES_DIR);
   const todo = new Map<string, Line>();
   for (const l of lines) {
@@ -333,7 +337,6 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   }
 
   // The map of every bundle line whose clip exists; clips no line uses any more are removed.
-  const all = bundleLines(readBundleChapters<BundleChapter>(root));
   const used = new Set<string>();
   const map: Record<string, { file: string; voice: string }> = {};
   for (const l of all) {
@@ -342,8 +345,22 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
     used.add(name);
     map[l.expressionId] = { file: `assets/audio/lines/${name}`, voice: l.voice.id };
   }
+  // A switch changes every clip hash. Never retire a complete cast after a
+  // limited run or a failed batch. New clips remain available for the next run.
+  const manifest = resolve(root, VOICES_FILE);
+  if (existsSync(manifest)) {
+    const prior = JSON.parse(readFileSync(manifest, 'utf8')) as {
+      voices: Record<string, {model: string}>;
+      lines: Record<string, unknown>;
+    };
+    if (Object.values(prior.voices).some(v => v.model !== voiceModel)
+        && all.some(line => prior.lines[line.expressionId] && !map[line.expressionId])) {
+      io.log('Kept the previous voice manifest until replacement dialogue clips are complete.');
+      return failed ? 1 : 0;
+    }
+  }
   if (!only) for (const f of readdirSync(dir)) if (f.endsWith('.mp3') && !used.has(f)) rmSync(resolve(dir, f));
-  const voices = Object.fromEntries(Object.values(BUNDLE_VOICES).flatMap((c) => [c.female, c.male, c.learner]).map((v) => [v.id, { model: v.model, label: v.label }]));
+  const voices = Object.fromEntries(Object.values(BUNDLE_VOICES).flatMap((c) => [c.female, c.male, c.learner]).map((v) => [v.id, { model: voiceModel, label: v.label }]));
   writeTextFileSync(
     resolve(root, VOICES_FILE),
     `${JSON.stringify({ schemaVersion: 1, generatedBy: 'scripts/src/synthesize-bundle-audio.ts', synthetic: true, voices, lines: Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b))) }, null, 1)}\n`,

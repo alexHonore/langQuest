@@ -105,7 +105,7 @@ const looksLikeTimestamp = (v: string): boolean => /^\d{4}-\d{2}-\d{2}([T ][0-9:
 function readPath(row: DbRow, column: string): unknown {
   if (column in row) return row[column];
   let values: unknown[] = [row];
-  for (const part of column.split('.')) {
+  for (const part of column.replace(/->>?/g, '.').split('.')) {
     values = values.flatMap((v) => (Array.isArray(v) ? v : [v])).map((v) => (v && typeof v === 'object' ? (v as DbRow)[part] : undefined));
   }
   const flat = values.flatMap((v) => (Array.isArray(v) ? v : [v]));
@@ -238,6 +238,7 @@ function project(row: DbRow, select: string | null): DbRow {
     const body = aliasMatch?.[2] ?? item;
     const name = (body.split('(')[0] ?? body).split('!')[0]!.split('::')[0]!;
     if (name in row) out[alias ?? name] = row[name];
+    else if (alias && name.includes('->>')) out[alias] = readPath(row, name) ?? null;
   }
   return out;
 }
@@ -565,6 +566,7 @@ export class FakeBucket implements R2BucketLike {
 // --- harness ----------------------------------------------------------------------------
 
 export interface RouteHarnessOptions {
+  storage?: (request: Request) => Promise<Response>;
   /** Staff roles by user id (learners have none). */
   roles?: Record<string, Role[]>;
   /** Configure the AI provider (a dummy OpenRouter key + the fake base URL). Off = deployment without AI. */
@@ -597,6 +599,9 @@ export function routeHarness(options: RouteHarnessOptions = {}): RouteHarness {
   const fakeFetch: typeof fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
+    if (url.origin === supabaseOrigin && url.pathname === '/auth/v1/admin/users' && request.method==='GET')
+      return Response.json({users:db.rows('auth_users')});
+    if (url.origin === supabaseOrigin && url.pathname.startsWith('/storage/v1/') && options.storage) return options.storage(request);
     if (url.origin === supabaseOrigin && url.pathname.startsWith('/rest/v1/')) return db.handle(request);
     if (request.url.startsWith(FAKE_OPENROUTER_BASE)) return openrouter.handle(request);
     blocked.push(`${request.method} ${url.origin}${url.pathname}`);

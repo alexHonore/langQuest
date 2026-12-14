@@ -907,6 +907,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tout est enregistré uniquement sur cet appareil, sauf si vous vous connectez ci-dessus pour conserver vos cours et vos missions terminées dans un compte.';
 
   @override
+  String get accountExportFailed => 'Impossible d’enregistrer le fichier. Réessayez.';
+
+  @override
   String get accountExport => 'Exporter mes données';
 
   @override
@@ -992,6 +995,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordFinishing => 'Fin de l’enregistrement…';
 
   @override
+  String get recordBlockedApp => 'Autorisez LangQuest à utiliser le micro, puis réessayez.';
+
+  @override
   String get recordBlocked => 'Le micro est bloqué. Autorisez-le pour ce site, puis réessayez.';
 
   @override
@@ -1058,6 +1064,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emailConfirmed => 'Adresse e-mail confirmée. Vous êtes connecté à votre compte.';
+
+  @override
+  String get emailLinkFailedApp => 'Ce lien a peut-être expiré ou déjà servi. Demandez un nouveau lien et ouvrez-le sur le même appareil.';
 
   @override
   String get emailLinkFailed =>
@@ -1634,8 +1643,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get micHelpTitle => 'Comment autoriser le micro';
 
   @override
+  String get micHelpAppIos => 'Ouvrez Réglages › Confidentialité et sécurité › Microphone. Activez LangQuest, puis maintenez à nouveau le micro appuyé.';
+
+  @override
   String get micHelpIos =>
       'Sur iPhone ou iPad (Safari) : touchez « aA » à gauche de l’adresse, puis Réglages du site web › Microphone › Autoriser. Si Safari ne demande jamais : Réglages de l’iPhone › Safari › Microphone › Demander. Puis touchez de nouveau Enregistrer.';
+
+  @override
+  String get micHelpAppAndroid =>
+      'Ouvrez Paramètres › Applications › LangQuest › Autorisations › Microphone. Autorisez l’accès pendant l’utilisation de l’application, puis réessayez.';
 
   @override
   String get micHelpAndroid =>

@@ -1,0 +1,41 @@
+name: Flutter mobile build checks
+
+# Manual compilation only. No signing credentials, uploads or store jobs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Android
+            runner: ubuntu-latest
+          - target: iOS
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: apps/mobile_flutter
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'Android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.7, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - if: matrix.target == 'Android'
+        run: flutter build apk --debug --no-pub
+      - if: matrix.target == 'iOS'
+        run: flutter build ios --debug --simulator --no-pub

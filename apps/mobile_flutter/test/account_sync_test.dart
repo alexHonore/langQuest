@@ -20,6 +20,7 @@ import 'package:langquest_mobile/core/content/content_bundle.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
+import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/account/account_section.dart';
 import 'package:langquest_mobile/features/account/email_link_prompt.dart';
 import 'package:langquest_mobile/features/account/passcode_gate.dart';
@@ -268,6 +269,39 @@ void main() {
     clock.advance(const Duration(minutes: 4));
     app().completeMission(m.key, {for (final e in m.expressions.where((e) => e.byLearner)) e.id: ReviewRating.good});
   }
+
+  test('an installation survives a restart and is only sent on authenticated requests', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    String readId() {
+      final scope = ProviderContainer(overrides: [learnerStoreProvider.overrideWithValue(LearnerStore(prefs))]);
+      final id = scope.read(installationIdProvider);
+      scope.dispose();
+      return id;
+    }
+
+    final id = readId();
+    expect(id, matches(RegExp(r'^[0-9a-f-]{36}$')));
+    expect(readId(), id);
+
+    final sent = <String?>[];
+    String? token = 'first-user';
+    final api = LangQuestApi(
+      baseUrl: 'https://api.test',
+      accessToken: () async => token,
+      installationId: id,
+      client: MockClient((request) async {
+        sent.add(request.headers['X-Installation-Id']);
+        return http.Response('{"ok":true,"data":{}}', 200);
+      }),
+    );
+    await api.me();
+    token = null;
+    await api.me();
+    token = 'second-user';
+    await api.me();
+    expect(sent, [id, null, id]);
+  });
 
   group('ids', () {
     test('mission and expression ids match the seed (uuid v5 vectors from Python uuid.uuid5)', () {

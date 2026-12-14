@@ -265,7 +265,7 @@ void main() {
     await t.tap(find.text('Féminin'));
     await frames(t);
     expect(c.read(appStateProvider).learner.speakerForm.name, 'feminine');
-  });
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android}));
 
   testWidgets('a new beginner practises hello and thanks, can retry and reaches the selected scene', (t) async {
     t.view.physicalSize = const Size(320, 568);

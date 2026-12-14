@@ -709,7 +709,8 @@ describe('adminModelTest', () => {
     expect(probe!.options).toMatchObject({ modelOverride: 'test/model-a', traceId: res.json.data.traceId });
     expect(probe!.prompt.system).toContain('Be brief.');
     expect(probe!.prompt.user).toBe('Saluda');
-    expect(db.requests).toEqual([]);
+    // The staff probe checks the global spending policy before using the AI service.
+    expect(db.requests).toEqual([{ method: 'GET', table: 'audit_logs' }]);
   });
 
   it('runs a synthesis probe through the voice registry and wraps raw PCM so the Studio can play it', async () => {

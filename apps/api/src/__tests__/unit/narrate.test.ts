@@ -41,6 +41,21 @@ describe('POST /v1/speech/narrate (the narrator)', () => {
     expect(english.json.data).toMatchObject({ language: 'en', capability: { effectiveLocale: 'en-US' } });
   });
 
+  it('reuses approved instructions with no R2 binding, keeping voices, rate and text distinct', async () => {
+    const f = await setup();
+    const narrate = (enrollmentId:unknown,text='What do you answer?',speed='normal') =>
+      f.h.call('/v1/speech/narrate',{token:f.token,body:{enrollmentId,text,speed}});
+    const first = await narrate(f.japaneseFromEnglish.id);
+    expect(first.json.data.audio.cached).toBe(false);
+    const second = await narrate(f.japaneseFromEnglish.id);
+    expect(second.json.data.audio).toMatchObject({cached:true,base64:first.json.data.audio.base64});
+    expect(f.h.openrouter.callsTo('/audio/speech')).toHaveLength(1);
+    await narrate(f.japaneseFromEnglish.id,'What do you answer?','slow');
+    await narrate(f.japaneseFromEnglish.id,'At the shop.');
+    await narrate(f.darijaFromFrench.id);
+    expect(f.h.openrouter.callsTo('/audio/speech')).toHaveLength(4);
+  });
+
   it('validates the body: a learner token, some text, at most 400 characters', async () => {
     const f = await setup();
     expect((await f.h.call('/v1/speech/narrate', { body: { enrollmentId: f.darijaFromFrench.id, text: 'Bonjour' } })).status).toBe(401);

@@ -21,6 +21,12 @@ TextStyle eyebrowStyle(Color color, {double size = 12}) =>
 /// The interface's type scale: Outfit for headings, Inter for reading. Sizes follow the design system (interface
 /// 15–17 px, titles 20–30 px); target-language phrases are set larger by [TargetText] itself.
 class LangQuestTypography {
+  /// Load exactly the faces used by the theme during the catalog fetch so
+  /// the first lesson frame already has its final text metrics.
+  static Future<void> preload() async {
+    await GoogleFonts.pendingFonts([createTextTheme(LangQuestColors.light)]);
+  }
+
   static TextTheme createTextTheme(LangQuestColors colors) {
     return TextTheme(
       displayLarge: GoogleFonts.outfit(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.6, height: 1.1, color: colors.textPrimary),

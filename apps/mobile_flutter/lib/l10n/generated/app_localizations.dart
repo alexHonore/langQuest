@@ -1550,6 +1550,12 @@ abstract class AppLocalizations {
   /// **'Everything is saved on this device only, unless you sign in above to keep your courses and completed missions in an account.'**
   String get yourDataBodySignedOut;
 
+  /// No description provided for @accountExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the file. Please try again.'**
+  String get accountExportFailed;
+
   /// No description provided for @accountExport.
   ///
   /// In en, this message translates to:
@@ -1706,6 +1712,12 @@ abstract class AppLocalizations {
   /// **'Finishing recording…'**
   String get recordFinishing;
 
+  /// No description provided for @recordBlockedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access for LangQuest, then try again.'**
+  String get recordBlockedApp;
+
   /// No description provided for @recordBlocked.
   ///
   /// In en, this message translates to:
@@ -1837,6 +1849,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email confirmed. You\'re signed in.'**
   String get emailConfirmed;
+
+  /// No description provided for @emailLinkFailedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This link may have expired or already been used. Request a new link and open it on the same device.'**
+  String get emailLinkFailedApp;
 
   /// No description provided for @emailLinkFailed.
   ///
@@ -2858,11 +2876,23 @@ abstract class AppLocalizations {
   /// **'How to allow the microphone'**
   String get micHelpTitle;
 
+  /// No description provided for @micHelpAppIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings › Privacy & Security › Microphone. Turn on LangQuest, then hold the microphone again.'**
+  String get micHelpAppIos;
+
   /// No description provided for @micHelpIos.
   ///
   /// In en, this message translates to:
   /// **'On iPhone or iPad (Safari): tap “aA” at the left of the address bar, then Website Settings › Microphone › Allow. If Safari never asks: iPhone Settings › Safari › Microphone › Ask. Then tap Record again.'**
   String get micHelpIos;
+
+  /// No description provided for @micHelpAppAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings › Apps › LangQuest › Permissions › Microphone. Choose Allow only while using the app, then try again.'**
+  String get micHelpAppAndroid;
 
   /// No description provided for @micHelpAndroid.
   ///

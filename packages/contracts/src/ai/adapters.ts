@@ -25,6 +25,8 @@ export interface Prompt {
 export interface TextReasonerOptions {
   /** Override the profile's primary model (admin test harness only). */
   modelOverride?: string;
+  /** Staff validation checks the selected candidate without a working fallback masking failure. */
+  onlyOverride?: boolean;
   timeoutMs?: number;
   /** Trace id propagated to `ai_requests`. */
   traceId?: string;

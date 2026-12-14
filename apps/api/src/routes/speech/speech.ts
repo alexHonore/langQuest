@@ -32,6 +32,7 @@ import { parsePrivacy } from '../../lib/dto';
 import { assertVarietyMatches, languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
 import { recordObservations } from '../../lib/learning';
 import { loadDbProfiles } from '../../services/ai';
+import { isCourseNarration } from '../../services/course-audio';
 import { SPEECH_BODY_LIMIT_BYTES } from '../../middleware/security';
 import type { RequestServices } from '../../services/context';
 
@@ -165,10 +166,15 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const { db, principal } = s.requireUser();
     const enrollment = await loadOwnedEnrollment(db, body.enrollmentId);
     assertVarietyMatches(enrollment, body.targetVarietyId);
-    const reference = await resolveReference(s, enrollment, { expressionId: body.expressionId, referenceText: body.referenceText });
-    const ai = await s.ai();
+    // Ownership and variety are already verified. Overlap the independent reads
+    // before starting the first billable operation.
+    const [reference, ai, uiLocale] = await Promise.all([
+      resolveReference(s, enrollment, { expressionId: body.expressionId, referenceText: body.referenceText }),
+      s.ai(),
+      loadUiLocale(db, principal.userId),
+    ]);
     const locale = providerLocaleFor(body.targetVarietyId, enrollment.regional_preference);
-    const language = languageContextFor(enrollment, await loadUiLocale(db, principal.userId));
+    const language = languageContextFor(enrollment, uiLocale);
     const clientSignals = body.recording ?? null;
     const result = await ai.assessor.assess({ audio: body.audio, targetVarietyId: body.targetVarietyId, locale, referenceText: reference.text, referencePhonemes: null, expressionId: reference.expressionId, requestedFeatures: body.requestedFeatures }, { clientSignals, traceId: s.requestId, enrollmentId: enrollment.id });
     const assessmentId = crypto.randomUUID();
@@ -179,7 +185,13 @@ export function registerSpeechRoutes(define: DefineRoute): void {
       return respondOk(c, PronunciationAssessResponseSchema.parse(noSpeechEvaluation({ assessmentId, targetVarietyId: body.targetVarietyId, pronunciation: result.pronunciation })));
     }
     const transcriptText = speech.text;
+    const checkStartedAt = Date.now();
     const meaning = await ai.meaning.score({ utterance: transcriptText, references: [{ text: reference.text, intentId: reference.expressionId ?? undefined }], language, utteranceConfidence: result.transcript?.confidence ?? null });
+    s.log.info('speech.verification', {
+      route: meaning.reused ? 'cached' : meaning.method,
+      clarification: meaning.needsClarification,
+      elapsedMs: Date.now() - checkStartedAt,
+    });
     const intelligibility = intelligibilityOf(meaning);
     // The one outcome vocabulary (contracts `speechObservationOutcome`): recorded below AND returned to the client.
     const outcome = speechObservationOutcome({ intelligibility, semanticIntentMatched: meaning.matched, needsClarification: meaning.needsClarification });
@@ -326,8 +338,9 @@ export function registerSpeechRoutes(define: DefineRoute): void {
       shared = true;
     } else {
       text = body.text!.trim();
-      const approved = (await isOwnCharacterText(s, principal.userId, text)) || (await resolveReference(s, enrollment, { referenceText: text }).then(() => true, () => false));
-      if (!approved) throw problem.validation('Only approved course content or your own character turns can be synthesized');
+      // Only exact course text is public. Personal character turns stay private.
+      shared = await resolveReference(s, enrollment, { referenceText: text }).then(() => true, () => false);
+      if (!shared && !(await isOwnCharacterText(s, principal.userId, text))) throw problem.validation('Only approved course content or your own character turns can be synthesized');
     }
     const ai = await s.ai();
     const locale = providerLocaleFor(body.targetVarietyId, body.regionalOption ?? enrollment.regional_preference);
@@ -335,7 +348,7 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     if (!resolved.voice || !resolved.capability.supported) throw problem.unsupported(`No verified synthetic voice exists for ${body.targetVarietyId} yet`, { capability: resolved.capability });
     const audio = await ai.synthesizer.synthesize(text, locale, resolved.voice.voiceId, { cacheScope: shared ? 'shared_approved' : 'none', rate: body.speed === 'slow' ? 0.75 : 1, traceId: s.requestId, enrollmentId: enrollment.id });
     let out = audio;
-    if (audio.base64 && !audio.url && s.media.canPresign) {
+    if (shared && audio.base64 && !audio.url && s.media.canPresign && !s.config.bindings.COURSE_AUDIO) {
       try {
         const key = `tts/${sha256Hex(`${text}|${resolved.voice.voiceId}|${body.speed}`)}.${audio.encoding === 'mp3' ? 'mp3' : 'wav'}`;
         await s.media.put(key, base64ToBytes(audio.base64), audio.encoding === 'mp3' ? 'audio/mpeg' : 'audio/wav');
@@ -351,8 +364,8 @@ export function registerSpeechRoutes(define: DefineRoute): void {
    * The narrator: an exercise's instruction or context ("At the café. Karim greets you. What do you answer?") read in
    * the learner's instruction language, with a voice of that language. Never target-language content (that is
    * `speechSynthesize`, approved lines only, in the variety's own voice), so a narration can never be taken as a
-   * model to imitate. Instruction text is generic: identical text gives identical audio, so clips are cached and
-   * shared (the requester already knows the text).
+   * model to imitate. A caller can submit arbitrary text. Only an exact match to an authored prompt in the
+   * instruction language can be stored or reused across learners.
    */
   define('speechNarrate', { rate: 'ai', timeoutMs: AI_TIMEOUT_MS, idempotent: false }, async (c) => {
     const body = await parseBody(c, NarrateRequestSchema);
@@ -366,9 +379,10 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const resolved = resolveVoiceWithAdminChoice(ai, locale, undefined, language);
     if (!resolved.voice || !resolved.capability.supported) throw problem.unsupported(`No narrator voice for ${language} yet`, { capability: resolved.capability });
     const text = body.text;
-    const audio = await ai.synthesizer.synthesize(text, locale, resolved.voice.voiceId, { cacheScope: 'shared_approved', rate: body.speed === 'slow' ? 0.75 : 1, traceId: s.requestId, enrollmentId: enrollment.id });
+    const shared = isCourseNarration(language, text);
+    const audio = await ai.synthesizer.synthesize(text, locale, resolved.voice.voiceId, { cacheScope: shared ? 'shared_approved' : 'none', rate: body.speed === 'slow' ? 0.75 : 1, traceId: s.requestId, enrollmentId: enrollment.id });
     let out = audio;
-    if (audio.base64 && !audio.url && s.media.canPresign) {
+    if (shared && audio.base64 && !audio.url && s.media.canPresign && !s.config.bindings.COURSE_AUDIO) {
       try {
         const key = `tts/narration/${sha256Hex(`${text}|${resolved.voice.voiceId}|${body.speed}`)}.${audio.encoding === 'mp3' ? 'mp3' : 'wav'}`;
         await s.media.put(key, base64ToBytes(audio.base64), audio.encoding === 'mp3' ? 'audio/mpeg' : 'audio/wav');

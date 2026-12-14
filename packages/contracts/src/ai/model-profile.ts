@@ -26,6 +26,35 @@ export const AI_TASK_NAME_VALUES = [
 export const AiTaskNameSchema = z.enum(AI_TASK_NAME_VALUES);
 export type AiTaskName = z.infer<typeof AiTaskNameSchema>;
 
+export const ModelPurposeSchema = z.enum(['learner', 'development']);
+export type ModelPurpose = z.infer<typeof ModelPurposeSchema>;
+
+/** Shared capabilities have independent overrides for the two workflows. */
+export const MODEL_TASK_USE = {
+  content_generation: 'development',
+  scene_planning: 'development',
+  transcription_alignment: 'development',
+  speech_synthesis: 'both',
+  speech_recognition: 'both',
+  source_explanation: 'both',
+  language_quality_check: 'both',
+  meaning_assessment: 'learner',
+  character_dialogue: 'learner',
+  learner_evaluation: 'learner',
+  pronunciation_feedback: 'learner',
+  pronunciation_assessment: 'learner',
+  realtime_conversation: 'learner',
+} as const satisfies Record<AiTaskName, ModelPurpose | 'both'>;
+
+export function taskForPurpose(task: AiTaskName, purpose: ModelPurpose): boolean {
+  return MODEL_TASK_USE[task] === 'both' || MODEL_TASK_USE[task] === purpose;
+}
+
+// Lesson audio uses named Gemini voices for each role. Changing the generation
+// model must preserve those voice names, delivery instructions and PCM format.
+export const CREATION_TTS_DEFAULT = 'google/gemini-3.8-flash-tts';
+export const isCreationVoiceModel = (id: string) => /^google\/gemini-[a-z0-9.-]*tts(?:-[a-z0-9.-]+)?$/i.test(id);
+
 export const AiProviderSchema = z.enum(['openrouter', 'openai', 'azure_speech', 'deepgram', 'elevenlabs', 'google', 'local', 'other']);
 export type AiProvider = z.infer<typeof AiProviderSchema>;
 

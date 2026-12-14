@@ -12,7 +12,8 @@ Decisions: [`docs/decisions/`](docs/decisions) · Provisioning: [`docs/runbooks/
 
 | Path | What |
 |---|---|
-| `apps/mobile` | Expo SDK 57 / Expo Router learner app (iOS, Android, web) |
+| [`apps/mobile_flutter`](apps/mobile_flutter) | Flutter learner app for web, [iOS and Android](apps/mobile_flutter/NATIVE.md) |
+| `apps/mobile` | Earlier Expo SDK 57 / Expo Router learner app |
 | `apps/admin` | Next.js 16 private CMS (uploads, library, courses, AI models, rights, review, jobs, analytics) |
 | `apps/api` | Cloudflare Worker (Hono) — `/v1/*` learner + admin API, signed media access, AI gateway |
 | `apps/jobs` | Node job runner (ffmpeg, transcription, imports); Postgres-backed queue by default |

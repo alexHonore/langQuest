@@ -45,15 +45,23 @@ dependencies:
   uuid: ^4.6.0
   intl: ^0.20.3
   lucide_icons_flutter: ^4.0.0
-  # On-device speech for the learn path (L1 scene lines, L3 tap-to-hear); no backend voice in this build.
+  # Device speech, accounts, content and native recording/playback.
   flutter_tts: ^4.2.3
   supabase_flutter: ^2.18.3
   crypto: ^3.0.8
   web: ^1.1.2
   flutter_svg: ^2.3.3
   path_provider: ^2.1.6
+  record: ^7.2.0
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
+  file_picker: ^13.6.3
+  app_links: ^7.2.2
+  audio_decode: ^1.3.6
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
@@ -74,6 +82,9 @@ flutter:
   generate: true
 
   assets:
+    # Use the same launch artwork as web/index.html.
+    - path: web/icons/Icon-192.png
+      platforms: [android, ios]
     # Compatibility with the published November Cairo course and recordings with spoken prompts or noisy endings.
     # The remaining course files and media are fetched on demand from the content bucket.
     - assets/content/chapters/arabic-egyptian.json

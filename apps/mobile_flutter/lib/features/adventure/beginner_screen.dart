@@ -112,7 +112,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     try {
       if (file != null) {
         // These excerpts live in the app bundle, even with an older public course index.
-        await _player?.play(Uri.base.resolve('assets/$file').toString(), rate: slow ? .55 : .88);
+        await _player?.play(bundledClipUrl(file), rate: slow ? .55 : .88);
       } else {
         final voice = await ref.read(lineVoiceProvider(_plan.voiceLocale).future);
         if (!mounted || token != _token || !voice.canSay(expressionId: line.id)) return;

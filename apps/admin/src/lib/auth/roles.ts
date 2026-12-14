@@ -27,6 +27,7 @@ export const ADMIN_SECTIONS = [
   'jobQueue',
   'publishing',
   'analytics',
+  'spending',
   'users',
   'setup',
   'settings',
@@ -54,6 +55,7 @@ export const SECTION_PATHS: Readonly<Record<AdminSection, string>> = {
   jobQueue: '/jobs',
   publishing: '/publishing',
   analytics: '/analytics',
+  spending: '/spending',
   users: '/users',
   setup: '/setup',
   settings: '/settings',
@@ -87,6 +89,7 @@ export const SECTION_ACCESS: Readonly<Record<AdminSection, readonly Role[]>> = {
   analytics: ['super_admin', 'admin', 'support_readonly'],
   users: ['super_admin'],
   setup: ADMINS,
+  spending: ADMINS,
   settings: ADMINS,
   auditLog: ADMINS,
 };

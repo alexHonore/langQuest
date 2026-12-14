@@ -37,7 +37,7 @@ RAW = f"https://raw.githubusercontent.com/google/fonts/{GOOGLE_FONTS_COMMIT}/ofl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "fonts" / "scripts"
-UI_FONTS = ["Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf", "Outfit-SemiBold.ttf", "Outfit-Bold.ttf"]
+UI_FONTS = ["Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf", "Outfit-SemiBold.ttf", "Outfit-Bold.ttf"]
 
 
 def block(first: int, last: int) -> set[int]:

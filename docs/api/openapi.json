@@ -6486,6 +6486,53 @@
         ],
         "type": "object"
       },
+      "DeviceAccessSaved": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked": {
+            "type": "boolean"
+          },
+          "revision": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocked",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "DeviceAccessUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "blocked": {
+            "type": "boolean"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "blocked",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "DeviceId": {
+        "pattern": "^[0-9a-f]{32}$",
+        "type": "string"
+      },
       "Dimensions": {
         "additionalProperties": false,
         "properties": {
@@ -9538,6 +9585,9 @@
           "provider": {
             "$ref": "#/components/schemas/AiProvider"
           },
+          "purpose": {
+            "$ref": "#/components/schemas/ModelPurpose"
+          },
           "requireSmokeTests": {
             "default": true,
             "type": "boolean"
@@ -9792,6 +9842,13 @@
           "updatedAt"
         ],
         "type": "object"
+      },
+      "ModelPurpose": {
+        "enum": [
+          "learner",
+          "development"
+        ],
+        "type": "string"
       },
       "ModelTestRequest": {
         "oneOf": [
@@ -13295,6 +13352,486 @@
         ],
         "type": "string"
       },
+      "SpendPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/SpendRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SpendRule"
+          },
+          "devices": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpendRule"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/DeviceId"
+            },
+            "type": "object"
+          },
+          "economyUsd": {
+            "anyOf": [
+              {
+                "maximum": 1000000,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "global": {
+            "$ref": "#/components/schemas/SpendRule"
+          },
+          "users": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpendRule"
+            },
+            "propertyNames": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "global",
+          "account",
+          "device",
+          "economyUsd",
+          "users",
+          "devices"
+        ],
+        "type": "object"
+      },
+      "SpendRule": {
+        "additionalProperties": false,
+        "properties": {
+          "alertUsd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 1000000,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capUsd": {
+            "anyOf": [
+              {
+                "maximum": 1000000,
+                "minimum": 0,
+                "multipleOf": 0.01,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxRequests": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "capUsd",
+          "alertUsd"
+        ],
+        "type": "object"
+      },
+      "SpendingReport": {
+        "additionalProperties": false,
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "days": {
+            "default": [],
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "date": {
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "type": "string"
+                },
+                "requests": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unpriced": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "usd": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "usd",
+                "requests",
+                "unpriced",
+                "date"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "devices": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "accessRevision": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "accounts": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "type": "string"
+                      },
+                      "requests": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "unpriced": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "usd": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "usd",
+                      "requests",
+                      "unpriced",
+                      "id"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "blocked": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "days": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "date": {
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                        "type": "string"
+                      },
+                      "requests": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "unpriced": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "usd": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "usd",
+                      "requests",
+                      "unpriced",
+                      "date"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "id": {
+                  "$ref": "#/components/schemas/DeviceId"
+                },
+                "lastRequestAt": {
+                  "default": null,
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "models": {
+                  "default": [],
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "model": {
+                        "type": "string"
+                      },
+                      "requests": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "unpriced": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "usd": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "usd",
+                      "requests",
+                      "unpriced",
+                      "model"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "platform": {
+                  "type": "string"
+                },
+                "requests": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "unpriced": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "usd": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "usd",
+                "requests",
+                "unpriced",
+                "id",
+                "platform",
+                "blocked",
+                "accessRevision",
+                "lastRequestAt",
+                "days",
+                "models",
+                "accounts"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "month": {
+            "pattern": "^\\d{4}-\\d{2}$",
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SpendPolicy"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totals": {
+            "additionalProperties": false,
+            "properties": {
+              "requests": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unpriced": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "usd": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "usd",
+              "requests",
+              "unpriced"
+            ],
+            "type": "object"
+          },
+          "unassigned": {
+            "additionalProperties": false,
+            "properties": {
+              "requests": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unpriced": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "usd": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "usd",
+              "requests",
+              "unpriced"
+            ],
+            "type": "object"
+          },
+          "users": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requests": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "staff": {
+                  "type": "boolean"
+                },
+                "unpriced": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "usd": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "usd",
+                "requests",
+                "unpriced",
+                "id",
+                "name",
+                "staff"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "revision",
+          "policy",
+          "month",
+          "canEdit",
+          "totals",
+          "days",
+          "users",
+          "devices",
+          "unassigned"
+        ],
+        "type": "object"
+      },
+      "SpendingSaved": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
+      "SpendingUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "policy": {
+            "$ref": "#/components/schemas/SpendPolicy"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "policy"
+        ],
+        "type": "object"
+      },
       "StepResult": {
         "properties": {
           "attemptedBeforeReveal": {
@@ -13351,6 +13888,473 @@
           "attemptedBeforeReveal",
           "selectedIntentId",
           "conversationSessionId"
+        ],
+        "type": "object"
+      },
+      "StudioAudioAction": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "generate",
+              "review",
+              "publish",
+              "discard"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "action"
+        ],
+        "type": "object"
+      },
+      "StudioAudioCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "canGenerate": {
+            "type": "boolean"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/StudioAudioCourse"
+            },
+            "type": "array"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioAudioJob"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "courses",
+          "canGenerate",
+          "job"
+        ],
+        "type": "object"
+      },
+      "StudioAudioCourse": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "chapter": {
+                  "type": "number"
+                },
+                "en": {
+                  "type": "string"
+                },
+                "fr": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "chapter",
+                "number",
+                "en",
+                "fr"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "names": {
+            "additionalProperties": false,
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "fr": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "en",
+              "fr"
+            ],
+            "type": "object"
+          },
+          "sources": {
+            "items": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "names",
+          "sources",
+          "lessons"
+        ],
+        "type": "object"
+      },
+      "StudioAudioEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "characters": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "clips": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "counts": {
+            "additionalProperties": false,
+            "properties": {
+              "dialogue": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "narration": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "questions": {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "narration",
+              "questions",
+              "dialogue"
+            ],
+            "type": "object"
+          },
+          "digest": {
+            "maxLength": 64,
+            "minLength": 64,
+            "type": "string"
+          },
+          "duplicates": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "estimateUsd": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "existing": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lessons": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "remainingCalls": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remainingUsd": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unique": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "digest",
+          "model",
+          "lessons",
+          "unique",
+          "existing",
+          "duplicates",
+          "clips",
+          "characters",
+          "estimateUsd",
+          "remainingUsd",
+          "remainingCalls",
+          "counts",
+          "examples"
+        ],
+        "type": "object"
+      },
+      "StudioAudioJob": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/StudioAudioEstimate"
+          },
+          "failed": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "type": "string"
+          },
+          "latestError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "enum": [
+              "generating",
+              "review",
+              "published",
+              "discarded"
+            ],
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "samples": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "part": {
+                  "$ref": "#/components/schemas/StudioAudioPart"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "url": {
+                  "format": "uri",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "url",
+                "part"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/StudioAudioSelection"
+          },
+          "skipped": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "spentUsd": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "startedAt",
+          "phase",
+          "selection",
+          "estimate",
+          "done",
+          "spentUsd",
+          "failed",
+          "skipped",
+          "latestError",
+          "samples"
+        ],
+        "type": "object"
+      },
+      "StudioAudioPart": {
+        "enum": [
+          "narration",
+          "questions",
+          "dialogue"
+        ],
+        "type": "string"
+      },
+      "StudioAudioSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "courses": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "lessons": {
+            "items": {
+              "maxLength": 220,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 1500,
+            "type": "array"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 100000,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "missing",
+              "regenerate"
+            ],
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/StudioAudioPart"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "enum": [
+                "en",
+                "fr"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses",
+          "lessons",
+          "sources",
+          "parts",
+          "mode",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "StudioAudioStart": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "type": "boolean"
+          },
+          "digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/StudioAudioSelection"
+          }
+        },
+        "required": [
+          "selection",
+          "digest",
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      "StudioAudioState": {
+        "additionalProperties": false,
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioAudioJob"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job"
         ],
         "type": "object"
       },
@@ -18715,6 +19719,405 @@
         "x-langquest-schema-source": "table"
       }
     },
+    "/v1/admin/devices/{deviceId}/access": {
+      "put": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin. The route gate (role set `admin`: super_admin, admin) admits more roles; the handler then answers 403 to the others. Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminDeviceAccess",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deviceId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAccessUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DeviceAccessSaved"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "PUT /v1/admin/devices/:deviceId/access",
+        "tags": [
+          "admin/devices"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-gate-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-handler": "apps/api/src/routes/admin/spending.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin"
+        ],
+        "x-langquest-route-key": "adminDeviceAccess",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/admin/lesson-audio": {
+      "get": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin, admin (role set `admin`). Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminCourseAudio",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StudioAudioCatalog"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /v1/admin/lesson-audio",
+        "tags": [
+          "admin/lesson-audio"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-handler": "apps/api/src/routes/admin/lesson-audio.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-route-key": "adminCourseAudio",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/admin/lesson-audio/action": {
+      "post": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin. The route gate (role set `admin`: super_admin, admin) admits more roles; the handler then answers 403 to the others. Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminCourseAudioAction",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioAudioAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StudioAudioState"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "POST /v1/admin/lesson-audio/action",
+        "tags": [
+          "admin/lesson-audio"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-gate-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-handler": "apps/api/src/routes/admin/lesson-audio.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin"
+        ],
+        "x-langquest-route-key": "adminCourseAudioAction",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/admin/lesson-audio/estimate": {
+      "post": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin, admin (role set `admin`). Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminCourseAudioEstimate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioAudioSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StudioAudioEstimate"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "POST /v1/admin/lesson-audio/estimate",
+        "tags": [
+          "admin/lesson-audio"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-handler": "apps/api/src/routes/admin/lesson-audio.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-route-key": "adminCourseAudioEstimate",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/admin/lesson-audio/start": {
+      "post": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin. The route gate (role set `admin`: super_admin, admin) admits more roles; the handler then answers 403 to the others. Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminCourseAudioStart",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioAudioStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StudioAudioState"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "POST /v1/admin/lesson-audio/start",
+        "tags": [
+          "admin/lesson-audio"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-gate-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-handler": "apps/api/src/routes/admin/lesson-audio.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin"
+        ],
+        "x-langquest-route-key": "adminCourseAudioStart",
+        "x-langquest-schema-source": "table"
+      }
+    },
     "/v1/admin/library/chapters": {
       "post": {
         "description": "Contract auth class: `admin`. Requires one of: super_admin, admin, content_editor (role set `contentEditor`). Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket. 200 is the replay of the same `idempotencyKey`.",
@@ -20651,6 +22054,18 @@
         "parameters": [
           {
             "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "enum": [
+                "learner",
+                "development"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "sourceLanguage",
             "required": false,
             "schema": {
@@ -21821,6 +23236,154 @@
           "content_editor"
         ],
         "x-langquest-route-key": "adminSpeakerPatch",
+        "x-langquest-schema-source": "table"
+      }
+    },
+    "/v1/admin/spending": {
+      "get": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin, admin (role set `admin`). Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminSpending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SpendingReport"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "GET /v1/admin/spending",
+        "tags": [
+          "admin/spending"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-handler": "apps/api/src/routes/admin/spending.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-route-key": "adminSpending",
+        "x-langquest-schema-source": "table"
+      },
+      "put": {
+        "description": "Contract auth class: `admin`. Requires one of: super_admin. The route gate (role set `admin`: super_admin, admin) admits more roles; the handler then answers 403 to the others. Rate-limit class: `admin` (300/min, burst 100), after the per-client `ingress` bucket.",
+        "operationId": "adminSpendingPut",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SpendingSaved"
+                    },
+                    "ok": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success envelope `{ ok: true, data }`."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotConfigured"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "PUT /v1/admin/spending",
+        "tags": [
+          "admin/spending"
+        ],
+        "x-langquest-auth": "admin",
+        "x-langquest-gate-roles": [
+          "super_admin",
+          "admin"
+        ],
+        "x-langquest-handler": "apps/api/src/routes/admin/spending.ts",
+        "x-langquest-rate-class": "admin",
+        "x-langquest-role-set": "admin",
+        "x-langquest-roles": [
+          "super_admin"
+        ],
+        "x-langquest-route-key": "adminSpendingPut",
         "x-langquest-schema-source": "table"
       }
     },

@@ -23,6 +23,7 @@ import { peekTokens, RATE_POLICIES, takeToken, type RateLimitStore } from './rat
 
 export interface VerifiedToken {
   userId: string;
+  tester?: boolean;
   email: string | null;
   role: string;
   expiresAt: number;
@@ -64,7 +65,7 @@ export function createTokenVerifier(env: Pick<ApiEnv, 'SUPABASE_URL' | 'SUPABASE
     const exp = typeof payload.exp === 'number' ? payload.exp : 0;
     if (!sub) throw new TokenError('Token has no subject', 'malformed');
     if (!ACCEPTED_ROLES.has(role)) throw new TokenError(`Token role "${role}" is not accepted by this API`, 'not_authenticated');
-    return { userId: sub, email: typeof payload.email === 'string' ? payload.email : null, role, expiresAt: exp * 1000 };
+    return { ...((payload.app_metadata as { tester?: unknown } | undefined)?.tester === true ? {tester:true}:{}), userId: sub, email: typeof payload.email === 'string' ? payload.email : null, role, expiresAt: exp * 1000 };
   };
 
   const verifyRemote = async (token: string): Promise<VerifiedToken> => {
@@ -79,7 +80,7 @@ export function createTokenVerifier(env: Pick<ApiEnv, 'SUPABASE_URL' | 'SUPABASE
     }
     if (res.status === 401 || res.status === 403) throw new TokenError('Token rejected by the auth service', 'bad_signature');
     if (!res.ok) throw new TokenError('Auth service error', 'provider_unavailable');
-    const user = (await res.json()) as { id?: string; email?: string | null; role?: string; aud?: string };
+    const user = (await res.json()) as { app_metadata?: { tester?: boolean }; id?: string; email?: string | null; role?: string; aud?: string };
     if (!user.id) throw new TokenError('Auth service returned no user', 'malformed');
     // The remote check proves the token is live; exp comes from the (unverified) payload for cache bounds.
     let exp = now() + 60_000;
@@ -89,7 +90,7 @@ export function createTokenVerifier(env: Pick<ApiEnv, 'SUPABASE_URL' | 'SUPABASE
     } catch {
       /* keep the short default */
     }
-    const value: VerifiedToken = { userId: user.id, email: user.email ?? null, role: user.role ?? 'authenticated', expiresAt: exp };
+    const value: VerifiedToken = { ...(user.app_metadata?.tester === true ? {tester:true}:{}), userId: user.id, email: user.email ?? null, role: user.role ?? 'authenticated', expiresAt: exp };
     if (!ACCEPTED_ROLES.has(value.role)) throw new TokenError('Token role is not accepted by this API', 'not_authenticated');
     if (remoteCache.size > 5000) remoteCache.clear();
     remoteCache.set(key, { value, expiresAt: Math.min(exp, now() + 60_000) });
@@ -215,7 +216,7 @@ export function authenticate(deps: AuthDeps, options: { optional?: boolean; reso
         return respondErr(c, 'internal', 'Could not resolve account roles');
       }
     }
-    const principal: Principal = { userId: verified.userId, email: verified.email, accessToken: token, tokenRole: verified.role, roles, expiresAt: verified.expiresAt };
+    const principal: Principal = { ...(verified.tester ? {tester:true}:{}), userId: verified.userId, email: verified.email, accessToken: token, tokenRole: verified.role, roles, expiresAt: verified.expiresAt };
     c.set('principal', principal);
     return next();
   };

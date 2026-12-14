@@ -27,11 +27,16 @@ R2_BUCKET = "langquest-media"
 R2_PUBLIC_BUCKET = "langquest-public"
 
 # --- Optional bindings ---------------------------------------------------------------------
-# R2 is NOT enabled on the account yet (docs/runbooks/provisioning.md). Once it is:
-#   1. Dashboard → R2 → Enable (needs a payment method), create buckets `langquest-media` (private) and
+# Private course audio uses a separate binding. No learner uploads, public access or signed URLs.
+[[r2_buckets]]
+binding = "COURSE_AUDIO"
+bucket_name = "langquest-course-audio"
+
+# Optional upload/streaming support is independent from the course audio store.
+#   1. Create buckets `langquest-media` (private) and
 #      `langquest-public`, and an R2 API token (Object Read & Write).
 #   2. `wrangler secret put R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (S3 presigning + multipart).
-#   3. Uncomment the binding below so the Worker can also read/write objects directly (worker proxy, TTS cache).
+#   3. Uncomment the MEDIA binding below for the Worker streaming proxy.
 # [[r2_buckets]]
 # binding = "MEDIA"
 # bucket_name = "langquest-media"
@@ -63,3 +68,7 @@ JOBS_BACKEND = "postgres"
 CORS_ALLOWED_ORIGINS = "https://admin.langquest.app,https://app.langquest.app,https://web-languest.tayoo.app"
 R2_BUCKET = "langquest-media"
 R2_PUBLIC_BUCKET = "langquest-public"
+
+[[env.production.r2_buckets]]
+binding = "COURSE_AUDIO"
+bucket_name = "langquest-course-audio"

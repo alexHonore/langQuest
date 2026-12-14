@@ -25,7 +25,8 @@
 import { resolve } from 'node:path';
 import { COURSE_TRACK_IDS, DIVERSITY_REVIEW_FLAG, LANGUAGE_CODES, type CourseTrackId, type SourceLanguageCode, type TextReasoner } from '@langquest/contracts';
 import { CHAPTER_1_BLUEPRINT_KEYS, DRAFT_CHAPTERS } from '@langquest/curriculum';
-import { LanguageGuard, MemoryAiRequestSink, ModelProfileRegistry, OpenRouterClient, type AiRequestRecord } from '@langquest/ai';
+import { loadCreationSettings } from './lib/development-models';
+import { LanguageGuard, MemoryAiRequestSink, OpenRouterClient, type AiRequestRecord } from '@langquest/ai';
 import { flagBool, flagList, flagNumber, flagString, isDirectRun, runCli, CliUsageError, type CliIo, type CliSpec, type ParsedArgs } from './lib/cli';
 import { CONTENT_FACTORY_VERSION, buildFixturePrompts, buildMissionPrompt, chapterDraftRecord, chapterToExpressionDrafts, generateChapter, generateFixtureSuite, resolveTarget, type ChapterDraftRecord, type FactoryDeps } from './lib/content-factory';
 import { probeDb, resolveServiceDb } from './lib/db';
@@ -149,7 +150,7 @@ export async function main(args: ParsedArgs, io: CliIo, inject: ContentFactoryIn
     }
     const sink = new MemoryAiRequestSink();
     const client = new OpenRouterClient({ apiKey, appName: 'LangQuest content-factory', defaultTimeoutMs: 180_000 });
-    const profiles = new ModelProfileRegistry();
+    const profiles = (await loadCreationSettings()).profiles;
     const maxOutputTokens = flagNumber(args, 'max-output-tokens') ?? 12000;
     // Batch adapter (see lib/reasoner.ts): same client/profiles/ledger as @langquest/ai, larger output budget.
     reasoner = new ScriptsTextReasoner({ client, profiles, sink, maxOutputTokens, modelOverride: flagString(args, 'model') ?? null });

@@ -50,12 +50,12 @@ export const ROLE_TO_TASK: Readonly<Record<AiRole, AiTaskName>> = {
 /** Per-role sampling defaults layered over the resolved profile params. */
 export const ROLE_PARAMS: Readonly<Record<AiRole, ModelParams>> = {
   dialogue_character: { temperature: 0.7, maxOutputTokens: 1000, timeoutMs: 12_000 },
-  evaluator: { temperature: 0.1, maxOutputTokens: 1200, timeoutMs: 30_000 },
+  evaluator: { temperature: 0.1, maxOutputTokens: 2048, timeoutMs: 30_000 },
   content_factory: { temperature: 0.8, maxOutputTokens: 4000, timeoutMs: 90_000 },
   translation_overlay: { temperature: 0.2, maxOutputTokens: 300, timeoutMs: 10_000 },
   hint: { temperature: 0.4, maxOutputTokens: 200, timeoutMs: 8_000 },
   summary: { temperature: 0.2, maxOutputTokens: 600, timeoutMs: 20_000 },
-  semantic_match: { temperature: 0, maxOutputTokens: 300, timeoutMs: 8_000 },
+  semantic_match: { temperature: 0, maxOutputTokens: 768, timeoutMs: 8_000 },
   language_guard: { temperature: 0, maxOutputTokens: 200, timeoutMs: 8_000 },
   transcript_enrichment: { temperature: 0.3, maxOutputTokens: 3000, timeoutMs: 60_000 },
   metadata_inference: { temperature: 0.2, maxOutputTokens: 800, timeoutMs: 30_000 },
@@ -122,9 +122,9 @@ export const DEFAULT_PROFILES: readonly ModelProfile[] = [
   // Calls: GPT 6 Luna first, Sonnet behind it, Gemini as a third provider (owner's choice after the 2026-11-11 bench,
   // docs/provider-matrix/dialogue-models-2026-11-11.md: Luna scored above Haiku at a lower cost per turn).
   mk({ task: 'character_dialogue', provider: 'openrouter', primary: 'openai/gpt-6-luna', fallbacks: CALL_FALLBACKS, latency: 'realtime', params: { temperature: 0.7, maxOutputTokens: 1000, timeoutMs: 12_000, maxRetries: 1, contextBudgetTokens: 6000 } }),
-  mk({ task: 'meaning_assessment', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash'], latency: 'interactive', params: { temperature: 0, maxOutputTokens: 300, timeoutMs: 8_000 } }),
+  mk({ task: 'meaning_assessment', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash'], latency: 'interactive', params: { temperature: 0, maxOutputTokens: 768, timeoutMs: 8_000 } }),
   mk({ task: 'source_explanation', provider: 'openrouter', primary: 'anthropic/claude-haiku-5.5', fallbacks: CHEAP_FAST, latency: 'interactive', params: { temperature: 0.2, maxOutputTokens: 300, timeoutMs: 10_000 } }),
-  mk({ task: 'learner_evaluation', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash'], latency: 'batch', params: { temperature: 0.1, maxOutputTokens: 1200, timeoutMs: 30_000 } }),
+  mk({ task: 'learner_evaluation', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash'], latency: 'batch', params: { temperature: 0.1, maxOutputTokens: 2048, timeoutMs: 30_000 } }),
   mk({ task: 'speech_recognition', provider: 'openrouter', primary: 'openai/whisper-large-v3', fallbacks: ['elevenlabs/scribe-v2', 'google/gemini-3.5-transcribe'], latency: 'interactive', params: { timeoutMs: 20_000, maxRetries: 1 } }),
   mk({ task: 'speech_synthesis', provider: 'openrouter', primary: 'google/gemini-3.8-flash-lite-tts', fallbacks: ['elevenlabs/eleven-flash-v2.5', 'microsoft/mai-voice-2.1-flash'], latency: 'realtime', params: { timeoutMs: 15_000, maxRetries: 1 } }),
   mk({ task: 'realtime_conversation', provider: 'other', primary: 'pipeline:stt_llm_tts', fallbacks: [], latency: 'realtime', params: { timeoutMs: 20_000 } }),
@@ -132,11 +132,11 @@ export const DEFAULT_PROFILES: readonly ModelProfile[] = [
   mk({ task: 'transcription_alignment', provider: 'openrouter', primary: 'openai/whisper-large-v3', fallbacks: ['elevenlabs/scribe-v2'], latency: 'batch', params: { timeoutMs: 60_000, maxRetries: 2 } }),
   mk({ task: 'language_quality_check', provider: 'openrouter', primary: 'google/gemini-3.5-flash-lite', fallbacks: ['anthropic/claude-haiku-5.5'], latency: 'interactive', params: { temperature: 0, maxOutputTokens: 200, timeoutMs: 8_000 } }),
   // Listens to a learner's take (audio input): an audio-capable model (OpenRouter `input_audio`).
-  mk({ task: 'pronunciation_feedback', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['google/gemini-3.5-flash-lite'], latency: 'interactive', params: { temperature: 0, maxOutputTokens: 1200, timeoutMs: 25_000 } }),
+  mk({ task: 'pronunciation_feedback', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['google/gemini-3.5-flash-lite'], latency: 'interactive', params: { temperature: 0, maxOutputTokens: 2048, timeoutMs: 25_000 } }),
   // Variety-scoped: dialects and low-resource targets get a stronger dialogue/evaluation model by default.
   ...(['ary', 'arz', 'ar-levant', 'yue', 'ht', 'rw', 'ln', 'sw'] as const).flatMap((variety) => [
     mk({ task: 'character_dialogue', variety, provider: 'openrouter', primary: 'anthropic/claude-sonnet-5.5', fallbacks: ['openai/gpt-6-luna', 'google/gemini-3.8-flash'], latency: 'realtime', params: { temperature: 0.7, maxOutputTokens: 1000, timeoutMs: 14_000, maxRetries: 1 } }),
-    mk({ task: 'learner_evaluation', variety, provider: 'openrouter', primary: 'anthropic/claude-sonnet-5.5', fallbacks: ['google/gemini-3.8-flash'], latency: 'batch', params: { temperature: 0.1, maxOutputTokens: 1200, timeoutMs: 40_000 } }),
+    mk({ task: 'learner_evaluation', variety, provider: 'openrouter', primary: 'anthropic/claude-sonnet-5.5', fallbacks: ['google/gemini-3.8-flash'], latency: 'batch', params: { temperature: 0.1, maxOutputTokens: 2048, timeoutMs: 40_000 } }),
   ]),
 ];
 

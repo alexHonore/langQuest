@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../platform/mobile.dart';
+
 /// An answer of the API that is not `{ok: true}`: [status] is the HTTP status, [code] the API's error code
 /// (`conflict`, `validation_failed`, `unauthorized`, `provider_unavailable`…).
 class ApiException implements Exception {
@@ -33,10 +35,11 @@ class ApiException implements Exception {
 /// Every answer is `{ok: true, data}` or `{ok: false, error: {code, message}}`; the learner's Supabase access token
 /// goes in `Authorization: Bearer`.
 class LangQuestApi {
-  LangQuestApi({required this.baseUrl, required this.accessToken, http.Client? client}) : _client = client ?? http.Client();
+  LangQuestApi({required this.baseUrl, required this.accessToken, this.installationId, http.Client? client}) : _client = client ?? http.Client();
 
   final String baseUrl;
   final Future<String?> Function() accessToken;
+  final String? installationId;
   final http.Client _client;
 
   static String get _platform => kIsWeb ? 'flutter-web' : 'flutter-${defaultTargetPlatform.name}';
@@ -244,7 +247,7 @@ class LangQuestApi {
       'characterId': ?characterId,
       'clientSessionId': clientSessionId,
       'mode': voice ? 'push_to_talk' : 'text_only',
-      'inputEncoding': 'webm_opus',
+      'inputEncoding': isNativeMobile ? 'wav' : 'webm_opus',
     }, aiTimeout),
   );
 
@@ -316,6 +319,7 @@ class LangQuestApi {
         if (token != null) 'Authorization': 'Bearer $token',
         if (body != null) 'Content-Type': 'application/json',
         'X-Client-Platform': _platform,
+        if (token != null && installationId != null) 'X-Installation-Id': installationId!,
       });
     if (body != null) request.body = jsonEncode(body);
     http.Response res;

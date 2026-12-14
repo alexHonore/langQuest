@@ -69,6 +69,75 @@ describe('POST /v1/admin/models/:task/benchmark', () => {
       expect(h.openrouter.calls).toHaveLength(0);
     });
 
+    it('separates creation from learner tasks and rejects mismatched changes before any provider call', async () => {
+      const list = async (purpose: string) => {
+        const r = await h.call('/v1/admin/models?purpose=' + purpose, { token: admin });
+        expect(r.status).toBe(200);
+        return r.json.data.defaults.map((p: {task: string}) => p.task);
+      };
+      const learner = await list('learner');
+      const creation = await list('development');
+      expect(learner).toContain('meaning_assessment');
+      expect(learner).not.toContain('scene_planning');
+      expect(creation).toContain('scene_planning');
+      expect(creation).toContain('content_generation');
+      expect(creation).not.toContain('meaning_assessment');
+      for (const [task, purpose] of [['meaning_assessment', 'development'], ['content_generation', 'learner'], ['speech_synthesis', 'development']]) {
+        const result = await h.call('/v1/admin/models/' + task + '/config', {
+          method: 'PUT', token: admin, body: { task, purpose, targetVariety: null, sourceLanguage: null,
+            provider: 'openrouter', primaryModel: 'fake/dialogue-model', fallbackModels: [], params: {},
+            latencyClass: 'interactive', enabled: true, dailyBudgetUsd: null, requireSmokeTests: true },
+        });
+        expect(result.status).toBe(422);
+      }
+      expect(h.openrouter.callsTo('/chat/completions')).toHaveLength(0);
+    });
+
+    it('can change, independently version and restore both uses of the same task', async () => {
+      const task = 'source_explanation';
+      const [raw] = h.db.seed('ai_model_profiles', [modelProfileRow({task, version: 3, capabilities: {preserved: true}})]);
+      const put = (purpose: string, expectedVersion: number, enabled = true) =>
+        h.call('/v1/admin/models/' + task + '/config', {
+          method: 'PUT', token: admin, body: {
+            purpose, task, targetVariety: 'fr', sourceLanguage: null, provider: 'openrouter',
+            primaryModel: purpose === 'learner' ? 'fake/dialogue-model' : 'fake/darija-model',
+            fallbackModels: [], params: {}, latencyClass: 'interactive', dailyBudgetUsd: null,
+            enabled, requireSmokeTests: enabled, expectedVersion,
+          },
+        });
+      const read = async (purpose: string) => (await h.call('/v1/admin/models?task=' + task + '&purpose=' + purpose, {token: admin})).json.data.profiles;
+      expect(await read('development')).toEqual([]);
+      const saved = await put('development', 0);
+      expect(saved.status, JSON.stringify(saved.json)).toBe(200);
+      expect(raw).toMatchObject({enabled: true, primary_model: 'fake/dialogue-model', version: 3, capabilities: {preserved: true}});
+      expect((await put('development', 0)).status).toBe(412);
+      expect((await put('learner', 3, false)).status).toBe(200);
+      expect(await read('learner')).toMatchObject([{primaryModel:'fake/dialogue-model', enabled:false, version:4}]);
+      expect(await read('development')).toMatchObject([{primaryModel:'fake/darija-model', enabled:true, version:1}]);
+      expect((await put('learner', 4)).status).toBe(200);
+      expect((await put('development', 1, false)).status).toBe(200);
+      expect(await read('development')).toMatchObject([{enabled:false, version:2}]);
+      expect(await read('learner')).toMatchObject([{primaryModel:'fake/dialogue-model', enabled:true, version:5}]);
+    });
+
+    it('checks an exact inactive scope, validates the new primary alone, and restores defaults', async()=>{
+      const global=modelProfileRow({target_variety_id:null,enabled:false,version:3});
+      h.db.seed('ai_model_profiles',[global]);
+      const body={task:'character_dialogue',targetVariety:null,sourceLanguage:null,provider:'openrouter',primaryModel:'fake/dialogue-model',fallbackModels:['fake/darija-model'],params:{},latencyClass:'interactive',enabled:true,dailyBudgetUsd:null,expectedVersion:3,requireSmokeTests:true};
+      const update=(patch:Record<string,unknown>)=>h.call('/v1/admin/models/character_dialogue/config',{method:'PUT',token:admin,body:{...body,...patch}});
+      expect((await update({expectedVersion:1})).status).toBe(412);
+      expect((await update({requireSmokeTests:false})).status).toBe(422);
+      const result=await update({});
+      expect(result.status,JSON.stringify(result.json)).toBe(200);
+      expect(result.json.data.profile).toMatchObject({id:global.id,enabled:true,version:4});
+      const [chat] = h.openrouter.callsTo('/chat/completions');
+      expect(chat?.body?.model).toBe('fake/dialogue-model');
+      expect(chat?.body?.models).toBeUndefined();
+      expect((await update({})).status).toBe(412);
+      const reset=await update({enabled:false,expectedVersion:4,requireSmokeTests:false});
+      expect(reset.json.data.profile).toMatchObject({enabled:false,version:5});
+    });
+
     it('enqueues benchmark_model, records a passing smoke benchmark for the variety and marks the profile (202)', async () => {
       const res = await h.call(PATH, { token: admin, body: { targetVariety: 'fr', sampleSetId: 'default', idempotencyKey: KEY } });
       expect(res.status).toBe(202);

@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../platform/mobile.dart';
 import '../services/app_state.dart';
 import '../services/learner_store.dart';
 import 'api_client.dart';
 import 'auth_gateway.dart';
 import 'backend_config.dart';
+import 'curriculum_ids.dart' show randomUuid;
 import 'server_course.dart';
 import 'sync_service.dart';
 
@@ -43,17 +45,42 @@ Future<EmailLinkOutcome> openStartupEmailLink(AuthGateway auth, Uri uri) async {
   }
 }
 
-/// Where email links (confirmation, password reset) open the app: this web app's own address. Null in the phone
-/// builds, which have no link handling yet, so the server's Site URL applies.
-String? emailLinkTarget() => kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : null;
+/// Allowlist this exact URI in the same Supabase project used by the app.
+/// Only accept one-time PKCE codes on phones, never implicit session tokens.
+const mobileAuthCallback = 'org.langquest.mobile://auth/callback';
+
+bool isMobileAuthCallback(Uri uri) {
+  if (uri.hasFragment || uri.userInfo.isNotEmpty || uri.hasPort || uri.toString().split('?').first != mobileAuthCallback) return false;
+  final fields = uri.queryParametersAll;
+  return !fields.containsKey('access_token') &&
+      !fields.containsKey('refresh_token') &&
+      ((fields['code']?.length == 1 && fields['code']!.single.isNotEmpty) || fields.containsKey('error') || fields.containsKey('error_code'));
+}
+
+String? emailLinkTarget() {
+  if (isNativeMobile) return mobileAuthCallback;
+  return kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : null;
+}
 
 final authGatewayProvider = Provider<AuthGateway?>((ref) => ref.watch(backendConfigProvider) == null ? null : SupabaseAuthGateway(Supabase.instance.client));
+
+// One random identifier for this app installation or browser profile. It
+// survives sign-out and course resets and contains no hardware information.
+final installationIdProvider = Provider<String>((ref) {
+  const key = 'langquest.installation.v1';
+  final prefs = ref.watch(learnerStoreProvider).prefs;
+  final existing = prefs.getString(key);
+  if (existing != null) return existing;
+  final id = randomUuid();
+  unawaited(prefs.setString(key, id));
+  return id;
+});
 
 final apiProvider = Provider<LangQuestApi?>((ref) {
   final config = ref.watch(backendConfigProvider);
   final auth = ref.watch(authGatewayProvider);
   if (config == null || auth == null) return null;
-  return LangQuestApi(baseUrl: config.apiBaseUrl, accessToken: auth.accessToken);
+  return LangQuestApi(baseUrl: config.apiBaseUrl, accessToken: auth.accessToken, installationId: ref.watch(installationIdProvider));
 });
 
 /// What the server offers each course taught from [source] (public `GET /v1/courses?source=`), by track id: the course

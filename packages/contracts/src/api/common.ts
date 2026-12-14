@@ -265,6 +265,13 @@ export const ROUTES = {
   adminModelBenchmark: route('POST', '/v1/admin/models/:task/benchmark', 'admin'),
   adminAnalyticsQuality: route('GET', '/v1/admin/analytics/quality', 'admin'),
   adminAnalyticsCost: route('GET', '/v1/admin/analytics/cost', 'admin'),
+  adminDeviceAccess: route('PUT', '/v1/admin/devices/:deviceId/access', 'admin'),
+  adminCourseAudio: route('GET', '/v1/admin/lesson-audio', 'admin'),
+  adminCourseAudioEstimate: route('POST', '/v1/admin/lesson-audio/estimate', 'admin'),
+  adminCourseAudioStart: route('POST', '/v1/admin/lesson-audio/start', 'admin'),
+  adminCourseAudioAction: route('POST', '/v1/admin/lesson-audio/action', 'admin'),
+  adminSpending: route('GET', '/v1/admin/spending', 'admin'),
+  adminSpendingPut: route('PUT', '/v1/admin/spending', 'admin'),
   adminAnalyticsUsage: route('GET', '/v1/admin/analytics/usage', 'admin'),
   adminAnalyticsErrors: route('GET', '/v1/admin/analytics/errors', 'admin'),
   // §7.3 speakers (people/voices behind recordings; consent + rights live here)

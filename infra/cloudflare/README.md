@@ -25,8 +25,10 @@ automatically in development), `R2_BUCKET`, `R2_PUBLIC_BUCKET`.
 
 ## Bindings
 
+- `COURSE_AUDIO` is the private R2 bucket `langquest-course-audio`. It holds approved synthetic lesson speech without automatic expiration. The [release guide](../../docs/runbooks/studio-release.md#permanent-lesson-audio) covers the prompt index and retention.
+
 - `MEDIA` (R2 bucket, optional): direct object access from the Worker — worker-proxied streaming
-  (`GET /v1/media/stream/:assetId?t=…`), TTS cache, inline verification of small uploads.
+  (`GET /v1/media/stream/:assetId?t=…`), inline verification of small uploads.
 - `RATE_LIMIT`, `IDEMPOTENCY` (KV, optional): cross-isolate abuse-control buckets and idempotent replay cache.
   Without them an in-memory map per isolate is used (still effective against single-source floods).
 - `JOBS_QUEUE` (Queue producer, optional; Workers Paid): job notifications when `JOBS_BACKEND=cloudflare_queues`.
@@ -48,15 +50,14 @@ pnpm --filter @langquest/api deploy
 
 `DELETE /v1/me` now relies on the `delete_account` RPC (migration 100): without it the route fails closed (500), it never
 falls back to a partial delete. `adminVisualAssetRegister` reads the image header from R2 to record real dimensions and
-answers `capability_unsupported` while R2 is disabled.
+answers `capability_unsupported` when upload storage is unavailable.
 
-## Current state (2026-10-14)
+## Deployment notes
 
-- R2 is **not enabled** on the account (`10042`): every media URL/upload endpoint returns
-  `capability_unsupported` with a clear message instead of a fake URL. Enable R2 in the dashboard, create the
-  buckets, set the three `R2_*` secrets and (optionally) uncomment the `[[r2_buckets]]` binding.
+- The API uses a private R2 binding for course audio. Uploads and presigned URLs still need their separate
+  media configuration. Keep learner recordings out of `COURSE_AUDIO`.
 - Cloudflare Queues are not created (free plan): keep `JOBS_BACKEND=postgres`; `apps/jobs` polls the table.
-- Hosted Supabase is not provisioned; run against the local stack (`pnpm supabase start`).
+- Use the local Supabase stack for development. Production uses the Tayoo instance.
 
 ## Local development
 

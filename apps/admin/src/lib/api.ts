@@ -7,6 +7,12 @@
  */
 import { z } from 'zod';
 import {
+  StudioAudioCatalogSchema,
+  StudioAudioEstimateSchema,
+  StudioAudioStateSchema,
+  DeviceAccessSavedSchema,
+  SpendingReportSchema,
+  SpendingSavedSchema,
   AnalyticsCostResponseSchema,
   AnalyticsErrorsResponseSchema,
   AnalyticsQualityResponseSchema,
@@ -100,6 +106,13 @@ export const RESPONSE_SCHEMAS = {
   adminModelConfigPut: ModelConfigPutResponseSchema,
   adminModelBenchmark: ModelBenchmarkResponseSchema,
   adminAnalyticsQuality: AnalyticsQualityResponseSchema,
+  adminDeviceAccess: DeviceAccessSavedSchema,
+  adminCourseAudio: StudioAudioCatalogSchema,
+  adminCourseAudioEstimate: StudioAudioEstimateSchema,
+  adminCourseAudioStart: StudioAudioStateSchema,
+  adminCourseAudioAction: StudioAudioStateSchema,
+  adminSpending: SpendingReportSchema,
+  adminSpendingPut: SpendingSavedSchema,
   adminAnalyticsCost: AnalyticsCostResponseSchema,
   adminAnalyticsUsage: AnalyticsUsageResponseSchema,
   adminAnalyticsErrors: AnalyticsErrorsResponseSchema,

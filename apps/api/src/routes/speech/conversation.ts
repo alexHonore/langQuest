@@ -29,6 +29,7 @@
  * session shows its stored output again, filtered to the skill registry and the mission's goals, and records nothing.
  */
 import { CancelledError, createCancellationToken } from '@langquest/ai/realtime/pipeline';
+import { scriptedLine } from '@langquest/ai/semantic/course-bank';
 import { signSessionTicket } from '@langquest/ai/realtime/tickets';
 import { applySpeechScreening, normalizeForScreening, speechDetectionOf } from '@langquest/ai/speech/speech-detection';
 import { ConversationEndRequestSchema, ConversationEndResponseSchema, ConversationSessionCreateRequestSchema, ConversationSessionCreateResponseSchema, ConversationTurnRequestSchema, ConversationTurnResponseSchema, UuidSchema, emptyEvaluatorOutput, unsupportedCapability, type AudioInput, type Capability, type CharacterTurn, type ConversationSessionScope, type ConversationTurnAudio, type EvaluatorOutput, type LearnerTurnInput, type NoSpeechReason, type ShortLivedSession, type SpeechDetection, type SpeechRetention } from '@langquest/contracts';
@@ -316,7 +317,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
         let turn = opening.turn;
         if (pipeline === 'stt_llm_tts' && capabilities.synthesis.supported) {
           try {
-            const audio = await ai.synthesizer.synthesize(turn.text, config.locale, config.voiceId, { traceId: s.requestId, enrollmentId: enrollment.id });
+            const audio = await ai.synthesizer.synthesize(turn.text, config.locale, config.voiceId, { traceId: s.requestId, enrollmentId: enrollment.id, cacheScope: scriptedLine(context, turn.text) ? 'shared_approved' : 'none' });
             turn = await attachAudio(s, turn, audio);
           } catch (error) {
             s.log.warn('conversation.opening_tts_failed', { error });

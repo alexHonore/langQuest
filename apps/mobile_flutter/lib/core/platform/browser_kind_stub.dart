@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'browser_kind.dart';
 
-/// Not a browser (tests, native builds).
-BrowserKind currentBrowserKind() => BrowserKind.other;
+BrowserKind currentBrowserKind() {
+  if (Platform.isIOS) return BrowserKind.iosApp;
+  if (Platform.isAndroid) return BrowserKind.androidApp;
+  return BrowserKind.other;
+}

@@ -20,6 +20,7 @@ export interface OpenRouterSpeechRecognizerOptions {
   fetch?: typeof fetch;
   /** Admin override of the model chain per variety (from `ai_model_profiles` speech_recognition rows). */
   modelOverrides?: Partial<Record<VarietyId, readonly string[]>>;
+  profileModels?: (variety:VarietyId)=>readonly string[] | undefined;
   /** Above this size the JSON base64 transport is used (OpenAI/Groq offload large bodies). */
   multipartMaxBytes?: number;
   /**
@@ -71,6 +72,7 @@ export class OpenRouterSpeechRecognizer implements SpeechRecognizer {
   private readonly sink: AiRequestSink | null;
   private readonly assetResolver: AudioAssetResolver | undefined;
   private readonly fetchImpl: typeof fetch | undefined;
+  private readonly profileModels: ((variety:VarietyId)=>readonly string[] | undefined) | undefined;
   private readonly modelOverrides: Partial<Record<VarietyId, readonly string[]>>;
   private readonly multipartMaxBytes: number;
   private readonly languageHint: SttLanguageHint;
@@ -82,13 +84,14 @@ export class OpenRouterSpeechRecognizer implements SpeechRecognizer {
     this.assetResolver = options.assetResolver;
     this.fetchImpl = options.fetch;
     this.modelOverrides = options.modelOverrides ?? {};
+    this.profileModels = options.profileModels;
     this.multipartMaxBytes = options.multipartMaxBytes ?? 20 * 1024 * 1024;
     this.languageHint = options.languageHint ?? 'matrix';
     this.attribution = options.attribution ?? null;
   }
 
   modelsFor(variety: VarietyId): readonly string[] {
-    return this.modelOverrides[variety] ?? capabilityForVariety(variety).stt.models;
+    return this.modelOverrides[variety] ?? this.profileModels?.(variety) ?? capabilityForVariety(variety).stt.models;
   }
 
   async supports(locale: string, audioType?: string): Promise<Capability> {

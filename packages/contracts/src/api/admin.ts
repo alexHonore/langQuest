@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { CourseTrackIdSchema, SourceLanguageCodeSchema, VarietyIdSchema } from '../catalog';
 import { CapabilitySchema } from '../ai/capability';
-import { AiTaskNameSchema, ModelProfileInputSchema, ModelProfileSchema } from '../ai/model-profile';
+import { ModelPurposeSchema, AiTaskNameSchema, ModelProfileInputSchema, ModelProfileSchema } from '../ai/model-profile';
 import { AssetKindSchema, AudioAssetTypeSchema, ContentOriginSchema, ContentStateSchema, JobStateSchema, LearnerLevelSchema, ProcessingJobTypeAllSchema, ReviewStatusSchema, SpeakerConsentStateSchema, TranscriptStatusSchema, UploadStatusSchema, VisualAssetTypeSchema } from '../enums';
 import { BytesSchema, FocalPointSchema, IsoDateSchema, JsonObjectSchema, JsonValueSchema, KeySchema, MillisSchema, NonNegativeIntSchema, PercentSchema, Sha256Schema, TimestamptzSchema, UnitIntervalSchema, UrlSchema, UuidSchema } from '../primitives';
 import { AssetSuggestionKindSchema, AssetSuggestionProvenanceSchema } from '../db/audio-library';
@@ -434,7 +434,7 @@ export const LicensesAttributionsResponseSchema = pageOf(AttributionItemSchema);
 
 // --- models -----------------------------------------------------------------
 
-export const ModelsListQuerySchema = z.object({ task: AiTaskNameSchema.optional(), targetVariety: VarietyIdSchema.optional(), sourceLanguage: SourceLanguageCodeSchema.optional() });
+export const ModelsListQuerySchema = z.object({ purpose: ModelPurposeSchema.optional(), task: AiTaskNameSchema.optional(), targetVariety: VarietyIdSchema.optional(), sourceLanguage: SourceLanguageCodeSchema.optional() });
 export const ModelsListResponseSchema = z.object({
   profiles: z.array(ModelProfileSchema),
   /** The package defaults each task routes to when no enabled row overrides it (what is in effect on a fresh stack). */
@@ -446,6 +446,8 @@ export const ModelsListResponseSchema = z.object({
 });
 
 export const ModelConfigPutRequestSchema = ModelProfileInputSchema.extend({
+  /** Older clients address the original task configuration. */
+  purpose: ModelPurposeSchema.optional(),
   /** Optimistic concurrency. */
   expectedVersion: NonNegativeIntSchema.optional(),
   /** Publishing a model change requires passing language-specific smoke tests (§8.7). */

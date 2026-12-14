@@ -1,7 +1,6 @@
 /// The interface's short sounds and the haptic tap that goes with each.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,7 +46,7 @@ class SoundEffects {
   /// The learner's setting.
   final bool enabled;
 
-  /// Plays an asset; null where this build plays no sound (the tests, the platforms without an audio element).
+  /// Plays an asset; null where this build plays no sound (tests and unsupported platforms).
   final SfxPlayer? player;
 
   final bool haptics;
@@ -83,5 +82,5 @@ class SoundEffects {
 /// The app's [SoundEffects], following the learner's setting.
 final soundEffectsProvider = Provider<SoundEffects>((ref) {
   final enabled = ref.watch(appStateProvider.select((s) => s.learner.soundEffects));
-  return SoundEffects(enabled: enabled, player: kIsWeb ? sfxPlayer : null);
+  return SoundEffects(enabled: enabled, player: sfxPlayer);
 });

@@ -8,9 +8,11 @@ import type { QualityIncident, QualityIncidentSink } from '@langquest/ai/prompts
 import type { DbClient } from '@langquest/db/client';
 import type { Insert } from '@langquest/db/types';
 import { redactDeep } from '@langquest/telemetry/privacy';
+import type { Installation } from '../lib/installation';
 import type { Logger } from '../middleware/logging';
 
 export interface TelemetryDeps {
+  installation?: Installation;
   service: DbClient;
   log: Logger;
   waitUntil: (p: Promise<unknown>) => void;
@@ -55,7 +57,12 @@ export function createAiRequestSink(deps: TelemetryDeps): AiRequestSink & { flus
   };
   return {
     record(entry) {
-      pending.push(toAiRequestRow(entry, deps.knownProfileIds(), deps.defaultUserId ?? null));
+      const row = toAiRequestRow(entry, deps.knownProfileIds(), deps.defaultUserId ?? null);
+      if (deps.installation) {
+        const metadata = row.redacted_log;
+        row.redacted_log = { ...(metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? metadata : {}), ...deps.installation };
+      }
+      pending.push(row);
       deps.log.info('ai.request', { task: entry.task, model: entry.model, provider: entry.provider, latencyMs: entry.latencyMs, success: entry.success, errorCode: entry.errorCode, estimatedCostUsd: entry.estimatedCostUsd, fallbackIndex: entry.fallbackIndex, traceId: entry.traceId });
       if (!scheduled) {
         scheduled = true;

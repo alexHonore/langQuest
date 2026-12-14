@@ -887,6 +887,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything is saved on this device only, unless you sign in above to keep your courses and completed missions in an account.';
 
   @override
+  String get accountExportFailed => 'Couldn’t save the file. Please try again.';
+
+  @override
   String get accountExport => 'Export my data';
 
   @override
@@ -972,6 +975,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordFinishing => 'Finishing recording…';
 
   @override
+  String get recordBlockedApp => 'Allow microphone access for LangQuest, then try again.';
+
+  @override
   String get recordBlocked => 'The microphone is blocked. Allow it for this site, then try again.';
 
   @override
@@ -1038,6 +1044,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailConfirmed => 'Email confirmed. You\'re signed in.';
+
+  @override
+  String get emailLinkFailedApp => 'This link may have expired or already been used. Request a new link and open it on the same device.';
 
   @override
   String get emailLinkFailed =>
@@ -1610,8 +1619,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get micHelpTitle => 'How to allow the microphone';
 
   @override
+  String get micHelpAppIos => 'Open Settings › Privacy & Security › Microphone. Turn on LangQuest, then hold the microphone again.';
+
+  @override
   String get micHelpIos =>
       'On iPhone or iPad (Safari): tap “aA” at the left of the address bar, then Website Settings › Microphone › Allow. If Safari never asks: iPhone Settings › Safari › Microphone › Ask. Then tap Record again.';
+
+  @override
+  String get micHelpAppAndroid => 'Open Settings › Apps › LangQuest › Permissions › Microphone. Choose Allow only while using the app, then try again.';
 
   @override
   String get micHelpAndroid =>

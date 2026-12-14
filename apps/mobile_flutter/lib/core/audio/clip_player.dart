@@ -3,6 +3,12 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+/// A Flutter asset key already starts with assets/. Only web adds the
+/// extra HTTP directory. Keep native playback independent of the web host.
+Uri get bundledAudioRoot => kIsWeb ? Uri.base.resolve('assets/assets/') : Uri.parse('asset:///assets/');
+
+String bundledClipUrl(String asset) => bundledAudioRoot.resolve(asset.substring('assets/'.length)).toString();
+
 /// How many clips are playing now (a character's line, the narration, a real example): the place's ambience drops
 /// under them (`ambience.dart`).
 final voicesPlaying = ValueNotifier<int>(0);

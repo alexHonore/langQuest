@@ -22,6 +22,8 @@ import { registerTesterRoutes, type TesterAccess } from './routes/learner/tester
 import { registerSpeechRoutes } from './routes/speech';
 import { registerMediaProxyRoutes } from './routes/media-proxy';
 import { createEdgeCache, type EdgeCache } from './services/cache';
+import { deviceAccess } from './lib/device-access';
+import { identifyInstallation } from './lib/installation';
 import { createRequestServices, createSharedServices, type SharedServices } from './services/context';
 import { createMediaStore, type MediaStore } from './services/r2';
 import { sha256Hex } from '@langquest/telemetry/privacy';
@@ -36,6 +38,8 @@ export interface AppOptions {
   verifier?: TokenVerifier;
   /** Test hook: offline role resolution. */
   roleResolver?: (userId: string) => Promise<Role[]>;
+  /** Inject a device access lookup for isolated tests, like roleResolver. */
+  deviceAccessResolver?: typeof deviceAccess;
   cache?: EdgeCache;
   media?: MediaStore;
   aiFactory?: SharedServices['aiFactory'];
@@ -128,10 +132,25 @@ export function createApp(options: AppOptions): AppContext {
     else chain.push(authenticate(authDeps));
     if (auth === 'admin') chain.push(requireRoles(opts.role ?? 'staff'));
     chain.push(rateLimit({ store: rateStore, classify: () => opts.rate ?? (auth === 'public' ? 'public' : auth === 'admin' ? 'admin' : 'learner'), keyBy: opts.rateKeyBy }));
+    // Enforce manual device blocks before idempotent replies or billable work.
+    // Keep privacy exports, deletion and the separate staff portal available.
+    if (auth === 'learner' && def.path !== '/v1/me/export' && !(def.method === 'DELETE' && def.path === '/v1/me')) {
+      chain.push(async (c, next) => {
+        const tag = identifyInstallation(c.get('principal') ?? null, c.req.header('X-Installation-Id'), c.req.header('X-Client-Platform'));
+        if (tag && (await (options.deviceAccessResolver ?? deviceAccess)(shared.service, tag.installation)).blocked)
+          return respondErr(c, 'forbidden', 'This device has been blocked by an administrator.', { reason: 'device_blocked' });
+        return next();
+      });
+    }
     if (opts.idempotent !== false && def.method !== 'GET') chain.push(idempotency(idemStore));
     chain.push(requestTimeout(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS));
     chain.push(async (c, next) => {
-      c.set('services', createRequestServices(shared, { log: c.get('log'), requestId: c.get('requestId'), principal: c.get('principal') ?? null, executionCtx: c.get('executionCtx'), clientKey: c.get('clientKey'), signal: c.get('abortSignal') }));
+      const principal = c.get('principal') ?? null;
+      c.set('services', createRequestServices(shared, {
+        installation: identifyInstallation(principal, c.req.header('X-Installation-Id'), c.req.header('X-Client-Platform')),
+        principal, log: c.get('log'), requestId: c.get('requestId'), executionCtx: c.get('executionCtx'),
+        clientKey: c.get('clientKey'), signal: c.get('abortSignal'),
+      }));
       await next();
     });
     return chain;

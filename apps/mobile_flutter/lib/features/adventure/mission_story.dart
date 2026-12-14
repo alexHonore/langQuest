@@ -220,7 +220,7 @@ class _StoryOpeningState extends ConsumerState<StoryOpening> {
     final story = _story;
     try {
       if (story.clip != null && _clip != null) {
-        await _clip.play(Uri.base.resolve('assets/${story.clip}').toString());
+        await _clip.play(bundledClipUrl(story.clip!));
       } else {
         await narrationReady(ref);
         if (!mounted || token != _token) return;

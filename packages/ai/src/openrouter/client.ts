@@ -94,6 +94,8 @@ export interface ChatCompletionRequest {
   messages: readonly ChatMessage[];
   responseFormat?: JsonSchemaResponseFormat | { type: 'json_object' };
   temperature?: number;
+  /** Bound hidden reasoning on short structured checks, only for supported models. */
+  shortCheck?: boolean;
   maxTokens?: number;
   topP?: number;
   stop?: readonly string[];
@@ -318,6 +320,7 @@ export class OpenRouterClient {
     this.logger.info('openrouter.chat.request', { requestId, ...options.tags, ...redactChatRequest(req) });
 
     while (candidates.length > 0) {
+      if (options.signal?.aborted) throw new OpenRouterError('timeout', 'Request deadline reached', { requestId });
       attempts += 1;
       // OpenRouter refuses a `models` array longer than three ("'models' array must have 3 items or fewer"): send the
       // first three; the rest stay queued and slide in when a head model is dropped below.
@@ -326,6 +329,10 @@ export class OpenRouterClient {
         messages: req.messages,
         ...(sent.length > 1 ? { models: sent } : { model: sent[0] }),
         ...(req.responseFormat ? { response_format: req.responseFormat } : {}),
+        // Gemini 3.8 Flash counts thinking tokens against max_tokens. Low is its
+        // smallest supported effort. Recheck after a client-side model fallback.
+        ...(req.shortCheck && sent[0] === 'google/gemini-3.8-flash'
+          ? { reasoning: { effort: 'low', exclude: true } } : {}),
         ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
         ...(req.maxTokens !== undefined ? { max_tokens: req.maxTokens } : {}),
         ...(req.topP !== undefined ? { top_p: req.topP } : {}),
@@ -370,6 +377,9 @@ export class OpenRouterClient {
         return result;
       } catch (error) {
         const err = error instanceof OpenRouterError ? error : new OpenRouterError('network', (error as Error)?.message ?? 'network error', { requestId, cause: error });
+        // A timed-out verification may have been processed already. Avoid a
+        // second charge after its deadline, including via another provider.
+        if (options.signal?.aborted || (req.shortCheck && err.kind === 'timeout')) throw err;
         if (err.kind === 'invalid_model') {
           const dropped = err.modelId && candidates.includes(err.modelId) ? err.modelId : candidates[0];
           candidates = candidates.filter((m) => m !== dropped);
@@ -384,7 +394,9 @@ export class OpenRouterClient {
           await this.sleep(delay);
           continue;
         }
-        if (err.retryable && candidates.length > 1) {
+        // OpenRouter has already tried the supplied fallback list. Do not
+        // restart a short check for each model on a provider-wide outage.
+        if (!req.shortCheck && err.retryable && candidates.length > 1) {
           // Retries exhausted on this head model: advance to the next fallback once more.
           const dropped = candidates[0];
           candidates = candidates.slice(1);
@@ -609,8 +621,10 @@ export class OpenRouterClient {
   }
 
   private async postJson(path: string, body: unknown, requestId: string, options: CallOptions): Promise<{ json: unknown; headers: Headers }> {
-    const res = await this.rawPost(path, JSON.stringify(body), { 'Content-Type': 'application/json' }, requestId, options);
-    const text = await res.text();
+    // Providers may send headers well before the complete JSON body. Keep
+    // both the request timeout and the verification deadline until it arrives.
+    const { res, text } = await this.withResponse('POST', path, JSON.stringify(body), { 'Content-Type': 'application/json' }, requestId, options,
+      async (res) => ({ res, text: await res.text() }));
     let json: unknown = null;
     try {
       json = text ? JSON.parse(text) : null;
@@ -640,22 +654,28 @@ export class OpenRouterClient {
   }
 
   private async rawRequest(method: 'GET' | 'POST', path: string, body: BodyInit | undefined, headers: Record<string, string>, requestId: string, options: CallOptions): Promise<Response> {
+    return this.withResponse(method, path, body, headers, requestId, options, async response => response);
+  }
+
+  private async withResponse<T>(method: 'GET' | 'POST', path: string, body: BodyInit | undefined, headers: Record<string, string>, requestId: string, options: CallOptions, read: (res: Response) => Promise<T>): Promise<T> {
+    if (options.signal?.aborted) throw new OpenRouterError('timeout', 'Request deadline reached', { requestId });
     const controller = new AbortController();
     const timeoutMs = options.timeoutMs ?? this.defaultTimeoutMs;
     const timer = setTimeout(() => controller.abort(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs);
     const onOuterAbort = () => controller.abort(options.signal?.reason);
     options.signal?.addEventListener('abort', onOuterAbort, { once: true });
     try {
-      return await this.fetchImpl(`${this.baseUrl}${path}`, {
+      const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method,
         headers: { Authorization: `Bearer ${this.apiKey}`, 'X-Request-Id': requestId, ...this.extraHeaders, ...headers },
         body,
         signal: controller.signal,
       });
+      return await read(response);
     } catch (error) {
       if (controller.signal.aborted) {
         const reason = controller.signal.reason as Error | undefined;
-        const isTimeout = /timeout/i.test(reason?.message ?? '');
+        const isTimeout = reason?.name === 'TimeoutError' || /timeout/i.test(reason?.message ?? '');
         throw new OpenRouterError(isTimeout ? 'timeout' : 'network', reason?.message ?? 'aborted', { requestId, cause: error });
       }
       throw new OpenRouterError('network', (error as Error)?.message ?? 'fetch failed', { requestId, cause: error });

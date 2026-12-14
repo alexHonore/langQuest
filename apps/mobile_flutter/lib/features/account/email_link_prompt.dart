@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/backend/account.dart';
 import '../../core/backend/auth_gateway.dart';
+import '../../core/platform/mobile.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/app_router.dart';
 
@@ -18,11 +22,34 @@ class EmailLinkPrompt extends ConsumerStatefulWidget {
 }
 
 class _EmailLinkPromptState extends ConsumerState<EmailLinkPrompt> {
+  StreamSubscription<EmailLinkOutcome>? _links;
+
   @override
   void initState() {
     super.initState();
     final outcome = ref.read(startupEmailLinkProvider);
-    if (outcome != null) WidgetsBinding.instance.addPostFrameCallback((_) => _show(outcome));
+    if (outcome != null) _afterFrame(outcome);
+    final auth = ref.read(authGatewayProvider);
+    if (isNativeMobile && auth != null) {
+      // app_links replays the cold-start URL on the first subscription and
+      // delivers subsequent links here too. Let auth update the gate first.
+      _links = AppLinks().uriLinkStream
+          .where(isMobileAuthCallback)
+          .distinct()
+          .asyncMap((uri) => openStartupEmailLink(auth, uri))
+          .listen(_afterFrame, onError: (Object _) => _afterFrame(const EmailLinkOutcome.failed(null)));
+    }
+  }
+
+  void _afterFrame(EmailLinkOutcome outcome) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _show(outcome));
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  @override
+  void dispose() {
+    _links?.cancel();
+    super.dispose();
   }
 
   Future<void> _show(EmailLinkOutcome outcome) async {
@@ -39,7 +66,7 @@ class _EmailLinkPromptState extends ConsumerState<EmailLinkPrompt> {
         final changed = await showDialog<bool>(context: navigator, barrierDismissible: false, builder: (_) => const NewPasswordDialog());
         if (changed == true && mounted) say(l10n.passwordChanged);
       case null:
-        say(l10n.emailLinkFailed);
+        say(isNativeMobile ? l10n.emailLinkFailedApp : l10n.emailLinkFailed);
     }
   }
 

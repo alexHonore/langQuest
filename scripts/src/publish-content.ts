@@ -99,6 +99,33 @@ export function indexDocument(index: Record<string, string>, now: Date): string 
   return `${JSON.stringify({ schemaVersion: 1, generatedBy: 'scripts/src/publish-content.ts', publishedAt: now.toISOString(), files }, null, 2)}\n`;
 }
 
+type LiveCourseIndex = {
+  files: Record<string,string>;
+  audioRun?: string;
+  studioAudioBases?: Record<string,string>;
+};
+
+/** Keep reviewed audio when a repository release still has the original manifests.
+ * Conflicting course or audio edits require merging the recordings first. */
+export function preserveStudioAudio(index: Record<string,string>, live: LiveCourseIndex | null, now: Date): string {
+  if (!live?.studioAudioBases) return indexDocument(index, now);
+  const merged = {...index};
+  const bases: Record<string,string> = {};
+  for (const [key, source] of Object.entries(live.studioAudioBases)) {
+    const match = /^content\/(?:voices|narration\/(?:en|fr))\/([a-z0-9-]+)\.json$/.exec(key);
+    const current = live.files[key];
+    if (!match || !current) throw new Error('Invalid published Studio audio reference');
+    if (index[key] === current) continue;
+    const chapter = 'content/chapters/' + match[1] + '.json';
+    if (index[chapter] !== live.files[chapter] || (index[key] ?? '') !== source)
+      throw new Error('Merge the published Studio recordings for ' + key + ' before releasing these course changes.');
+    merged[key] = current;
+    bases[key] = source;
+  }
+  const doc = JSON.parse(indexDocument(merged, now));
+  return JSON.stringify({...doc, studioAudioBases:bases, audioRun:live.audioRun}, null, 2) + '\n';
+}
+
 interface Storage {
   base: string;
   headers: Record<string, string>;
@@ -203,8 +230,14 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
     }
   });
   await Promise.all(workers);
+  // Fetch after staging so an unrelated release cannot roll back recordings published in Studio.
+  const current = await fetch(base + '/storage/v1/object/' + bucket + '/index.json', {headers:s.headers});
+  const raw = await current.text();
+  if (!current.ok && current.status !== 404 && !(current.status === 400 && /not found|does not exist/i.test(raw)))
+    throw new Error('Could not verify published Studio recordings, HTTP ' + current.status);
+  const live = current.ok ? JSON.parse(raw) as LiveCourseIndex : null;
   // Last, so the app only ever sees an index whose files are all there.
-  await upload(s, bucket, 'index.json', Buffer.from(indexDocument(index, new Date())), 'application/json; charset=utf-8', 'no-cache', true);
+  await upload(s, bucket, 'index.json', Buffer.from(preserveStudioAudio(index, live, new Date())), 'application/json; charset=utf-8', 'no-cache', true);
   io.log(`uploaded ${todo.length} objects and index.json to ${base}/storage/v1/object/public/${bucket}/`);
   return 0;
 }

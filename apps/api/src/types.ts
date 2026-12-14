@@ -9,6 +9,7 @@ import type { RequestServices } from './services/context';
 
 /** Verified JWT principal (never trusted from the client beyond the signature). */
 export interface Principal {
+  tester?: boolean;
   userId: string;
   email: string | null;
   /** Raw access token, forwarded to supabase-js so RLS applies. */

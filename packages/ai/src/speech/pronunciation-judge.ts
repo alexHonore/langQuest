@@ -14,7 +14,7 @@ import type { SourceLanguageCode, VarietyId } from '@langquest/contracts';
 import type { ChatCompletionResult, ChatContentPart, OpenRouterClient } from '../openrouter/client';
 import type { ModelProfileRegistry } from '../profiles';
 import type { AiAttribution, AiAttributionSource, AiRequestSink } from '../reasoner';
-import { resolveAttribution } from '../reasoner';
+import { resolveAttribution, toResponseFormat } from '../reasoner';
 import { bytesToBase64, newId, nowIso } from '../util';
 
 /** Listening models, first choice first (Gemini Flash hears audio parts on OpenRouter). */
@@ -281,8 +281,9 @@ export class LlmPronunciationJudge {
         {
           models,
           temperature: 0,
-          responseFormat: { type: 'json_object' },
-          maxTokens: 1200,
+          responseFormat: toResponseFormat('pronunciation_take', JudgementOutputSchema),
+          shortCheck: true,
+          maxTokens: 2048,
           messages: [
             {
               role: 'user',
@@ -300,7 +301,7 @@ export class LlmPronunciationJudge {
       throw error;
     }
     const output = parseJudgement(result.content);
-    await this.record({ traceId, attribution, model: result.model, latencyMs: result.latencyMs, success: output !== null, errorCode: output ? null : 'invalid_output', cost: result.estimatedCostUsd, usage: result.usage });
+    await this.record({ traceId, attribution, model: result.model, latencyMs: result.latencyMs, success: output !== null, errorCode: output ? null : result.finishReason === 'length' ? 'output_truncated' : 'invalid_output', cost: result.estimatedCostUsd, usage: result.usage });
     if (!output) throw new PronunciationJudgeError('The listening model did not return a usable judgement');
     const score = Math.max(0, Math.min(100, Math.round(output.score)));
     return {
@@ -341,7 +342,8 @@ export class LlmPronunciationJudge {
     let result: ChatCompletionResult;
     try {
       result = await this.client.chatCompletions(
-        { models, temperature: 0, responseFormat: { type: 'json_object' }, maxTokens: Math.min(4000, 600 + 260 * count), messages: [{ role: 'user', content: parts }] },
+        { models, temperature: 0, responseFormat: toResponseFormat('pronunciation_report', ReportOutputSchema),
+          shortCheck: true, maxTokens: Math.min(6000, 1400 + 400 * count), messages: [{ role: 'user', content: parts }] },
         { timeoutMs: 45_000, maxRetries: 0, signal: options.signal, requestId: traceId, tags: { task: 'pronunciation_feedback', traceId } },
       );
     } catch (error) {
@@ -349,7 +351,7 @@ export class LlmPronunciationJudge {
       throw error;
     }
     const output = parseReport(result.content, count);
-    await this.record({ traceId, attribution, model: result.model, latencyMs: result.latencyMs, success: output !== null, errorCode: output ? null : 'invalid_output', cost: result.estimatedCostUsd, usage: result.usage, mode: 'mission_report', takes: count });
+    await this.record({ traceId, attribution, model: result.model, latencyMs: result.latencyMs, success: output !== null, errorCode: output ? null : result.finishReason === 'length' ? 'output_truncated' : 'invalid_output', cost: result.estimatedCostUsd, usage: result.usage, mode: 'mission_report', takes: count });
     if (!output) throw new PronunciationJudgeError('The listening model did not return a usable report');
     const byNumber = new Map(output.lines.map((l) => [l.line, l]));
     const lines = input.takes.map((_, i): PronunciationReportLine => {

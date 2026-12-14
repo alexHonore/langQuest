@@ -31,6 +31,7 @@ import { ALL_SKILLS, DRAFT_CHAPTERS, SYSTEM_SKILL_KEYS, findBlueprint, seedExpre
 import { CHARACTER_ROSTER, COVER_RECIPES } from '@langquest/ui/art/web';
 import { flagBool, isDirectRun, runCli, type CliIo, type CliSpec, type ParsedArgs } from './lib/cli';
 import { BUNDLE_DIR, CHAPTERS_SUBDIR, bundleChapterFiles, chaptersFileOf, voicesFileOf } from './lib/flutter-bundle';
+import { answerDocument, compileCourseAnswers, type AnswerChapter } from './lib/course-answers';
 import { fileExists, repoRoot, writeTextFileSync } from './lib/io';
 
 export { BUNDLE_DIR };
@@ -297,12 +298,24 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   const root = repoRoot();
   const files = buildFlutterBundle(root);
   const courseFiles = Object.keys(files).filter((name) => name.startsWith(`${CHAPTERS_SUBDIR}/`));
-  const chapters = courseFiles.flatMap((name) => (JSON.parse(files[name]!) as { chapters: { missions: { expressions: unknown[] }[] }[] }).chapters);
+  const chapters = courseFiles.flatMap((name) => (JSON.parse(files[name]!) as { chapters: AnswerChapter[] }).chapters);
   const missions = chapters.flatMap((c) => c.missions);
   io.log(
     `flutter bundle: ${COURSE_TRACKS.length} tracks, ${courseFiles.length} course files, ${chapters.length} draft chapters, ${missions.length} missions, ${missions.reduce((n, m) => n + m.expressions.length, 0)} expressions, ${ALL_SKILLS.length} skills`,
   );
   let stale = 0;
+  const bank = compileCourseAnswers(chapters);
+  const bankFile = resolve(root, 'packages/ai/src/semantic/course-answers.json');
+  const document = answerDocument(bank);
+  io.log('prepared ' + Object.keys(bank.accept).length + ' answer keys and ' + Object.keys(bank.help).length + ' scripted help entries');
+  if (flagBool(args, 'check')) {
+    if (!fileExists(bankFile) || readFileSync(bankFile, 'utf8') !== document) {
+      io.error('Regenerate course answers with export-flutter-content');
+      stale++;
+    }
+  } else if (!args.dryRun) {
+    writeTextFileSync(bankFile, document);
+  }
   for (const name of staleChapterFiles(root, files)) {
     const out = resolve(root, BUNDLE_DIR, name);
     if (flagBool(args, 'check')) {

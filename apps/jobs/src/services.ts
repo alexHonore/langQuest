@@ -7,7 +7,8 @@ import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SpeechRecognizer, TextReasoner, VarietyId } from '@langquest/contracts';
-import { ModelProfileSchema, type ModelProfile } from '@langquest/contracts';
+import { rowToModelProfile as profileFromRow } from '@langquest/db/development-models';
+import { type ModelProfile } from '@langquest/contracts';
 import {
   LanguageGuard,
   ModelProfileRegistry,
@@ -18,7 +19,8 @@ import {
   type AiRequestSink,
   type AudioAssetResolver,
 } from '@langquest/ai';
-import { createRepositories, createServiceClient, type DbClient, type Repositories, type Row } from '@langquest/db';
+import { budgetedJobFetch } from '@langquest/db/spending';
+import { createRepositories, createServiceClient, type DbClient, type Repositories } from '@langquest/db';
 import { ConsoleSink, SupabaseTableSink, createTelemetryContext, type Sink, type TelemetryContext } from '@langquest/telemetry';
 import { readJobsEnv, type JobsEnv } from './config';
 import { createSupabaseJobsDb, type JobsDb } from './db';
@@ -88,26 +90,7 @@ export class AiUnavailableError extends Error {
   }
 }
 
-/** Map an `ai_model_profiles` row onto the contracts `ModelProfile` (invalid rows are skipped). */
-export function profileFromRow(row: Row<'ai_model_profiles'>): ModelProfile | null {
-  const parsed = ModelProfileSchema.safeParse({
-    id: row.id,
-    task: row.task,
-    targetVariety: row.target_variety_id,
-    sourceLanguage: row.source_language_code,
-    provider: row.provider,
-    primaryModel: row.primary_model,
-    fallbackModels: row.fallback_models ?? [],
-    params: row.params ?? {},
-    latencyClass: row.latency_class,
-    enabled: row.enabled,
-    version: row.version,
-    benchmarkStatus: row.benchmark_status,
-    dailyBudgetUsd: row.daily_budget_usd,
-    updatedAt: row.updated_at,
-  });
-  return parsed.success ? parsed.data : null;
-}
+export { profileFromRow };
 
 /** Repositories stand-in for `offline: true` runs: any queue/DB access through `repos` fails loudly. */
 function offlineRepositories(): Repositories {
@@ -179,7 +162,7 @@ export async function createJobServices(options: CreateServicesOptions = {}): Pr
   const telemetryCtx = createTelemetryContext({ platform: 'jobs', appVersion: '0.1.0', privacyLevel: 'anonymous', now: () => now().toISOString(), newId });
 
   const aiConfigured = Boolean(env.OPENROUTER_API_KEY) || Boolean(options.ai);
-  let shared: { client: OpenRouterClient; profiles: ModelProfileRegistry; pricing: PricingTable } | null = null;
+  let shared: { client: OpenRouterClient } | null = null;
   const dbRef = db;
   const ai =
     options.ai ??
@@ -187,15 +170,16 @@ export async function createJobServices(options: CreateServicesOptions = {}): Pr
       if (!env.OPENROUTER_API_KEY) throw new AiUnavailableError();
       if (!shared) {
         const pricing = new PricingTable();
-        const orClient = new OpenRouterClient({ apiKey: env.OPENROUTER_API_KEY, baseUrl: env.OPENROUTER_BASE_URL, pricing, appName: 'LangQuest jobs', logger: { info: (m, f) => log.debug(m, f), warn: (m, f) => log.warn(m, f), error: (m, f) => log.error(m, f) } });
-        const profiles = new ModelProfileRegistry();
-        try {
-          const rows = await dbRef.listEnabledModelProfiles();
-          await profiles.refresh({ load: async () => rows.map(profileFromRow).filter((p): p is ModelProfile => p !== null) });
-        } catch (error) {
-          log.warn('ai.profiles.load_failed', { error });
-        }
-        shared = { client: orClient, profiles, pricing };
+        const orClient = new OpenRouterClient({ ...(client ? { fetch: budgetedJobFetch(client, fetch) } : {}), apiKey: env.OPENROUTER_API_KEY, baseUrl: env.OPENROUTER_BASE_URL, pricing, appName: 'LangQuest jobs', logger: { info: (m, f) => log.debug(m, f), warn: (m, f) => log.warn(m, f), error: (m, f) => log.error(m, f) } });
+        shared = { client: orClient };
+      }
+      // Snapshot development choices for each run, even on long-lived workers.
+      const profiles = new ModelProfileRegistry();
+      try {
+        const rows = await dbRef.listEnabledModelProfiles();
+        await profiles.refresh({ load: async () => rows.map(profileFromRow).filter((p): p is ModelProfile => p !== null) });
+      } catch (error) {
+        log.warn('ai.profiles.load_failed', { error });
       }
       // Per-locale STT model chain: an enabled `speech_recognition` profile for the job's variety overrides
       // the capability-matrix default (admin-configurable, CONVENTIONS §5).
@@ -209,7 +193,7 @@ export async function createJobServices(options: CreateServicesOptions = {}): Pr
         }
       }
       const recognizer = new OpenRouterSpeechRecognizer({ client: shared.client, sink: aiOptions.sink, assetResolver: aiOptions.assetResolver, modelOverrides: overrides });
-      const sharedReasoner = new OpenRouterTextReasoner({ client: shared.client, profiles: shared.profiles, sink: aiOptions.sink });
+      const sharedReasoner = new OpenRouterTextReasoner({ client: shared.client, profiles, sink: aiOptions.sink });
       const reasoner = aiOptions.profiles ? new OpenRouterTextReasoner({ client: shared.client, profiles: scopedProfileRegistry(aiOptions.profiles), sink: aiOptions.sink }) : sharedReasoner;
       // The guard's own model checks keep the normal routing (a scoped registry holds no language_quality_check row).
       const guard = new LanguageGuard({ reasoner: sharedReasoner });

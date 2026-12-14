@@ -8,7 +8,7 @@
  * TESTER_PASSCODE (optional: the shared passcode that opens the app for testers; unset, `POST /v1/tester/unlock` refuses).
  * Vars (`wrangler.toml [vars]`): CORS_ALLOWED_ORIGINS, R2_BUCKET, R2_PUBLIC_BUCKET, JOBS_BACKEND, LOG_LEVEL, API_ENV
  * (required: there is no implicit "development" profile, so a plain deploy can never run with dev-only CORS/HSTS rules).
- * Bindings (optional): MEDIA (R2), RATE_LIMIT (KV), IDEMPOTENCY (KV), JOBS_QUEUE (Queue).
+ * Bindings (optional): COURSE_AUDIO (private synthetic course clips), MEDIA (R2), RATE_LIMIT (KV), IDEMPOTENCY (KV), JOBS_QUEUE (Queue).
  *
  * Nothing here is ever shipped to a mobile/admin bundle; the Worker is the only holder of these values. Public values
  * (the Supabase anon key) are never used as HMAC key material or pseudonymisation salts: `parseEnv` fails closed instead.
@@ -26,6 +26,7 @@ export interface R2ObjectLike {
   httpEtag: string;
   uploaded: Date;
   httpMetadata?: { contentType?: string };
+  customMetadata?: Record<string, string>;
   body?: ReadableStream<Uint8Array>;
   arrayBuffer?(): Promise<ArrayBuffer>;
   range?: { offset: number; length?: number } | { suffix: number };
@@ -37,6 +38,17 @@ export interface R2BucketLike {
   delete(key: string | string[]): Promise<void>;
   list(options?: { prefix?: string; cursor?: string; limit?: number }): Promise<{ objects: R2ObjectLike[]; truncated: boolean; cursor?: string }>;
 }
+/** Private synthetic speech only. No user recording or upload API can address this bucket. */
+export interface CourseAudioBucket extends Pick<R2BucketLike, 'get' | 'delete'> {
+  list?: R2BucketLike['list'];
+  head?: R2BucketLike['head'];
+  put(key: string, value: Uint8Array | string, options: {
+    httpMetadata?: { contentType: string };
+    customMetadata?: Record<string, string>;
+    onlyIf: Headers;
+  }): Promise<R2ObjectLike | null>;
+}
+
 export interface KVNamespaceLike {
   get(key: string, type?: 'text'): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
@@ -87,6 +99,7 @@ export interface Env {
   /** A learner's monthly AI spend (USD) from which the optional AI features rest until next month (default 10). */
   AI_LEARNER_CAP_USD?: string;
   MEDIA?: R2BucketLike;
+  COURSE_AUDIO?: CourseAudioBucket;
   RATE_LIMIT?: KVNamespaceLike;
   IDEMPOTENCY?: KVNamespaceLike;
   JOBS_QUEUE?: QueueLike;
@@ -129,7 +142,7 @@ export type ApiEnv = z.infer<typeof ApiEnvSchema>;
 /** Parsed configuration + bindings, validated once per isolate. */
 export interface AppConfig {
   env: ApiEnv;
-  bindings: Pick<Env, 'MEDIA' | 'RATE_LIMIT' | 'IDEMPOTENCY' | 'JOBS_QUEUE'>;
+  bindings: Pick<Env, 'COURSE_AUDIO' | 'MEDIA' | 'RATE_LIMIT' | 'IDEMPOTENCY' | 'JOBS_QUEUE'>;
   corsOrigins: string[];
 }
 
@@ -171,7 +184,7 @@ export function parseEnv(raw: Env): AppConfig {
   }
   return {
     env,
-    bindings: { MEDIA: raw.MEDIA, RATE_LIMIT: raw.RATE_LIMIT, IDEMPOTENCY: raw.IDEMPOTENCY, JOBS_QUEUE: raw.JOBS_QUEUE },
+    bindings: { COURSE_AUDIO: raw.COURSE_AUDIO, MEDIA: raw.MEDIA, RATE_LIMIT: raw.RATE_LIMIT, IDEMPOTENCY: raw.IDEMPOTENCY, JOBS_QUEUE: raw.JOBS_QUEUE },
     corsOrigins,
   };
 }

@@ -136,6 +136,13 @@ export const ROUTE_SCHEMAS: Partial<Record<RouteKey, RouteSchemas>> = {
   adminModelBenchmark: { body: 'ModelBenchmarkRequestSchema', response: 'ModelBenchmarkResponseSchema', success: [202, 200], note: '200 is the replay of the same `idempotencyKey`: no new smoke run, and `benchmarkId` is null while the first run is still in flight.' },
   adminAnalyticsQuality: { query: 'AnalyticsQuerySchema', response: 'AnalyticsQualityResponseSchema' },
   adminAnalyticsCost: { query: 'AnalyticsQuerySchema', response: 'AnalyticsCostResponseSchema' },
+  adminDeviceAccess: {body:'DeviceAccessUpdateSchema',response:'DeviceAccessSavedSchema',requiredRoles:['super_admin']},
+  adminCourseAudio: {response:'StudioAudioCatalogSchema'},
+  adminCourseAudioEstimate: {body:'StudioAudioSelectionSchema', response:'StudioAudioEstimateSchema'},
+  adminCourseAudioStart: {body:'StudioAudioStartSchema', response:'StudioAudioStateSchema', requiredRoles:['super_admin']},
+  adminCourseAudioAction: {body:'StudioAudioActionSchema', response:'StudioAudioStateSchema', requiredRoles:['super_admin']},
+  adminSpending: {response: 'SpendingReportSchema'},
+  adminSpendingPut: {body:'SpendingUpdateSchema',response:'SpendingSavedSchema',requiredRoles:['super_admin']},
   adminAnalyticsUsage: { query: 'AnalyticsQuerySchema', response: 'AnalyticsUsageResponseSchema' },
   adminAnalyticsErrors: { query: 'AnalyticsQuerySchema', response: 'AnalyticsErrorsResponseSchema' },
   adminSpeakersList: { query: 'SpeakersListQuerySchema', response: 'SpeakersListResponseSchema' },
@@ -231,6 +238,7 @@ export const ROUTE_SCHEMAS: Partial<Record<RouteKey, RouteSchemas>> = {
  */
 export const PATH_PARAM_SCHEMAS: Record<string, z.ZodType> = {
   id: UuidSchema,
+  deviceId: contracts.DeviceIdSchema,
   assetId: UuidSchema,
   lessonId: UuidSchema,
   trackId: CourseTrackIdSchema,
@@ -295,7 +303,7 @@ function scanModuleHelpers(source: string): Map<string, ModuleHelper> {
   const decls = [...source.matchAll(/^(?:export )?(?:async )?function ([A-Za-z0-9_]+)\((c\b)?/gm)];
   for (const d of decls) {
     const rest = source.slice(d.index + d[0].length);
-    const end = rest.search(/^(?:export |async |function |const |\s*define\(')/m);
+    const end = rest.search(/^(?:export |async |function |const |\s*define\(\s*')/m);
     const text = end >= 0 ? rest.slice(0, end) : rest;
     const takesContext = d[2] !== undefined;
     const helper: ModuleHelper = {
@@ -375,7 +383,7 @@ export function successStatusesOf(block: string): { statuses: number[]; dynamic:
  */
 export function scanRouteSource(source: string, file = '<source>'): ScannedRoute[] {
   const helpers = scanModuleHelpers(source);
-  const starts = [...source.matchAll(/\bdefine\('([A-Za-z0-9]+)',\s*\{([^}]*)\}/g)];
+  const starts = [...source.matchAll(/\bdefine\(\s*'([A-Za-z0-9]+)',\s*\{([^}]*)\}/g)];
   return starts.map((m, i) => {
     const block = source.slice(m.index, i + 1 < starts.length ? starts[i + 1]!.index : source.length);
     const opts = m[2] ?? '';

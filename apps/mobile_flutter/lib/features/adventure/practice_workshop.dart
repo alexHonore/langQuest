@@ -77,7 +77,7 @@ class _PracticeWorkshopState extends ConsumerState<PracticeWorkshop> {
     if (file != null && _player != null) {
       return (slow) {
         _speech.stop();
-        _player.play(Uri.base.resolve('assets/$file').toString(), rate: slow ? .55 : .88);
+        _player.play(bundledClipUrl(file), rate: slow ? .55 : .88);
       };
     }
     final id = line.id.startsWith('visit/') || line.id.startsWith('word/') ? null : line.id;

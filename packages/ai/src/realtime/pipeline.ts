@@ -18,6 +18,7 @@
  * reply, as before. Only a transcript that is empty after trimming ends the turn (nothing to answer). Its `speech`
  * verdict is null: the pipeline holds no speech evidence for a transcript it did not produce.
  */
+import { scriptedLine } from '../semantic/course-bank';
 import type {
   AudioInput,
   AudioOutput,
@@ -138,7 +139,7 @@ export interface PipelineRecognizer extends SpeechRecognizer {
 
 /** Synthesizer that may accept per-call options (rate, trace id); plain contract adapters also qualify. */
 export interface PipelineSynthesizer extends SpeechSynthesizer {
-  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string }): Promise<AudioOutput>;
+  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string; cacheScope?: 'shared_approved' | 'none' }): Promise<AudioOutput>;
 }
 
 export interface PipelineRealtimeProviderOptions {
@@ -330,7 +331,10 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       // 3. TTS
       if (input.textOnly || input.config.mode === 'text_only') return finish({ transcript, turn: response.turn, audio: null, playbackRate: response.playbackRate, speech });
       const v = this.clock();
-      const audio = await this.synthesizer.synthesize(response.turn.text, input.config.locale, input.config.voiceId, { rate: response.playbackRate, traceId: input.traceId });
+      const audio = await this.synthesizer.synthesize(response.turn.text, input.config.locale, input.config.voiceId, {
+        rate: response.playbackRate, traceId: input.traceId,
+        cacheScope: response.preparedSpeech || scriptedLine(input.config.context, response.turn.text) ? 'shared_approved' : 'none',
+      });
       sample.ttsMs = this.clock() - v;
       sample.timeToFirstAudioMs = this.clock() - t0;
       input.hooks?.onFirstAudio?.(sample.timeToFirstAudioMs);

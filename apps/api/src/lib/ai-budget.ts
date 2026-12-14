@@ -10,12 +10,16 @@
  *   reports (and the older per-take feedback). A call already started finishes; takes are still checked for meaning
  *   (cheap speech-to-text), and narration still plays (its audio is cached and shared between learners).
  * The learner is never shown an amount or a meter (CONVENTIONS §6): a resting feature answers `rate_limited` with
- * `details.reason = 'ai_monthly_rest'` and the date it comes back. Staff are not limited. Reading the spend fails open
- * (normal route): the budget guards cost, it must never take the app down.
+ * `details.reason = 'ai_monthly_rest'` and the date it comes back. The original account-only rule applies until a Studio policy is saved.
+ * Studio also supports device and global ceilings, including staff. These use fresh totals
+ * and block paid work on a failed read. Only the legacy account RPC defaults to normal on error.
  */
 import type { ModelProfileRegistry } from '@langquest/ai';
+import { hasUsageLimit, spendStatus } from '@langquest/contracts';
+import { readBudgetTotals, readSpendPolicy } from '@langquest/db/spending';
 import type { DbClient } from '@langquest/db/client';
 import { ApiProblem } from '../http/envelope';
+import { testerInstallationId } from './installation';
 import type { Logger } from '../middleware/logging';
 
 export type AiBudgetMode = 'normal' | 'economy' | 'resting';
@@ -77,10 +81,43 @@ export async function monthSpendUsd(service: DbClient, log: Logger, userId: stri
   }
 }
 
-/** The budget of the request's learner: normal without one (public requests) and for staff. */
-export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; limits: AiBudgetLimits; now?: Date }): Promise<AiBudget> {
+/** Resolve Studio rules before entering any billable API service, including staff probes. */
+export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; device?: string | undefined; limits: AiBudgetLimits; now?: Date }): Promise<AiBudget> {
   const now = deps.now ?? new Date();
   const resumesAt = nextMonthStart(now);
+  // The configured ceilings include paid staff probes, jobs and new learner
+  // traffic. Never reuse the legacy cached account spend for those decisions.
+  // A failed policy/ledger read cannot silently disable a configured ceiling.
+  const saved = await readSpendPolicy(deps.service);
+  if (saved) {
+    const { policy } = saved;
+    const global = policy.global;
+    const device = deps.device ? (policy.devices[deps.device] ?? policy.device) : null;
+    const userId = deps.staff ? null : deps.userId;
+    const account = userId ? policy.users[userId] ?? policy.account : null;
+    const needsDevice = hasUsageLimit(device);
+    // A tester account is itself the device. Its untagged legacy requests
+    // must count toward device limits in the same way as the report.
+    const testerDevice = Boolean(needsDevice && deps.userId && deps.device === testerInstallationId(deps.userId));
+    const needsAccount = account && (hasUsageLimit(account) || policy.economyUsd !== null);
+    if (!hasUsageLimit(global) && !needsDevice && !needsAccount) return { mode: 'normal', resumesAt };
+    const totals = await readBudgetTotals(deps.service, now, {
+      global: hasUsageLimit(global),
+      userId: testerDevice ? deps.userId : needsAccount ? userId : null,
+      device: needsDevice && !testerDevice ? deps.device ?? null : null,
+    });
+    if (
+      spendStatus(totals.global_usd, global, totals.global_requests) === 'paused' ||
+      (device && spendStatus(testerDevice ? totals.account_usd : totals.device_usd, device, testerDevice ? totals.account_requests : totals.device_requests) === 'paused') ||
+      (account?.maxRequests != null && totals.account_requests >= account.maxRequests)
+    ) {
+      throw new ApiProblem('rate_limited', 'AI is paused until next month.', { reason: 'ai_monthly_rest', resumesAt });
+    }
+    const mode = account
+      ? budgetModeFor(totals.account_usd, { softUsd: policy.economyUsd ?? Infinity, capUsd: account.capUsd ?? Infinity })
+      : 'normal';
+    return { mode, resumesAt };
+  }
   if (!deps.userId || deps.staff) return { mode: 'normal', resumesAt };
   const spentUsd = await monthSpendUsd(deps.service, deps.log, deps.userId, now);
   const mode = budgetModeFor(spentUsd, deps.limits);

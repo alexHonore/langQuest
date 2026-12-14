@@ -115,6 +115,48 @@ describe('OpenRouterClient.chatCompletions', () => {
     await expect(client.chatCompletions({ models: ['a/one'], messages: [{ role: 'user', content: 'x' }] })).rejects.toMatchObject({ kind: 'timeout' });
   });
 
+  it('never retries a timed-out short check and skips already aborted requests', async()=>{
+    let requests=0;
+    const client=new OpenRouterClient({apiKey:'k',sleep:noSleep,fetch:async (_url,init)=>{
+      requests++;
+      return new Promise<Response>((_,reject)=>init?.signal?.addEventListener('abort',()=>reject(new Error('aborted'))));
+    }});
+    const req={models:['google/gemini-3.8-flash','example/fallback'],messages:[],shortCheck:true};
+    await expect(client.chatCompletions(req,{timeoutMs:10})).rejects.toMatchObject({kind:'timeout'});
+    await expect(client.chatCompletions(req,{signal:AbortSignal.abort()})).rejects.toMatchObject({kind:'timeout'});
+    expect(requests).toBe(1);
+  });
+
+  it('keeps the short-check deadline active after headers arrive and never retries a stalled body', async () => {
+    let requests = 0;
+    const client = new OpenRouterClient({
+      apiKey: 'k', sleep: noSleep, fetch: async (_url, init) => {
+        requests++;
+        return new Response(new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => controller.error(new Error('interrupted')));
+          },
+        }));
+      },
+    });
+    const req = { models: ['google/gemini-3.8-flash', 'example/fallback'], messages: [], shortCheck: true };
+    await expect(client.chatCompletions(req, { signal: AbortSignal.timeout(20), timeoutMs: 1000 })).rejects.toMatchObject({ kind: 'timeout' });
+    expect(requests).toBe(1);
+  });
+
+  it('bounds a provider outage across the entire short-check fallback list', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => jsonResponse({error:{message:'unavailable'}},503) }]);
+    const req = { models: ['google/gemini-3.8-flash', 'example/second', 'example/third'], messages: [], shortCheck: true };
+    await expect(client.chatCompletions(req, { maxRetries: 1 })).rejects.toMatchObject({ kind: 'server_error' });
+    expect(calls).toHaveLength(2);
+  });
+
+  it('does not impose Gemini reasoning settings on an operator-selected model', async()=>{
+    const {client,calls}=makeClient([{match:()=>true,respond:()=>chatResponse('{}')}]);
+    await client.chatCompletions({models:['example/model'],messages:[],shortCheck:true});
+    expect(calls[0]?.body).not.toHaveProperty('reasoning');
+  });
+
   it('estimates cost from the pricing table when the provider does not report one', async () => {
     const { client } = makeClient([{ match: () => true, respond: () => jsonResponse({ id: 'g', model: 'anthropic/claude-haiku-5.5', choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 1000, completion_tokens: 1000 } }) }]);
     const res = await client.chatCompletions({ models: ['anthropic/claude-haiku-5.5'], messages: [{ role: 'user', content: 'x' }] });

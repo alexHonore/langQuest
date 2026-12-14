@@ -11,6 +11,7 @@ import type { Insert } from '@langquest/db/types';
 import { sha256Hex } from '@langquest/telemetry/privacy';
 import type { AppConfig, ExecutionContextLike } from '../env';
 import { problem } from '../http/envelope';
+import type { Installation } from '../lib/installation';
 import { aiBudgetLimits, learnerAiBudget, type AiBudget } from '../lib/ai-budget';
 import type { Logger } from '../middleware/logging';
 import { buildAiServices } from './ai';
@@ -36,6 +37,7 @@ export interface RequestServices {
   readonly log: Logger;
   readonly requestId: string;
   readonly principal: Principal | null;
+  readonly installation?: Installation;
   /** RLS-bound client for the authenticated learner (null for public requests). */
   readonly user: DbClient | null;
   readonly service: DbClient;
@@ -62,7 +64,7 @@ export function createSharedServices(input: { config: AppConfig; media: MediaSto
   return { config: input.config, media: input.media, cache: input.cache, service, serviceRepos: createRepositories(service), fetch: input.fetch ?? fetch, aiFactory: input.aiFactory };
 }
 
-export function createRequestServices(shared: SharedServices, request: { log: Logger; requestId: string; principal: Principal | null; executionCtx: ExecutionContextLike; clientKey: string; /** Request timeout / client-disconnect signal, threaded into provider calls. */ signal?: AbortSignal }): RequestServices {
+export function createRequestServices(shared: SharedServices, request: { installation?: Installation; log: Logger; requestId: string; principal: Principal | null; executionCtx: ExecutionContextLike; clientKey: string; /** Request timeout / client-disconnect signal, threaded into provider calls. */ signal?: AbortSignal }): RequestServices {
   const user = request.principal ? createUserClient({ SUPABASE_URL: shared.config.env.SUPABASE_URL, SUPABASE_ANON_KEY: shared.config.env.SUPABASE_ANON_KEY }, request.principal.accessToken) : null;
   const userRepos = user ? createRepositories(user) : null;
   const waitUntil = (p: Promise<unknown>) => request.executionCtx.waitUntil(p.catch((error) => request.log.error('background.failed', { error })));
@@ -80,6 +82,7 @@ export function createRequestServices(shared: SharedServices, request: { log: Lo
     log: request.log,
     requestId: request.requestId,
     principal: request.principal,
+    installation: request.installation,
     user,
     service: shared.service,
     repos: shared.serviceRepos,
@@ -94,12 +97,15 @@ export function createRequestServices(shared: SharedServices, request: { log: Lo
           env: shared.config.env,
           service: shared.service,
           media: shared.media,
+          edge: shared.cache,
+          courseAudio: shared.config.bindings.COURSE_AUDIO,
           log: request.log,
           waitUntil,
           userId: request.principal?.userId ?? null,
           sessionId: sessionId ?? null,
           fetch: shared.fetch,
           signal: request.signal,
+          installation: request.installation,
           economy: budget.mode !== 'normal',
         }),
       );
@@ -111,6 +117,7 @@ export function createRequestServices(shared: SharedServices, request: { log: Lo
         log: request.log,
         userId: request.principal?.userId ?? null,
         staff: (request.principal?.roles.length ?? 0) > 0,
+        device: request.installation?.installation,
         limits: aiBudgetLimits(shared.config.env),
       });
       return budgetPromise;

@@ -74,5 +74,5 @@ class AmbienceController {
   }
 }
 
-/// Starts a place's loop; null where this build plays none (the tests, the platforms without an audio element).
+/// Starts a place's loop; null where this build plays none (tests and unsupported platforms).
 final ambienceLoopFactoryProvider = Provider<AmbienceLoopFactory?>((ref) => ambienceLoopFactory);

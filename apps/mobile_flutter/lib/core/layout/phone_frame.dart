@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-/// The learner app is designed for phones. When the web build is opened in a wide window (a computer or a
-/// tablet browser) it is shown at phone size, centered, instead of being stretched across the screen; on a
+/// The learner app is designed for phones. When opened in a wide window (a computer or a
+/// tablet) it is shown at phone size, centered, instead of being stretched across the screen; on a
 /// phone it fills the screen as usual. Everything below reads the frame's size from [MediaQuery], so screens
 /// lay out exactly as they do on a phone.
 class PhoneFrame extends StatelessWidget {
@@ -19,7 +19,7 @@ class PhoneFrame extends StatelessWidget {
   /// The frame's edge.
   final Color outline;
 
-  /// Only the web build is framed: native tablets keep their own layout.
+  /// The browser and the mobile apps share the same tablet layout.
   final bool enabled;
 
   /// A large phone in logical pixels.
@@ -40,6 +40,9 @@ class PhoneFrame extends StatelessWidget {
     final media = MediaQuery.of(context);
     if (!enabled || !isFramed(media.size)) return child;
     final size = frameSizeFor(media.size);
+    // Only the part of a tablet's keyboard overlapping the centered frame
+    // should shrink the learner's scaffold.
+    final bottom = (media.viewInsets.bottom - (media.size.height - size.height) / 2).clamp(0.0, size.height);
     final shape = BorderRadius.circular(radius);
     return ColoredBox(
       color: backdrop,
@@ -53,11 +56,19 @@ class PhoneFrame extends StatelessWidget {
             ),
             child: DecoratedBox(
               position: DecorationPosition.foreground,
-              decoration: BoxDecoration(borderRadius: shape, border: Border.all(color: outline)),
+              decoration: BoxDecoration(
+                borderRadius: shape,
+                border: Border.all(color: outline),
+              ),
               child: ClipRRect(
                 borderRadius: shape,
                 child: MediaQuery(
-                  data: media.copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
+                  data: media.copyWith(
+                    size: size,
+                    padding: EdgeInsets.zero,
+                    viewPadding: EdgeInsets.zero,
+                    viewInsets: EdgeInsets.only(bottom: bottom),
+                  ),
                   child: child,
                 ),
               ),

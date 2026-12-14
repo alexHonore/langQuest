@@ -21,7 +21,7 @@ import { CharacterAgent } from './conversation/character-agent';
 import { Evaluator } from './conversation/evaluator';
 import { SessionSummariser } from './conversation/summariser';
 import { LanguageGuard, type QualityIncidentSink } from './prompts/language-guard';
-import { MeaningMatcher } from './semantic/meaning';
+import { MeaningMatcher, type VerifiedAnswerCache } from './semantic/meaning';
 import type { RealtimeConversationProvider } from '@langquest/contracts';
 
 export * from './env';
@@ -63,6 +63,7 @@ export interface AiServiceDeps {
   profileLoader?: ProfileLoader;
   assetResolver?: AudioAssetResolver;
   ttsCache?: TtsCache;
+  verifiedAnswers?: (profiles: ModelProfileRegistry) => VerifiedAnswerCache | undefined;
   referenceAudio?: ReferenceAudioResolver;
   /** A real full-duplex provider, when one is integrated; otherwise the stub honestly reports unsupported. */
   duplexProvider?: RealtimeConversationProvider;
@@ -110,7 +111,15 @@ export async function createAiServices(envSource: AiEnv | Record<string, string 
   const attribution = deps.attribution ?? null;
   const reasoner = new OpenRouterTextReasoner({ client, profiles, sink: deps.requestSink, userHash: deps.userHash ?? null, attribution });
   const guard = new LanguageGuard({ reasoner, incidents: deps.incidentSink ?? null });
-  const recognizer = new OpenRouterSpeechRecognizer({ client, sink: deps.requestSink, assetResolver: deps.assetResolver, fetch: deps.fetch, attribution });
+  const recognizer = new OpenRouterSpeechRecognizer({
+    client, sink: deps.requestSink, assetResolver: deps.assetResolver, fetch: deps.fetch, attribution,
+    profileModels(variety) {
+      // A disabled seed must leave the capability matrix in control.
+      const route = profiles.list('speech_recognition').filter(p => p.resolvedSource === 'db' && p.enabled && p.sourceLanguage === null);
+      const chosen = route.find(p => p.targetVariety === variety) ?? route.find(p => p.targetVariety === null);
+      return chosen ? ModelProfileRegistry.modelChain(chosen) : undefined;
+    },
+  });
   const synthesizer = new OpenRouterSpeechSynthesizer({ client, sink: deps.requestSink, cache: deps.ttsCache, attribution });
   const azureAssessor = new AzurePronunciationAssessor({ key: env.AZURE_SPEECH_KEY, region: env.AZURE_SPEECH_REGION, fetch: deps.fetch, assetResolver: deps.assetResolver, sink: deps.requestSink, attribution });
   const referenceAssessor = new ReferenceComparisonAssessor({ recognizer, referenceAudio: deps.referenceAudio });
@@ -143,7 +152,7 @@ export async function createAiServices(envSource: AiEnv | Record<string, string 
     characterAgent,
     evaluator: new Evaluator({ reasoner }),
     summariser: new SessionSummariser(reasoner),
-    meaning: new MeaningMatcher({ reasoner }),
+    meaning: new MeaningMatcher({ reasoner, cache: deps.verifiedAnswers?.(profiles) }),
     pronunciationJudge: new LlmPronunciationJudge({ client, sink: deps.requestSink ?? null, attribution, profiles }),
   };
 }

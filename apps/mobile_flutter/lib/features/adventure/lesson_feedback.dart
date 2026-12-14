@@ -269,7 +269,7 @@ class _LessonSheetState extends ConsumerState<_LessonSheet> {
                       onPressed: () {
                         _speech.stop();
                         if (file != null) {
-                          _player?.play(Uri.base.resolve('assets/$file').toString(), rate: .55);
+                          _player?.play(bundledClipUrl(file), rate: .55);
                         } else {
                           voice?.say(text: line.text, expressionId: line.id, slow: true);
                         }

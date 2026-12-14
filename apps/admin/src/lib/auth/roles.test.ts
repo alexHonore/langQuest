@@ -23,3 +23,11 @@ describe('setup section', () => {
     expect(visibleSections(['content_editor'], { setupIncomplete: true })).not.toContain('setup');
   });
 });
+
+describe('spending', () => {
+  it('limits the reporting page to administrators', () => {
+    expect(sectionForPath('/spending')).toBe('spending');
+    for (const role of ['super_admin', 'admin'] as const) expect(visibleSections([role])).toContain('spending');
+    for (const role of ['content_editor', 'language_reviewer'] as const) expect(visibleSections([role])).not.toContain('spending');
+  });
+});

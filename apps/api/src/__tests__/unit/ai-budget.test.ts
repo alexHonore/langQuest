@@ -38,9 +38,10 @@ async function setup(options: { roles?: Record<string, string[]> } = {}) {
 }
 type Fixture = Awaited<ReturnType<typeof setup>>;
 
-const report = (f: Fixture) =>
+const report = (f: Fixture, headers: Record<string, string> = {}) =>
   f.h.call('/v1/speech/pronunciation-report', {
     token: f.token,
+    headers,
     body: {
       enrollmentId: f.enrollmentId,
       targetVarietyId: 'ru',
@@ -100,6 +101,29 @@ describe('through the app', () => {
     expect(res.status, JSON.stringify(res.json)).toBe(429);
     expect(res.json.error.details.reason).toBe('ai_monthly_rest');
     expect(f.h.db.writes('conversation_sessions')).toHaveLength(0);
+  });
+
+  it('attributes real adapter rows to a pseudonymous installation and applies a zero device limit before a second report', async () => {
+    f = await setup();
+    const id = crypto.randomUUID();
+    const headers = { 'X-Installation-Id': id, 'X-Client-Platform': 'flutter-web' };
+    expect((await report(f, headers)).status).toBe(200);
+    await f.h.flush();
+    const ledger = f.h.db.rows('ai_requests');
+    expect(ledger.length).toBeGreaterThan(0);
+    expect(JSON.stringify(ledger)).not.toContain(id);
+    const tags = ledger[0]!.redacted_log as { installation: string; platform: string };
+    expect(tags.installation).toMatch(/^[a-f0-9]{32}$/);
+    expect(tags.platform).toBe('flutter-web');
+    const off = { capUsd: null, alertUsd: null };
+    f.h.db.seed('audit_logs', [{
+      id: crypto.randomUUID(), entity_table: 'ai_spending_policy', entity_id: 'monthly-usd', action: 'spending.policy_saved',
+      after: { global: off, account: off, device: off, economyUsd: null, users: {}, devices: { [tags.installation]: { capUsd: 0, alertUsd: null } } },
+    }]);
+    const calls = f.h.openrouter.calls.length;
+    expect((await report(f, headers)).status).toBe(429);
+    expect(f.h.openrouter.calls).toHaveLength(calls);
+    expect((await report(f, { ...headers, 'X-Installation-Id': crypto.randomUUID() })).status).toBe(200);
   });
 
   it('past the soft limit, the report still answers, on the economy route; below it, the configured route', async () => {

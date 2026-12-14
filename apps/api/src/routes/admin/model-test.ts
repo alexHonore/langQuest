@@ -53,7 +53,7 @@ async function staffSink(s: RequestServices, purpose: StaffAiPurpose): Promise<A
   const userId = s.principal?.userId ?? null;
   if (!userId) return null;
   const loaded = await loadDbProfiles(s.service, s.log);
-  const sink = createAiRequestSink({ service: s.service, log: s.log, waitUntil: (p) => s.waitUntil(p), knownProfileIds: () => loaded.ids, defaultUserId: userId });
+  const sink = createAiRequestSink({ installation: s.installation, service: s.service, log: s.log, waitUntil: (p) => s.waitUntil(p), knownProfileIds: () => loaded.ids, defaultUserId: userId });
   return staffLedgerSink(sink, { userId, purpose });
 }
 

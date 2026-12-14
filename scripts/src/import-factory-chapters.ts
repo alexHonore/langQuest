@@ -24,7 +24,8 @@ import { join, resolve } from 'node:path';
 import { z } from 'zod';
 import { COURSE_TRACK_IDS, getCourseTrack, type CourseTrackId, type TextReasoner } from '@langquest/contracts';
 import { DRAFT_CHAPTERS, defineSeedChapter, type SeedChapter, type SeedChapterInput, type SeedMission } from '@langquest/curriculum';
-import { MemoryAiRequestSink, ModelProfileRegistry, OpenRouterClient } from '@langquest/ai';
+import { loadCreationSettings } from './lib/development-models';
+import { MemoryAiRequestSink, OpenRouterClient } from '@langquest/ai';
 import { flagBool, flagList, flagNumber, flagString, isDirectRun, runCli, CliUsageError, type CliIo, type CliSpec, type ParsedArgs } from './lib/cli';
 import { resolveTarget } from './lib/content-factory';
 import { ScriptsTextReasoner } from './lib/reasoner';
@@ -268,7 +269,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
 
   const sink = new MemoryAiRequestSink();
   const client = new OpenRouterClient({ apiKey, appName: 'LangQuest import-factory-chapters', defaultTimeoutMs: 180_000 });
-  const reasoner = new ScriptsTextReasoner({ client, profiles: new ModelProfileRegistry(), sink, maxOutputTokens: 8000, modelOverride: flagString(args, 'model') ?? null });
+  const reasoner = new ScriptsTextReasoner({ client, profiles: (await loadCreationSettings()).profiles, sink, maxOutputTokens: 8000, modelOverride: flagString(args, 'model') ?? null });
   const spent = (): number => sink.records.reduce((a, r) => a + (r.estimatedCostUsd ?? 0), 0);
   const model = (): string => [...new Set(sink.records.filter((r) => r.success).map((r) => r.model))].join(', ') || 'unknown';
 

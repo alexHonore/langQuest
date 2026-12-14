@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/audio/audio_session.dart';
+import 'core/audio/clip_player.dart';
 import 'core/backend/narrator.dart';
 import 'core/backend/account.dart';
 import 'core/backend/auth_gateway.dart';
@@ -17,11 +19,14 @@ import 'core/content/content_unreachable.dart';
 import 'core/content/course_loading.dart';
 import 'core/layout/display_preferences.dart';
 import 'core/layout/phone_frame.dart';
+import 'core/layout/startup_splash.dart';
 import 'core/platform/browser_url.dart';
+import 'core/platform/mobile.dart';
 import 'core/services/app_state.dart';
 import 'core/services/speech_service.dart';
 import 'core/services/learner_store.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/typography.dart';
 import 'features/account/email_link_prompt.dart';
 import 'features/account/passcode_gate.dart';
 import 'l10n/l10n.dart';
@@ -42,15 +47,18 @@ Future<void> main() async {
     }
   });
 
+  // The browser shows web/index.html during the first course fetch.
+  if (isNativeMobile) runApp(const StartupSplash());
+  final fonts = LangQuestTypography.preload().catchError((Object e) => debugPrint('Font preload failed: $e'));
+  await configurePlayback();
   final prefs = await SharedPreferences.getInstance();
   final learnerStore = LearnerStore(prefs, adventure: adventure);
   final ContentSource source;
   final ContentBundle content;
   try {
     final location = ContentLocation.parse(await loadContentBaseUrl());
-    final assetRoot = kIsWeb ? Uri.base.resolve('assets/assets/') : Uri.parse('https://web-languest.tayoo.app/assets/assets/');
     source = ContentSource(
-      location: location.withAudioRepairs(await rootBundle.loadString('assets/audio/repairs.json'), assetRoot),
+      location: location.withAudioRepairs(await rootBundle.loadString('assets/audio/repairs.json'), bundledAudioRoot),
       cache: await openContentCache(),
       readAsset: rootBundle.loadString,
     );
@@ -85,6 +93,7 @@ Future<void> main() async {
   // reload never tries a spent code again.
   if (fromEmailLink) replaceBrowserUrl('${Uri.base.origin}${Uri.base.path}');
 
+  await fonts;
   runApp(
     ProviderScope(
       overrides: [
@@ -119,16 +128,20 @@ class LangQuestApp extends ConsumerWidget {
       locale: Locale(appState.uiLanguage),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      scrollBehavior: kIsWeb ? const PhoneScrollBehavior() : null,
+      scrollBehavior: const PhoneScrollBehavior(),
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: (appState.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: colors.background),
+        value: (appState.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: colors.background,
+        ),
         child: DisplayPreferences(
           learner: appState.learner,
           child: PhoneFrame(
+            enabled: kIsWeb || isNativeMobile,
             backdrop: Color.alphaBlend(Colors.black.withValues(alpha: appState.isDark ? 0.5 : 0.07), colors.background),
             outline: colors.border,
-            child: PasscodeGate(
-              child: ActiveCourseGate(child: EmailLinkPrompt(child: child ?? const SizedBox.shrink())),
+            child: EmailLinkPrompt(
+              child: PasscodeGate(child: ActiveCourseGate(child: child ?? const SizedBox.shrink())),
             ),
           ),
         ),

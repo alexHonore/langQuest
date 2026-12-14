@@ -4,17 +4,21 @@
  * an ownership check, and approved TTS output is cached by content hash in R2.
  */
 import { createAiServices, type AiServices } from '@langquest/ai';
-import type { ModelProfile, AudioEncoding, AudioOutput } from '@langquest/contracts';
-import { ModelProfileSchema } from '@langquest/contracts';
+import type { ModelProfile, AudioEncoding } from '@langquest/contracts';
+import type { EdgeCache } from './cache';
+import { verifiedAnswers } from './verified-answers';
+import { AudioOutputSchema, taskForPurpose } from '@langquest/contracts';
+import { rowToModelProfile } from '@langquest/db/development-models';
 import type { DbClient } from '@langquest/db/client';
-import type { Row } from '@langquest/db/types';
 import { pseudonymizeLearnerId } from '@langquest/telemetry/privacy';
 import { learnerPseudonymSalt } from '../lib/secrets';
 import { combineAbortSignals } from '../middleware/security';
 import type { AudioAssetResolver } from '@langquest/ai/speech/audio-input';
 import type { TtsCache } from '@langquest/ai/speech/tts';
-import type { ApiEnv } from '../env';
+import type { ApiEnv, CourseAudioBucket } from '../env';
+import { storedCourseAudio } from './course-audio';
 import { problem } from '../http/envelope';
+import type { Installation } from '../lib/installation';
 import type { Logger } from '../middleware/logging';
 import type { MediaStore } from './r2';
 import { economise } from '../lib/ai-budget';
@@ -23,26 +27,7 @@ import { createAiRequestSink, createIncidentSink } from './telemetry';
 const PROFILE_CACHE_TTL_MS = 60_000;
 let profileCache: { loadedAt: number; profiles: ModelProfile[]; ids: Set<string> } | null = null;
 
-/** Map an `ai_model_profiles` row onto the contracts `ModelProfile`; invalid rows are skipped (logged). */
-export function rowToModelProfile(row: Row<'ai_model_profiles'>): ModelProfile | null {
-  const parsed = ModelProfileSchema.safeParse({
-    id: row.id,
-    task: row.task,
-    targetVariety: row.target_variety_id,
-    sourceLanguage: row.source_language_code,
-    provider: row.provider,
-    primaryModel: row.primary_model,
-    fallbackModels: row.fallback_models,
-    params: row.params ?? {},
-    latencyClass: row.latency_class,
-    enabled: row.enabled,
-    version: row.version,
-    benchmarkStatus: row.benchmark_status,
-    dailyBudgetUsd: row.daily_budget_usd,
-    updatedAt: row.updated_at,
-  });
-  return parsed.success ? parsed.data : null;
-}
+export { rowToModelProfile } from '@langquest/db/development-models';
 
 /** Load (cached per isolate) the DB profiles; failures fall back to the package defaults. */
 export async function loadDbProfiles(service: DbClient, log: Logger, force = false): Promise<{ profiles: ModelProfile[]; ids: Set<string> }> {
@@ -89,9 +74,12 @@ export const encodingForMime = (mime: string): AudioEncoding => {
 };
 
 export interface AiWiringDeps {
+  installation?: Installation;
   env: ApiEnv;
   service: DbClient;
   media: MediaStore;
+  edge?: EdgeCache;
+  courseAudio?: CourseAudioBucket;
   log: Logger;
   waitUntil: (p: Promise<unknown>) => void;
   userId: string | null;
@@ -137,28 +125,53 @@ export function createAssetResolver(deps: Pick<AiWiringDeps, 'service' | 'media'
   };
 }
 
-/** R2-backed cache for approved TTS (shared across learners; never caches learner-personal input). */
-export function createTtsCache(media: MediaStore, log: Logger): TtsCache {
+// Cache only approved synthetic clips. Storage-backed deployments retain their
+// long-lived R2 copy. The edge cache also works when R2 is not provisioned.
+export function createTtsCache(media: MediaStore, log: Logger, edge?: EdgeCache, waitUntil?: AiWiringDeps['waitUntil']): TtsCache {
+  const remember = async (key: string, body: string) => {
+    if (!edge || body.length > 2 * 1024 * 1024) return;
+    const write = edge.put('approved-audio:' + key, body, 7 * 86_400).catch(() => undefined);
+    if (waitUntil) waitUntil(write);
+    else await write;
+  };
+  const decode = (body: string) => {
+    const parsed = AudioOutputSchema.safeParse(JSON.parse(body));
+    return parsed.success && parsed.data.base64 && !parsed.data.url ? { ...parsed.data, cached:true } : null;
+  };
   const keyFor = (cacheKey: string): string => `tts/${cacheKey.replace(/[^a-z0-9:]/gi, '_')}.json`;
   return {
     async get(key) {
+      if (edge) {
+        try {
+          const hit = await edge.get('approved-audio:' + key);
+          const clip = hit && decode(hit.body);
+          if (clip) return clip;
+        } catch {
+          // Entries are optional. Invalid or evicted data is always a miss.
+        }
+      }
       if (!media.available) return null;
       try {
         const head = await media.head(keyFor(key));
         if (!head) return null;
         const bytes = await media.readBytes(keyFor(key), 0, head.size - 1);
         if (!bytes) return null;
-        const parsed = JSON.parse(new TextDecoder().decode(bytes)) as AudioOutput;
-        return { ...parsed, cached: true };
+        const body = new TextDecoder().decode(bytes);
+        const clip = decode(body);
+        if (clip) await remember(key, body);
+        return clip;
       } catch (error) {
         log.warn('tts.cache_read_failed', { error });
         return null;
       }
     },
     async set(key, output) {
+      if (!output.synthetic || !output.base64 || output.url) return;
+      const body = JSON.stringify(output);
+      await remember(key, body);
       if (!media.available) return;
       try {
-        await media.put(keyFor(key), new TextEncoder().encode(JSON.stringify(output)), 'application/json');
+        await media.put(keyFor(key), new TextEncoder().encode(body), 'application/json');
       } catch (error) {
         log.warn('tts.cache_write_failed', { error });
       }
@@ -170,7 +183,7 @@ export function createTtsCache(media: MediaStore, log: Logger): TtsCache {
 export async function buildAiServices(deps: AiWiringDeps): Promise<AiServices> {
   if (!deps.env.OPENROUTER_API_KEY) throw problem.unsupported('AI features are not configured on this deployment (OPENROUTER_API_KEY missing)');
   const loaded = await loadDbProfiles(deps.service, deps.log);
-  const sink = createAiRequestSink({ service: deps.service, log: deps.log, waitUntil: deps.waitUntil, knownProfileIds: () => loaded.ids, defaultUserId: deps.userId });
+  const sink = createAiRequestSink({ installation: deps.installation, service: deps.service, log: deps.log, waitUntil: deps.waitUntil, knownProfileIds: () => loaded.ids, defaultUserId: deps.userId });
   // Learner pseudonyms are salted with a dedicated server secret (never the public anon key); without one the
   // ledger rows stay unhashed rather than computable by anyone holding a client bundle.
   const salt = learnerPseudonymSalt(deps.env);
@@ -191,9 +204,14 @@ export async function buildAiServices(deps: AiWiringDeps): Promise<AiServices> {
       logger: { debug: (e, f) => deps.log.debug(e, f), info: (e, f) => deps.log.info(e, f), warn: (e, f) => deps.log.warn(e, f), error: (e, f) => deps.log.error(e, f) },
       requestSink: sink,
       incidentSink: createIncidentSink({ service: deps.service, log: deps.log, waitUntil: deps.waitUntil }, { userId: deps.userId, sessionId: deps.sessionId ?? null }),
-      profileLoader: { load: async () => overlayProfiles(loaded.profiles) },
+      profileLoader: { load: async () => overlayProfiles(loaded.profiles).filter(p => taskForPurpose(p.task, 'learner')) },
       assetResolver: createAssetResolver(deps),
-      ttsCache: createTtsCache(deps.media, deps.log),
+      ttsCache: deps.courseAudio
+        ? storedCourseAudio(deps.courseAudio, deps.log, deps.edge, deps.waitUntil)
+        : createTtsCache(deps.media, deps.log, deps.edge, deps.waitUntil),
+      verifiedAnswers: (registry) => deps.edge && deps.userId && salt
+        ? verifiedAnswers(deps.edge, registry, salt, deps.userId, deps.waitUntil)
+        : undefined,
       userHash: deps.userId && salt ? pseudonymizeLearnerId(deps.userId, salt) : null,
     },
   );

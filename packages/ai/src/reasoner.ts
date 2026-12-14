@@ -158,7 +158,9 @@ export class OpenRouterTextReasoner implements TextReasoner {
     // Only DB rows have ledger-valid profile ids; package defaults are deterministic hashes, not `ai_model_profiles.id`.
     const attribution = resolveAttribution(this.attribution, options.attribution);
     const ledgerProfileId = attribution.profileId ?? (profile.resolvedSource === 'db' ? profile.id : null);
-    const models = ModelProfileRegistry.modelChain(profile, options.modelOverride);
+    const models = options.onlyOverride && options.modelOverride
+      ? [options.modelOverride]
+      : ModelProfileRegistry.modelChain(profile, options.modelOverride);
     const traceId = options.traceId ?? newId();
     const responseFormat = toResponseFormat(`${task}_${prompt.templateId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60), schema);
     const baseMessages: ChatMessage[] = [{ role: 'system', content: prompt.system }, ...(prompt.messages ?? []).map((m) => ({ role: m.role, content: m.content })), { role: 'user', content: prompt.user }];
@@ -167,8 +169,13 @@ export class OpenRouterTextReasoner implements TextReasoner {
     let lastError: StructuredOutputError | null = null;
     // Output budget for this attempt. A reply cut off by `max_tokens` (finish_reason "length") can never validate,
     // and re-asking under the same cap cannot succeed either: the repair attempt then runs with a larger budget.
-    let maxTokens = profile.params.maxOutputTokens;
+    const verification = task === 'meaning_assessment' && prompt.templateId === 'semantic.meaning_match';
+    const timeoutMs = options.timeoutMs ?? profile.params.timeoutMs;
+    // One wall-clock budget across transport fallbacks and the optional repair.
+    const deadline = verification ? AbortSignal.timeout(timeoutMs ?? 8_000) : undefined;
+    let maxTokens = profile.params.maxOutputTokens ?? (verification ? 768 : undefined);
     for (let attempt = 0; attempt <= this.repairRetries; attempt += 1) {
+      if (attempt > 0 && deadline?.aborted) break;
       const startedAt = Date.now();
       let result;
       try {
@@ -178,13 +185,15 @@ export class OpenRouterTextReasoner implements TextReasoner {
             messages,
             responseFormat,
             temperature: profile.params.temperature,
+            shortCheck: verification,
             maxTokens,
             topP: profile.params.topP,
             ...(this.userHash ? { user: this.userHash } : {}),
           },
           {
-            timeoutMs: options.timeoutMs ?? profile.params.timeoutMs,
-            maxRetries: profile.params.maxRetries,
+            timeoutMs,
+            signal: deadline,
+            maxRetries: profile.params.maxRetries ?? (verification ? 1 : undefined),
             tags: { task, traceId, templateId: prompt.templateId, templateVersion: prompt.templateVersion },
           },
         );
@@ -232,7 +241,9 @@ export class OpenRouterTextReasoner implements TextReasoner {
       // Repair instruction: show the raw output and the validation issues; ask for corrected JSON only.
       messages = [
         ...baseMessages,
-        { role: 'assistant', content: result.content.slice(0, 6000) },
+        // A truncated fragment often contains no visible output at all (reasoning
+        // exhausted the budget). Do not replay a partial or empty assistant turn.
+        ...(truncated ? [] : [{ role: 'assistant' as const, content: result.content.slice(0, 6000) }]),
         {
           role: 'user',
           content: truncated

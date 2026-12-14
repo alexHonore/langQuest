@@ -3,7 +3,9 @@
 _Spec §7 (CMS), §6.4 (admin API), §8.7 (AI settings), §12.2 (operations) · Written 2026-10-15 against `apps/admin` as built
 (Next.js 16.4 App Router, React 19.3, Tailwind 4). Sections follow the sidebar order in `apps/admin/src/lib/auth/roles.ts`._
 
-Run it with `pnpm dev:admin` (http://localhost:3000) after `developer-setup.md` §6. Interface language: English or French
+The [live portal](https://web-languest.tayoo.app/admin) includes **Spending**, **Devices**, **Analytics**, **AI models** and **Settings**. Use your verified admin email and open the sign-in link in the same browser. Under **Spending**, choose **Edit limits** for monthly defaults or **Adjust** for one account or device. **Settings** shows your role, API status and recent audit entries.
+
+The remaining sections describe the full editorial CMS. Run it with `pnpm dev:admin` (http://localhost:3000) after `developer-setup.md` §6. Interface language: English or French
 (switch in the sidebar; cookie via `/api/locale`). Every page keeps the **active course** and **instruction language** context
 selectors in the top bar so editors always know which (track × source) pair they are working on.
 
@@ -227,7 +229,18 @@ Publish-block codes (`packages/media/src/rights.ts` `PUBLISH_BLOCK_CODES`) and w
 - Every generated item carries provenance (model, prompt template version, trace ids, estimated cost) written by the job
   (`jobs.md` §3 `generate_content`); see `../content-rights/native-review-process.md`.
 
-## 13. AI models (`/ai-models`) (§8.2, §8.7)
+## 13. AI models (§8.2, §8.7)
+
+### Live portal
+
+Open **AI models** or choose a group under **Settings**. Each group has independent defaults, overrides and version checks.
+
+- Choose **Learner usage** for answer validation, conversations, pronunciation feedback, explanations or speech during practice. A language-specific choice takes priority over the global choice in this group.
+- Choose **Content creation** for exercise and lesson generation, scene planning, translation, transcription, quality checks or lesson voices. A compatible Gemini TTS model preserves the existing dialogue cast and narrator identities. These settings apply on future generation runs using the updated tools. Published lessons and clips stay as they are until rebuilt and released.
+- Search by task or model. Choose **Change model**, review the group and language, then select **Test and apply**. Model checks can cost money. Text checks try the new primary without its fallbacks. Speech checks verify catalog and language support. They do not produce a sample recording. Service-managed entries are informational.
+- **Restore defaults** removes the active override in that group only. Reload before retrying if another administrator saved first.
+
+### Standalone editorial CMS (`/ai-models`)
 
 - **Profiles** (`ai_model_profiles`): scope = task × target variety × source language ("Global default" when both are null);
   provider, primary model, fallback models, params (temperature, top-p, max output tokens, timeout ms, STT language hint,
@@ -306,6 +319,20 @@ language.
   `r2Operations: 0`.
 - **Quality**: native-reviewed fraction, rights coverage, unresolved takedowns, live capability by track.
 - **Usage**: active learners, retention D7 / D30. **Errors**: API error rate, latency p95, alerts.
+
+### Spending and limits (`/spending`)
+
+Administrators can see the monthly estimate. Only super admins can edit limits. The report covers all courses, staff probes and background jobs. It resets at midnight UTC on the first day of each month.
+
+- **Edit limits** sets global, learner account and installation defaults. Enter a whole number of AI requests, a dollar ceiling or both. A blank field disables that control. Zero pauses new work at that scope. Each logged provider request counts, including retries, failed attempts and requests without a price. One learner action can produce multiple requests.
+- **Accounts** lists learners and staff by estimated spend. Switch between spend and request counts on the daily chart. Choose a device in the top five or open **Devices** and search for its generated name or ID. The detail view includes daily activity, model costs, associated accounts and limits.
+- Device names use three words and two digits derived from the identifier. Check the ID before blocking. A tester identity represents one passcode activation. This also identifies historical requests for that tester. Other clients use an installation ID or a session. Older requests without a reliable match remain in the total. Clearing storage, reinstalling or signing in again can create a new ID.
+- **Block device** and **Unblock device** require a super admin and confirmation. A block prevents authenticated learner API calls for that identifier. Offline lessons, staff tools, privacy exports and deletion remain available. Unblocking preserves monthly spend and limits.
+- **Adjust** replaces the default rule for that account or device. **Restore default limits** removes the exception when saved. Global ceilings apply across all accounts, staff and jobs. The account dollar cap pauses optional calls and reports and the economy threshold switches to lower-cost models. Account request ceilings and device ceilings pause new AI requests. Staff have no individual account limit.
+- **Spending alerts** shows crossed dollar thresholds and reached limits. Choose an account or device count to filter affected rows. The page refreshes once a minute while open and pauses during edits. **Enable desktop alerts** uses the browser's notification permission for this open page. Notifications contain no IDs or amounts. No email or text alerts are sent.
+- Costs are estimated from recorded AI usage. Requests in progress, missing prices and delayed ledger entries can raise the actual bill above the displayed cap. Keep a separate provider-side billing limit if an invoice ceiling is essential.
+
+See [Studio deployment and first owner](studio-release.md) for setup.
 
 ## 18. Users / roles (`/users`) — `super_admin` only
 

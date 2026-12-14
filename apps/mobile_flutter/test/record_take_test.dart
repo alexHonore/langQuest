@@ -496,6 +496,8 @@ void main() {
 
     testWidgets('a blocked microphone: the steps to allow it, for this device', (tester) async {
       for (final (browser, steps, others) in [
+        (BrowserKind.iosApp, 'Privacy & Security › Microphone', 'Website Settings'),
+        (BrowserKind.androidApp, 'Apps › LangQuest › Permissions', 'Website Settings'),
         (BrowserKind.iosSafari, 'Website Settings › Microphone › Allow', 'Permissions › Microphone'),
         (BrowserKind.android, 'Permissions › Microphone › Allow', 'Website Settings'),
         (BrowserKind.desktop, 'set Microphone to Allow', 'Website Settings'),

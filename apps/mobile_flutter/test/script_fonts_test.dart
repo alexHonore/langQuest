@@ -79,7 +79,7 @@ String fileOf(String family) => family.replaceFirst('LQ ', '').replaceAll(' ', '
 
 void main() {
   final interfaceFonts = {
-    for (final name in ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold', 'Outfit-SemiBold', 'Outfit-Bold']) ...cmapOf('assets/fonts/$name.ttf'),
+    for (final name in ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold', 'Inter-Bold', 'Outfit-SemiBold', 'Outfit-Bold']) ...cmapOf('assets/fonts/$name.ttf'),
   };
   final scriptFonts = {for (final family in scriptFontFamilies.values) family: cmapOf('assets/fonts/scripts/${fileOf(family)}-Regular.ttf')};
   String show(Iterable<int> codePoints) => codePoints.map((c) => '${String.fromCharCode(c)} U+${c.toRadixString(16).toUpperCase()}').join(', ');

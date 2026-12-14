@@ -24,6 +24,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:f
 import { resolve } from 'node:path';
 import { flagBool, flagNumber, flagString, isDirectRun, runCli, type CliIo, type CliSpec, type ParsedArgs } from './lib/cli';
 import { repoRoot, writeTextFileSync } from './lib/io';
+import { loadCreationSettings } from './lib/development-models';
+import { CREATION_TTS_DEFAULT as GEMINI } from '@langquest/contracts';
 import type { BundleVoice } from './lib/bundle-voices';
 import { clipName, googlePace, listen, Providers, SECOND_LISTENER_MODEL, synthesize } from './synthesize-bundle-audio';
 import { buildVoiceFiles } from './export-flutter-content';
@@ -49,7 +51,6 @@ export const spec: CliSpec = {
   examples: ['synthesize-narration -- --dry-run', 'synthesize-narration -- --track arabic-moroccan --source fr'],
 };
 
-const GEMINI = 'google/gemini-3.8-flash-tts';
 
 /** The narrator of each instruction language: one calm, warm voice, unlike any course voice (Aoede, Orus, Puck, Kore, Charon). */
 export const NARRATOR_VOICES: Readonly<Record<string, BundleVoice>> = {
@@ -98,6 +99,9 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
     return 2;
   }
   const all = JSON.parse(readFileSync(textsFile, 'utf8')) as NarrationTexts;
+  const { voiceModel } = await loadCreationSettings();
+  const voices = Object.fromEntries(Object.entries(NARRATOR_VOICES).map(([lang, voice]) => [lang, { ...voice, model: voiceModel }]));
+  io.log('Lesson narration model ' + voiceModel);
   const onlyTrack = flagString(args, 'track');
   const onlySource = flagString(args, 'source');
   const dir = resolve(root, NARRATION_DIR);
@@ -106,7 +110,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   for (const [track, bySource] of Object.entries(all)) {
     if (onlyTrack && track !== onlyTrack) continue;
     for (const [source, texts] of Object.entries(bySource)) {
-      const voice = NARRATOR_VOICES[source];
+      const voice = voices[source];
       if (!voice || (onlySource && source !== onlySource)) continue;
       sentences += texts.length;
       for (const text of texts) {
@@ -173,7 +177,7 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
   let total = 0;
   for (const [track, bySource] of Object.entries(all)) {
     for (const [source, texts] of Object.entries(bySource)) {
-      const voice = NARRATOR_VOICES[source];
+      const voice = voices[source];
       if (!voice) continue;
       const clips = narrationMap(texts, voice, has);
       for (const file of Object.values(clips)) used.add(file.slice(file.lastIndexOf('/') + 1));
@@ -182,6 +186,15 @@ export async function main(args: ParsedArgs, io: CliIo): Promise<number> {
       const out = resolve(root, NARRATION_MAPS_DIR, source, `${track}.json`);
       // Only a whole course is published: half a narration (some sentences said, others not) sounds broken.
       if (Object.keys(clips).length < new Set(texts).size) {
+        // A partial model swap need not remove a complete existing narration.
+        if (existsSync(out)) {
+          const prior = JSON.parse(readFileSync(out, 'utf8')) as {clips: Record<string, string>};
+          const previous = texts.map(text => prior.clips[text]?.split('/').pop());
+          if (previous.every(name => !!name && has(name))) {
+            for (const name of previous) if (name) used.add(name);
+            continue;
+          }
+        }
         rmSync(out, { force: true });
         continue;
       }

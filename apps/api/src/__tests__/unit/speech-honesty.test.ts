@@ -220,6 +220,42 @@ describe('POST /v1/speech/pronunciation-assess (lesson attempt grading)', () => 
     expect(f.h.db.rows('learning_observations')).toEqual([expect.objectContaining({ skill_key: 'speaking.intelligibility', outcome: 'fail' })]);
   });
 
+  it('transcribes each new take but reuses only a verified high-confidence decision', async () => {
+    f = await setup();
+    f.h.openrouter.transcription = () => whisper('Bien le salut à vous tous.', 'fr');
+    f.h.openrouter.chat = () => JSON.stringify({matched:true, confidence:0.99});
+    const check = () => f.h.call('/v1/speech/pronunciation-assess', {token:f.token, body:assessBody(f.french,'Bonjour')});
+    const first = await check();
+    expect(first.status).toBe(200);
+    expect(first.json.data).toMatchObject({semanticIntentMatched:true,meaningConfidence:0.99});
+    const request = f.h.openrouter.callsTo('/chat/completions')[0]!.body!;
+    expect(request).toMatchObject({max_tokens:768,reasoning:{effort:'low',exclude:true}});
+    expect(JSON.stringify(request.response_format)).not.toContain('matchedIntentIds');
+    expect(JSON.stringify(request.response_format)).not.toContain('reason"');
+    const again = await check();
+    expect(again.json.data).toMatchObject({semanticIntentMatched:true,meaningConfidence:0.99});
+    expect(again.json.data.assessmentId).not.toBe(first.json.data.assessmentId);
+    expect(f.h.openrouter.callsTo('/audio/transcriptions')).toHaveLength(2);
+    expect(f.h.openrouter.callsTo('/chat/completions')).toHaveLength(1);
+    f.h.openrouter.transcription = () => whisper('Bien le salut à toute la classe.', 'fr');
+    f.h.openrouter.chat = () => JSON.stringify({matched:false,confidence:0.99});
+    expect((await check()).json.data.semanticIntentMatched).toBe(false);
+    expect((await check()).json.data.semanticIntentMatched).toBe(false);
+    expect(f.h.openrouter.callsTo('/chat/completions')).toHaveLength(3);
+  });
+
+  it('never converts exhausted model repairs into a learner failure or success',async()=>{
+    f=await setup();
+    f.h.openrouter.transcription = () => whisper('Bien le salut à vous tous.', 'fr');
+    f.h.openrouter.chat = () => '{"matched":';
+    const result=await f.h.call('/v1/speech/pronunciation-assess',{token:f.token,body:assessBody(f.french,'Bonjour')});
+    expect(result.status).toBe(200);
+    expect(result.json.data).toMatchObject({outcome:'unclear', semanticIntentMatched:false, shouldAdvanceConversation:false});
+    expect(f.h.openrouter.callsTo('/chat/completions')).toHaveLength(2);
+    await f.h.flush();
+    expect(f.h.db.rows('learning_observations').every(r=>r.outcome==='unclear')).toBe(true);
+  });
+
   it('partial lexical evidence (a substituted word) stays partially_understood', async () => {
     f = await setup();
     f.h.openrouter.transcription = () => whisper('Je voudrais un thé.', 'fr');
@@ -227,6 +263,7 @@ describe('POST /v1/speech/pronunciation-assess (lesson attempt grading)', () => 
     const res = await f.h.call('/v1/speech/pronunciation-assess', { token: f.token, body: assessBody(f.french, 'Je voudrais un café') });
     expect(res.status).toBe(200);
     expect(res.json.data).toMatchObject({ intelligibility: 'partially_understood', semanticIntentMatched: false, shouldAdvanceConversation: false });
+    expect(f.h.openrouter.callsTo('/chat/completions')).toHaveLength(0);
   });
 
   it('a dropped leading credit line is screened once: both genuine words graded, confidence and feedback intact', async () => {

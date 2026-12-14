@@ -31,6 +31,7 @@ import { capabilityForVariety } from '../capability/matrix';
 import { providerLocaleFor, resolveVariety, varietyBoundaryViolation } from '../capability/registry';
 import { AiCapabilityError, AiProviderUnavailableError } from '../errors';
 import { resolveAttribution, type AiAttributionSource, type AiRequestSink } from '../reasoner';
+import { preparedAnswer } from '../semantic/course-bank';
 import { scoreAgainstReference, tokenize, normalizeForMeaning } from '../semantic/meaning';
 import { bytesToBase64, clamp, newId, nowIso } from '../util';
 import { resolveAudioBytes, type AudioAssetResolver } from './audio-input';
@@ -380,7 +381,8 @@ export class ReferenceComparisonAssessor implements PronunciationAssessor {
       return { ...parsed, transcript: parsed.transcript ? { ...parsed.transcript, speech } : null };
     }
     const pointer = this.referenceAudio ? await this.referenceAudio.forExpression(input.expressionId, input.referenceText, input.targetVarietyId) : null;
-    const { score } = scoreAgainstReference(transcript.text, input.referenceText, input.targetVarietyId);
+    const score = preparedAnswer(input.targetVarietyId, input.referenceText, transcript.text)
+      ? 1 : scoreAgainstReference(transcript.text, input.referenceText, input.targetVarietyId).score;
     const refTokens = tokenize(normalizeForMeaning(input.referenceText, input.targetVarietyId));
     const heardTokens = new Set(tokenize(normalizeForMeaning(transcript.text, input.targetVarietyId)));
     const missing = refTokens.filter((t) => !heardTokens.has(t));

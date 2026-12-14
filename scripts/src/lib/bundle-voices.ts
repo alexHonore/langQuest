@@ -9,6 +9,8 @@
  * naturalness in all four languages, where MAI-Voice's English voices were rated 5–6 ("robotic intonation").
  */
 
+import { CREATION_TTS_DEFAULT as GEMINI } from '@langquest/contracts';
+
 export interface BundleVoice {
   /** Stable id recorded in `voices.json` (and part of each clip's file name). */
   id: string;
@@ -22,7 +24,6 @@ export interface BundleVoice {
   label: string;
 }
 
-const GEMINI = 'google/gemini-3.8-flash-tts';
 
 const gemini = (id: string, voice: string, instructions: string, label: string): BundleVoice => ({ id, model: GEMINI, voice, instructions, format: 'pcm', label });
 

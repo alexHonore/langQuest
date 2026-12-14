@@ -5,6 +5,7 @@
  * tests by the in-memory `MemoryJobsDb` (`src/test-support/memory-db.ts`).
  */
 import type { CourseManifest } from '@langquest/contracts';
+import { developmentRows } from '@langquest/db/development-models';
 import { DbError, createRepositories, unwrap, unwrapMaybe, type DbClient, type EnqueueJobInput, type Insert, type ManifestRef, type PutManifestInput, type Repositories, type Row, type StoredManifestRow, type Update } from '@langquest/db';
 
 export type MediaAssetRow = Row<'media_assets'>;
@@ -331,14 +332,14 @@ export function createSupabaseJobsDb(db: DbClient, repos: Repositories = createR
     },
     // AI
     async resolveSttModels(targetVarietyId) {
-      const profile = await repos.aiProfiles.resolve('speech_recognition', targetVarietyId, null).catch((e: unknown) => {
-        if (e instanceof DbError && e.isNotFound) return null;
-        throw e;
-      });
+      const profiles = developmentRows(await repos.aiProfiles.list({ task: 'speech_recognition' }))
+        .filter(row => row.enabled && !row.source_language_code);
+      const profile = profiles.find(row => row.target_variety_id === targetVarietyId)
+        ?? profiles.find(row => !row.target_variety_id);
       if (!profile || !profile.enabled) return null;
       return [profile.primary_model, ...(profile.fallback_models ?? [])];
     },
-    listEnabledModelProfiles: () => repos.aiProfiles.list({ enabledOnly: true }),
+    listEnabledModelProfiles: async () => developmentRows(await repos.aiProfiles.list()).filter(row => row.enabled),
     logAiRequest: (row) => repos.aiProfiles.logRequest(row),
     // model benchmarks
     getModelProfile: (id) => repos.aiProfiles.getById(id),

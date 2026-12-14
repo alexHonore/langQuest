@@ -9,6 +9,9 @@ Classic deep links use the same prefix, for example `/#/classic/play`.
 Switching prefixes in the same tab reloads the app before a different
 learner store can be used.
 
+The [Flutter iOS and Android apps](NATIVE.md) open the main adventure directly.
+They keep their own local progress and use the same French walkthrough below.
+
 ## What is shared
 
 The backend, account session, course enrollments needed for speech checks,

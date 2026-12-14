@@ -552,7 +552,13 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       _Take.tooShort => (<Widget>[], l10n.recordTooShort),
       _Take.interrupted => (<Widget>[], l10n.recordInterrupted),
       _Take.silent => (<Widget>[], l10n.recordSilent),
-      _Take.blocked => (<Widget>[], l10n.recordBlocked),
+      _Take.blocked => (
+        <Widget>[],
+        switch (ref.watch(browserKindProvider)) {
+          BrowserKind.iosApp || BrowserKind.androidApp => l10n.recordBlockedApp,
+          _ => l10n.recordBlocked,
+        },
+      ),
       _Take.noMicrophone => (<Widget>[], l10n.recordNoMicrophone),
       _Take.failed => (<Widget>[], l10n.recordFailed),
     };
@@ -579,7 +585,10 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               elapsed: recording ? _clock(Duration(milliseconds: _tenths * 100)) : '',
             ),
             if (!live && retry && message != null)
-              Semantics(liveRegion: true, child: Text(message, style: note, textAlign: TextAlign.center)),
+              Semantics(
+                liveRegion: true,
+                child: Text(message, style: note, textAlign: TextAlign.center),
+              ),
             if (_state == _Take.blocked) const MicHelp(centered: true),
             if (!live && widget.onContinueWithoutRecording != null) TextButton(onPressed: widget.onContinueWithoutRecording, child: Text(l10n.journeyMode)),
           ] else if (!_submitted) ...[
@@ -838,6 +847,8 @@ class _MicHelpState extends ConsumerState<MicHelp> {
     final accent = appState.accentFor(dark: Theme.of(context).brightness == Brightness.dark);
     final l10n = context.l10n;
     final steps = switch (ref.watch(browserKindProvider)) {
+      BrowserKind.iosApp => [l10n.micHelpAppIos],
+      BrowserKind.androidApp => [l10n.micHelpAppAndroid],
       BrowserKind.iosSafari => [l10n.micHelpIos],
       BrowserKind.android => [l10n.micHelpAndroid],
       BrowserKind.desktop => [l10n.micHelpDesktop],

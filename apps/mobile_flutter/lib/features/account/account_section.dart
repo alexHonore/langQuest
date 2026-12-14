@@ -39,8 +39,12 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     final json = await ref.read(accountProvider.notifier).exportData();
     if (json == null || !mounted) return;
     final file = 'langquest-export-${DateTime.now().toUtc().toIso8601String().substring(0, 10)}.json';
-    await downloadTextFile(file, json);
-    if (mounted) _say(context.l10n.accountExported(file));
+    try {
+      final saved = await downloadTextFile(file, json);
+      if (mounted && saved) _say(context.l10n.accountExported(file));
+    } catch (_) {
+      if (mounted) _say(context.l10n.accountExportFailed);
+    }
   }
 
   /// Deleting the account takes typing the confirmation word (localized; the API's own guard is the literal DELETE).

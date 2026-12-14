@@ -2,10 +2,12 @@
 
 Private administrator CMS for LangQuest — Next.js 16 App Router, Tailwind v4, React 19.
 
-## Run
+The [live admin portal](https://web-languest.tayoo.app/admin) is a separate browser entry point for Spending, Devices, Analytics, AI models and Settings. It uses its own staff session and shares the Studio components. Settings links directly to the independent Learner usage and Content creation model groups. See [deployment and sign-in](../../docs/runbooks/studio-release.md).
+
+## Run the full CMS
 
 ```bash
-cp apps/admin/.env.example apps/admin/.env.local   # Supabase URL + anon key, API base URL
+# Set public variables from the release guide in the shell or apps/admin/.env.local.
 pnpm dev:admin                                       # http://localhost:3000
 pnpm --filter @langquest/admin typecheck
 pnpm --filter @langquest/admin test                  # vitest (lib: api client, upload engine, hashing, i18n, setup status, roles)
@@ -16,6 +18,8 @@ pnpm --filter @langquest/admin test:e2e              # Playwright (login redirec
 Staff accounts are ordinary Supabase Auth users with a row in `public.user_roles`
 (`super_admin | admin | content_editor | language_reviewer | support_readonly`). Learners are
 refused at `/login?reason=norole`.
+
+For the standalone server, first owner and production release order, see [Studio release](../../docs/runbooks/studio-release.md). The [administrator manual](../../docs/runbooks/admin-manual.md) covers monthly request limits, spending and notifications.
 
 ## Architecture
 

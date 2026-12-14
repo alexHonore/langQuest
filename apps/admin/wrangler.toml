@@ -1,0 +1,15 @@
+# Build the public-only portal bundle with pnpm build:portal before deploying.
+name = "langquest-studio-portal"
+main = ".next/portal/worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "https://web-languest.tayoo.app/admin", zone_name = "tayoo.app" },
+  { pattern = "https://web-languest.tayoo.app/admin/*", zone_name = "tayoo.app" }
+]
+
+[[rules]]
+type = "Text"
+globs = ["**/*.txt"]
+fallthrough = true

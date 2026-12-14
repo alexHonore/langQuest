@@ -48,12 +48,12 @@ export const offlineEnv: Env = {
 /** App that never touches a database: roles come from `roles`, tokens are HS256 with `TEST_JWT_SECRET`. */
 export function offlineApp(roles: Record<string, Role[]> = {}, overrides: Partial<AppOptions> = {}): AppContext {
   const lines: string[] = [];
-  return createApp({ env: offlineEnv, logSink: (l) => lines.push(l), roleResolver: async (userId) => roles[userId] ?? [], ...overrides });
+  return createApp({ env: offlineEnv, logSink: (l) => lines.push(l), roleResolver: async (userId) => roles[userId] ?? [], deviceAccessResolver: async () => ({blocked:false,accessRevision:null}), ...overrides });
 }
 
-export async function signTestToken(userId: string, opts: { secret?: string; role?: string; expiresInSeconds?: number; email?: string } = {}): Promise<string> {
+export async function signTestToken(userId: string, opts: { secret?: string; role?: string; expiresInSeconds?: number; email?: string; tester?: boolean } = {}): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  return new SignJWT({ role: opts.role ?? 'authenticated', email: opts.email ?? `${userId}@langquest.test`, aud: 'authenticated' })
+  return new SignJWT({ ...(opts.tester ? { app_metadata:{tester:true} } : {}), role: opts.role ?? 'authenticated', email: opts.email ?? `${userId}@langquest.test`, aud: 'authenticated' })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setIssuedAt(now)

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 /**
@@ -10,6 +11,10 @@ import type { NextConfig } from 'next';
  *   string art renderers through the `@art/*` tsconfig path (see tsconfig.json).
  */
 const nextConfig: NextConfig = {
+  ...(process.env.LANGQUEST_STANDALONE === '1'
+    ? { output: 'standalone' as const, outputFileTracingRoot: path.resolve(process.cwd(), '../..') }
+    : {}),
+  poweredByHeader: false,
   transpilePackages: [
     '@langquest/contracts',
     '@langquest/ui',
@@ -32,6 +37,7 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

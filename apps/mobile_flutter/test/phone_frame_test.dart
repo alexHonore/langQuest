@@ -48,7 +48,14 @@ void main() {
     }
   });
 
-  testWidgets('outside the web build nothing is framed', (tester) async {
+  testWidgets('only the keyboard overlapping the centered tablet frame covers the lesson', (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    final media = await screenMediaIn(tester, const Size(1024, 1200));
+    expect(media.size, PhoneFrame.phoneSize);
+    expect(media.viewInsets.bottom, 300 - (1200 - PhoneFrame.phoneSize.height) / 2);
+  });
+
+  testWidgets('framing can be disabled on desktop', (tester) async {
     final media = await screenMediaIn(tester, const Size(1280, 800), enabled: false);
     expect(media.size, const Size(1280, 800));
   });

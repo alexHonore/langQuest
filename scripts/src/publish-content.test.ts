@@ -2,11 +2,24 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import audioRepairs from '../../apps/mobile_flutter/assets/audio/repairs.json';
 import { describe, expect, it } from 'vitest';
-import { IMMUTABLE, contentObjectName, indexDocument, planRelease } from './publish-content';
+import { IMMUTABLE, contentObjectName, indexDocument, planRelease, preserveStudioAudio } from './publish-content';
 import { repoRoot } from './lib/io';
 
 describe('publish-content', () => {
   const { objects, index } = planRelease(repoRoot());
+
+  it('keeps Studio narration and updated voices across unrelated releases, rejects conflicting edits', () => {
+    const voices = 'content/voices/japanese.json';
+    const narration = 'content/narration/en/japanese.json';
+    const files = { ...index, [voices]: 'content/voices/japanese.new.json', [narration]: 'content/narration/en/japanese.new.json' };
+    const live = { files, studioAudioBases: { [voices]:index[voices]!, [narration]:'' } };
+    const doc = JSON.parse(preserveStudioAudio(index, live, new Date()));
+    expect(doc.files[voices]).toBe(files[voices]);
+    expect(doc.files[narration]).toBe(files[narration]);
+    expect(doc.studioAudioBases).toEqual(live.studioAudioBases);
+    expect(() => preserveStudioAudio({ ...index, [voices]:'other.json' }, live, new Date())).toThrow(/Merge/);
+    expect(() => preserveStudioAudio({ ...index, 'content/chapters/japanese.json':'other.json' }, live, new Date())).toThrow(/Merge/);
+  });
 
   it('names each content file by what it holds, and lists it in the index the app reads', () => {
     expect(contentObjectName('content/catalog.json', Buffer.from('a'))).toMatch(/^content\/catalog\.[0-9a-f]{12}\.json$/);

@@ -88,6 +88,21 @@ describe('OpenRouterTextReasoner', () => {
     expect(sink.records[1]).toMatchObject({ success: true });
   });
 
+  it('budgets reasoning headroom for a short verification, then bounds repair without replaying fragments', async()=>{
+    const {reasoner,calls,sink}=setup(n=>n===1
+      ? chatResponse('', 'google/gemini-3.8-flash', {choices:[{message:{content:''},finish_reason:'length'}]})
+      : chatResponse('{"matched":true,"confidence":0.96}','google/gemini-3.8-flash'));
+    const result=await reasoner.generateStructured('meaning_assessment',ctxFor('romanian','en'),
+      {...prompt,templateId:'semantic.meaning_match'},z.object({matched:z.boolean(),confidence:z.number()}));
+    expect(result.matched).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.body).toMatchObject({max_tokens:768,reasoning:{effort:'low',exclude:true}});
+    expect(calls[1]?.body).toMatchObject({max_tokens:1536});
+    const repair=calls[1]?.body as {messages:Array<{role:string}>};
+    expect(repair.messages.some(m=>m.role==='assistant')).toBe(false);
+    expect(sink.records.map(r=>r.errorCode)).toEqual(['output_truncated',null]);
+  });
+
   it('names the output limit when both attempts are truncated', async () => {
     const { reasoner } = setup(() => chatResponse('{"reply":"', 'anthropic/claude-haiku-5.5', { choices: [{ message: { role: 'assistant', content: '{"reply":"' }, finish_reason: 'length' }] }));
     const err = await reasoner.generateStructured('scene_planning', ctxFor('french', 'en'), prompt, Schema).catch((e: unknown) => e);

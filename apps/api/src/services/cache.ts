@@ -1,5 +1,5 @@
 /**
- * Edge cache for non-personal manifests (ADR-004, §4.4): Cloudflare Cache API when available
+ * Edge cache for public manifests, approved speech and opaque verdicts (ADR-004, §4.4): Cloudflare Cache API when available
  * (`caches.default`), with a per-isolate memory map as fallback so the same code runs under Node tests.
  * Keys follow `@langquest/media` `manifestCacheKey()`; invalidation deletes every source-language key of a
  * track (or every instruction language of a collection) on `manifest.invalidated`.
@@ -42,12 +42,20 @@ export function createEdgeCache(options: { cache?: CacheLike | null } = {}): Edg
   const cfCache = options.cache === undefined ? resolveDefaultCache() : options.cache;
   const memory = new Map<string, { body: string; etag: string | null; expiresAt: number }>();
 
+  // Bound the isolate copy by payload as well as by entry count. Audio clips
+  // can be much larger than a course manifest. Never hold an in-flight request.
+  const maxChars = 4 * 1024 * 1024;
+  let chars = 0;
+  function forget(key: string) {
+    chars -= memory.get(key)?.body.length ?? 0;
+    memory.delete(key);
+  }
   const api: EdgeCache = {
     async get(rawKey) {
       const key = versionedCacheKey(rawKey);
       const mem = memory.get(key);
       if (mem && mem.expiresAt > Date.now()) return { body: mem.body, etag: mem.etag };
-      if (mem) memory.delete(key);
+      if (mem) forget(key);
       if (!cfCache) return null;
       try {
         const hit = await cfCache.match(toRequest(rawKey));
@@ -58,8 +66,17 @@ export function createEdgeCache(options: { cache?: CacheLike | null } = {}): Edg
       }
     },
     async put(rawKey, body, ttlSeconds, etag) {
-      if (memory.size > 2000) memory.clear();
-      memory.set(versionedCacheKey(rawKey), { body, etag: etag ?? null, expiresAt: Date.now() + ttlSeconds * 1000 });
+      const key = versionedCacheKey(rawKey);
+      forget(key);
+      if (body.length <= maxChars) {
+        while (memory.size >= 2000 || chars + body.length > maxChars) {
+          const oldest = memory.keys().next().value;
+          if (oldest === undefined) break;
+          forget(oldest);
+        }
+        memory.set(key, { body, etag: etag ?? null, expiresAt: Date.now() + ttlSeconds * 1000 });
+        chars += body.length;
+      }
       if (!cfCache) return;
       try {
         const headers: Record<string, string> = { 'content-type': 'application/json', 'cache-control': `public, max-age=${ttlSeconds}` };
@@ -70,7 +87,7 @@ export function createEdgeCache(options: { cache?: CacheLike | null } = {}): Edg
       }
     },
     async delete(rawKey) {
-      memory.delete(versionedCacheKey(rawKey));
+      forget(versionedCacheKey(rawKey));
       if (!cfCache) return;
       try {
         await cfCache.delete(toRequest(rawKey));

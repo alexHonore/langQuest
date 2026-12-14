@@ -5,6 +5,7 @@
  */
 import { CharacterTurnSchema, type CharacterTurn, type ConversationCommand, type ConversationContext, type LearnerTurnInput, type TextReasoner } from '@langquest/contracts';
 import { CharacterGenerationSchema, ExplanationSchema, buildCharacterPrompt, buildExplanationPrompt, type CharacterPersona } from '../prompts/builders';
+import { preparedHelp } from '../semantic/course-bank';
 import { LanguageGuard, type GuardResult } from '../prompts/language-guard';
 import { getPromptPack } from '../prompts/packs';
 import { newId } from '../util';
@@ -23,6 +24,8 @@ export interface CharacterAgentResult {
   turn: CharacterTurn;
   guard: GuardResult | null;
   usedRecoveryLine: boolean;
+  /** The exact spoken text came from the public course script. */
+  preparedSpeech?: boolean;
   /** `slower`/`repeat` replay the previous line; the API applies the slow TTS rate. */
   playbackRate: number;
   model: string | null;
@@ -70,9 +73,12 @@ export class CharacterAgent implements CharacterResponder {
   }
 
   private async explain(input: CharacterRespondInput, command: 'translate' | 'meaning' | 'example' | 'hint', startedAt: number): Promise<CharacterAgentResult> {
-    const learnerText = null;
-    const prompt = buildExplanationPrompt({ context: input.context, persona: input.persona, command, lastCharacterText: input.lastCharacterText, learnerText });
-    const explanation = await this.reasoner.generateStructured('source_explanation', input.context.language, prompt, ExplanationSchema, { traceId: input.traceId });
+    const prepared = preparedHelp(input.context, input.lastCharacterText, command);
+    const explanation = prepared ?? await this.reasoner.generateStructured(
+      'source_explanation', input.context.language,
+      buildExplanationPrompt({ context: input.context, persona: input.persona, command, lastCharacterText: input.lastCharacterText, learnerText: null }),
+      ExplanationSchema, { traceId: input.traceId },
+    );
     const pack = getPromptPack(input.context.language.targetVariety);
     const spoken = explanation.example?.target ?? input.lastCharacterText ?? pack.recoveryLine.text;
     let guard: GuardResult | null = null;
@@ -80,7 +86,13 @@ export class CharacterAgent implements CharacterResponder {
     let transliteration = explanation.example?.transliteration ?? null;
     let usedRecoveryLine = false;
     if (explanation.example) {
-      guard = await this.guard.check(explanation.example.target, input.context.language, { task: 'source_explanation', allowTransliterationOnly: false });
+      // The lesson compiler already fixed the script and variety for prepared
+      // examples. Keep the local guard without paying for another classifier.
+      guard = prepared
+        ? this.guard.checkHeuristic(explanation.example.target, input.context.language.targetVariety, input.context.language.targetScriptMode,
+            { allowTransliterationOnly:false, sourceLanguage:input.context.language.sourceLanguage,
+              regionalPreference:input.context.language.regionalPreference ?? null, track:input.context.language.targetTrack })
+        : await this.guard.check(explanation.example.target, input.context.language, { task: 'source_explanation', allowTransliterationOnly: false });
       if (!guard.ok) {
         text = input.lastCharacterText ?? pack.recoveryLine.text;
         transliteration = input.lastCharacterText ? null : pack.recoveryLine.transliteration;
@@ -88,7 +100,7 @@ export class CharacterAgent implements CharacterResponder {
       }
     }
     const turn = this.makeTurn(input, { text, transliteration, sourceGloss: explanation.explanation, expression: command === 'hint' ? 'friendly_success' : 'talking', respondsToCommand: command, tentativeObjectiveIds: [], endsConversation: false }, null, startedAt);
-    return { turn, guard, usedRecoveryLine, playbackRate: 1, model: null };
+    return { turn, guard, usedRecoveryLine, preparedSpeech: !!prepared && !usedRecoveryLine, playbackRate: 1, model: null };
   }
 
   private async generate(input: CharacterRespondInput, command: ConversationCommand | null, startedAt: number): Promise<CharacterAgentResult> {

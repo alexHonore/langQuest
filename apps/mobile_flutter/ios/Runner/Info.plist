@@ -29,6 +29,27 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>LangQuest records your spoken replies for playback. When you use speech checks or live conversations, it sends your replies for processing.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- just_audio serves in-memory previews on 127.0.0.1. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.langquest.mobile.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>org.langquest.mobile</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

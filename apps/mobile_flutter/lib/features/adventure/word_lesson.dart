@@ -209,7 +209,7 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
       setState(() => _playing = i);
       try {
         if (recorded) {
-          await _player.play(Uri.base.resolve('assets/$file').toString(), rate: .88);
+          await _player.play(bundledClipUrl(file), rate: .88);
         } else if (line) {
           await voice!.say(text: model.text, expressionId: model.id);
         } else {

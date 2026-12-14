@@ -5180,6 +5180,17 @@ export type Database = {
     Functions: {
       account_deletion_in_progress: { Args: Record<PropertyKey, never>; Returns: boolean };
       ai_spend_this_month: { Args: { p_user_id: string }; Returns: number };
+      ai_usage_totals: {
+        Args: { p_end: string; p_global: boolean; p_installation?: string; p_start: string; p_user_id?: string };
+        Returns: {
+          account_requests: number;
+          account_usd: number;
+          device_requests: number;
+          device_usd: number;
+          global_requests: number;
+          global_usd: number;
+        }[];
+      };
       apply_audio_progress: {
         Args: {
           p_client_event_id: string;

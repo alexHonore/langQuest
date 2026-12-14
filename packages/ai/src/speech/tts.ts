@@ -16,6 +16,8 @@ import { defaultVoiceFor, findVoice, voicesForVariety, type VoiceEntry } from '.
 export interface TtsCache {
   get(key: string): Promise<AudioOutput | null>;
   set(key: string, output: AudioOutput): Promise<void>;
+  /** Release a first-generation reservation, even if synthesis failed. */
+  release?(key: string): Promise<void>;
 }
 
 export interface SynthesizeOptions {
@@ -38,15 +40,16 @@ export interface OpenRouterSpeechSynthesizerOptions {
   attribution?: AiAttributionSource | null;
 }
 
-export const TTS_CACHE_KEY_VERSION = 'v1';
+export const TTS_CACHE_KEY_VERSION = 'v2';
 
-/** Deterministic key for shared approved TTS: hash(model | voice | rate | normalised text). */
-export async function ttsCacheKey(input: { text: string; voiceId: string; rate?: number; model?: string }): Promise<string> {
+/** Deterministic key for shared approved TTS: bind the text and all voice settings. */
+export async function ttsCacheKey(input: { text: string; voiceId: string; rate?: number; model?: string; instructions?: string }): Promise<string> {
   const voice = findVoice(input.voiceId);
   const model = input.model ?? voice?.model ?? 'unknown';
   const rate = (input.rate ?? 1).toFixed(2);
   const text = input.text.normalize('NFC').replace(/\s+/g, ' ').trim();
-  return `${TTS_CACHE_KEY_VERSION}:${await sha256Hex(`${model}|${input.voiceId}|${rate}|${text}`)}`;
+  const settings = [model, input.voiceId, voice?.providerVoice, voice?.responseFormat, voice?.sampleRateHz, voice?.instructions, input.instructions, rate, text];
+  return `${TTS_CACHE_KEY_VERSION}:${await sha256Hex(JSON.stringify(settings))}`;
 }
 
 /** Models with a documented `speed` parameter on OpenRouter (OpenAI only, per docs 2026-10-14). */
@@ -109,12 +112,22 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
     const { voice, capability } = this.resolveVoice(locale, voiceId || undefined);
     if (!voice || !capability.supported) throw new AiCapabilityError(`Speech synthesis is not available for ${locale} / ${voiceId}`, capability, locale);
     const rate = options.rate ?? 1;
-    const key = options.cacheScope === 'shared_approved' && this.cache ? await ttsCacheKey({ text, voiceId: voice.voiceId, rate, model: voice.model }) : null;
+    const key = options.cacheScope === 'shared_approved' && this.cache ? await ttsCacheKey({ text, voiceId: voice.voiceId, rate, model: voice.model, instructions: options.instructions }) : null;
     if (key && this.cache) {
       const hit = await this.cache.get(key);
       if (hit) return { ...hit, cached: true };
     }
 
+    try {
+      const output = await this.generate(text, voice, rate, options);
+      if (key && this.cache) await this.cache.set(key, output);
+      return output;
+    } finally {
+      if (key) await this.cache?.release?.(key);
+    }
+  }
+
+  private async generate(text: string, voice: VoiceEntry, rate: number, options: SynthesizeOptions): Promise<AudioOutput> {
     const traceId = options.traceId ?? newId();
     const attribution = resolveAttribution(this.attribution, { ...(options.attribution ?? {}), ...(options.enrollmentId !== undefined ? { enrollmentId: options.enrollmentId } : {}) });
     const instructions = [voice.instructions, options.instructions, rate < 0.95 && !SPEED_CAPABLE.has(voice.model) ? 'Speak slowly and clearly, with short pauses between phrases.' : null].filter(Boolean).join(' ') || undefined;
@@ -151,7 +164,6 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       synthetic: true,
       cached: false,
     };
-    if (key && this.cache) await this.cache.set(key, output);
     return output;
   }
 

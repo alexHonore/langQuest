@@ -230,7 +230,8 @@ describe('voice registry + synthesizer', () => {
     expect(a).toBe(await ttsCacheKey({ text: 'Bonjour le monde ', voiceId: 'fr-fr-f-2' }));
     expect(a).not.toBe(await ttsCacheKey({ text: 'Bonjour le monde', voiceId: 'fr-fr-f-2', rate: 0.75 }));
     expect(a).not.toBe(await ttsCacheKey({ text: 'Bonjour le monde', voiceId: 'fr-fr-m-1' }));
-    expect(a).toMatch(/^v1:[a-f0-9]{64}$/);
+    expect(a).not.toBe(await ttsCacheKey({ text: 'Bonjour le monde', voiceId: 'fr-fr-f-2', instructions: 'Emphasize the greeting.' }));
+    expect(a).toMatch(/^v2:[a-f0-9]{64}$/);
   });
 });
 
