@@ -853,6 +853,12 @@ const wordClips = <String, Map<String, String>>{
     '주세요': 'assets/sounds/words/korean-puck-a43801ec26171add.mp3',
     '초콜릿': 'assets/sounds/words/korean-puck-f16af40c65028c59.mp3',
     '친구': 'assets/sounds/words/korean-puck-a38c795fc8330753.mp3',
+    '택시': 'assets/sounds/words/korean-puck-8a4b7cc316310fa5.mp3',
+    '테이블': 'assets/sounds/words/korean-puck-ef04374e79aeed2b.mp3',
+    '토요일': 'assets/sounds/words/korean-puck-09758e9fdeea2056.mp3',
+    '표': 'assets/sounds/words/korean-puck-a395194e39765ca7.mp3',
+    '항공편': 'assets/sounds/words/korean-puck-8992acbb37b70a16.mp3',
+    '훈련': 'assets/sounds/words/korean-puck-34b1fd4ce45f8f7b.mp3',
   },
   'lingala': {
     'Awa': 'assets/sounds/words/lingala-puck-88c4ffa85bcbe557.mp3',
