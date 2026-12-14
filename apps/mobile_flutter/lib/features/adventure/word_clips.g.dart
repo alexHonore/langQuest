@@ -764,6 +764,8 @@ const wordClips = <String, Map<String, String>>{
     'Trasig': 'assets/sounds/words/swedish-puck-622644cee5cf0497.mp3',
     'Två': 'assets/sounds/words/swedish-puck-b5ccadb1acfe5dac.mp3',
     'Tycka om': 'assets/sounds/words/swedish-puck-bed0511aa89bd1a6.mp3',
+    'Vän': 'assets/sounds/words/swedish-puck-1a9e5606cc397838.mp3',
     'Var': 'assets/sounds/words/swedish-puck-0cfc0fba58bf4622.mp3',
+    'Varför': 'assets/sounds/words/swedish-puck-356d5de87b9b302d.mp3',
   },
 };
