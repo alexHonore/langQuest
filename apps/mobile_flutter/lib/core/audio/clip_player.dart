@@ -7,7 +7,12 @@ import 'package:flutter/foundation.dart';
 /// extra HTTP directory. Keep native playback independent of the web host.
 Uri get bundledAudioRoot => kIsWeb ? Uri.base.resolve('assets/assets/') : Uri.parse('asset:///assets/');
 
-String bundledClipUrl(String asset) => bundledAudioRoot.resolve(asset.substring('assets/'.length)).toString();
+String bundledClipUrl(String asset) {
+  final uri = bundledAudioRoot.resolve(asset.substring('assets/'.length));
+  const version = String.fromEnvironment('LQ_AUDIO_VERSION');
+  if (kIsWeb && version.isNotEmpty) return uri.replace(queryParameters: {'v': version}).toString();
+  return uri.toString();
+}
 
 /// How many clips are playing now (a character's line, the narration, a real example): the place's ambience drops
 /// under them (`ambience.dart`).

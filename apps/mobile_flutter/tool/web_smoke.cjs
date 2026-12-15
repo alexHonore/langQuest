@@ -70,9 +70,12 @@ async function checkAccentLab(browser) {
 
   // No installed speech engine is necessary for the isolated words.
   await open('/play/abc/numbers');
-  const word = page.waitForResponse(r => r.ok() && r.url().includes('/sounds/words/english-') && r.url().endsWith('.mp3'));
+  const word = page.waitForResponse(r => r.ok() && new URL(r.url()).pathname.includes('/sounds/words/english-'));
   await button('Écouter le mot').click();
-  await word;
+  const wordUrl = new URL((await word).url());
+  if (!wordUrl.pathname.endsWith('.mp3') || !/^[a-f0-9]{16}$/.test(wordUrl.searchParams.get('v'))) {
+    throw new Error('Bundled speech needs a versioned URL for returning learners');
+  }
   await page.waitForFunction(() => window.wordPlayed);
   await page.close();
   if (errors.length) throw new Error(errors.join('\n'));

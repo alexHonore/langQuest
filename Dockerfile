@@ -34,8 +34,12 @@ WORKDIR /src
 COPY apps/mobile_flutter/pubspec.yaml apps/mobile_flutter/pubspec.lock ./
 RUN flutter pub get --enforce-lockfile
 COPY apps/mobile_flutter/ ./
-# --no-web-resources-cdn: CanvasKit is served from this host, not fetched from a Google CDN.
-RUN flutter build web --release --no-web-resources-cdn --no-wasm-dry-run
+# The CDN lets browsers keep MP3s for four hours. Re-recording a word keeps its
+# asset name, so version the web URLs by the contents of the spoken clips.
+RUN export LC_ALL=C \
+ && sha256sum assets/sounds/words/*.mp3 assets/sounds/beginner/*.mp3 assets/sounds/story/*.mp3 > /tmp/spoken.sha256 \
+ && version=$(sha256sum /tmp/spoken.sha256 | cut -c1-16) \
+ && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=LQ_AUDIO_VERSION="$version"
 # The web engine downloads every font in the manifest at start-up: drop the icon package's unused weight variants
 # (about 1.4 MB of a first visit). The tool refuses if the app ever imports one of their libraries.
 RUN dart tool/prune_web_fonts.dart build/web
