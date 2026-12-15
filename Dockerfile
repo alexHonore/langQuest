@@ -23,7 +23,9 @@ RUN git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/f
  && test "$(git -C /opt/flutter rev-parse HEAD)" = "$FLUTTER_COMMIT"
 
 ENV PATH="/opt/flutter/bin:$PATH" PUB_CACHE=/opt/pub-cache CI=true FLUTTER_SUPPRESS_ANALYTICS=true
-RUN flutter config --no-analytics --no-cli-animations \
+# The Flutter archive contains UIDs outside the range mapped by rootless Docker.
+RUN export TAR_OPTIONS=--no-same-owner \
+ && flutter config --no-analytics --no-cli-animations \
  && flutter precache --web \
  && flutter --version
 

@@ -3474,4 +3474,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taleGoalIce => 'Commandez une glace. Une seule, pour commencer !';
+
+  @override
+  String get labTitle => 'Accent Lab';
+
+  @override
+  String get labChoose => 'Quel accent voulez-vous essayer ?';
+
+  @override
+  String get labOptional => 'Facultatif. Vous pouvez changer d’accent dans Accent Lab. Vos leçons restent les mêmes.';
+
+  @override
+  String get labPitch => 'Entraînez-vous à former les sons';
+
+  @override
+  String get labChallenge => 'Défi Accent Lab';
+
+  @override
+  String get labGamePitch => 'Associez chaque son au bon geste';
+
+  @override
+  String get labChange => 'Changer d’accent';
+
+  @override
+  String get labGuide => 'Guide visuel';
+
+  @override
+  String get labDevice => 'Voix de l’appareil';
+
+  @override
+  String get labSounds => 'Sons travaillés';
+
+  @override
+  String get labPractised => 'J’ai essayé';
+
+  @override
+  String get labTry => 'À vous';
+
+  @override
+  String get labMatchGesture => 'Quel geste produit le son souligné ?';
+
+  @override
+  String get labMatchSound => 'Quelles lettres soulignées produisent ce son ?';
+
+  @override
+  String get labFeedback => 'Essayez ce geste';
+
+  @override
+  String get labResult => 'Défi terminé';
+
+  @override
+  String get labReplay => 'Reprendre les sons manqués';
+
+  @override
+  String get labIpa => 'Son visé en alphabet phonétique international';
+
+  @override
+  String get labNote => 'Ces exemples illustrent une façon de parler dans chaque région. Les voix de synthèse peuvent varier.';
 }

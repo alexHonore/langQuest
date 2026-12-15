@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/theme/script_fonts.dart';
+import 'package:langquest_mobile/features/accent_lab/accent_catalog.dart';
 import 'package:langquest_mobile/features/adventure/word_bank.dart';
 
 import 'support.dart';
@@ -81,14 +82,26 @@ void main() {
   final interfaceFonts = {
     for (final name in ['Inter-Regular', 'Inter-Medium', 'Inter-SemiBold', 'Inter-Bold', 'Outfit-SemiBold', 'Outfit-Bold']) ...cmapOf('assets/fonts/$name.ttf'),
   };
-  final scriptFonts = {for (final family in scriptFontFamilies.values) family: cmapOf('assets/fonts/scripts/${fileOf(family)}-Regular.ttf')};
+  final scriptFonts = {for (final family in scriptFontFallback) family: cmapOf('assets/fonts/scripts/${fileOf(family)}-Regular.ttf')};
   String show(Iterable<int> codePoints) => codePoints.map((c) => '${String.fromCharCode(c)} U+${c.toRadixString(16).toUpperCase()}').join(', ');
 
   test('every script font is bundled in both weights, with the same characters', () {
-    for (final family in scriptFontFamilies.values) {
+    for (final family in scriptFontFallback) {
       final bold = cmapOf('assets/fonts/scripts/${fileOf(family)}-Bold.ttf');
       expect(bold, scriptFonts[family], reason: family);
       expect(File('assets/fonts/OFL-${fileOf(family)}.txt').existsSync(), isTrue, reason: 'license of $family');
+    }
+  });
+
+  test('every Accent Lab symbol renders offline in the drill, challenge and review', () {
+    final symbols = [
+      for (final track in testBundle.tracks)
+        for (final model in accentsFor(track.id, 'fr'))
+          for (final sound in model.sounds) '[${sound.ipa}]',
+    ];
+    for (final weight in ['Regular', 'Bold']) {
+      final available = {...cmapOf('assets/fonts/Inter-$weight.ttf'), for (final cmap in scriptFonts.values) ...cmap};
+      expect(show(drawn(symbols).difference(available)), isEmpty, reason: weight);
     }
   });
 

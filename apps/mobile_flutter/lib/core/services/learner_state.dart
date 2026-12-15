@@ -28,17 +28,38 @@ class Enrollment {
   final String source;
   final DateTime enrolledAt;
 
-  const Enrollment({required this.trackId, required this.source, required this.enrolledAt});
+  // Local to Accent Lab. Neither field is part of the server enrollment,
+  // the lesson voice selection or the learner's course progress.
+  final String? labAccent;
+  final Set<String> labPractice;
+
+  const Enrollment({required this.trackId, required this.source, required this.enrolledAt, this.labAccent, this.labPractice = const {}});
+
+  Enrollment withLab(String accent, {String? practised}) => Enrollment(
+    trackId: trackId,
+    source: source,
+    enrolledAt: enrolledAt,
+    labAccent: accent,
+    labPractice: practised == null ? labPractice : {...labPractice, practised},
+  );
 
   String get courseId => courseIdFor(trackId, source);
 
-  Map<String, Object?> toJson() => {'trackId': trackId, 'source': source, 'enrolledAt': enrolledAt.toUtc().toIso8601String()};
+  Map<String, Object?> toJson() => {
+    'trackId': trackId,
+    'source': source,
+    'enrolledAt': enrolledAt.toUtc().toIso8601String(),
+    'labAccent': ?labAccent,
+    if (labPractice.isNotEmpty) 'labPractice': labPractice.toList(),
+  };
 
   static Enrollment? fromJson(Object? raw) {
     if (raw is! Map || raw['trackId'] is! String || raw['source'] is! String) return null;
     return Enrollment(
       trackId: raw['trackId'] as String,
       source: raw['source'] as String,
+      labAccent: raw['labAccent'] is String ? raw['labAccent'] as String : null,
+      labPractice: raw['labPractice'] is List ? (raw['labPractice'] as List).whereType<String>().toSet() : const {},
       enrolledAt: DateTime.tryParse('${raw['enrolledAt']}') ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     );
   }

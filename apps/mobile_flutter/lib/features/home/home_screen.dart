@@ -12,6 +12,7 @@ import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../accent_lab/accent_choice.dart';
 import '../adventure/journey_screen.dart';
 import '../adventure/beginner_lesson.dart';
 import '../adventure/story_stage.dart';
@@ -270,9 +271,14 @@ class HomeScreen extends ConsumerWidget {
                   onTap: () => context.push('/path/${full.key}'),
                 ),
                 if (previous != null)
-                  TextButton.icon(onPressed: () => context.push('/episode/${previous.key}'), icon: const Icon(LucideIcons.rotateCcw, size: 18), label: Text(l10n.storyReplay)),
+                  TextButton.icon(
+                    onPressed: () => context.push('/episode/${previous.key}'),
+                    icon: const Icon(LucideIcons.rotateCcw, size: 18),
+                    label: Text(l10n.storyReplay),
+                  ),
                 const SizedBox(height: 12),
                 JourneyCard(course: course),
+                if (appState.lab != null) ...[const SizedBox(height: 12), const LabEntry()],
                 if (cards.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   _ReviewRow(due: appState.dueCards(now).length, nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b), now: now),
@@ -307,6 +313,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               _ReviewRow(due: appState.dueCards(now).length, nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b), now: now),
             ],
+            if (appState.lab != null) ...[const SizedBox(height: 12), const LabEntry()],
             // The games, once there is enough to play with (the phrases of a first Learn stop).
             if (ref.watch(gamesAvailableProvider)) ...[
               const SizedBox(height: 12),

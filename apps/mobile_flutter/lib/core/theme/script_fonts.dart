@@ -17,7 +17,8 @@ const scriptFontFamilies = <String, String>{
 };
 
 /// The fallback order for interface text: scripts that cannot be confused first, then Japanese before Chinese.
-final List<String> scriptFontFallback = scriptFontFamilies.values.toList(growable: false);
+/// IPA symbols can accompany any script, including a Cyrillic example.
+final List<String> scriptFontFallback = [...scriptFontFamilies.values, 'LQ Noto Sans IPA'];
 
 /// The fallback order for text in [track]'s script (its phrases, its native name): its own font first, so Han
 /// characters shared by Japanese and Chinese take that language's forms.

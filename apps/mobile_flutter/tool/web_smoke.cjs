@@ -10,6 +10,49 @@ const { createHash } = require('node:crypto');
 
 const BASE = process.argv[2] || 'http://localhost:8080/';
 
+// Real first enrollment and cold starts. The pilot must be usable from Play
+// before a lesson and keep the same accent and practice history in both places.
+async function checkAccentLab(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const button = (name) => page.getByRole('button', { name }).first();
+  const open = async (route) => {
+    await page.goto('about:blank');
+    await page.goto(new URL(`#${route}`, BASE).href);
+    await page.waitForFunction(() => !document.getElementById('splash') && document.querySelector('flt-semantics-placeholder'), null, { timeout: 60000 });
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+  };
+  await open('/course/english?from=fr');
+  const region = page.getByRole('checkbox', { name: 'Sud de l’Angleterre' });
+  await region.click();
+  await page.getByRole('checkbox', { name: 'Sud de l’Angleterre', checked: true }).waitFor();
+  await button('Commencer ce cours').click();
+  await page.waitForURL(/#\/(arrival|journey)/);
+
+  await open('/accent-lab');
+  await button('[ɑː]').waitFor();
+  await button('Changer d’accent · Sud de l’Angleterre').click();
+  await page.getByRole('checkbox', { name: 'États-Unis' }).click();
+  await button('[ɹ]').waitFor();
+  const clip = page.waitForResponse((r) => r.ok() && r.url().includes('/audio/lines/en-us-') && r.url().endsWith('.mp3'));
+  await button('Lentement').click();
+  await clip;
+  await button('J’ai essayé').click();
+  await button('[ɹ] ·').waitFor();
+
+  await open('/play');
+  await button('Défi Accent Lab').click();
+  await page.getByRole('heading', { name: 'Défi Accent Lab' }).waitFor();
+  await button('Changer d’accent · États-Unis').waitFor();
+  await button('Entraînez-vous à former les sons').click();
+  await button('[ɹ] ·').waitFor();
+  await page.close();
+  if (errors.length) throw new Error(errors.join('\n'));
+  console.log('ok - French Accent Lab selection, sample, saved practice and day-one access from Play');
+}
+
 // Safari on iPad can identify as desktop Safari. Feed a known, continuous tone
 // through the real worklet, Flutter hold control and preview player. A nonempty
 // blob alone does not prove that a short recording can be heard to the end.
@@ -345,6 +388,7 @@ async function checkTabletReplay(browser) {
   ok('the root shares new-v preferences, switching to classic restores its own course');
 
   await checkTabletReplay(browser);
+  await checkAccentLab(browser);
   await browser.close();
   if (errors.length) throw new Error(`${errors.length} page error(s):\n  ${errors.join('\n  ')}`);
   ok('no page errors');

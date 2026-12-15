@@ -6163,6 +6163,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order an ice cream. Just one for now!'**
   String get taleGoalIce;
+
+  /// No description provided for @labTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Lab'**
+  String get labTitle;
+
+  /// No description provided for @labChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Which accent would you like to try?'**
+  String get labChoose;
+
+  /// No description provided for @labOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. You can change this in Accent Lab. Your lessons stay the same.'**
+  String get labOptional;
+
+  /// No description provided for @labPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise how to shape sounds'**
+  String get labPitch;
+
+  /// No description provided for @labChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent Lab challenge'**
+  String get labChallenge;
+
+  /// No description provided for @labGamePitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Match sounds to mouth movements'**
+  String get labGamePitch;
+
+  /// No description provided for @labChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change accent'**
+  String get labChange;
+
+  /// No description provided for @labGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual guide'**
+  String get labGuide;
+
+  /// No description provided for @labDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device voice'**
+  String get labDevice;
+
+  /// No description provided for @labSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds practised'**
+  String get labSounds;
+
+  /// No description provided for @labPractised.
+  ///
+  /// In en, this message translates to:
+  /// **'I tried it'**
+  String get labPractised;
+
+  /// No description provided for @labTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get labTry;
+
+  /// No description provided for @labMatchGesture.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you make the highlighted sound?'**
+  String get labMatchGesture;
+
+  /// No description provided for @labMatchSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Which highlighted letters make this sound?'**
+  String get labMatchSound;
+
+  /// No description provided for @labFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Try this movement'**
+  String get labFeedback;
+
+  /// No description provided for @labResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge complete'**
+  String get labResult;
+
+  /// No description provided for @labReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry missed sounds'**
+  String get labReplay;
+
+  /// No description provided for @labIpa.
+  ///
+  /// In en, this message translates to:
+  /// **'Target sound in the International Phonetic Alphabet'**
+  String get labIpa;
+
+  /// No description provided for @labNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These examples are just one way of speaking in each region. Synthetic voices may vary.'**
+  String get labNote;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

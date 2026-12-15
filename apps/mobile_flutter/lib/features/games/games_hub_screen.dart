@@ -7,6 +7,7 @@ import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../accent_lab/accent_choice.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_widgets.dart';
 import 'abc_screen.dart';
@@ -45,6 +46,7 @@ class GamesHubScreen extends ConsumerWidget {
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
     final abc = appState.learner.adventure && hasAbcs(course.track.id);
+    final lab = appState.lab != null;
     final pool = ref.watch(gamePoolProvider);
     final games = ref.watch(playableGamesProvider);
     final stats = ref.watch(gameStatsProvider.notifier);
@@ -68,7 +70,7 @@ class GamesHubScreen extends ConsumerWidget {
       children: [
         SafeArea(
           bottom: false,
-          child: games.isEmpty && !abc
+          child: games.isEmpty && !abc && !lab
               ? const _NothingToPlay()
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
@@ -77,9 +79,9 @@ class GamesHubScreen extends ConsumerWidget {
                       header: true,
                       child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                     ),
-                    if (abc) ...[
-                      const SizedBox(height: 14),
-                      AbcThemes(course),
+                    if (abc) ...[const SizedBox(height: 14), AbcThemes(course)],
+                    if (lab) ...[const SizedBox(height: 16), const LabEntry(challenge: true)],
+                    if (abc || lab) ...[
                       const SizedBox(height: 22),
                       Semantics(
                         header: true,
@@ -104,7 +106,8 @@ class GamesHubScreen extends ConsumerWidget {
                         best: bestOf(kind),
                         onTap: () => context.push('/play/${kind.id}'),
                       ),
-                    if (games.isEmpty) TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 18), label: Text(l10n.journeyExplore)),
+                    if (games.isEmpty)
+                      TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 18), label: Text(l10n.journeyExplore)),
                     const SizedBox(height: 4),
                     if (games.isNotEmpty)
                       Row(

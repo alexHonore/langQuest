@@ -3429,4 +3429,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taleGoalIce => 'Order an ice cream. Just one for now!';
+
+  @override
+  String get labTitle => 'Accent Lab';
+
+  @override
+  String get labChoose => 'Which accent would you like to try?';
+
+  @override
+  String get labOptional => 'Optional. You can change this in Accent Lab. Your lessons stay the same.';
+
+  @override
+  String get labPitch => 'Practise how to shape sounds';
+
+  @override
+  String get labChallenge => 'Accent Lab challenge';
+
+  @override
+  String get labGamePitch => 'Match sounds to mouth movements';
+
+  @override
+  String get labChange => 'Change accent';
+
+  @override
+  String get labGuide => 'Visual guide';
+
+  @override
+  String get labDevice => 'Device voice';
+
+  @override
+  String get labSounds => 'Sounds practised';
+
+  @override
+  String get labPractised => 'I tried it';
+
+  @override
+  String get labTry => 'Try it';
+
+  @override
+  String get labMatchGesture => 'How do you make the highlighted sound?';
+
+  @override
+  String get labMatchSound => 'Which highlighted letters make this sound?';
+
+  @override
+  String get labFeedback => 'Try this movement';
+
+  @override
+  String get labResult => 'Challenge complete';
+
+  @override
+  String get labReplay => 'Retry missed sounds';
+
+  @override
+  String get labIpa => 'Target sound in the International Phonetic Alphabet';
+
+  @override
+  String get labNote => 'These examples are just one way of speaking in each region. Synthetic voices may vary.';
 }

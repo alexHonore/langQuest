@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/services/app_state.dart';
+import '../features/accent_lab/accent_lab_screen.dart';
 import '../features/adventure/word_lesson.dart';
 import '../features/adventure/lesson_practice.dart';
 import '../features/audio/audio_screens.dart';
@@ -132,6 +133,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // The chapter's mixes (every conversation back to back, a recall of what was learned) before a mission's lesson.
       page('/audio/mix/:kind', (s) => AudioLessonScreen.mix(kind: s.pathParameters['kind']!)),
       lesson('/audio/:id', (s) => AudioLessonScreen(missionKey: s.pathParameters['id']!)),
+      // Optional lab and its day-one challenge. Neither goes through the lesson wrapper.
+      page('/accent-lab', (_) => const AccentLabScreen()),
+      page('/play/accents', (_) => const AccentLabScreen(challenge: true)),
       // Mini-games (the Play tab opens them): the phrases already taught, another way.
       page('/play/memory', (_) => const MemoryGameScreen()),
       page('/play/quick', (_) => const QuickGameScreen()),

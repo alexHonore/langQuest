@@ -113,6 +113,11 @@ flutter:
   # characters the bundle uses, so the web engine never downloads fallback fonts, and Japanese gets Japanese forms
   # (lib/core/theme/script_fonts.dart). test/script_fonts_test.dart fails when the bundle needs a missing character.
   fonts:
+    - family: LQ Noto Sans IPA
+      fonts:
+        - asset: assets/fonts/scripts/NotoSansIPA-Regular.ttf
+        - asset: assets/fonts/scripts/NotoSansIPA-Bold.ttf
+          weight: 700
     - family: LQ Noto Sans JP
       fonts:
         - asset: assets/fonts/scripts/NotoSansJP-Regular.ttf

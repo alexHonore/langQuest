@@ -178,13 +178,13 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   /// Enroll in (track, source) — only when the bundle has content for that pair — and make it the active course. Its
   /// chapters are read now if they were not yet (the course screen reads them before offering to start); until then
   /// [AppState.activeCourse] is null, and a failed read is shown and tried again by `ActiveCourseGate`.
-  bool enroll(String trackId, String source) {
+  bool enroll(String trackId, String source, {String? labAccent}) {
     if (!state.content.isAvailable(trackId, source)) return false;
     final learner = state.learner;
     final id = courseIdFor(trackId, source);
     final enrollments = learner.isEnrolled(trackId, source)
         ? learner.enrollments
-        : [...learner.enrollments, Enrollment(trackId: trackId, source: source, enrolledAt: _now.toUtc())];
+        : [...learner.enrollments, Enrollment(trackId: trackId, source: source, enrolledAt: _now.toUtc(), labAccent: labAccent)];
     _update(learner.copyWith(enrollments: enrollments, activeCourseId: id));
     loadCourse(trackId).ignore();
     _accountChanged();
@@ -240,6 +240,12 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void switchCourse(String courseId) {
     if (!state.learner.enrollments.any((e) => e.courseId == courseId)) return;
     _update(state.learner.copyWith(activeCourseId: courseId));
+  }
+
+  void updateAccentLab(String courseId, String accent, {String? practised}) {
+    final learner = state.learner;
+    if (learner.activeEnrollment?.courseId != courseId) return;
+    _update(learner.copyWith(enrollments: [for (final e in learner.enrollments) e.courseId == courseId ? e.withLab(accent, practised: practised) : e]));
   }
 
   /// Remove one course and its progress (other courses and XP history stay).

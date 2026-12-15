@@ -15,6 +15,8 @@ import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../accent_lab/accent_catalog.dart';
+import '../accent_lab/accent_choice.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
 import '../onboarding/arrival_screen.dart';
@@ -35,6 +37,7 @@ class CourseDetailScreen extends ConsumerStatefulWidget {
 
 class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   String? _source;
+  String? _labAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +54,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     // Null while the course's chapters are being read (shown by CourseLoading below) and for a planned course.
     final course = source == null ? null : appState.content.course(track.id, source);
     final enrolled = source != null && appState.learner.isEnrolled(track.id, source);
+    final options = source == null || enrolled ? const <LabAccent>[] : accentsFor(track.id, source);
+    final accentChoice = options.length > 1 ? selectedAccent(track.id, source!, _labAccent) : null;
     final offer = source == null ? null : ref.watch(serverOffersProvider(source)).asData?.value[track.id];
     final liveCalls = offer?.liveCalls ?? false;
     final spokenCheck = offer?.spokenCheck ?? false;
@@ -177,6 +182,17 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (accentChoice != null) ...[
+                      SurfaceCard(
+                        child: AccentChoice(
+                          onboarding: true,
+                          options: options,
+                          selected: accentChoice,
+                          onChanged: (a) => setState(() => _labAccent = a.locale),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     if (course == null)
                       CourseLoading(trackId: track.id)
                     else ...[
@@ -248,7 +264,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                     if (enrolled) {
                       notifier.switchCourse(course.id);
                     } else {
-                      notifier.enroll(track.id, course.source);
+                      notifier.enroll(track.id, course.source, labAccent: accentChoice?.locale);
                     }
                     context.go(arrivalRoute(state: ref.read(appStateProvider), firstRun: firstCourse, next: firstCourse ? '/warmup' : '/'));
                   },

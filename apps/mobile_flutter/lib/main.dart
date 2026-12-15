@@ -42,7 +42,7 @@ Future<void> main() async {
       yield LicenseEntryWithLineBreaks(['google_fonts: $family'], await rootBundle.loadString('assets/fonts/OFL-$family.txt'));
     }
     // Subsets of these, bundled for the scripts Inter and Outfit lack (tool/subset_fonts.py).
-    for (final family in ['NotoSansJP', 'NotoSansSC', 'NotoSansTC', 'NotoSansKR', 'NotoSansArabic', 'NotoSansHebrew', 'NotoSansDevanagari']) {
+    for (final family in ['NotoSansJP', 'NotoSansSC', 'NotoSansTC', 'NotoSansKR', 'NotoSansArabic', 'NotoSansHebrew', 'NotoSansDevanagari', 'NotoSansIPA']) {
       yield LicenseEntryWithLineBreaks(['Noto Sans (${family.substring(8)})'], await rootBundle.loadString('assets/fonts/OFL-$family.txt'));
     }
   });
