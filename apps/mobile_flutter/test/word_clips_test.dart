@@ -4,11 +4,11 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:audio_decode/audio_decode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/audio/clip_player.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
-import 'package:langquest_mobile/core/platform/playback_io.dart' show clipPeaks;
 import 'package:langquest_mobile/core/services/speech_service.dart';
 import 'package:langquest_mobile/features/adventure/scene_words.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
@@ -55,7 +55,7 @@ void main() {
     expect(speech.last, 'ноль');
   });
 
-  test('every game and scene word has its own playable model, including speaker forms', () {
+  test('game words, scene words and beginner excerpts contain speech and a quiet ending', () {
     final clips = <String, List<String?>>{};
     for (final track in testBundle.tracks) {
       if (track.id == 'chinese-mandarin') continue;
@@ -82,9 +82,19 @@ void main() {
     }
     final missing = clips.keys.where((p) => !File(p).existsSync() || File(p).lengthSync() < 700);
     expect(missing.take(8), isEmpty, reason: 'Rebuild word audio with tool/word_audio.py');
-    for (final asset in clips.keys) {
-      final peaks = clipPeaks(File(asset).readAsBytesSync());
-      expect(peaks.where((peak) => peak > .04).length, greaterThan(1), reason: asset);
+    final excerpts = Directory('assets/sounds/beginner').listSync().whereType<File>().where((f) => f.path.endsWith('.mp3'));
+    for (final asset in [...clips.keys, ...excerpts.map((f) => f.path)]) {
+      final pcm = decodeAudio(File(asset).readAsBytesSync());
+      final samples = pcm.samples;
+      final perSecond = pcm.sampleRate * pcm.channels;
+      final tail = perSecond ~/ 5;
+      // Check exactly 200 ms from the end. A partial final meter bin
+      // otherwise changes how much of the preceding word gets measured.
+      final last = samples.lastIndexWhere((sample) => sample.abs() > 820);
+      final first = samples.indexWhere((sample) => sample.abs() > 820);
+      expect(first, isNonNegative, reason: 'Silent clip $asset');
+      expect(last - first, greaterThan(perSecond ~/ 20), reason: 'Speech too short in $asset');
+      expect(samples.length - last - 1, greaterThanOrEqualTo(tail), reason: 'Abrupt ending in $asset');
     }
     expect(wordClip('chinese-simplified', '一'), wordClip('chinese-mandarin', '一'));
   });

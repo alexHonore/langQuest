@@ -58,15 +58,60 @@ def phonemize(text):
     return [sounds]
 
 
+def spoken_word(voice, track, text):
+    # Isolated words lack sentence-final cues. Some models stop in the
+    # final consonant without punctuation. Give them a pause to render and
+    # check the actual waveform *before* adding any digital silence.
+    if track == "ukrainian":
+        text = text.lower().replace("’", "'")
+    # Add pauses as phonemes. Passing punctuation through the text
+    # frontend can make the voice read a literal "dot" after a number.
+    sentences = [phones for phones in voice.phonemize(text) if phones]
+    if not sentences:
+        raise ValueError("No phonemes")
+    last = sentences[-1]
+    if last[-1] not in (".", "!", "?", "。", "！", "？"):
+        last.extend(", " if track == "vietnamese" else ".")
+    rate = voice.config.sample_rate
+    config = SynthesisConfig(length_scale=1.09)
+    best = None
+    for attempt in range(4):
+        # If the final sound is still strong, try a longer pause.
+        if attempt == 2:
+            last.append(".")
+        audio = np.concatenate([
+            voice.phoneme_ids_to_audio(voice.phonemes_to_ids(phones), config)
+            for phones in sentences
+        ])
+        peak = np.max(np.abs(audio))
+        if not np.isfinite(peak) or peak < 1e-8:
+            raise ValueError("Invalid waveform")
+        audio = audio / peak
+        level = np.sqrt(np.mean(audio[-(rate // 100) :] ** 2))
+        if best is None or level < best[0]:
+            best = (level, audio)
+        if level < 0.005:
+            break
+    if best[0] > 0.025:
+        raise ValueError("Voice still active at the end. Review this take.")
+    return (best[1] * 32767).astype("<i2").tobytes(), rate
+
+
 def encode(pcm, rate, output):
     pcm = np.frombuffer(pcm, dtype="<i2")
     active = np.flatnonzero(np.abs(pcm.astype("i4")) > 100)
     if len(active) < rate * 0.02:
         raise ValueError("silent")
-    pcm = pcm[max(0, active[0] - rate // 11) : active[-1] + rate // 8]
+    # Preserve quiet releases, allow the residual waveform to settle,
+    # and top up short tails to 260 ms instead of delaying every word.
+    end = min(len(pcm), active[-1] + 1 + rate // 8)
+    padding = round(rate * 0.260) - (end - active[-1] - 1)
+    pcm = pcm[max(0, active[0] - rate // 11) : end]
     pcm = np.clip(pcm * (27800.0 / max(abs(pcm.astype("i4")))), -30000, 30000).astype(
         "<i2"
     )
+    fade = rate // 125  # 8 ms, only at the very end of the source
+    pcm[-fade:] = pcm[-fade:] * np.linspace(1, 0, fade)
     output.parent.mkdir(exist_ok=True, parents=True)
     res = subprocess.run(
         [
@@ -83,7 +128,7 @@ def encode(pcm, rate, output):
             "-i",
             "pipe:0",
             "-af",
-            "adelay=55,apad=pad_dur=0.13",
+            f"adelay=55,apad=pad_len={padding}",
             "-ar",
             "22050",
             "-b:a",
@@ -236,18 +281,8 @@ def generate():
                         voice = PiperVoice.load(m)
                         if t == "chinese-simplified":
                             voice.phonemize = phonemize
-                    if track == "ukrainian":
-                        text = text.lower().replace("’", chr(39))
-                    parts = list(
-                        voice.synthesize(
-                            text, syn_config=SynthesisConfig(length_scale=1.09)
-                        )
-                    )
-                    encode(
-                        b"".join(c.audio_int16_bytes for c in parts),
-                        parts[0].sample_rate,
-                        dest,
-                    )
+                    pcm, rate = spoken_word(voice, track, text)
+                    encode(pcm, rate, dest)
                 else:
                     raw = render(track, text, reading)
                     with wave.open(BytesIO(raw)) as wav:
