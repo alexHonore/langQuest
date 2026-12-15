@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/theme/typography.dart';
@@ -143,7 +144,7 @@ class GameIntro extends ConsumerWidget {
         children: [
           Expanded(
             child: Center(
-              child: SingleChildScrollView(
+              child: FitPage(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -236,7 +237,7 @@ class GameResult extends ConsumerWidget {
             children: [
               Expanded(
                 child: Center(
-                  child: SingleChildScrollView(
+                  child: FitPage(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

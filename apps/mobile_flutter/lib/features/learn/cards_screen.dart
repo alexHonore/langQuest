@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../navigation/nav.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../l10n/l10n.dart';
+import '../../navigation/nav.dart';
 import 'learn_content.dart';
 import 'learn_logic.dart';
 import 'learn_providers.dart';
@@ -108,7 +109,7 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(25),
                         child: LayoutBuilder(
-                          builder: (context, box) => SingleChildScrollView(
+                          builder: (context, box) => FitPage(
                             padding: const EdgeInsets.all(20),
                             child: ConstrainedBox(
                               constraints: BoxConstraints(minHeight: box.maxHeight - 40),

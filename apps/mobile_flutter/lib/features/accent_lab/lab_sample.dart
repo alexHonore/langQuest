@@ -12,7 +12,7 @@ import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 import 'accent_catalog.dart';
 
-/// The same marked syllable in the example and the game, including when
+/// Highlight the same sound when
 /// the learner chose Arabizi or a Latin reading instead of Cyrillic.
 class LabSample extends ConsumerWidget {
   const LabSample(this.sound, {super.key, this.compact = false});
@@ -79,8 +79,8 @@ class LabSample extends ConsumerWidget {
   }
 }
 
-/// Resolve only the exact utterance, from this course and region. A missing
-/// line in an older content pack cannot cause a different example to play.
+/// Prefer a matching regional voice. If the device lacks it, explicitly
+/// identify the course model as a separate example of the same phrase.
 class LabAudio extends ConsumerStatefulWidget {
   const LabAudio(this.accent, this.sound, {super.key});
   final LabAccent accent;
@@ -117,12 +117,19 @@ class _LabAudioState extends ConsumerState<LabAudio> {
     final colors = LangQuestColors.of(context);
     final accent = widget.accent;
     final course = ref.watch(appStateProvider).activeCourse!;
-    final voice = accent.courseAudio ? ref.watch(bundledVoiceProvider) : null;
+    final voice = ref.watch(bundledVoiceProvider);
     final id = voice == null ? null : course.missions.expand((m) => m.expressions).where((e) => e.text == widget.sound.line && voice.has(e.id)).firstOrNull?.id;
-    final device = id == null && accent.locale != 'ary-MA' && ref.watch(voiceAvailableProvider(accent.locale)).asData?.value == true;
+    final device = (!accent.courseAudio || id == null) && accent.locale != 'ary-MA' && ref.watch(voiceAvailableProvider(accent.locale)).asData?.value == true;
+    final regionalExample = !device && !accent.courseAudio;
+    final courseModel = accentsFor(course.track.id, course.source).first;
+    final label = device
+        ? l.labDevice
+        : regionalExample
+        ? '${l.labCourseVoice} · ${courseModel.name(ref.watch(appStateProvider).uiLanguage)}'
+        : l.syntheticVoice;
     if (id == null && !device) {
       return Text(
-        l.labGuide,
+        l.audioUnavailable,
         textAlign: TextAlign.center,
         style: TextStyle(color: colors.textMuted, fontSize: 13),
       );
@@ -130,12 +137,15 @@ class _LabAudioState extends ConsumerState<LabAudio> {
 
     Future<void> play(bool slow) async {
       final stop = _playingSlow == slow;
-      await _speech.stop();
+      _speech.stop();
       if (!mounted || stop || recordingsInProgress.value > 0 || previewsInProgress.value > 0) return;
       setState(() => _playingSlow = slow);
       try {
-        if (id != null) {
-          await voice!.speak(id, slow: slow);
+        if (!device && id != null) {
+          final token = _speech.generation;
+          if (!await voice!.speak(id, slow: slow) && mounted && token == _speech.generation) {
+            await _speech.recover(widget.sound.line, course.track.voiceLocale, slow: slow);
+          }
         } else {
           await _speech.speak(widget.sound.line, locale: accent.locale, slow: slow);
         }
@@ -153,7 +163,12 @@ class _LabAudioState extends ConsumerState<LabAudio> {
           children: [
             for (final slow in [false, true])
               TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: colors.accentSoft, foregroundColor: colors.accentText),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
+                  minimumSize: const Size(48, 48),
+                  backgroundColor: colors.accentSoft,
+                  foregroundColor: colors.accentText,
+                ),
                 onPressed: () => play(slow),
                 icon: Icon(
                   _playingSlow == slow
@@ -174,7 +189,10 @@ class _LabAudioState extends ConsumerState<LabAudio> {
           ],
         ),
         const SizedBox(height: 4),
-        Text(device ? l.labDevice : l.syntheticVoice, style: TextStyle(fontSize: 12, color: colors.textMuted)),
+        Tooltip(
+          message: l.labNote,
+          child: Text(label, style: TextStyle(fontSize: 12, color: colors.textMuted)),
+        ),
       ],
     );
   }

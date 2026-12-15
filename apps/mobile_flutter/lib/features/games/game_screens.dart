@@ -11,6 +11,7 @@ import '../../core/backend/server_voice.dart';
 import '../../core/content/content_bundle.dart' show Course;
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/accents.dart';
 import '../../core/services/speech_service.dart';
@@ -222,12 +223,12 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
     final cue = next.finished
         ? null
         : next.mismatch
-            ? Sfx.wrong
-            : next.matched.length > board.matched.length
-                ? Sfx.match
-                : card.side == MemorySide.meaning
-                    ? Sfx.flip
-                    : null;
+        ? Sfx.wrong
+        : next.matched.length > board.matched.length
+        ? Sfx.match
+        : card.side == MemorySide.meaning
+        ? Sfx.flip
+        : null;
     final heard = cue != null && sound(cue);
     if (card.side == MemorySide.phrase) sayAfter(heard, _phrases[card.pairId]!.expression);
     setState(() => _board = next);
@@ -643,7 +644,7 @@ class _QuickGameScreenState extends ConsumerState<QuickGameScreen> with _GameHos
               ),
             Expanded(
               child: Center(
-                child: SingleChildScrollView(
+                child: FitPage(
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
                     width: double.infinity,
@@ -819,7 +820,7 @@ class _EarGameScreenState extends ConsumerState<EarGameScreen> with _GameHost {
       child: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: FitPage(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -988,7 +989,7 @@ class _DashGameScreenState extends ConsumerState<DashGameScreen> with _GameHost 
       child: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: FitPage(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

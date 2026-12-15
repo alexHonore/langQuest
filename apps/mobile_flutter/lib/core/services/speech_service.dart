@@ -1,21 +1,35 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-/// On-device speech for the learn path: the scene character's lines (L1), tap-to-hear on cards and games (L3),
-/// the mission's model lines and review answers. Where the device has no voice for the course, a signed-in learner
-/// hears the server's AI voice instead (`core/backend/server_voice.dart`).
-///
-/// A voice is used only when the device has one for the course's exact locale (`es-ES` never falls back to a
-/// Latin American voice; colloquial Arabic courses carry no voice locale at all, because phone Arabic voices
-/// speak MSA — variety boundaries, ADR-006). Without a matching voice the listen controls are not rendered
-/// (CONVENTIONS §8: visible means usable).
+/// Regional voices for Accent Lab and recovery when a recording fails.
+/// Always require the exact course locale. Colloquial Arabic has no device
+/// locale because system Arabic voices use Modern Standard Arabic.
 class SpeechService {
   SpeechService({FlutterTts? tts, this.slowFactor, this.voiceRetryDelay = const Duration(milliseconds: 400)}) : _tts = tts ?? FlutterTts();
 
   final double? slowFactor;
   final FlutterTts _tts;
   bool _configured = false;
+  int _generation = 0;
+  int get generation => _generation;
+  final _failures = StreamController<void>.broadcast();
+  void unavailable() {
+    if (!_failures.isClosed) _failures.add(null);
+  }
+
+  /// Only use a verified matching locale. Ignore a late reply if another
+  /// sound, a new screen, or the microphone already stopped this request.
+  Future<void> recover(String text, String? locale, {bool slow = false}) async {
+    final token = _generation;
+    final available = locale != null && await supports(locale);
+    if (token != _generation) return;
+    if (!available) return unavailable();
+    await speak(text, locale: locale, slow: slow);
+  }
+
   final _stopListeners = <void Function()>{};
 
   /// Also stopped whenever the device voice is (the server's AI voice, which stands in for it).
@@ -38,7 +52,9 @@ class SpeechService {
     _configured = true;
     try {
       // Play even with the ring/silent switch on, like the rest of the app's audio.
-      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [IosTextToSpeechAudioCategoryOptions.defaultToSpeaker], IosTextToSpeechAudioMode.defaultMode);
+      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+        IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
+      ], IosTextToSpeechAudioMode.defaultMode);
     } catch (_) {
       // Not iOS, or the category is already set: speaking still works.
     }
@@ -99,18 +115,23 @@ class SpeechService {
 
   /// Speak [text]; completes when the utterance ends (or is stopped).
   Future<void> speak(String text, {required String locale, bool slow = false}) async {
+    final token = _generation;
     await _configure();
+    if (token != _generation) return;
     try {
       await _tts.stop();
       await _tts.setLanguage(locale);
       await _tts.setSpeechRate(slow ? (slowFactor == null ? slowRate : normalRate * slowFactor!) : normalRate);
-      await _tts.speak(text);
+      if (token != _generation) return;
+      final result = await _tts.speak(text).timeout(const Duration(seconds: 25));
+      if (result == 0 && token == _generation) unavailable();
     } catch (_) {
-      // A synthesizer failure must never break the lesson; the text stays on screen.
+      if (token == _generation) unavailable();
     }
   }
 
   Future<void> stop() async {
+    _generation++;
     for (final listener in [..._stopListeners]) {
       listener();
     }
@@ -125,6 +146,7 @@ final deviceSlowFactorProvider = Provider<double?>((ref) => null);
 final speechServiceProvider = Provider<SpeechService>((ref) {
   final service = SpeechService(slowFactor: ref.watch(deviceSlowFactorProvider));
   ref.onDispose(service.stop);
+  ref.onDispose(service._failures.close);
   return service;
 });
 
@@ -133,3 +155,5 @@ final speechServiceProvider = Provider<SpeechService>((ref) {
 final voiceAvailableProvider = FutureProvider.autoDispose.family<bool, String?>((ref, locale) {
   return ref.read(speechServiceProvider).supports(locale);
 });
+
+final playbackFailureProvider = StreamProvider<void>((ref) => ref.watch(speechServiceProvider)._failures.stream);

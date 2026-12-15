@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/content/content_bundle.dart' show Course, contentBundleProvider;
 import '../../core/content/content_models.dart';
 import '../../core/learning/journey.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
@@ -102,188 +103,236 @@ class HomeScreen extends ConsumerWidget {
             : plan.exchanges.isEmpty
             ? '/learn/${episode.key}/scene'
             : '/episode/${episode.key}';
+        void openActivity(BuildContext sheet, String route) {
+          Navigator.pop(sheet);
+          context.push(route);
+        }
+
         return Scaffold(
           backgroundColor: paperOf(context),
           body: SafeArea(
             bottom: false,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(short ? 14 : 20, 4, short ? 14 : 20, 24),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: () => showCourseSwitcher(context),
-                          style: TextButton.styleFrom(foregroundColor: inkOf(context), padding: EdgeInsets.zero),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+            child: FitPage(
+              alignment: Alignment.topCenter,
+              padding: EdgeInsets.fromLTRB(short ? 12 : 18, 0, short ? 12 : 18, 6),
+              minimumScale: .85,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: () => showCourseSwitcher(context),
+                            style: TextButton.styleFrom(foregroundColor: inkOf(context), padding: EdgeInsets.zero),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(LucideIcons.globe, size: 18),
+                                const SizedBox(width: 9),
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(LucideIcons.chevronDown, size: 15),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(onPressed: () => context.push('/account'), tooltip: l10n.settings, icon: const Icon(LucideIcons.settings, size: 21)),
+                    ],
+                  ),
+                  SizedBox(height: short ? 3 : 10),
+                  StoryCard(
+                    padding: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        StoryStage(plan: plan, height: (height * .19).clamp(92.0, 185.0), radius: 0),
+                        Padding(
+                          padding: EdgeInsets.all(short ? 10 : 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Icon(LucideIcons.globe, size: 18),
-                              const SizedBox(width: 9),
-                              Flexible(
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                              Text(
+                                '${basics ? l10n.firstBasicsTitle : l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(),
+                                style: eyebrowStyle(accentOf(context), size: 12),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                basics ? l10n.firstBasicsWhat : storyTitle(l10n, episode, plan.source),
+                                style: displayStyle(size: short ? 20 : 25, color: inkOf(context)),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                basics
+                                    ? l10n.firstBasicsGoal
+                                    : startDrink
+                                    ? l10n.firstCafeGoal
+                                    : guided && episode.blueprintKey == 'market_ask_price'
+                                    ? l10n.firstPriceGoal
+                                    : guided
+                                    ? l10n.firstOpening
+                                    : storyGoal(l10n, plan),
+                                maxLines: short ? 3 : 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 15.5, color: mutedOf(context), height: 1.38),
+                              ),
+                              SizedBox(height: short ? 8 : 14),
+                              LearnPrimaryButton(
+                                label: inProgress
+                                    ? l10n.firstResume
+                                    : basics
+                                    ? l10n.firstBasics
+                                    : startDrink
+                                    ? l10n.firstStart
+                                    : name.isEmpty
+                                    ? l10n.journeyStart
+                                    : l10n.storyMeetWho(name),
+                                icon: LucideIcons.play,
+                                color: storyPurple,
+                                onPressed: () => context.push(launch),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: short ? 6 : 10),
+                  if (appState.lab != null) const LabEntry(),
+                  if (!basics || offerFirstWord) ...[
+                    const SizedBox(height: 8),
+                    Semantics(
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => context.push(
+                          reviewBasics
+                              ? introductory
+                              : practice.learnerExpressions.isEmpty
+                              ? '/path/${practice.key}'
+                              : guidedReview
+                              ? '/episode/${practice.key}'
+                              : '/episode/${practice.key}?ear=1',
+                        ),
+                        child: StoryCard(
+                          padding: short ? 8 : 12,
+                          child: Row(
+                            children: [
+                              const StoryBadge(LucideIcons.ear),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      reviewBasics
+                                          ? l10n.firstReview
+                                          : offerFirstWord
+                                          ? l10n.firstCafeReview
+                                          : weak != null
+                                          ? l10n.journeyFocus
+                                          : guidedReview
+                                          ? l10n.storyReplay
+                                          : l10n.storyPrep,
+                                      style: displayStyle(size: 16, color: inkOf(context)),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      reviewBasics
+                                          ? l10n.firstBasicsWhat
+                                          : offerFirstWord
+                                          ? l10n.firstCafeGoal
+                                          : guidedReview || weak != null
+                                          ? storyTitle(l10n, practice, plan.source)
+                                          : l10n.storyPractice,
+                                      style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(LucideIcons.chevronDown, size: 15),
+                              const Icon(LucideIcons.chevronRight, size: 18),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    IconButton(onPressed: () => context.push('/account'), tooltip: l10n.settings, icon: const Icon(LucideIcons.settings, size: 21)),
                   ],
-                ),
-                SizedBox(height: short ? 3 : 10),
-                StoryCard(
-                  padding: 0,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+
+                  Row(
                     children: [
-                      StoryStage(plan: plan, height: (height * .245).clamp(125.0, 245.0), radius: 0),
-                      Padding(
-                        padding: EdgeInsets.all(short ? 14 : 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              '${basics ? l10n.firstBasicsTitle : l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(),
-                              style: eyebrowStyle(accentOf(context), size: 12),
+                      Expanded(
+                        child: TextButton.icon(
+                          onPressed: () => context.go('/missions'),
+                          icon: const Icon(LucideIcons.map, size: 19),
+                          label: Text(l10n.journeyExplore, textAlign: TextAlign.center),
+                        ),
+                      ),
+                      Expanded(
+                        child: TextButton.icon(
+                          icon: const Icon(LucideIcons.layoutGrid, size: 18),
+                          label: Text(l10n.practiceTitle, textAlign: TextAlign.center),
+                          onPressed: () => showModalBottomSheet<void>(
+                            context: context,
+                            useSafeArea: true,
+                            isScrollControlled: true,
+                            showDragHandle: true,
+                            builder: (sheet) => SafeArea(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (hasBasics && !basics && !reviewBasics)
+                                      TextButton.icon(
+                                        onPressed: () => openActivity(sheet, '/episode/${missions.first.key}?basics=1'),
+                                        icon: const Icon(LucideIcons.sprout, size: 18),
+                                        label: Text(l10n.firstReview),
+                                      ),
+                                    ActionRow(
+                                      icon: LucideIcons.messagesSquare,
+                                      tint: accentOf(context),
+                                      title: l10n.storyLesson,
+                                      subtitle: full.titleIn(plan.source) ?? l10n.journeyStart,
+                                      onTap: () => openActivity(sheet, '/path/${full.key}'),
+                                    ),
+                                    if (previous != null)
+                                      TextButton.icon(
+                                        onPressed: () => openActivity(sheet, '/episode/${previous.key}'),
+                                        icon: const Icon(LucideIcons.rotateCcw, size: 18),
+                                        label: Text(l10n.storyReplay),
+                                      ),
+                                    const SizedBox(height: 12),
+                                    JourneyCard(course: course),
+                                    if (cards.isNotEmpty) ...[
+                                      const SizedBox(height: 12),
+                                      _ReviewRow(
+                                        due: appState.dueCards(now).length,
+                                        nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b),
+                                        now: now,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              basics ? l10n.firstBasicsWhat : storyTitle(l10n, episode, plan.source),
-                              style: displayStyle(size: short ? 23 : 27, color: inkOf(context)),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              basics
-                                  ? l10n.firstBasicsGoal
-                                  : startDrink
-                                  ? l10n.firstCafeGoal
-                                  : guided && episode.blueprintKey == 'market_ask_price'
-                                  ? l10n.firstPriceGoal
-                                  : guided
-                                  ? l10n.firstOpening
-                                  : storyGoal(l10n, plan),
-                              maxLines: short ? 3 : 4,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 15.5, color: mutedOf(context), height: 1.38),
-                            ),
-                            SizedBox(height: short ? 13 : 21),
-                            LearnPrimaryButton(
-                              label: inProgress
-                                  ? l10n.firstResume
-                                  : basics
-                                  ? l10n.firstBasics
-                                  : startDrink
-                                  ? l10n.firstStart
-                                  : name.isEmpty
-                                  ? l10n.journeyStart
-                                  : l10n.storyMeetWho(name),
-                              icon: LucideIcons.play,
-                              color: storyPurple,
-                              onPressed: () => context.push(launch),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                SizedBox(height: short ? 11 : 17),
-                if (!basics || offerFirstWord)
-                  Semantics(
-                    button: true,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => context.push(
-                        reviewBasics
-                            ? introductory
-                            : practice.learnerExpressions.isEmpty
-                            ? '/path/${practice.key}'
-                            : guidedReview
-                            ? '/episode/${practice.key}'
-                            : '/episode/${practice.key}?ear=1',
-                      ),
-                      child: StoryCard(
-                        padding: 14,
-                        child: Row(
-                          children: [
-                            const StoryBadge(LucideIcons.ear),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    reviewBasics
-                                        ? l10n.firstReview
-                                        : offerFirstWord
-                                        ? l10n.firstCafeReview
-                                        : weak != null
-                                        ? l10n.journeyFocus
-                                        : guidedReview
-                                        ? l10n.storyReplay
-                                        : l10n.storyPrep,
-                                    style: displayStyle(size: 16, color: inkOf(context)),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    reviewBasics
-                                        ? l10n.firstBasicsWhat
-                                        : offerFirstWord
-                                        ? l10n.firstCafeGoal
-                                        : guidedReview || weak != null
-                                        ? storyTitle(l10n, practice, plan.source)
-                                        : l10n.storyPractice,
-                                    style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(LucideIcons.chevronRight, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                if (hasBasics && !basics && !reviewBasics)
-                  TextButton.icon(
-                    onPressed: () => context.push('/episode/${missions.first.key}?basics=1'),
-                    icon: const Icon(LucideIcons.sprout, size: 18),
-                    label: Text(l10n.firstReview),
-                  ),
-                const SizedBox(height: 6),
-                TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 20), label: Text(l10n.journeyExplore)),
-                const SizedBox(height: 6),
-                ActionRow(
-                  icon: LucideIcons.messagesSquare,
-                  tint: accentOf(context),
-                  title: l10n.storyLesson,
-                  subtitle: full.titleIn(plan.source) ?? l10n.journeyStart,
-                  onTap: () => context.push('/path/${full.key}'),
-                ),
-                if (previous != null)
-                  TextButton.icon(
-                    onPressed: () => context.push('/episode/${previous.key}'),
-                    icon: const Icon(LucideIcons.rotateCcw, size: 18),
-                    label: Text(l10n.storyReplay),
-                  ),
-                const SizedBox(height: 12),
-                JourneyCard(course: course),
-                if (appState.lab != null) ...[const SizedBox(height: 12), const LabEntry()],
-                if (cards.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _ReviewRow(due: appState.dueCards(now).length, nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b), now: now),
                 ],
-              ],
+              ),
             ),
           ),
         );
@@ -450,7 +499,8 @@ class _NextMissionCard extends ConsumerWidget {
     final done = appState.stopsDone(mission.key);
     final doneCount = done.where(stops.contains).length;
     final checkpoint = appState.progress.latestCheckpoint(mission.key, stops);
-    final nextStopValue = checkpoint?.stop ?? (appState.learner.adventure && done.contains(PathStop.learn) ? PathStop.mission : nextStop(stops, done)) ?? PathStop.mission;
+    final nextStopValue =
+        checkpoint?.stop ?? (appState.learner.adventure && done.contains(PathStop.learn) ? PathStop.mission : nextStop(stops, done)) ?? PathStop.mission;
     final index = course.indexOfMission(mission.key);
     final chapter = _chapterOf(course, mission);
     final sceneId = sceneIdForMission(mission);

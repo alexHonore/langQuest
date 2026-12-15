@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
@@ -47,6 +48,7 @@ class GamesHubScreen extends ConsumerWidget {
     if (course == null) return const SizedBox.shrink();
     final abc = appState.learner.adventure && hasAbcs(course.track.id);
     final lab = appState.lab != null;
+    final compact = MediaQuery.sizeOf(context).height < 750;
     final pool = ref.watch(gamePoolProvider);
     final games = ref.watch(playableGamesProvider);
     final stats = ref.watch(gameStatsProvider.notifier);
@@ -72,58 +74,83 @@ class GamesHubScreen extends ConsumerWidget {
           bottom: false,
           child: games.isEmpty && !abc && !lab
               ? const _NothingToPlay()
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
-                    ),
-                    if (abc) ...[const SizedBox(height: 14), AbcThemes(course)],
-                    if (lab) ...[const SizedBox(height: 16), const LabEntry(challenge: true)],
-                    if (abc || lab) ...[
-                      const SizedBox(height: 22),
+              : FitPage(
+                  alignment: Alignment.topCenter,
+                  minimumScale: .85,
+                  padding: EdgeInsets.fromLTRB(16, compact ? 4 : 10, 16, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       Semantics(
                         header: true,
-                        child: Text(l10n.abcMore, style: displayStyle(size: 21, color: colors.textPrimary)),
+                        child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                       ),
+                      if (lab) ...[const SizedBox(height: 10), const LabEntry(fromPlay: true)],
+                      if (abc) ...[const SizedBox(height: 10), AbcThemes(course)],
+                      if (abc || lab) ...[
+                        SizedBox(height: compact ? 8 : 14),
+                        Semantics(
+                          header: true,
+                          child: Text(l10n.abcMore, style: displayStyle(size: 21, color: colors.textPrimary)),
+                        ),
+                      ],
+                      const SizedBox(height: 6),
+                      if (games.isEmpty && !compact)
+                        Text(l10n.abcUnlock, style: TextStyle(color: colors.textSecondary, height: 1.4))
+                      else if (games.isNotEmpty && !abc)
+                        Text(l10n.gamesBody(pool.length), style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary)),
+                      SizedBox(height: compact ? 6 : 12),
+                      if (abc && games.isNotEmpty)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final kind in games)
+                              ActionChip(
+                                avatar: Icon(gameLook(kind).icon, size: 17, color: gameLook(kind).color(appState)),
+                                label: Text(gameName(l10n, kind)),
+                                tooltip: bestOf(kind),
+                                onPressed: () => context.push('/play/${kind.id}'),
+                              ),
+                          ],
+                        )
+                      else
+                        for (final kind in games)
+                          _GameCard(
+                            kind: kind,
+                            pitch: switch (kind) {
+                              GameKind.memory => l10n.gameMemoryPitch,
+                              GameKind.quick => l10n.gameQuickPitch,
+                              GameKind.ear => l10n.gameEarPitch,
+                              GameKind.dash => l10n.gameDashPitch,
+                            },
+                            best: bestOf(kind),
+                            onTap: () => context.push('/play/${kind.id}'),
+                          ),
+                      if (games.isEmpty)
+                        TextButton.icon(
+                          onPressed: () => context.go('/missions'),
+                          icon: const Icon(LucideIcons.map, size: 18),
+                          label: Text(l10n.journeyExplore),
+                        ),
+                      const SizedBox(height: 4),
+                      if (games.isNotEmpty && !abc)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(LucideIcons.flag, size: 14, color: colors.textMuted),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(l10n.gamesInMissions, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
+                            ),
+                          ],
+                        ),
                     ],
-                    const SizedBox(height: 6),
-                    if (games.isEmpty)
-                      Text(l10n.abcUnlock, style: TextStyle(color: colors.textSecondary, height: 1.4))
-                    else
-                      Text(l10n.gamesBody(pool.length), style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary)),
-                    const SizedBox(height: 18),
-                    for (final kind in games)
-                      _GameCard(
-                        kind: kind,
-                        pitch: switch (kind) {
-                          GameKind.memory => l10n.gameMemoryPitch,
-                          GameKind.quick => l10n.gameQuickPitch,
-                          GameKind.ear => l10n.gameEarPitch,
-                          GameKind.dash => l10n.gameDashPitch,
-                        },
-                        best: bestOf(kind),
-                        onTap: () => context.push('/play/${kind.id}'),
-                      ),
-                    if (games.isEmpty)
-                      TextButton.icon(onPressed: () => context.go('/missions'), icon: const Icon(LucideIcons.map, size: 18), label: Text(l10n.journeyExplore)),
-                    const SizedBox(height: 4),
-                    if (games.isNotEmpty)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Icon(LucideIcons.flag, size: 14, color: colors.textMuted),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(l10n.gamesInMissions, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
-                          ),
-                        ],
-                      ),
-                  ],
+                  ),
                 ),
         ),
       ],

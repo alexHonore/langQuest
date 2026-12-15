@@ -5561,7 +5561,7 @@ abstract class AppLocalizations {
   /// No description provided for @abcSpeak.
   ///
   /// In en, this message translates to:
-  /// **'Listen using your device’s voice'**
+  /// **'Listen to the word'**
   String get abcSpeak;
 
   /// No description provided for @abcPrevious.
@@ -6164,6 +6164,108 @@ abstract class AppLocalizations {
   /// **'Order an ice cream. Just one for now!'**
   String get taleGoalIce;
 
+  /// No description provided for @audioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback failed. Check your connection and tap the speaker again.'**
+  String get audioUnavailable;
+
+  /// No description provided for @labMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the mouth movement'**
+  String get labMovement;
+
+  /// No description provided for @labCourseVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Course audio'**
+  String get labCourseVoice;
+
+  /// No description provided for @labSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for a voice check'**
+  String get labSend;
+
+  /// No description provided for @labPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Send these recordings together to LangQuest for AI feedback on each phrase. The estimate covers pronunciation in the course language.'**
+  String get labPrivacy;
+
+  /// No description provided for @labLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare on this device'**
+  String get labLocal;
+
+  /// No description provided for @labCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the example and your voice. How close did you get to the highlighted sound?'**
+  String get labCompare;
+
+  /// No description provided for @labSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'My own review'**
+  String get labSelf;
+
+  /// No description provided for @labClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get labClear;
+
+  /// No description provided for @labAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get labAgain;
+
+  /// No description provided for @labReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings ready'**
+  String get labReady;
+
+  /// No description provided for @labFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice check is unavailable. Compare by ear or try again.'**
+  String get labFailed;
+
+  /// No description provided for @labAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI estimate for this phrase'**
+  String get labAi;
+
+  /// No description provided for @labPracticeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone. Practise aloud and use the sound buttons to move on.'**
+  String get labPracticeOnly;
+
+  /// No description provided for @labOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Round review'**
+  String get labOverview;
+
+  /// No description provided for @labFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Review my recordings'**
+  String get labFinish;
+
+  /// No description provided for @labRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the round'**
+  String get labRepeat;
+
   /// No description provided for @labTitle.
   ///
   /// In en, this message translates to:
@@ -6188,29 +6290,11 @@ abstract class AppLocalizations {
   /// **'Practise how to shape sounds'**
   String get labPitch;
 
-  /// No description provided for @labChallenge.
-  ///
-  /// In en, this message translates to:
-  /// **'Accent Lab challenge'**
-  String get labChallenge;
-
-  /// No description provided for @labGamePitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Match sounds to mouth movements'**
-  String get labGamePitch;
-
   /// No description provided for @labChange.
   ///
   /// In en, this message translates to:
   /// **'Change accent'**
   String get labChange;
-
-  /// No description provided for @labGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Visual guide'**
-  String get labGuide;
 
   /// No description provided for @labDevice.
   ///
@@ -6218,47 +6302,11 @@ abstract class AppLocalizations {
   /// **'Device voice'**
   String get labDevice;
 
-  /// No description provided for @labSounds.
-  ///
-  /// In en, this message translates to:
-  /// **'Sounds practised'**
-  String get labSounds;
-
-  /// No description provided for @labPractised.
-  ///
-  /// In en, this message translates to:
-  /// **'I tried it'**
-  String get labPractised;
-
   /// No description provided for @labTry.
   ///
   /// In en, this message translates to:
   /// **'Try it'**
   String get labTry;
-
-  /// No description provided for @labMatchGesture.
-  ///
-  /// In en, this message translates to:
-  /// **'How do you make the highlighted sound?'**
-  String get labMatchGesture;
-
-  /// No description provided for @labMatchSound.
-  ///
-  /// In en, this message translates to:
-  /// **'Which highlighted letters make this sound?'**
-  String get labMatchSound;
-
-  /// No description provided for @labFeedback.
-  ///
-  /// In en, this message translates to:
-  /// **'Try this movement'**
-  String get labFeedback;
-
-  /// No description provided for @labResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Challenge complete'**
-  String get labResult;
 
   /// No description provided for @labReplay.
   ///

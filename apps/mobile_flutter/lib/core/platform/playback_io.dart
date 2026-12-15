@@ -31,7 +31,7 @@ List<double> clipPeaks(Uint8List bytes) {
   return result;
 }
 
-class NativeClipPlayer implements ClipPlayer {
+class NativeClipPlayer implements CheckedClipPlayer {
   NativeClipPlayer({this.makePlayer = AudioPlayer.new, this.source = nativeSource});
 
   final AudioPlayer Function() makePlayer;
@@ -50,13 +50,18 @@ class NativeClipPlayer implements ClipPlayer {
 
   @override
   Future<void> play(String url, {double rate = 1}) async {
-    if (_disposed || appInBackground || recordingsInProgress.value > 0) return;
+    await playChecked(url, rate: rate);
+  }
+
+  @override
+  Future<bool> playChecked(String url, {double rate = 1}) async {
+    if (_disposed || appInBackground || recordingsInProgress.value > 0) return true;
     stop();
     final run = _active = _Playback(makePlayer(), onMeter: _meter);
     voicesPlaying.value++;
     recordingsInProgress.addListener(_checkMic);
     try {
-      await run.play(source(url), rate: rate, measure: _levels.hasListener);
+      return await run.play(source(url), rate: rate, measure: _levels.hasListener);
     } finally {
       if (_active == run) stop();
       voicesPlaying.value--;

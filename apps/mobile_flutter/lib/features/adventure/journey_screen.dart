@@ -4,17 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_bundle.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/learning/journey.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
-import '../learn/learn_widgets.dart';
 import '../account/display_settings.dart';
+import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
-import 'story_widgets.dart';
 import 'beginner_lesson.dart';
+import 'story_widgets.dart';
 
 List<String> levelNames(AppLocalizations l) => [l.journeyBeginner, l.journeyBasics, l.journeyChat, l.journeyExpert];
 
@@ -161,65 +162,73 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> {
               ],
             ),
             Expanded(
-              child: ListView(
+              child: FitPage(
+                alignment: Alignment.topCenter,
                 key: ValueKey(_goal),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: [
-                  if (_goal || height >= 635)
-                    Center(
-                      child: Container(
-                        margin: EdgeInsets.symmetric(vertical: small ? 2 : 10),
-                        decoration: BoxDecoration(color: lilacOf(context), shape: BoxShape.circle),
-                        child: MeloWidget(state: _goal ? MeloState.welcome : MeloState.curious, courseTrackId: course.track.id, size: small ? 72 : 114),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _goal ? (basics ? l.firstGoal : l.storyPick) : l.journeyLevel,
-                    textAlign: TextAlign.center,
-                    style: displayStyle(size: small ? 24 : 29, color: inkOf(context)),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _goal ? (basics ? l.firstPlan : l.storyChoose) : l.journeyHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, height: 1.35, color: c.textSecondary),
-                  ),
-                  SizedBox(height: small ? 12 : 22),
-                  if (!_goal)
-                    for (final (i, level) in StartingLevel.values.indexed)
-                      choice(
-                        [LucideIcons.sprout, LucideIcons.bookOpen, LucideIcons.messagesSquare, LucideIcons.mic][i],
-                        titles[i],
-                        details[i],
-                        _path.level == level,
-                        () => setState(() => _path = _path.preferences(level, _path.goal, _path.minutes)),
-                      )
-                  else ...[
-                    for (final (i, goal) in Goal.values.indexed)
-                      choice(
-                        starts[i] == null ? [LucideIcons.coffee, LucideIcons.users, LucideIcons.map][i] : storyIcon(starts[i]!),
-                        starts[i] == null ? goals[i] : storyTitle(l, starts[i]!, course.source),
-                        null,
-                        _path.goal == goal,
-                        () => setState(() => _path = _path.preferences(_path.level, goal, _path.minutes)),
-                      ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(LucideIcons.sprout, size: 20, color: inkOf(context)),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Text(
-                            titles[_path.level.index],
-                            style: TextStyle(color: inkOf(context), fontWeight: FontWeight.w600),
-                          ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_goal || height >= 635)
+                      Center(
+                        child: Container(
+                          margin: EdgeInsets.symmetric(vertical: small ? 2 : 10),
+                          decoration: BoxDecoration(color: lilacOf(context), shape: BoxShape.circle),
+                          child: MeloWidget(state: _goal ? MeloState.welcome : MeloState.curious, courseTrackId: course.track.id, size: small ? 72 : 114),
                         ),
-                        TextButton.icon(onPressed: () => setState(() => _goal = false), icon: const Icon(LucideIcons.chevronDown, size: 16), label: Text(l.journeyChange)),
-                      ],
+                      ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _goal ? (basics ? l.firstGoal : l.storyPick) : l.journeyLevel,
+                      textAlign: TextAlign.center,
+                      style: displayStyle(size: small ? 24 : 29, color: inkOf(context)),
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _goal ? (basics ? l.firstPlan : l.storyChoose) : l.journeyHint,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, height: 1.35, color: c.textSecondary),
+                    ),
+                    SizedBox(height: small ? 12 : 22),
+                    if (!_goal)
+                      for (final (i, level) in StartingLevel.values.indexed)
+                        choice(
+                          [LucideIcons.sprout, LucideIcons.bookOpen, LucideIcons.messagesSquare, LucideIcons.mic][i],
+                          titles[i],
+                          details[i],
+                          _path.level == level,
+                          () => setState(() => _path = _path.preferences(level, _path.goal, _path.minutes)),
+                        )
+                    else ...[
+                      for (final (i, goal) in Goal.values.indexed)
+                        choice(
+                          starts[i] == null ? [LucideIcons.coffee, LucideIcons.users, LucideIcons.map][i] : storyIcon(starts[i]!),
+                          starts[i] == null ? goals[i] : storyTitle(l, starts[i]!, course.source),
+                          null,
+                          _path.goal == goal,
+                          () => setState(() => _path = _path.preferences(_path.level, goal, _path.minutes)),
+                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(LucideIcons.sprout, size: 20, color: inkOf(context)),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              titles[_path.level.index],
+                              style: TextStyle(color: inkOf(context), fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => setState(() => _goal = false),
+                            icon: const Icon(LucideIcons.chevronDown, size: 16),
+                            label: Text(l.journeyChange),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             if (_goal)

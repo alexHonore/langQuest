@@ -93,11 +93,11 @@ void main() {
     }
   });
 
-  test('every Accent Lab symbol renders offline in the drill, challenge and review', () {
+  test('every Accent Lab symbol renders offline in all rounds and the review', () {
     final symbols = [
       for (final track in testBundle.tracks)
         for (final model in accentsFor(track.id, 'fr'))
-          for (final sound in model.sounds) '[${sound.ipa}]',
+          for (final sound in model.rounds(track.id).expand((r) => r)) '[${sound.ipa}]',
     ];
     for (final weight in ['Regular', 'Bold']) {
       final available = {...cmapOf('assets/fonts/Inter-$weight.ttf'), for (final cmap in scriptFonts.values) ...cmap};

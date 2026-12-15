@@ -1,0 +1,91 @@
+@TestOn('vm')
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:langquest_mobile/core/audio/clip_player.dart';
+import 'package:langquest_mobile/core/audio/word_clips.dart';
+import 'package:langquest_mobile/core/content/content_models.dart';
+import 'package:langquest_mobile/core/platform/playback_io.dart' show clipPeaks;
+import 'package:langquest_mobile/core/services/speech_service.dart';
+import 'package:langquest_mobile/features/adventure/scene_words.dart';
+import 'package:langquest_mobile/features/games/abc_words.dart';
+
+import 'call_fakes.dart' show FakeClipPlayer;
+import 'support.dart';
+
+class _FailingOutput extends FakeClipPlayer implements CheckedClipPlayer {
+  @override
+  Future<bool> playChecked(String url, {double rate = 1}) async {
+    played.add(url);
+    return false;
+  }
+}
+
+class _Device extends SpeechService {
+  String? last;
+  bool failed = false;
+  @override
+  Future<bool> supports(String? locale) async => locale == 'ru-RU';
+  @override
+  Future<void> speak(String text, {required String locale, bool slow = false}) async {
+    last = text;
+  }
+
+  @override
+  void unavailable() {
+    failed = true;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('a failed word asset falls back only to a matching voice, including a visible failure with no voice', () async {
+    final player = _FailingOutput();
+    final speech = _Device();
+    await sayWord(speech: speech, player: player, track: 'russian', text: 'ноль', locale: 'ru-RU', original: 'assets/sounds/existing.mp3');
+    expect(player.played, hasLength(2));
+    expect(player.played.last, endsWith(wordClip('russian', 'ноль')));
+    expect(speech.last, 'ноль');
+    expect(speech.failed, isFalse);
+    await sayWord(speech: speech, player: player, track: 'arabic-moroccan', text: 'واحد', locale: null);
+    expect(speech.failed, isTrue);
+    expect(speech.last, 'ноль');
+  });
+
+  test('every game and scene word has its own playable model, including speaker forms', () {
+    final clips = <String, List<String?>>{};
+    for (final track in testBundle.tracks) {
+      if (track.id == 'chinese-mandarin') continue;
+      void add(String text, String? reading) {
+        clips[wordClip(track.id, text)] = [track.id, text, reading];
+      }
+
+      if (hasAbcs(track.id)) {
+        for (final topic in AbcTopic.values) {
+          for (final word in topic.words(track.id)) {
+            add(word.text, word.forms.firstOrNull?.text);
+          }
+        }
+      }
+      for (final form in SpeakerForm.values) {
+        for (final word in SceneWords.glossary(track.id, form)) {
+          add(word.text, word.latin);
+        }
+      }
+    }
+    if (Platform.environment['LQ_WORD_LIST'] case final path?) {
+      File(path).writeAsStringSync(jsonEncode(clips));
+      return;
+    }
+    final missing = clips.keys.where((p) => !File(p).existsSync() || File(p).lengthSync() < 700);
+    expect(missing.take(8), isEmpty, reason: 'Rebuild word audio with tool/word_audio.py');
+    for (final asset in clips.keys) {
+      final peaks = clipPeaks(File(asset).readAsBytesSync());
+      expect(peaks.where((peak) => peak > .04).length, greaterThan(1), reason: asset);
+    }
+    expect(wordClip('chinese-simplified', '一'), wordClip('chinese-mandarin', '一'));
+  });
+}

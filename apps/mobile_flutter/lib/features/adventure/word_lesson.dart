@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/audio/clip_player.dart';
 import '../../core/audio/clip_player_provider.dart';
 import '../../core/audio/sound_effects.dart';
+import '../../core/audio/word_clips.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
@@ -199,7 +200,7 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
     final model = _audio[i];
     final file = deck.clipFor(plan.track.id, i) ?? (model == null ? null : BeginnerLesson.assetOf(model));
     final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
-    final recorded = file != null && _player != null;
+    final recorded = _player != null;
     final line = file == null && model != null && voice?.canSay(expressionId: model.id) == true;
     final locale = plan.voiceLocale;
     if (!recorded && !line && (locale == null || ref.watch(voiceAvailableProvider(locale)).asData?.value != true)) return null;
@@ -208,12 +209,12 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
       final token = _generation;
       setState(() => _playing = i);
       try {
-        if (recorded) {
-          await _player.play(bundledClipUrl(file), rate: .88);
-        } else if (line) {
-          await voice!.say(text: model.text, expressionId: model.id);
+        Future<void> word() =>
+            sayWord(speech: _speech, player: _player, track: plan.track.id, text: deck.words[i].text, locale: locale, original: file, rate: .88);
+        if (line) {
+          await voice!.say(text: model.text, expressionId: model.id, onFailure: word);
         } else {
-          await _speech.speak(deck.words[i].text, locale: locale!);
+          await word();
         }
       } finally {
         if (mounted && token == _generation) setState(() => _playing = null);

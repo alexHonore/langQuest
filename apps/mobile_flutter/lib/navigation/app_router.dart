@@ -71,7 +71,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     final screen = build(s);
     if (!ref.read(appStateProvider).learner.adventure) return screen;
     final id = s.pathParameters['id']!;
-    final scene = full ? PracticeScene.script : path == '/choice/:id' ? PracticeScene.choice : PracticeScene.short;
+    final scene = full
+        ? PracticeScene.script
+        : path == '/choice/:id'
+        ? PracticeScene.choice
+        : PracticeScene.short;
     return WordLesson(key: ValueKey((id, path)), missionKey: id, full: full, scene: scene, child: screen);
   });
 
@@ -135,7 +139,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       lesson('/audio/:id', (s) => AudioLessonScreen(missionKey: s.pathParameters['id']!)),
       // Optional lab and its day-one challenge. Neither goes through the lesson wrapper.
       page('/accent-lab', (_) => const AccentLabScreen()),
-      page('/play/accents', (_) => const AccentLabScreen(challenge: true)),
+      page('/play/accents', (_) => const AccentLabScreen()),
       // Mini-games (the Play tab opens them): the phrases already taught, another way.
       page('/play/memory', (_) => const MemoryGameScreen()),
       page('/play/quick', (_) => const QuickGameScreen()),

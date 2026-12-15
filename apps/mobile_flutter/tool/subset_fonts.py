@@ -10,7 +10,7 @@ pinned to one commit and checked by SHA-256, holding:
   * every character of that script used by the content bundle (assets/content/**/*.json, the Tatoeba examples included)
     and the interface, and
   * whole blocks where they are small (kana and CJK punctuation for Japanese; Arabic; Hebrew), so most content edits
-    need no new subset. Accent Lab also needs the IPA Extensions block, including ɕ in Russian.
+    need no new subset. Accent Lab also needs IPA Extensions, spacing modifiers and the lowering mark used for Spanish β̞.
     Chinese, Korean and Devanagari appear only in course names: just those characters. test/script_fonts_test.dart fails when the bundle uses a character a subset lacks.
 
 Run from apps/mobile_flutter after the content bundle changes (needs Python 3 and network access):
@@ -52,7 +52,7 @@ CJK_PUNCTUATION = block(0x3000, 0x303F) | block(0xFF01, 0xFF5E)  # 、。「」 
 FONTS = {
     "NotoSansIPA": ("notosans", "NotoSans[wdth,wght].ttf",
                     "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
-                    set(), block(0x0250, 0x02AF), {"wdth": 100}),
+                    set(), block(0x0250, 0x02FF) | {0x031E}, {"wdth": 100}),
     "NotoSansJP": ("notosansjp", "NotoSansJP[wght].ttf",
                    "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
                    {"Jpan"}, KANA | CJK_PUNCTUATION, {}),

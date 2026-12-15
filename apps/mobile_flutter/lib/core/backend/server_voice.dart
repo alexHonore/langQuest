@@ -26,6 +26,7 @@ class ServerVoice {
   final LangQuestApi api;
   final ServerCourse course;
   final ClipPlayer player;
+  int _generation = 0;
   final _clips = <String, Future<String?>>{};
 
   /// The clip of [expressionId] (a bundle id), as a playable URL; null when the server has none for it.
@@ -42,7 +43,12 @@ class ServerVoice {
 
   Future<String?> _fetch(String expressionId, bool slow) async {
     try {
-      final data = await api.synthesize(enrollmentId: course.enrollmentId, targetVarietyId: course.targetVarietyId, expressionId: expressionServerId(expressionId), slow: slow);
+      final data = await api.synthesize(
+        enrollmentId: course.enrollmentId,
+        targetVarietyId: course.targetVarietyId,
+        expressionId: expressionServerId(expressionId),
+        slow: slow,
+      );
       final audio = data['audio'] is Map ? data['audio'] as Map : const {};
       final url = audio['url'];
       if (url is String && url.isNotEmpty) return url;
@@ -64,13 +70,19 @@ class ServerVoice {
   /// no clip for it. Slowly is the same clip played slower (a model asked to "speak slowly" barely does).
   Future<bool> speak(String expressionId, {bool slow = false}) async {
     player.stop();
+    final token = ++_generation;
     final url = await clip(expressionId);
+    if (token != _generation) return true;
     if (url == null) return false;
-    await player.play(url, rate: slow ? slowRate : 1);
-    return true;
+    final played = await playClip(player, url, rate: slow ? slowRate : 1);
+    if (!played) _clips.remove("$expressionId|normal");
+    return played;
   }
 
-  void stop() => player.stop();
+  void stop() {
+    _generation++;
+    player.stop();
+  }
 }
 
 /// The active course's server voice: signed in, the server answers, it voices this course (`GET /v1/courses`
@@ -87,9 +99,9 @@ final serverVoiceProvider = Provider<ServerVoice?>((ref) {
   final voice = ServerVoice(slowRate: _rate(ref), api: api, course: course, player: player);
   // Whatever stops the device voice (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
-  speech.addStopListener(player.stop);
+  speech.addStopListener(voice.stop);
   ref.onDispose(() {
-    speech.removeStopListener(player.stop);
+    speech.removeStopListener(voice.stop);
     player.dispose();
   });
   return voice;
@@ -122,8 +134,7 @@ class BundledVoice {
     final clip = voices.clipOf(expressionId);
     if (clip == null) return false;
     player.stop();
-    await player.play(location.clip(clip).toString(), rate: slow ? slowRate : 1);
-    return true;
+    return playClip(player, location.clip(clip).toString(), rate: slow ? slowRate : 1);
   }
 
   void stop() => player.stop();
@@ -135,12 +146,17 @@ final bundledVoiceProvider = Provider<BundledVoice?>((ref) {
   final hasVoices = ref.watch(contentBundleProvider.select((b) => !b.voices.isEmpty));
   if (makePlayer == null || !hasVoices) return null;
   final player = makePlayer();
-  final voice = BundledVoice(slowRate: _rate(ref), voices: () => ref.read(contentBundleProvider).voices, player: player, location: ref.watch(contentLocationProvider));
+  final voice = BundledVoice(
+    slowRate: _rate(ref),
+    voices: () => ref.read(contentBundleProvider).voices,
+    player: player,
+    location: ref.watch(contentLocationProvider),
+  );
   // Whatever stops the device voice (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
-  speech.addStopListener(player.stop);
+  speech.addStopListener(voice.stop);
   ref.onDispose(() {
-    speech.removeStopListener(player.stop);
+    speech.removeStopListener(voice.stop);
     player.dispose();
   });
   return voice;
@@ -175,7 +191,8 @@ class LineVoice {
   bool get ai => bundled != null || source == LineVoiceSource.server;
 
   /// Whether [expressionId] is read by an AI voice (its bundled clip, or the server's voice).
-  bool aiFor(String? expressionId) => (bundled?.has(_reference(expressionId)) ?? false) || (source == LineVoiceSource.server && _reference(expressionId) != null);
+  bool aiFor(String? expressionId) =>
+      (bundled?.has(_reference(expressionId)) ?? false) || (source == LineVoiceSource.server && _reference(expressionId) != null);
 
   /// Fetches the server's clip of a line ahead of time (nothing to do for the device voice).
   void prepare(String? expressionId, {bool slow = false}) {
@@ -191,41 +208,45 @@ class LineVoice {
     return (bundled?.has(expressionId) ?? false) ||
         switch (source) {
           LineVoiceSource.device => true,
-          LineVoiceSource.server => expressionId != null || locale != null,
+          LineVoiceSource.server => expressionId != null,
           LineVoiceSource.bundled || LineVoiceSource.none => false,
         };
   }
 
   /// Says a line: the approved line [expressionId] with the server's AI voice, else [text] with the device voice
   /// (also when the server has no clip for it).
-  Future<void> say({required String text, String? expressionId, bool slow = false}) async {
+  Future<void> say({required String text, String? expressionId, bool slow = false, Future<void> Function()? onFailure}) async {
     if (expressionId != null && _reference(expressionId) == null) return;
     expressionId = _reference(expressionId);
-    if (expressionId != null && bundled != null && await bundled!.speak(expressionId, slow: slow)) return;
+    final token = speech.generation;
+    Future<void> recover() => onFailure?.call() ?? speech.recover(text, locale, slow: slow);
+    final recorded = bundled?.has(expressionId) == true;
+    if (recorded && await bundled!.speak(expressionId!, slow: slow)) return;
+    if (token != speech.generation) return;
     switch (source) {
       case LineVoiceSource.device:
         await speech.speak(text, locale: locale!, slow: slow);
       case LineVoiceSource.server:
         final said = expressionId != null && await server!.speak(expressionId, slow: slow);
-        if (!said && locale != null) await speech.speak(text, locale: locale!, slow: slow);
+        if (!said && token == speech.generation) await recover();
       case LineVoiceSource.bundled || LineVoiceSource.none:
-        return;
+        if (recorded) await recover();
     }
   }
 }
 
-/// The voice for lines of the course whose device locale is [locale]: the bundled AI clips first (natural voices, any
-/// learner, offline too), then the server's AI voice (signed in; fetched once per line and cached on the server). Never
-/// the device's synthesizer: it sounds robotic next to the natural voices, so a line no AI voice can say has no listen
-/// control. ([LineVoiceSource.device] remains for tests of the players.)
-/// Auto-disposed: a screen opened later asks again.
+/// Offer the course's recordings or the server's approved lines. Use an exact
+/// device voice only as recovery after an advertised clip failed to play.
+/// Never substitute a different regional variety or a blocked speaker form.
 final lineVoiceProvider = FutureProvider.autoDispose.family<LineVoice, String?>((ref, locale) async {
   final speech = ref.watch(speechServiceProvider);
   final server = ref.watch(serverVoiceProvider);
   final bundled = ref.watch(bundledVoiceProvider);
   final references = ref.watch(appStateProvider.select((s) => s.content.speakerReferences));
-  if (server != null) return LineVoice(references: references, source: LineVoiceSource.server, server: server, bundled: bundled, speech: speech);
-  if (bundled != null) return LineVoice(references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: speech);
+  if (server != null) {
+    return LineVoice(locale: locale, references: references, source: LineVoiceSource.server, server: server, bundled: bundled, speech: speech);
+  }
+  if (bundled != null) return LineVoice(locale: locale, references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: speech);
   return LineVoice(references: references, source: LineVoiceSource.none, speech: speech);
 });
 
@@ -237,5 +258,7 @@ final lineVoiceNowProvider = Provider.autoDispose.family<LineVoice?, String?>((r
   if (resolved != null) return resolved;
   final bundled = ref.watch(bundledVoiceProvider);
   final references = ref.watch(appStateProvider.select((s) => s.content.speakerReferences));
-  return bundled == null ? null : LineVoice(references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: ref.watch(speechServiceProvider));
+  return bundled == null
+      ? null
+      : LineVoice(locale: locale, references: references, source: LineVoiceSource.bundled, bundled: bundled, speech: ref.watch(speechServiceProvider));
 });

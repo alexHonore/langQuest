@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/content/content_bundle.dart';
 import '../../core/content/content_models.dart';
 import '../../core/content/learner_name.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/theme/colors.dart';
@@ -110,6 +111,7 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
     final track = course.track;
+    final compact = MediaQuery.sizeOf(context).height < 880 && widget.askName && _askScript;
     // The course as written, before the learner's name is put in it.
     final written = ref.watch(contentBundleProvider);
     final greeting = greetingOf(appState.content, track.id);
@@ -135,125 +137,134 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      MeloWidget(state: MeloState.welcome, courseTrackId: track.id, size: 96),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MeloSays(greeting: greeting, track: track, text: widget.askName ? l10n.arrivalHello : l10n.arrivalOneQuestion),
+              child: FitPage(
+                alignment: Alignment.topCenter,
+                minimumScale: 1,
+                padding: EdgeInsets.fromLTRB(compact ? 14 : 20, 4, compact ? 14 : 20, compact ? 6 : 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        MeloWidget(state: MeloState.welcome, courseTrackId: track.id, size: compact ? 72 : 96),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _MeloSays(greeting: greeting, track: track, text: widget.askName ? l10n.arrivalHello : l10n.arrivalOneQuestion),
+                        ),
+                      ],
+                    ),
+                    if (widget.askName) ...[
+                      SizedBox(height: compact ? 8 : 16),
+                      SurfaceCard(
+                        padding: EdgeInsets.all(compact ? 10 : 16),
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _name,
+                          builder: (context, value, _) {
+                            final name = cleanFirstName(value.text);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.firstNameQuestion,
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.textPrimary),
+                                ),
+                                const SizedBox(height: 10),
+                                TextField(
+                                  controller: _name,
+                                  textCapitalization: TextCapitalization.words,
+                                  autofillHints: const [AutofillHints.givenName],
+                                  textInputAction: TextInputAction.done,
+                                  inputFormatters: [LengthLimitingTextInputFormatter(maxFirstNameLength)],
+                                  decoration: InputDecoration(labelText: l10n.firstNameHint, border: const OutlineInputBorder()),
+                                  onSubmitted: (_) => _continue(),
+                                ),
+                                if (name != null && nameLine != null) ...[
+                                  const SizedBox(height: 14),
+                                  Text(l10n.firstNameIntro, style: TextStyle(fontSize: 13.5, color: colors.textSecondary)),
+                                  const SizedBox(height: 6),
+                                  _NameLine(line: withNameIn(nameLine, name), track: track, source: course.source),
+                                ],
+                                const SizedBox(height: 10),
+                                Text(l10n.firstNameNote, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ],
-                  ),
-                  if (widget.askName) ...[
-                    const SizedBox(height: 16),
-                    SurfaceCard(
-                      padding: const EdgeInsets.all(16),
-                      child: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _name,
-                        builder: (context, value, _) {
-                          final name = cleanFirstName(value.text);
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.firstNameQuestion,
+                    if (_askScript) ...[
+                      SizedBox(height: compact ? 8 : 16),
+                      SurfaceCard(
+                        padding: EdgeInsets.all(compact ? 10 : 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.scriptChoiceTitle,
                                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.textPrimary),
                               ),
-                              const SizedBox(height: 10),
-                              TextField(
-                                controller: _name,
-                                textCapitalization: TextCapitalization.words,
-                                autofillHints: const [AutofillHints.givenName],
-                                textInputAction: TextInputAction.done,
-                                inputFormatters: [LengthLimitingTextInputFormatter(maxFirstNameLength)],
-                                decoration: InputDecoration(labelText: l10n.firstNameHint, border: const OutlineInputBorder()),
-                                onSubmitted: (_) => _continue(),
-                              ),
-                              if (name != null && nameLine != null) ...[
-                                const SizedBox(height: 14),
-                                Text(l10n.firstNameIntro, style: TextStyle(fontSize: 13.5, color: colors.textSecondary)),
-                                const SizedBox(height: 6),
-                                _NameLine(line: withNameIn(nameLine, name), track: track, source: course.source),
-                              ],
-                              const SizedBox(height: 10),
-                              Text(l10n.firstNameNote, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                  if (_askScript) ...[
-                    const SizedBox(height: 16),
-                    SurfaceCard(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.scriptChoiceTitle,
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.textPrimary),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          if (appState.learner.adventure)
-                            InkWell(
-                              borderRadius: BorderRadius.circular(16),
-                              onTap: () => showModalBottomSheet<void>(
-                                context: context,
-                                isScrollControlled: true,
-                                showDragHandle: true,
-                                useSafeArea: true,
-                                builder: (context) => SafeArea(
-                                  child: SingleChildScrollView(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                    child: ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                            const SizedBox(height: 10),
+                            if (appState.learner.adventure)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () => showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  showDragHandle: true,
+                                  useSafeArea: true,
+                                  builder: (context) => SafeArea(
+                                    child: SingleChildScrollView(
+                                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                      child: ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                margin: const EdgeInsets.only(bottom: 8),
-                                decoration: BoxDecoration(
-                                  color: appState.accent.primarySoft,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: appState.accent.primary, width: 2),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(LucideIcons.circleCheck, color: appState.accent.primaryText, size: 18),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(scriptChoiceLabel(l10n, appState.scriptDisplay, track.primaryScript), style: TextStyle(fontSize: 13, color: colors.textSecondary)),
-                                          if (scriptSampleOf(appState.content, track.id) case final sample?) TargetText(expression: sample, track: track, fontSize: 18),
-                                        ],
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  decoration: BoxDecoration(
+                                    color: appState.accent.primarySoft,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(color: appState.accent.primary, width: 2),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(LucideIcons.circleCheck, color: appState.accent.primaryText, size: 18),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              scriptChoiceLabel(l10n, appState.scriptDisplay, track.primaryScript),
+                                              style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                                            ),
+                                            if (scriptSampleOf(appState.content, track.id) case final sample?)
+                                              TargetText(expression: sample, track: track, fontSize: 18),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      l10n.journeyChange,
-                                      style: TextStyle(color: appState.accent.primaryText, fontWeight: FontWeight.w600),
-                                    ),
-                                  ],
+                                      Text(
+                                        l10n.journeyChange,
+                                        style: TextStyle(color: appState.accent.primaryText, fontWeight: FontWeight.w600),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            )
-                          else
-                            ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
-                          Text(l10n.scriptChoiceNote, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
-                        ],
+                              )
+                            else
+                              ScriptChoice(track: track, sample: scriptSampleOf(appState.content, track.id)),
+                            Text(l10n.scriptChoiceNote, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             Padding(

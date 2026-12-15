@@ -1,0 +1,100 @@
+LangQuest word audio
+
+These clips were synthesized from the vocabulary in LangQuest. The
+recordings were trimmed, normalized, padded and encoded as mono MP3.
+They contain no learner recordings. No voice model is redistributed.
+
+Piper voices from https://huggingface.co/rhasspy/piper-voices
+The following credits and licenses refer to the source voice datasets.
+CC BY 4.0 is https://creativecommons.org/licenses/by/4.0/
+CC0 is https://creativecommons.org/publicdomain/zero/1.0/
+
+da_DK-talesyntese-medium
+URL: https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-21/
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/da/da_DK/talesyntese/medium/MODEL_CARD
+
+de_DE-thorsten-medium
+URL: https://github.com/thorstenMueller/Thorsten-Voice
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD
+
+el_GR-rapunzelina-medium
+URL: https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD
+
+en_US-ljspeech-medium
+URL: https://keithito.com/LJ-Speech-Dataset/
+License: public domain
+https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD
+
+es_ES-davefx-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_ES/davefx/medium/MODEL_CARD
+
+es_MX-ald-medium
+URL: https://huggingface.co/datasets/rmcpantoja/Ald_Mexican_Spanish_speech_dataset
+License: http://unlicense.org
+https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_MX/ald/medium/MODEL_CARD
+
+SIWIS French Speech Synthesis Database, University of Edinburgh
+fr_FR-siwis-medium
+URL: https://datashare.is.ed.ac.uk/handle/10283/2353
+License: CC-BY 4.0
+https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD
+
+it_IT-paola-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD
+
+pt_BR-faber-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/pt/pt_BR/faber/medium/MODEL_CARD
+
+pt_PT-tugão-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/pt/pt_PT/tug%C3%A3o/medium/MODEL_CARD
+
+ro_RO-mihai-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/ro/ro_RO/mihai/medium/MODEL_CARD
+
+ru_RU-dmitri-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD
+
+sv_SE-nst-medium
+URL: https://www.nb.no/sprakbanken/en/resource-catalogue/oai-nb-no-sbr-17/
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/sv/sv_SE/nst/medium/MODEL_CARD
+
+uk_UA-ukrainian_tts-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License: CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/uk/uk_UA/ukrainian_tts/medium/MODEL_CARD
+
+VAIS 1000 Vietnamese Speech Synthesis Corpus, VAIS
+vi_VN-vais1000-medium
+URL: https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus
+License: https://creativecommons.org/licenses/by/4.0/
+https://huggingface.co/rhasspy/piper-voices/blob/main/vi/vi_VN/vais1000/medium/MODEL_CARD
+
+zh_CN-chaowen-medium
+URL: https://github.com/OHF-Voice/voice-datasets
+License:  CC0
+https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/chaowen/medium/MODEL_CARD
+
+
+Other clips were synthesized locally with eSpeak NG 1.52
+https://github.com/espeak-ng/espeak-ng
+Lingala and Kinyarwanda use adapted orthography and the Swahili voice.
+Arabic and Hebrew use phonetic inputs derived from the course readings.
+Japanese uses kana derived from course readings. These are synthetic
+guides and may differ from local pronunciations.

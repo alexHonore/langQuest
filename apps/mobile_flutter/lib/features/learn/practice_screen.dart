@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/audio/sound_effects.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
@@ -16,12 +17,12 @@ import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
+import '../games/game_pool.dart';
+import '../games/game_widgets.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
 import 'exercise_widgets.dart';
 import 'learn_content.dart';
-import '../games/game_pool.dart';
-import '../games/game_widgets.dart';
 import 'learn_logic.dart';
 import 'learn_providers.dart';
 import 'learn_widgets.dart';
@@ -174,10 +175,10 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final cue = next.wrongKeys.isNotEmpty
         ? Sfx.wrong
         : next.matched.length > pairs.matched.length
-            ? Sfx.match
-            : card.side == PairSide.meaning && !identical(next, pairs)
-                ? Sfx.flip
-                : null;
+        ? Sfx.match
+        : card.side == PairSide.meaning && !identical(next, pairs)
+        ? Sfx.flip
+        : null;
     final heard = cue != null && _sound(cue);
     if (card.side == PairSide.phrase) {
       // Hearing the phrase while matching is part of the learning, not a hint penalty.
@@ -422,7 +423,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       ChoiceKind.reverse => (l10n.practiceReversePrompt, _meaningCard(plan.shortMeaningOf(q.expression))),
     };
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -491,7 +493,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       ),
     );
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -548,7 +551,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final answered = _picked != null;
     final wordStyle = TextStyle(fontSize: 21, height: 1.3, fontWeight: FontWeight.w600, color: colors.textPrimary);
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -758,7 +762,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       TilesVerdict.building => Colors.transparent,
     };
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -838,7 +843,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       borderSide: BorderSide(color: color, width: width),
     );
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -887,7 +893,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     final revisit = progress.toRevisit;
     final allRight = progress.questions > 0 && progress.rightFirstTime == progress.questions;
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       child: Column(
         children: [
           const SizedBox(height: 16),

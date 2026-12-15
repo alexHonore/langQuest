@@ -11,13 +11,23 @@ const { createHash } = require('node:crypto');
 const BASE = process.argv[2] || 'http://localhost:8080/';
 
 // Real first enrollment and cold starts. The pilot must be usable from Play
-// before a lesson and keep the same accent and practice history in both places.
+// before a lesson and keep the same accent in both places. A recording requires a live microphone.
 async function checkAccentLab(browser) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   page.setDefaultTimeout(15000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const button = (name) => page.getByRole('button', { name }).first();
+  await page.addInitScript(() => {
+    window.wordPlayed = false;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.includes('/sounds/words/')) {
+        this.addEventListener('ended', () => { window.wordPlayed = this.currentTime > 0.1; }, { once: true });
+      }
+      return play.call(this);
+    };
+  });
   const open = async (route) => {
     await page.goto('about:blank');
     await page.goto(new URL(`#${route}`, BASE).href);
@@ -39,18 +49,34 @@ async function checkAccentLab(browser) {
   const clip = page.waitForResponse((r) => r.ok() && r.url().includes('/audio/lines/en-us-') && r.url().endsWith('.mp3'));
   await button('Lentement').click();
   await clip;
-  await button('J’ai essayé').click();
+  await page.context().grantPermissions(['microphone'], { origin: new URL(BASE).origin });
+  const mic = await button('Maintenir pour parler').boundingBox();
+  if (!mic || mic.y + mic.height > 844) throw new Error('The mic must be on screen');
+  await page.mouse.move(mic.x + mic.width / 2, mic.y + mic.height / 2);
+  await page.mouse.down();
+  await button('Arrêter et valider').waitFor();
+  await page.waitForTimeout(2000);
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Suivant', exact: true }).click();
   await button('[ɹ] ·').waitFor();
 
   await open('/play');
-  await button('Défi Accent Lab').click();
-  await page.getByRole('heading', { name: 'Défi Accent Lab' }).waitFor();
+  await button('Accent Lab').click();
+  await page.getByRole('heading', { name: 'Accent Lab' }).waitFor();
   await button('Changer d’accent · États-Unis').waitFor();
-  await button('Entraînez-vous à former les sons').click();
-  await button('[ɹ] ·').waitFor();
+  await button('Maintenir pour parler').waitFor();
+  await button('Série suivante').click();
+  await button('[ŋ]').waitFor();
+
+  // No installed speech engine is necessary for the isolated words.
+  await open('/play/abc/numbers');
+  const word = page.waitForResponse(r => r.ok() && r.url().includes('/sounds/words/english-') && r.url().endsWith('.mp3'));
+  await button('Écouter le mot').click();
+  await word;
+  await page.waitForFunction(() => window.wordPlayed);
   await page.close();
   if (errors.length) throw new Error(errors.join('\n'));
-  console.log('ok - French Accent Lab selection, sample, saved practice and day-one access from Play');
+  console.log('ok - French Accent Lab selection, sample, microphone, multiple rounds and bundled word audio');
 }
 
 // Safari on iPad can identify as desktop Safari. Feed a known, continuous tone

@@ -1,24 +1,66 @@
 import 'package:flutter/material.dart';
 
+import '../../core/layout/motion.dart';
+import '../../l10n/l10n.dart';
 import 'accent_catalog.dart';
 
-/// A schematic side view. The dot locates the gesture described alongside
-/// the drawing. For clusters it shows the initial position, not the release.
-class MouthDiagram extends StatelessWidget {
+/// Show the approach, release and target position. One demonstration per
+/// example, replayable on demand, with a stable resting view for inspection.
+class MouthDiagram extends StatefulWidget {
   const MouthDiagram(this.place, {super.key});
   final Articulation place;
+  @override
+  State<MouthDiagram> createState() => _MouthDiagramState();
+}
+
+class _MouthDiagramState extends State<MouthDiagram> with SingleTickerProviderStateMixin {
+  late final _movement = AnimationController(vsync: this, duration: const Duration(milliseconds: 2050));
+  bool? _reduce;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reduce == context.reduceMotion) return;
+    _reduce = context.reduceMotion;
+    if (_reduce!) {
+      _movement.value = 1;
+    } else {
+      _movement.forward(from: 0);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: AspectRatio(
+  void dispose() {
+    _movement.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = AspectRatio(
       aspectRatio: 160 / 140,
-      child: CustomPaint(painter: _Profile(place)),
-    ),
-  );
+      child: RepaintBoundary(child: CustomPaint(painter: _Profile(widget.place, _movement))),
+    );
+    if (context.reduceMotion) return profile;
+    return Semantics(
+      button: true,
+      label: context.l10n.labMovement,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _movement.forward(from: 0),
+        child: Stack(
+          children: [
+            profile,
+            const Positioned(bottom: 0, left: 0, child: Icon(Icons.replay_rounded, size: 18, color: Color(0xff5838cc))),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Profile extends CustomPainter {
-  const _Profile(this.place);
+  _Profile(this.place, this.movement) : super(repaint: movement);
+  final Animation<double> movement;
   final Articulation place;
 
   @override
@@ -49,18 +91,28 @@ class _Profile extends CustomPainter {
       }
     }
 
+    final t = movement.value;
+    final amount = Curves.easeInOut.transform(
+      t < .34
+          ? t / .34
+          : t < .5
+          ? 1
+          : t < .72
+          ? (.72 - t) / .22
+          : ((t - .72) / .28).clamp(0, 1),
+    );
     final closed = place == Articulation.lips;
     final rounded = place == Articulation.rounded;
-    final double lip = rounded ? 14 : 22;
+    final double lip = rounded ? 22 - amount * 8 : 22;
     final double jaw = place == Articulation.lowVowel
-        ? 10
+        ? 10 * amount
         : closed
-        ? -5
+        ? -5 * amount
         : 0;
     final double gap = closed
-        ? 0
+        ? 7 * (1 - amount)
         : rounded
-        ? 4
+        ? 7 - 3 * amount
         : 7 + jaw / 2;
     // Profile, nose and chin.
     shape(
@@ -134,14 +186,15 @@ class _Profile extends CustomPainter {
     shape(
       Path()
         ..moveTo(43, 80 + jaw)
-        ..lineTo(lip + 4, 74 + gap)
+        ..lineTo(lip + 4 + (place == Articulation.labiodental ? 18 * amount : 0), 74 + gap - (place == Articulation.labiodental ? 12 * amount : 0))
         ..cubicTo(lip - 4, 85 + jaw, lip + 4, 96 + jaw, 43, 91 + jaw)
         ..close(),
       coral,
     );
 
     // Tip, arch and point of interest, in the same coordinates as the palate.
-    final (tip, arch, point) = switch (place) {
+    final (targetTip, targetArch, point) = switch (place) {
+      Articulation.labiodental => (const Offset(54, 82), const Offset(88, 73), const Offset(44, 69)),
       Articulation.lips => (const Offset(54, 78), const Offset(88, 70), const Offset(28, 74)),
       Articulation.rounded => (const Offset(55, 85), const Offset(100, 55), const Offset(18, 74)),
       Articulation.teeth => (const Offset(27, 74), const Offset(84, 74), const Offset(39, 74)),
@@ -154,6 +207,8 @@ class _Profile extends CustomPainter {
       Articulation.lowVowel => (const Offset(55, 94), const Offset(94, 85), const Offset(94, 85)),
       Articulation.centralVowel => (const Offset(55, 84), const Offset(92, 56), const Offset(92, 56)),
     };
+    final tip = Offset.lerp(const Offset(58, 84), targetTip, amount)!;
+    final arch = Offset.lerp(const Offset(90, 77), targetArch, amount)!;
     shape(
       Path()
         ..moveTo(116, 131)
@@ -166,7 +221,7 @@ class _Profile extends CustomPainter {
     );
     canvas.drawCircle(
       point,
-      13,
+      8 + 5 * amount,
       pen
         ..style = PaintingStyle.fill
         ..color = spot.withValues(alpha: .2),
@@ -176,5 +231,5 @@ class _Profile extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Profile oldDelegate) => oldDelegate.place != place;
+  bool shouldRepaint(_Profile oldDelegate) => oldDelegate.place != place || oldDelegate.movement != movement;
 }

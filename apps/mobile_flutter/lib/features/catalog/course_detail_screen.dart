@@ -9,6 +9,7 @@ import '../../core/backend/server_voice.dart';
 import '../../core/audio/clip_player_provider.dart';
 import '../../core/content/course_loading.dart';
 import '../../core/content/content_models.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/accents.dart';
 import '../../core/theme/glass.dart';
@@ -70,7 +71,8 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final hasAudioLessons =
         hasClips &&
         course!.missions.any(
-          (mission) => planAudible(buildLearnPlan(mission: mission, track: track, source: course.source, character: appState.content.characterOf(mission)), bundled.has),
+          (mission) =>
+              planAudible(buildLearnPlan(mission: mission, track: track, source: course.source, character: appState.content.characterOf(mission)), bundled.has),
         );
 
     Widget bullet(IconData icon, Color color, String text) => Padding(
@@ -96,158 +98,180 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: Icon(LucideIcons.arrowLeft, color: colors.textPrimary),
-                        tooltip: l10n.back,
-                        onPressed: () => context.popOrHome(),
-                      ),
-                    ],
-                  ),
-                  // The course's emblem and both of its names: the same badge the catalog row carried.
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(color: appState.accent.primarySoft, borderRadius: BorderRadius.circular(24)),
-                    child: Row(
+              child: FitPage(
+                alignment: Alignment.topCenter,
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
                       children: [
-                        CourseGlyph(accent: accent, glyph: track.emblemGlyph, size: 64, fontFallback: fontFallbackFor(track)),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Semantics(
-                                header: true,
-                                child: Text(track.name(ui), style: displayStyle(size: 23, color: colors.textPrimary)),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                track.nativeName,
-                                textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
-                                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
-                              ),
-                            ],
-                          ),
+                        IconButton(
+                          icon: Icon(LucideIcons.arrowLeft, color: colors.textPrimary),
+                          tooltip: l10n.back,
+                          onPressed: () => context.popOrHome(),
                         ),
                       ],
                     ),
-                  ),
-                  if (ui == 'en' && track.teachingFocus.isNotEmpty) ...[
-                    // The catalog's teaching focus exists in English only; never shown inside a French interface.
-                    const SizedBox(height: 12),
-                    Text(track.teachingFocus, style: TextStyle(fontSize: 14, height: 1.4, color: colors.textSecondary)),
-                  ],
-                  const SizedBox(height: 18),
-                  if (source == null)
-                    GlassContainer(
-                      level: GlassLevel.level1,
-                      radius: 18,
-                      padding: const EdgeInsets.all(16),
+                    // The course's emblem and both of its names: the same badge the catalog row carried.
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(color: appState.accent.primarySoft, borderRadius: BorderRadius.circular(24)),
                       child: Row(
                         children: [
-                          Icon(LucideIcons.calendarDays, color: colors.textMuted),
-                          const SizedBox(width: 12),
+                          CourseGlyph(accent: accent, glyph: track.emblemGlyph, size: 64, fontFallback: fontFallbackFor(track)),
+                          const SizedBox(width: 16),
                           Expanded(
-                            child: Text(
-                              l10n.coursePlanned,
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(track.name(ui), style: displayStyle(size: 23, color: colors.textPrimary)),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  track.nativeName,
+                                  textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textSecondary,
+                                    fontFamilyFallback: fontFallbackFor(track),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    )
-                  else ...[
-                    if (sources.length > 1) ...[
-                      Text(
-                        l10n.courseLearnFrom,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textSecondary),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final s in sources)
-                            ChoiceChip(label: Text(s == 'en' ? 'English' : 'Français'), selected: s == source, onSelected: (_) => setState(() => _source = s)),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                    ] else ...[
-                      Text(
-                        l10n.courseExplanationsIn(l10n.languageName(source)),
-                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.textSecondary),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    if (accentChoice != null) ...[
-                      SurfaceCard(
-                        child: AccentChoice(
-                          onboarding: true,
-                          options: options,
-                          selected: accentChoice,
-                          onChanged: (a) => setState(() => _labAccent = a.locale),
-                        ),
-                      ),
+                    ),
+                    if (ui == 'en' && track.teachingFocus.isNotEmpty) ...[
+                      // The catalog's teaching focus exists in English only; never shown inside a French interface.
                       const SizedBox(height: 12),
+                      Text(track.teachingFocus, style: TextStyle(fontSize: 14, height: 1.4, color: colors.textSecondary)),
                     ],
-                    if (course == null)
-                      CourseLoading(trackId: track.id)
+                    const SizedBox(height: 18),
+                    if (source == null)
+                      GlassContainer(
+                        level: GlassLevel.level1,
+                        radius: 18,
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Icon(LucideIcons.calendarDays, color: colors.textMuted),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.coursePlanned,
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
                     else ...[
-                      GlassContainer(
-                        level: GlassLevel.level1,
-                        radius: 18,
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      if (sources.length > 1) ...[
+                        Text(
+                          l10n.courseLearnFrom,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textSecondary),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
                           children: [
-                            Text(
-                              l10n.courseIncludesTitle,
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: colors.textPrimary),
-                            ),
-                            const SizedBox(height: 12),
-                            bullet(LucideIcons.check, colors.success, l10n.courseIncludesMissions(course.missions.length)),
-                            bullet(LucideIcons.check, colors.success, appState.learner.adventure ? l10n.journeyOptional : l10n.courseIncludesLearn),
-                            bullet(LucideIcons.check, colors.success, l10n.courseIncludesReview),
-                            bullet(LucideIcons.gamepad2, colors.success, l10n.courseIncludesGames),
-                            if (hasAudioLessons)
-                              bullet(LucideIcons.headphones, colors.success, l10n.courseIncludesAudioLessons(l10n.courseVoiceAi))
-                            else if (hasClips)
-                              bullet(LucideIcons.audioLines, colors.success, l10n.courseIncludesAiClips),
-                            if (!hasAudioLessons && aiVoiceWithAccount) bullet(LucideIcons.audioLines, colors.success, l10n.courseVoiceWithAccount),
-                            if (liveCalls) bullet(LucideIcons.phoneCall, colors.success, l10n.courseIncludesLiveCalls(offer!.characters)),
-                            if (spokenCheck) bullet(LucideIcons.mic, colors.success, l10n.courseIncludesSpokenCheck),
-                            if (attested > 0) bullet(LucideIcons.badgeCheck, colors.success, l10n.courseIncludesRealExamples(attested, phraseIds.length)),
+                            for (final s in sources)
+                              ChoiceChip(
+                                label: Text(s == 'en' ? 'English' : 'Français'),
+                                selected: s == source,
+                                onSelected: (_) => setState(() => _source = s),
+                              ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      GlassContainer(
-                        level: GlassLevel.level1,
-                        radius: 18,
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        const SizedBox(height: 16),
+                      ] else ...[
+                        Text(
+                          l10n.courseExplanationsIn(l10n.languageName(source)),
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.textSecondary),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (accentChoice != null) ...[
+                        SurfaceCard(
+                          child: AccentChoice(
+                            onboarding: true,
+                            options: options,
+                            selected: accentChoice,
+                            onChanged: (a) => setState(() => _labAccent = a.locale),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      if (course == null)
+                        CourseLoading(trackId: track.id)
+                      else ...[
+                        ExpansionTile(
+                          tilePadding: const EdgeInsets.symmetric(horizontal: 8),
+                          title: Text(l10n.courseIncludesTitle),
+                          subtitle: Text(l10n.courseIncludesMissions(course.missions.length)),
+                          initiallyExpanded: MediaQuery.sizeOf(context).height >= 1100,
+                          leading: const Icon(LucideIcons.info, size: 20),
+                          maintainState: true,
                           children: [
-                            Text(
-                              l10n.courseMissingTitle,
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                            GlassContainer(
+                              level: GlassLevel.level1,
+                              radius: 18,
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  bullet(LucideIcons.check, colors.success, appState.learner.adventure ? l10n.journeyOptional : l10n.courseIncludesLearn),
+                                  bullet(LucideIcons.check, colors.success, l10n.courseIncludesReview),
+                                  bullet(LucideIcons.gamepad2, colors.success, l10n.courseIncludesGames),
+                                  if (hasAudioLessons)
+                                    bullet(LucideIcons.headphones, colors.success, l10n.courseIncludesAudioLessons(l10n.courseVoiceAi))
+                                  else if (hasClips)
+                                    bullet(LucideIcons.audioLines, colors.success, l10n.courseIncludesAiClips),
+                                  if (!hasAudioLessons && aiVoiceWithAccount) bullet(LucideIcons.audioLines, colors.success, l10n.courseVoiceWithAccount),
+                                  if (liveCalls) bullet(LucideIcons.phoneCall, colors.success, l10n.courseIncludesLiveCalls(offer!.characters)),
+                                  if (spokenCheck) bullet(LucideIcons.mic, colors.success, l10n.courseIncludesSpokenCheck),
+                                  if (attested > 0) bullet(LucideIcons.badgeCheck, colors.success, l10n.courseIncludesRealExamples(attested, phraseIds.length)),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 12),
-                            if (course.isDraft) bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseMissingNativeReview),
-                            if (dialect && (liveCalls || spokenCheck || aiVoiceWithAccount)) bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseLimitedForDialect),
-                            if (!hasClips && !aiVoiceWithAccount) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingLineAudio),
-                            if (!liveCalls) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingConversation),
-                            bullet(LucideIcons.minus, colors.textMuted, spokenCheck ? l10n.courseMissingPronunciationScore : l10n.courseMissingPronunciation),
-                            bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingAudioRecorded),
+                            GlassContainer(
+                              level: GlassLevel.level1,
+                              radius: 18,
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.courseMissingTitle,
+                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  if (course.isDraft) bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseMissingNativeReview),
+                                  if (dialect && (liveCalls || spokenCheck || aiVoiceWithAccount))
+                                    bullet(LucideIcons.triangleAlert, colors.warning, l10n.courseLimitedForDialect),
+                                  if (!hasClips && !aiVoiceWithAccount) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingLineAudio),
+                                  if (!liveCalls) bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingConversation),
+                                  bullet(
+                                    LucideIcons.minus,
+                                    colors.textMuted,
+                                    spokenCheck ? l10n.courseMissingPronunciationScore : l10n.courseMissingPronunciation,
+                                  ),
+                                  bullet(LucideIcons.minus, colors.textMuted, l10n.courseMissingAudioRecorded),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
+                      ],
                     ],
                   ],
-                ],
+                ),
               ),
             ),
             if (course != null)

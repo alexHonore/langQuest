@@ -2,7 +2,9 @@
 /// in a region. The bracketed IPA is only for the highlighted part of the line.
 library;
 
-enum Articulation { lips, rounded, teeth, ridge, nearRidge, blade, palate, velum, throat, lowVowel, centralVowel }
+part 'practice_rounds.dart';
+
+enum Articulation { lips, labiodental, rounded, teeth, ridge, nearRidge, blade, palate, velum, throat, lowVowel, centralVowel }
 
 class SoundDrill {
   const SoundDrill(this.ipa, this.place, this.line, this.focus, this.meaning, this.gesture, this.tryIt, {this.reading, this.latinFocus, this.last = false});
@@ -21,10 +23,15 @@ class LabAccent {
   final List<SoundDrill> sounds;
 
   // Only these models match the direction given to the course's synthetic
-  // voices. Other regions must never inherit that recording.
+  // voices. A comparison with another region must name the course voice.
   final bool courseAudio;
   String name(String ui) => ui == 'fr' ? fr : en;
-  String keyFor(SoundDrill sound) => '$locale/${sound.ipa}';
+  List<List<SoundDrill>> rounds(String track) {
+    final extra = _moreDrills[track]!;
+    return [sounds, extra.sublist(0, 4), extra.sublist(4)];
+  }
+
+  String keyFor(SoundDrill sound) => sounds.contains(sound) ? '$locale/${sound.ipa}' : '$locale/${sound.ipa}/${sound.line}';
 }
 
 List<LabAccent> accentsFor(String track, String source) => source == 'fr' ? _pilot[track] ?? const [] : const [];
@@ -255,7 +262,7 @@ const _vy = SoundDrill(
   'ы',
   'Vous êtes libre ?',
   'Langue haute et reculée, lèvres détendues',
-  'Dites i, puis reculez le corps de la langue vers le centre de la bouche sans arrondir les lèvres. Passez de « vi » à « vy » et gardez ce son dans « Вы ».',
+  'Dites « vi ». Reculez la langue sans arrondir les lèvres. Gardez ce son dans « Вы » puis dites la question.',
   reading: 'Vy svobodny?',
   latinFocus: 'y',
 );

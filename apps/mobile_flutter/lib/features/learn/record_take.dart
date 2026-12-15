@@ -83,6 +83,10 @@ class RecordTake extends ConsumerStatefulWidget {
   final ValueChanged<TakeOutcome>? onTake;
   final VoidCallback? onRecordStart;
 
+  /// A local practice screen can keep a copy for comparison after the
+  /// recorder is unmounted. This path never starts a lesson speech check.
+  final void Function(Uint8List wav, double? peak)? onLocalTake;
+
   /// Hide optional onward actions while a take awaits a verdict or confirmation.
   final ValueChanged<bool>? onPending;
 
@@ -106,6 +110,7 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onEquivalent,
     this.onTake,
     this.onRecordStart,
+    this.onLocalTake,
     this.onPending,
     this.onAttemptLimit,
     this.onContinueWithoutRecording,
@@ -309,8 +314,20 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
     } else {
       widget.onPending?.call(false);
       if (widget.check case final target?) widget.lesson?.record(target, null);
+      if (widget.onLocalTake != null) unawaited(_copyLocal(take));
       widget.onTake?.call(TakeOutcome.recorded);
     }
+  }
+
+  Future<void> _copyLocal(RecordedTake take) async {
+    final wav = await _wavOf(take);
+    if (!mounted || _take != take) return;
+    if (wav == null || wav.length <= 44) {
+      _discard();
+      setState(() => _state = _Take.failed);
+      return;
+    }
+    widget.onLocalTake?.call(wav, take.peakLevelDb);
   }
 
   void _discard() {
@@ -572,6 +589,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
         children: [
           if (!recorded) ...[
             HoldButton(
+              compact: widget.onLocalTake != null && MediaQuery.sizeOf(context).height < 720,
               active: recording,
               local: checker == null,
               enabled: _state != _Take.finishing,

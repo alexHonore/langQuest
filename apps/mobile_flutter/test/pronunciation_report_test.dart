@@ -60,6 +60,23 @@ PronunciationReport reportOf(String missionKey, List<KeptTake> takes, {bool redo
 
 void main() {
   group('ApiPronunciationReporter', () {
+    test('Accent Lab checks mixed published phrases without reporting a lesson mission', () async {
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map;
+        expect(body.containsKey('missionId'), isFalse);
+        expect((body['takes'] as List).length, 4);
+        return ok({'lines': [], 'score': null, 'band': 'no_speech', 'summary': '', 'strengths': [], 'focus': []});
+      });
+      final reporter = ApiPronunciationReporter(
+        api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: client),
+        course: course,
+      );
+      await reporter.report(
+        chapterKey: accentLabReportKey,
+        missionKey: accentLabReportKey,
+        takes: [for (var i = 0; i < 4; i++) take('p$i', second: i)],
+      );
+    });
     test('the takes go together, as WAV, with the phrases\' server ids and the mission\'s; the answer maps back to the phrases', () async {
       final sent = <Map<String, Object?>>[];
       final hola = take('hola', second: 1);

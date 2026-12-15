@@ -12,12 +12,12 @@ ClipPlayer createClipPlayer() => _WebClipPlayer();
 
 /// An audio element, metered through Web Audio when it can be (a `data:` clip is same-origin; a cross-origin URL
 /// without CORS would play silent through an analyser, so it is played unmetered and the level is simulated).
-class _WebClipPlayer implements ClipPlayer {
+class _WebClipPlayer implements CheckedClipPlayer {
   final _levels = StreamController<double>.broadcast();
   final _progress = StreamController<double>.broadcast();
   web.AudioContext? _context;
   web.HTMLAudioElement? _audio;
-  Completer<void>? _done;
+  Completer<bool>? _done;
   Timer? _meter;
   bool _disposed = false;
 
@@ -39,9 +39,14 @@ class _WebClipPlayer implements ClipPlayer {
 
   @override
   Future<void> play(String url, {double rate = 1}) async {
-    if (_disposed) return;
+    await playChecked(url, rate: rate);
+  }
+
+  @override
+  Future<bool> playChecked(String url, {double rate = 1}) async {
+    if (_disposed) return true;
     stop();
-    final done = Completer<void>();
+    final done = Completer<bool>();
     // A slower rate keeps the voice's pitch (browsers preserve it by default; set for those that do not).
     final audio = web.HTMLAudioElement()
       ..src = url
@@ -53,20 +58,30 @@ class _WebClipPlayer implements ClipPlayer {
     // Counted until it ends or is stopped (`done` completes exactly once).
     voicesPlaying.value++;
     unawaited(done.future.whenComplete(() => voicesPlaying.value--));
-    void finish() {
+    void finish([bool success = true]) {
+      if (done.isCompleted) return;
+      if (!success) audio.pause();
       _meter?.cancel();
       _meter = null;
       if (!_levels.isClosed) _levels.add(0);
-      if (!done.isCompleted) done.complete();
+      done.complete(success);
     }
 
     audio.addEventListener('ended', ((web.Event _) => finish()).toJS);
-    audio.addEventListener('error', ((web.Event _) => finish()).toJS);
+    audio.addEventListener('error', ((web.Event _) => finish(false)).toJS);
     final analyser = url.startsWith('data:') ? _analyserFor(audio) : null;
     final samples = analyser == null ? null : JSFloat32Array.withLength(analyser.fftSize);
     var tick = 0;
+    var lastTime = 0.0;
+    var stalled = 0;
     _meter = Timer.periodic(const Duration(milliseconds: 50), (_) {
       tick++;
+      if (lastTime == audio.currentTime) {
+        if (++stalled >= 160) return finish(false);
+      } else {
+        stalled = 0;
+        lastTime = audio.currentTime;
+      }
       final duration = audio.duration;
       if (duration.isFinite && duration > 0 && !_progress.isClosed) _progress.add((audio.currentTime / duration).clamp(0.0, 1.0));
       if (audio.paused || _levels.isClosed) return;
@@ -83,9 +98,12 @@ class _WebClipPlayer implements ClipPlayer {
       }
     });
     try {
-      await audio.play().toDart;
+      audio.play().toDart.catchError((Object _) {
+        finish(false);
+        return null;
+      }).ignore();
     } catch (_) {
-      finish();
+      finish(false);
     }
     return done.future;
   }
@@ -112,7 +130,7 @@ class _WebClipPlayer implements ClipPlayer {
     _meter?.cancel();
     _meter = null;
     final done = _done;
-    if (done != null && !done.isCompleted) done.complete();
+    if (done != null && !done.isCompleted) done.complete(true);
     if (!_levels.isClosed) _levels.add(0);
   }
 

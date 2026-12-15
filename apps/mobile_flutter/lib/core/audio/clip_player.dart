@@ -33,3 +33,18 @@ abstract class ClipPlayer {
 
   void dispose();
 }
+
+/// An explicit stop is handled, so a cancelled tap never starts a fallback.
+abstract interface class CheckedClipPlayer implements ClipPlayer {
+  Future<bool> playChecked(String url, {double rate = 1});
+}
+
+Future<bool> playClip(ClipPlayer player, String url, {double rate = 1}) async {
+  try {
+    if (player is CheckedClipPlayer) return await player.playChecked(url, rate: rate);
+    await player.play(url, rate: rate);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

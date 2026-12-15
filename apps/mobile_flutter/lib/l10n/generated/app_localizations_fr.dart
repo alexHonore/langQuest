@@ -3169,7 +3169,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get abcSpeak => 'Écouter avec la voix de l’appareil';
+  String get abcSpeak => 'Écouter le mot';
 
   @override
   String get abcPrevious => 'Série précédente';
@@ -3476,6 +3476,58 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taleGoalIce => 'Commandez une glace. Une seule, pour commencer !';
 
   @override
+  String get audioUnavailable => 'Lecture impossible. Vérifiez la connexion et retouchez le haut-parleur.';
+
+  @override
+  String get labMovement => 'Revoir le mouvement de la bouche';
+
+  @override
+  String get labCourseVoice => 'Voix du cours';
+
+  @override
+  String get labSend => 'Envoyer pour analyse';
+
+  @override
+  String get labPrivacy =>
+      'Envoyez ces enregistrements à LangQuest pour un avis de l’IA sur chaque phrase. L’estimation porte sur la prononciation dans la langue du cours.';
+
+  @override
+  String get labLocal => 'Comparer sur cet appareil';
+
+  @override
+  String get labCompare => 'Écoutez le modèle puis votre voix. Avez-vous reproduit le son souligné ?';
+
+  @override
+  String get labSelf => 'Mon autoévaluation';
+
+  @override
+  String get labClear => 'Réussi';
+
+  @override
+  String get labAgain => 'À reprendre';
+
+  @override
+  String get labReady => 'Enregistrements prêts';
+
+  @override
+  String get labFailed => 'Analyse indisponible. Comparez à l’oreille ou réessayez.';
+
+  @override
+  String get labAi => 'Estimation de l’IA pour cette phrase';
+
+  @override
+  String get labPracticeOnly => 'Micro indisponible. Répétez à voix haute puis choisissez un autre son.';
+
+  @override
+  String get labOverview => 'Bilan de la série';
+
+  @override
+  String get labFinish => 'Vérifier mes prises';
+
+  @override
+  String get labRepeat => 'Refaire la série';
+
+  @override
   String get labTitle => 'Accent Lab';
 
   @override
@@ -3488,40 +3540,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labPitch => 'Entraînez-vous à former les sons';
 
   @override
-  String get labChallenge => 'Défi Accent Lab';
-
-  @override
-  String get labGamePitch => 'Associez chaque son au bon geste';
-
-  @override
   String get labChange => 'Changer d’accent';
-
-  @override
-  String get labGuide => 'Guide visuel';
 
   @override
   String get labDevice => 'Voix de l’appareil';
 
   @override
-  String get labSounds => 'Sons travaillés';
-
-  @override
-  String get labPractised => 'J’ai essayé';
-
-  @override
   String get labTry => 'À vous';
-
-  @override
-  String get labMatchGesture => 'Quel geste produit le son souligné ?';
-
-  @override
-  String get labMatchSound => 'Quelles lettres soulignées produisent ce son ?';
-
-  @override
-  String get labFeedback => 'Essayez ce geste';
-
-  @override
-  String get labResult => 'Défi terminé';
 
   @override
   String get labReplay => 'Reprendre les sons manqués';

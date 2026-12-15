@@ -38,6 +38,7 @@ Future<void> main() async {
   // Outfit and Inter ship in assets/fonts: text never waits on, or reports to, a font CDN.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Word audio'], await rootBundle.loadString('assets/sounds/words/NOTICE.txt'));
     for (final family in ['Inter', 'Outfit']) {
       yield LicenseEntryWithLineBreaks(['google_fonts: $family'], await rootBundle.loadString('assets/fonts/OFL-$family.txt'));
     }
@@ -109,6 +110,8 @@ Future<void> main() async {
   );
 }
 
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class LangQuestApp extends ConsumerWidget {
   const LangQuestApp({super.key});
 
@@ -121,7 +124,16 @@ class LangQuestApp extends ConsumerWidget {
     final colors = appState.colors;
     final accent = appState.accent;
 
+    ref.listen(playbackFailureProvider, (_, failure) {
+      final messenger = _messengerKey.currentState;
+      if (messenger == null || !failure.hasValue) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(messenger.context.l10n.audioUnavailable)));
+    });
+
     return MaterialApp.router(
+      scaffoldMessengerKey: _messengerKey,
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       routerConfig: router,

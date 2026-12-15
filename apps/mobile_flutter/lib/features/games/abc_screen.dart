@@ -4,10 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/audio/clip_player.dart';
+import '../../core/audio/clip_player_provider.dart';
+import '../../core/audio/word_clips.dart';
 import '../../core/audio/sound_effects.dart';
 import '../../core/content/content_bundle.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
@@ -37,7 +41,7 @@ class AbcThemes extends ConsumerWidget {
     final l = context.l10n;
     final stats = ref.watch(gameStatsProvider.notifier);
     ref.watch(gameStatsProvider);
-    final small = MediaQuery.sizeOf(context).height < 700;
+    final small = MediaQuery.sizeOf(context).height < 750;
     Widget card(AbcTopic topic) {
       final count = stats.abcLearned(course.id, topic);
       final label = _title(l, topic);
@@ -59,21 +63,21 @@ class AbcThemes extends ConsumerWidget {
               onTap: () => context.push('/play/abc/${topic.name}'),
               borderRadius: BorderRadius.circular(21),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 10 : 15),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 6 : 10),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      height: small ? 48 : 64,
+                      height: small ? 35 : 54,
                       child: AbcArt(topic),
                     ).withMotion(context, (a) => a.scale(begin: const Offset(.90, .90), end: const Offset(1, 1), curve: Curves.easeOutBack, duration: 340.ms)),
                     const SizedBox(height: 6),
                     Text(
                       label,
                       textAlign: TextAlign.center,
-                      style: displayStyle(size: small ? 16 : 18, color: inkOf(context)),
+                      style: displayStyle(size: small ? 15 : 17, color: inkOf(context)),
                     ),
-                    SizedBox(height: small ? 8 : 12),
+                    SizedBox(height: small ? 4 : 8),
                     Row(
                       children: [
                         Expanded(
@@ -107,33 +111,36 @@ class AbcThemes extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: EdgeInsets.fromLTRB(16, small ? 9 : 14, 10, small ? 9 : 14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xff513ccc), Color(0xff7761ef)]),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(l.abcTitle, style: displayStyle(size: 24, color: Colors.white)),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(l.abcAbout, style: const TextStyle(color: Colors.white, fontSize: 14)),
-                  ],
+        if (small)
+          Text(l.abcTitle, style: displayStyle(size: 18, color: inkOf(context)))
+        else
+          Container(
+            padding: EdgeInsets.fromLTRB(16, small ? 9 : 14, 10, small ? 9 : 14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xff513ccc), Color(0xff7761ef)]),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(l.abcTitle, style: displayStyle(size: 24, color: Colors.white)),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(l.abcAbout, style: const TextStyle(color: Colors.white, fontSize: 14)),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: small ? 90 : 112, child: const AbcArt(null)),
-            ],
+                SizedBox(width: small ? 90 : 112, child: const AbcArt(null)),
+              ],
+            ),
           ),
-        ),
         for (final pair in const [(AbcTopic.numbers, AbcTopic.days), (AbcTopic.colors, AbcTopic.directions)]) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: small ? 6 : 10),
           IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [card(pair.$1), const SizedBox(width: 12), card(pair.$2)]),
           ),
@@ -171,6 +178,13 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
   Course get course => widget.course;
   late final List<Expression> _words;
   late final SpeechService _speech;
+  late final ClipPlayer? _player;
+  final _playing = ValueNotifier<int?>(null);
+  void _stopAudio() {
+    _player?.stop();
+    _playing.value = null;
+  }
+
   late int _group;
   AbcRound? _round;
   int _attempt = 0;
@@ -180,13 +194,18 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
     super.initState();
     _words = topic.words(course.track.id);
     _speech = ref.read(speechServiceProvider);
+    _player = ref.read(clipPlayerFactoryProvider)?.call();
+    _speech.addStopListener(_stopAudio);
     final stats = ref.read(gameStatsProvider.notifier);
     _group = List.generate(topic.groups.length, (i) => i).where((g) => stats.abcRecord(course.id, topic, g).plays == 0).firstOrNull ?? 0;
   }
 
   @override
   void dispose() {
+    _speech.removeStopListener(_stopAudio);
     _speech.stop();
+    _player?.dispose();
+    _playing.dispose();
     super.dispose();
   }
 
@@ -231,20 +250,26 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
   }
 
   String _meaning(int index) => _words[index].meaningIn(course.source)!.meaning;
-  Widget _word(int index, {double font = 20, TextAlign align = TextAlign.center}) => TargetText(expression: _words[index], track: course.track, fontSize: font, textAlign: align);
+  Widget _word(int index, {double font = 20, TextAlign align = TextAlign.center}) =>
+      TargetText(expression: _words[index], track: course.track, fontSize: font, textAlign: align);
 
   Widget _listen(int index) {
     final locale = course.track.voiceLocale;
-    if (locale == null) return const SizedBox.shrink();
-    return Consumer(
-      builder: (context, ref, _) {
-        if (ref.watch(voiceAvailableProvider(locale)).asData?.value != true) return const SizedBox.shrink();
-        return IconButton(
-          tooltip: context.l10n.abcSpeak,
-          icon: Icon(LucideIcons.volume2, size: 20, color: accentOf(context)),
-          onPressed: () => _speech.speak(_words[index].text, locale: locale),
-        );
-      },
+    if (_player == null && (locale == null || ref.watch(voiceAvailableProvider(locale)).asData?.value != true)) return const SizedBox.shrink();
+    return ValueListenableBuilder<int?>(
+      valueListenable: _playing,
+      builder: (context, playing, _) => IconButton(
+        tooltip: playing == index ? context.l10n.recordStop : context.l10n.abcSpeak,
+        icon: Icon(playing == index ? LucideIcons.square : LucideIcons.volume2, size: 20, color: accentOf(context)),
+        onPressed: () async {
+          _speech.stop();
+          if (playing == index) return;
+          _playing.value = index;
+          final token = _speech.generation;
+          await sayWord(speech: _speech, player: _player, track: course.track.id, text: _words[index].text, locale: locale);
+          if (mounted && token == _speech.generation) _playing.value = null;
+        },
+      ),
     );
   }
 
@@ -252,7 +277,8 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final round = _round;
-    final small = MediaQuery.sizeOf(context).height < 685;
+    final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
+    final small = height < 730 || topic.indices(_group).length > 3 && height < 800;
     final ink = inkOf(context);
     final muted = mutedOf(context);
     final gap = SizedBox(height: small ? 8 : 14);
@@ -267,7 +293,7 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
           Padding(
             padding: const EdgeInsets.only(bottom: 9),
             child: StoryCard(
-              padding: small ? 7 : 12,
+              padding: small ? 6 : 11,
               child: Row(
                 children: [
                   AbcPicture(topic, i, size: small ? 48 : 60),
@@ -322,13 +348,13 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
 
     Widget preview() => Column(
       children: [
-        if (done && (!small || items.length == 2))
+        if (done && (!small && items.length <= 3 || items.length == 2))
           SizedBox(
             height: small ? 74 : 117,
             child: MeloWidget(state: MeloState.celebrate, courseTrackId: course.track.id, size: small ? 74 : 117),
           )
-        else if (!small)
-          SizedBox(height: 86, child: AbcArt(topic)),
+        else if (!small && items.length <= 3)
+          SizedBox(height: 76, child: AbcArt(topic)),
         Row(
           children: [
             IconButton(onPressed: _group == 0 ? null : () => _review(_group - 1), tooltip: l.abcPrevious, icon: const Icon(LucideIcons.chevronLeft)),
@@ -385,18 +411,12 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
                 gap,
               ],
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, size) => SingleChildScrollView(
-                    key: ValueKey((_group, round?.index, _attempt)),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: size.maxHeight),
-                      child: Center(
-                        child: (round == null || done ? preview() : _question(round, small)).withMotion(
-                          context,
-                          (a) => a.fadeIn(duration: 170.ms).slideY(begin: .03, end: 0, duration: 205.ms),
-                        ),
-                      ),
-                    ),
+                child: FitPage(
+                  key: ValueKey((_group, round?.index, _attempt)),
+                  minimumScale: .82,
+                  child: (round == null || done ? preview() : _question(round, small)).withMotion(
+                    context,
+                    (a) => a.fadeIn(duration: 170.ms).slideY(begin: .03, end: 0, duration: 205.ms),
                   ),
                 ),
               ),
@@ -404,7 +424,12 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
               if (round == null)
                 LearnPrimaryButton(label: l.abcPlay, icon: LucideIcons.play, color: storyPurple, onPressed: _start)
               else if (done) ...[
-                LearnPrimaryButton(label: last ? l.abcBack : l.abcNext, icon: last ? LucideIcons.layoutGrid : LucideIcons.arrowRight, color: storyPurple, onPressed: nextSet),
+                LearnPrimaryButton(
+                  label: last ? l.abcBack : l.abcNext,
+                  icon: last ? LucideIcons.layoutGrid : LucideIcons.arrowRight,
+                  color: storyPurple,
+                  onPressed: nextSet,
+                ),
                 TextButton.icon(onPressed: _start, icon: const Icon(LucideIcons.rotateCcw, size: 16), label: Text(l.gamePlayAgain)),
               ] else if (round.correct)
                 LearnPrimaryButton(label: l.next, icon: LucideIcons.arrowRight, onPressed: _advance, color: const Color(0xff078669))

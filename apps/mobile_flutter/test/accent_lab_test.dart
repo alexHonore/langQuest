@@ -10,6 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
+import 'package:langquest_mobile/core/backend/pronunciation_report.dart';
+import 'package:langquest_mobile/core/backend/pronunciation_coach.dart';
+import 'package:langquest_mobile/core/audio/word_clips.dart';
+import 'package:langquest_mobile/features/accent_lab/mouth_diagram.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
@@ -18,7 +22,6 @@ import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/core/services/speech_service.dart';
 import 'package:langquest_mobile/features/accent_lab/accent_catalog.dart';
 import 'package:langquest_mobile/features/accent_lab/accent_choice.dart';
-import 'package:langquest_mobile/features/accent_lab/lab_sample.dart';
 import 'package:langquest_mobile/features/adventure/hold_button.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
 import 'package:langquest_mobile/features/learn/learn_widgets.dart';
@@ -53,7 +56,15 @@ Future<void> _tap(WidgetTester t, Finder target) async {
   await t.pumpAndSettle();
 }
 
-Future<ProviderContainer> _open(WidgetTester t, {FakeClipPlayer? player, FakeTake? take, _Device? device, FakeChecker? checker, bool adventure = true}) async {
+Future<ProviderContainer> _open(
+  WidgetTester t, {
+  FakeClipPlayer? player,
+  FakeTake? take,
+  _Device? device,
+  FakeChecker? checker,
+  FakeReporter? reporter,
+  bool adventure = true,
+}) async {
   await t.pumpWidget(
     ProviderScope(
       overrides: [
@@ -61,6 +72,7 @@ Future<ProviderContainer> _open(WidgetTester t, {FakeClipPlayer? player, FakeTak
         speechServiceProvider.overrideWithValue(device ?? _Device()),
         clipPlayerFactoryProvider.overrideWithValue(player == null ? null : () => player),
         takeRecorderFactoryProvider.overrideWithValue(take == null ? null : () => FakeRecorder(take: take)),
+        if (reporter != null) pronunciationReporterProvider.overrideWithValue(reporter),
         if (checker != null) speechCheckerProvider.overrideWithValue(checker),
       ],
       child: const LangQuestApp(),
@@ -88,17 +100,23 @@ void main() {
       expect(models.where((a) => a.courseAudio).single, models.first);
       expect(selectedAccent(track, 'fr', 'unknown'), models.first);
       for (final model in models) {
-        expect(model.sounds, hasLength(4));
-        for (final items in [model.sounds.map((s) => s.ipa), model.sounds.map((s) => s.gesture), model.sounds.map((s) => s.line)]) {
-          expect(items.toSet(), hasLength(4), reason: model.locale);
-        }
-        for (final s in model.sounds) {
-          expect(s.line, contains(s.focus));
-          if (course.track.primaryScript != 'Latn') expect(s.reading, contains(s.latinFocus!));
-          if (!model.courseAudio) continue;
-          final line = course.missions.expand((m) => m.expressions).where((e) => e.text == s.line && testBundle.voices.clipOf(e.id) != null);
-          expect(line, isNotEmpty, reason: '$track: ${s.line}');
-          expect(File(testBundle.voices.clipOf(line.first.id)!).lengthSync(), greaterThan(0));
+        final rounds = model.rounds(track);
+        expect(rounds, hasLength(3));
+        expect(rounds.expand((s) => s).map(model.keyFor).toSet(), hasLength(12));
+        expect(rounds.expand((s) => s).map((s) => s.line).toSet(), hasLength(12));
+        for (final sounds in rounds) {
+          expect(sounds, hasLength(4));
+          for (final items in [sounds.map((s) => s.ipa), sounds.map((s) => s.gesture), sounds.map((s) => s.line)]) {
+            expect(items.toSet(), hasLength(4), reason: model.locale);
+          }
+          for (final s in sounds) {
+            expect(s.line, contains(s.focus));
+            if (course.track.primaryScript != 'Latn') expect(s.reading, contains(s.latinFocus!));
+
+            final line = course.missions.expand((m) => m.expressions).where((e) => e.text == s.line && testBundle.voices.clipOf(e.id) != null);
+            expect(line, isNotEmpty, reason: '$track: ${s.line}');
+            expect(File(testBundle.voices.clipOf(line.first.id)!).lengthSync(), greaterThan(0));
+          }
         }
       }
     }
@@ -182,7 +200,7 @@ void main() {
     expect(checker.checked, isEmpty);
     await _tap(t, find.byTooltip('Écouter votre enregistrement'));
     expect(take.plays, 1);
-    await _tap(t, find.text('J’ai essayé'));
+    await _tap(t, find.text('Suivant'));
     expect(take.disposed, isTrue);
     expect(find.text('1 / 4'), findsOneWidget);
     expect(find.text('[θ]'), findsOneWidget);
@@ -198,50 +216,180 @@ void main() {
     expect(c.read(appStateProvider).learner.xpTotal, 0);
   });
 
-  testWidgets('Mini-games has a day-one challenge. Retry only misses, no XP, unlock or review', (t) async {
-    t.view.physicalSize = const Size(320, 568);
+  testWidgets('Play opens real speech practice. Review all takes once and retry only the flagged phrase', (t) async {
+    t.view.physicalSize = const Size(360, 640);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    final c = await _open(t);
+    PronunciationReport report(String key, List<KeptTake> takes, bool redo) => PronunciationReport(
+      missionKey: key,
+      score: null,
+      band: PronunciationBand.clearAccent,
+      at: DateTime.now(),
+      lines: [
+        for (final (i, take) in takes.indexed)
+          ReportLine(
+            phraseId: take.phraseId,
+            feedback: PronunciationFeedback(
+              score: null,
+              band: i == 1 ? PronunciationBand.hardToUnderstand : PronunciationBand.nativeLike,
+              matchesTarget: i != 1,
+              tip: i == 1 ? 'Reprenez le début du mot.' : '',
+            ),
+          ),
+      ],
+    );
+    final reporter = FakeReporter([report, report]);
+    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake(), reporter: reporter);
     c.read(appStateProvider.notifier)
-      ..enroll('lingala', 'fr', labAccent: 'ln-CG')
+      ..enroll('russian', 'fr')
       ..setJourney(_journey);
     c.read(appRouterProvider).go('/play');
     await t.pumpAndSettle();
-    expect(c.read(gamePoolProvider), isEmpty);
-    await t.scrollUntilVisible(find.text('Défi Accent Lab'), 200);
-    await _tap(t, find.text('Défi Accent Lab'));
-    expect(find.text('Brazzaville'), findsOneWidget);
+    await _tap(t, find.text('Accent Lab'));
+    expect(find.byType(MouthDiagram), findsOneWidget);
     final sounds = c.read(appStateProvider).lab!.sounds;
-    final seen = <String>[];
-    Future<void> answer({bool miss = false}) async {
-      final sound = sounds.singleWhere((s) => find.text('[${s.ipa}]').evaluate().isNotEmpty);
-      seen.add(sound.ipa);
-      final pick = miss ? sounds.firstWhere((s) => s != sound && find.byKey(ValueKey('answer-${s.ipa}')).evaluate().isNotEmpty) : sound;
-      await _tap(t, find.byKey(ValueKey('answer-${pick.ipa}')));
-      expect(find.text(sound.tryIt), findsOneWidget);
-      await _tap(t, find.text('Suivant'));
+    expect(find.text('Suivant'), findsNothing);
+    Future<void> record(bool last) async {
+      await t.longPress(find.byType(HoldButton));
+      await t.pumpAndSettle();
+      await _tap(t, find.text(last ? 'Vérifier mes prises' : 'Suivant'));
     }
 
     for (var i = 0; i < 4; i++) {
-      await answer(miss: i == 1);
+      await record(i == 3);
     }
-    expect(seen.toSet(), hasLength(4));
-    expect(find.text('3 sur 4 justes du premier coup'), findsOneWidget);
+    expect(reporter.calls, isEmpty);
+    await _tap(t, find.text('Envoyer pour analyse'));
+    expect(reporter.calls.single.takes, hasLength(4));
+    expect(reporter.calls.single.missionKey, accentLabReportKey);
+    expect(find.text('Réussi'), findsNWidgets(3));
+    expect(find.text('À reprendre'), findsOneWidget);
+    await _tap(t, find.text('À reprendre'));
+    expect(find.text('Reprenez le début du mot.'), findsOneWidget);
+    await _tap(t, find.text('Bilan de la série'));
     await _tap(t, find.text('Reprendre les sons manqués'));
-    await answer();
-    expect(seen.last, seen[1]);
-    expect(find.text('Défi terminé'), findsOneWidget);
-    await _tap(t, find.text('Accent Lab'));
-    expect(find.byType(LabSample), findsOneWidget);
-    expect(find.text('Écouter'), findsNothing);
+    expect(find.text('[${sounds[1].ipa}]'), findsOneWidget);
+    await record(true);
+    await _tap(t, find.text('Envoyer pour analyse'));
+    expect(reporter.calls.last.takes.single.phraseId, reporter.calls.first.takes[1].phraseId);
+    expect(find.text('Réussi'), findsNWidgets(4));
+    await _tap(t, find.text('Série suivante'));
+    expect(find.text('Série 2 sur 3'), findsOneWidget);
     expect(c.read(appStateProvider).learner.courses, isEmpty);
     expect(c.read(appStateProvider).learner.xpTotal, 0);
     expect(c.read(appStateProvider).learner.journey!.visits, isEmpty);
     expect(c.read(gameStatsProvider), isEmpty);
+    expect(c.read(missionTakesProvider), isEmpty);
   });
 
-  testWidgets('lab and challenge are hidden and guarded for another source or target', (t) async {
+  testWidgets('an unavailable check keeps all four recordings for local comparison and never guesses a result', (t) async {
+    final player = FakeClipPlayer(instant: true);
+    final reporter = FakeReporter([(key, takes, redo) => null]);
+    final c = await _open(t, player: player, take: FakeTake(), reporter: reporter);
+    c.read(appStateProvider.notifier)
+      ..enroll('lingala', 'fr')
+      ..setJourney(_journey);
+    c.read(appRouterProvider).go('/accent-lab');
+    await t.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await t.longPress(find.byType(HoldButton));
+      await t.pumpAndSettle();
+      await _tap(t, find.text(i == 3 ? 'Vérifier mes prises' : 'Suivant'));
+    }
+    await _tap(t, find.text('Envoyer pour analyse'));
+    expect(find.textContaining('Analyse indisponible'), findsOneWidget);
+    await _tap(t, find.text('Comparer sur cet appareil'));
+    for (var i = 0; i < 4; i++) {
+      await _tap(t, find.text('Ma voix'));
+      expect(player.played.last, startsWith('data:audio/wav'));
+      await _tap(t, find.text(i == 2 ? 'À reprendre' : 'Réussi'));
+    }
+    expect(find.text('Mon autoévaluation'), findsOneWidget);
+    expect(find.text('Réussi'), findsNWidgets(3));
+    expect(reporter.calls, hasLength(1));
+  });
+
+  testWidgets('phone layouts and speaker controls work with no installed Russian voice', (t) async {
+    final player = FakeClipPlayer(instant: true);
+    final c = await _open(t, player: player, take: FakeTake());
+    c.read(appStateProvider.notifier)
+      ..enroll('russian', 'fr')
+      ..setJourney(_journey);
+    addTearDown(t.view.reset);
+    t.view.devicePixelRatio = 1;
+    for (final size in [const Size(393, 790), const Size(360, 640), const Size(320, 568)]) {
+      t.view.physicalSize = size;
+      for (final route in ['/', '/play', '/play/abc/numbers', '/play/abc/days', '/play/abc/colors', '/play/abc/directions', '/accent-lab']) {
+        c.read(appRouterProvider).go(route);
+        await t.pumpAndSettle();
+        for (final s in t.stateList<ScrollableState>(find.byType(Scrollable))) {
+          if (s.position.axis == Axis.vertical) expect(s.position.maxScrollExtent, lessThan(.5), reason: '$size $route');
+        }
+        if (route.startsWith('/play/abc/')) {
+          await _tap(t, find.byTooltip('Écouter le mot').first);
+          expect(player.played.last, contains('assets/sounds/words/russian-'));
+          if (route.endsWith('numbers')) expect(player.played.last, endsWith(wordClip('russian', 'ноль')));
+          if (route.endsWith('days')) expect(player.played.last, endsWith(wordClip('russian', 'понедельник')));
+          for (var i = 1; i < (route.endsWith('numbers') ? 3 : 2); i++) {
+            await _tap(t, find.byTooltip('Série suivante'));
+            for (final scroll in t.stateList<ScrollableState>(find.byType(Scrollable))) {
+              if (scroll.position.axis == Axis.vertical) expect(scroll.position.maxScrollExtent, lessThan(.5), reason: 'next $size $route');
+            }
+            await _tap(t, find.byTooltip('Écouter le mot').last);
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('all 84 pilot phrases can be practised without page movement', (t) async {
+    addTearDown(t.view.reset);
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(360, 640);
+    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake());
+    final overflow = <String>[];
+    for (final track in _tracks) {
+      c.read(appStateProvider.notifier)
+        ..enroll(track, 'fr')
+        ..setJourney(_journey);
+      c.read(appRouterProvider).go('/accent-lab');
+      await t.pumpAndSettle();
+      final rounds = c.read(appStateProvider).lab!.rounds(track);
+      for (final (i, round) in rounds.indexed) {
+        if (i > 0) await _tap(t, find.byTooltip('Série suivante'));
+        for (final sound in round) {
+          await _tap(t, find.byKey(ValueKey('drill-${sound.ipa}')));
+          expect(find.byType(MouthDiagram), findsOneWidget);
+          expect(find.text('Écouter'), findsOneWidget);
+          expect(find.byType(HoldButton), findsOneWidget);
+          for (final scroll in t.stateList<ScrollableState>(find.byType(Scrollable))) {
+            if (scroll.position.axis == Axis.vertical && scroll.position.maxScrollExtent > .5) {
+              overflow.add('$track ${sound.line} ${scroll.position.maxScrollExtent.round()}');
+            }
+          }
+        }
+      }
+    }
+    expect(overflow, isEmpty);
+  });
+
+  testWidgets('a silent recording cannot advance or be submitted', (t) async {
+    final reporter = FakeReporter([]);
+    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake(peakLevelDb: -60), reporter: reporter);
+    c.read(appStateProvider.notifier)
+      ..enroll('english', 'fr')
+      ..setJourney(_journey);
+    c.read(appRouterProvider).go('/accent-lab');
+    await t.pumpAndSettle();
+    await t.longPress(find.byType(HoldButton));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Je n’ai rien entendu'), findsOneWidget);
+    expect(find.text('Suivant'), findsNothing);
+    expect(c.read(appStateProvider).learner.activeEnrollment!.labPractice, isEmpty);
+    expect(reporter.calls, isEmpty);
+  });
+
+  testWidgets('both lab entry points are hidden and guarded for another source or target', (t) async {
     final c = await _open(t);
     for (final pair in [('swahili', 'en'), ('spanish-spain', 'fr')]) {
       final state = c.read(appStateProvider.notifier);
@@ -256,7 +404,7 @@ void main() {
     }
   });
 
-  testWidgets('Classic can finish each model. Missing regional voices never play the default recording', (t) async {
+  testWidgets('Classic can practise every model with labelled course audio when a regional voice is missing', (t) async {
     final player = FakeClipPlayer(instant: true);
     final device = _Device();
     final c = await _open(t, adventure: false, player: player, device: device);
@@ -279,6 +427,7 @@ void main() {
         }
         expect(find.text('0 / 4'), findsOneWidget);
         for (final sound in accent.sounds) {
+          await _tap(t, find.byKey(ValueKey('drill-${sound.ipa}')));
           expect(find.text('[${sound.ipa}]'), findsOneWidget);
           if (accent.courseAudio) {
             final lines = course.missions.expand((m) => m.expressions).where((e) => e.text == sound.line);
@@ -290,17 +439,15 @@ void main() {
             await _tap(t, find.text('Lentement'));
             expect(device.calls.last, (sound.line, accent.locale, true));
           } else {
-            expect(find.text('Écouter'), findsNothing);
-            expect(find.text('Lentement'), findsNothing);
+            expect(find.textContaining('Voix du cours'), findsOneWidget);
+            await _tap(t, find.text('Écouter'));
           }
-          await _tap(t, find.text('J’ai essayé'));
         }
-        expect(find.text('4 / 4'), findsOneWidget);
-        expect(find.text('J’ai essayé'), findsNothing);
-        expect(c.read(learnerStoreProvider).load().activeEnrollment!.labPractice, containsAll(accent.sounds.map(accent.keyFor)));
+        expect(find.text('0 / 4'), findsOneWidget);
+        expect(c.read(learnerStoreProvider).load().activeEnrollment!.labPractice, isEmpty);
       }
     }
-    expect(player.played, hasLength(28));
+    expect(player.played, hasLength(52));
     expect(device.calls, hasLength(4));
     expect(c.read(appStateProvider).learner.courses, isEmpty);
     expect(c.read(appStateProvider).learner.xpTotal, 0);

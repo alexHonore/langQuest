@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/typography.dart';
 import 'story_widgets.dart';
@@ -25,14 +26,7 @@ class TurnLayout extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(
-        child: LayoutBuilder(
-          builder: (context, size) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: size.maxHeight),
-              child: Align(alignment: top ? Alignment.topCenter : Alignment.center, child: content),
-            ),
-          ),
-        ),
+        child: FitPage(alignment: top ? Alignment.topCenter : Alignment.center, child: content),
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 10, top: 4),
@@ -80,7 +74,16 @@ void dialogueSheet(BuildContext context, MissionLearnPlan plan, Iterable<SceneLi
 /// One utterance, with a graduated hint. When help fades a learner can always
 /// retrieve it, without leaving the conversation or changing their level.
 class TurnLine extends ConsumerStatefulWidget {
-  const TurnLine({super.key, required this.plan, required this.line, required this.heading, required this.history, this.onHelp, this.byLearner = false, this.allowFade = true});
+  const TurnLine({
+    super.key,
+    required this.plan,
+    required this.line,
+    required this.heading,
+    required this.history,
+    this.onHelp,
+    this.byLearner = false,
+    this.allowFade = true,
+  });
   final MissionLearnPlan plan;
   final Expression line;
   final String heading;

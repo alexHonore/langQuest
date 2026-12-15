@@ -81,6 +81,7 @@ void main() {
     await tapText(t, 'Spanish (Spain-Castilian)');
     expect(find.text('What this course includes'), findsOneWidget);
     expect(find.text('Mission pathway (24 missions)'), findsOneWidget);
+    await tapText(t, 'What this course includes');
     await t.scrollUntilVisible(find.text('Live conversation with AI characters'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Native-speaker review'), findsOneWidget);
 
@@ -375,6 +376,7 @@ void main() {
     await t.enterText(find.byType(TextField), 'marocain');
     await settle(t);
     await tapText(t, 'Arabe (marocain)');
+    await tapText(t, 'Ce que ce cours comprend');
     await t.scrollUntilVisible(find.text('Des extraits audio pour les phrases du cours'), 200, scrollable: find.byType(Scrollable).first);
     await tapText(t, 'Commencer ce cours');
     // Melo asks the first name, then how Darija is written: its script, Arabizi, or both with one first.

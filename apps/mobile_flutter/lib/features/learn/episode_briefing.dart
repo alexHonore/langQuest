@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_bundle.dart';
+import '../../core/layout/fit_page.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../adventure/story_stage.dart';
 import '../call/call_portrait.dart' show roleIn;
 import '../scenes/animated_scene.dart';
-import '../adventure/story_stage.dart';
 import 'learn_content.dart';
 import 'learn_widgets.dart';
 
@@ -31,7 +32,9 @@ class EpisodeBriefing extends ConsumerWidget {
   /// What the learner will be able to say, by its meaning: the mission's replies (else the learner's own lines), at
   /// most six.
   static List<String> repliesOf(MissionLearnPlan plan) {
-    final lines = plan.exchanges.isNotEmpty ? [for (final x in plan.exchanges) x.answer] : [for (final line in plan.sceneLines.where((l) => l.byLearner)) line.expression];
+    final lines = plan.exchanges.isNotEmpty
+        ? [for (final x in plan.exchanges) x.answer]
+        : [for (final line in plan.sceneLines.where((l) => l.byLearner)) line.expression];
     return {for (final line in lines) plan.meaningOf(line).trim()}.where((m) => m.isNotEmpty).take(6).toList();
   }
 
@@ -47,10 +50,13 @@ class EpisodeBriefing extends ConsumerWidget {
     // A role in the learner's language where the cast has one (an English role would be out of place in French).
     final role = character == null ? '' : roleIn(ref.watch(contentBundleProvider), character.key, '', appState.uiLanguage);
     final replies = appState.learner.adventure ? repliesOf(plan).take(2).toList() : repliesOf(plan);
-    final height = appState.learner.adventure ? (MediaQuery.sizeOf(context).height * .32).clamp(100.0, 260.0) : (MediaQuery.sizeOf(context).height * 0.27).clamp(140.0, 230.0);
+    final height = appState.learner.adventure
+        ? (MediaQuery.sizeOf(context).height * .255).clamp(100.0, 260.0)
+        : (MediaQuery.sizeOf(context).height * .23).clamp(140.0, 230.0);
     final label = TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.textMuted);
 
-    return SingleChildScrollView(
+    return FitPage(
+      alignment: Alignment.topCenter,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,12 +84,11 @@ class EpisodeBriefing extends ConsumerWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           // The character walks in.
-                          child: CharacterBadge(
-                            name: plan.characterName,
-                            speaking: false,
-                            size: (height * 0.46).clamp(56.0, 96.0),
-                            look: plan.characterLook,
-                          ).withMotion(context, (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic)),
+                          child: CharacterBadge(name: plan.characterName, speaking: false, size: (height * 0.46).clamp(56.0, 96.0), look: plan.characterLook)
+                              .withMotion(
+                                context,
+                                (a) => a.fadeIn(delay: 300.ms, duration: 500.ms).slideX(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutCubic),
+                              ),
                         ),
                       ),
                     ),

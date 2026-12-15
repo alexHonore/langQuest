@@ -3124,7 +3124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get abcSpeak => 'Listen using your device’s voice';
+  String get abcSpeak => 'Listen to the word';
 
   @override
   String get abcPrevious => 'Previous set';
@@ -3431,6 +3431,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taleGoalIce => 'Order an ice cream. Just one for now!';
 
   @override
+  String get audioUnavailable => 'Playback failed. Check your connection and tap the speaker again.';
+
+  @override
+  String get labMovement => 'Replay the mouth movement';
+
+  @override
+  String get labCourseVoice => 'Course audio';
+
+  @override
+  String get labSend => 'Send for a voice check';
+
+  @override
+  String get labPrivacy =>
+      'Send these recordings together to LangQuest for AI feedback on each phrase. The estimate covers pronunciation in the course language.';
+
+  @override
+  String get labLocal => 'Compare on this device';
+
+  @override
+  String get labCompare => 'Play the example and your voice. How close did you get to the highlighted sound?';
+
+  @override
+  String get labSelf => 'My own review';
+
+  @override
+  String get labClear => 'Clear';
+
+  @override
+  String get labAgain => 'Try again';
+
+  @override
+  String get labReady => 'Recordings ready';
+
+  @override
+  String get labFailed => 'The voice check is unavailable. Compare by ear or try again.';
+
+  @override
+  String get labAi => 'AI estimate for this phrase';
+
+  @override
+  String get labPracticeOnly => 'No microphone. Practise aloud and use the sound buttons to move on.';
+
+  @override
+  String get labOverview => 'Round review';
+
+  @override
+  String get labFinish => 'Review my recordings';
+
+  @override
+  String get labRepeat => 'Repeat the round';
+
+  @override
   String get labTitle => 'Accent Lab';
 
   @override
@@ -3443,40 +3495,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labPitch => 'Practise how to shape sounds';
 
   @override
-  String get labChallenge => 'Accent Lab challenge';
-
-  @override
-  String get labGamePitch => 'Match sounds to mouth movements';
-
-  @override
   String get labChange => 'Change accent';
-
-  @override
-  String get labGuide => 'Visual guide';
 
   @override
   String get labDevice => 'Device voice';
 
   @override
-  String get labSounds => 'Sounds practised';
-
-  @override
-  String get labPractised => 'I tried it';
-
-  @override
   String get labTry => 'Try it';
-
-  @override
-  String get labMatchGesture => 'How do you make the highlighted sound?';
-
-  @override
-  String get labMatchSound => 'Which highlighted letters make this sound?';
-
-  @override
-  String get labFeedback => 'Try this movement';
-
-  @override
-  String get labResult => 'Challenge complete';
 
   @override
   String get labReplay => 'Retry missed sounds';

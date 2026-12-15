@@ -57,7 +57,7 @@ class AccentChoice extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          [if (onboarding) l.labOptional, if (!selected.courseAudio) deviceVoice ? l.labDevice : l.labGuide].join(' '),
+          [if (onboarding) l.labOptional, if (!selected.courseAudio) deviceVoice ? l.labDevice : '${l.labCourseVoice} · ${options.first.name(ui)}'].join(' '),
           style: TextStyle(fontSize: 13, color: c.textSecondary, height: 1.35),
         ),
       ],
@@ -66,19 +66,19 @@ class AccentChoice extends ConsumerWidget {
 }
 
 class LabEntry extends StatelessWidget {
-  const LabEntry({super.key, this.challenge = false});
-  final bool challenge;
+  const LabEntry({super.key, this.fromPlay = false});
+  final bool fromPlay;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final colors = LangQuestColors.of(context);
     return ActionRow(
-      icon: challenge ? LucideIcons.gamepad2 : LucideIcons.audioLines,
-      tint: challenge ? colors.cyanText : colors.accentText,
-      title: challenge ? l.labChallenge : l.labTitle,
-      subtitle: challenge ? l.labGamePitch : l.labPitch,
-      onTap: () => context.push(challenge ? '/play/accents' : '/accent-lab'),
+      icon: LucideIcons.audioLines,
+      tint: colors.accentText,
+      title: l.labTitle,
+      subtitle: l.labPitch,
+      onTap: () => context.push(fromPlay ? '/play/accents' : '/accent-lab'),
     );
   }
 }
