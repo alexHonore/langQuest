@@ -23,6 +23,7 @@ import 'beginner_lesson.dart';
 import 'lesson_practice.dart';
 import 'meaning_check.dart';
 import 'practice_speech.dart';
+import 'scene_words.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
 
@@ -73,7 +74,8 @@ class _PracticeWorkshopState extends ConsumerState<PracticeWorkshop> {
 
   void Function(bool)? _listen(LineVoice? voice) {
     if (line.personal) return null;
-    final file = BeginnerLesson.assetOf(line);
+    // A spoken word card (`word/…`, see `LessonPractice`) is no course line: its own bundled clip.
+    final file = BeginnerLesson.assetOf(line) ?? (line.id.startsWith('word/') ? wordClip(plan.track.id, line.text) : null);
     if (file != null && _player != null) {
       return (slow) {
         _speech.stop();

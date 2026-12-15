@@ -2,6 +2,7 @@ import '../../core/content/content_models.dart';
 import '../../core/learning/journey.dart';
 import '../learn/learn_content.dart';
 import 'word_bank.dart';
+import 'word_clips.g.dart';
 
 /// A small, course-local vocabulary set. Its checkpoint is separate from
 /// the scene's progress, the microphone checks and the ABCs game results.
@@ -73,11 +74,15 @@ class SceneWords {
     );
   }
 
+  /// The excerpt cut from a course line for "please", where there is one.
   String? clipFor(String track, int index) {
     final phrase = words[index];
     if (phrase.idea != WordIdea.please) return null;
     return const {'russian', 'lingala', 'swahili', 'spanish-latin-american'}.contains(track) ? 'assets/sounds/beginner/$track-please.mp3' : null;
   }
+
+  /// The word's own bundled recording ([wordClip]).
+  String? recordingFor(String track, int index) => wordClip(track, words[index].text);
 
   // Never play a longer sentence under an isolated word. Local practice ids
   // must never be sent to the server as curriculum expression ids.
@@ -85,4 +90,19 @@ class SceneWords {
     final target = normalizeForCompare(words[index].text);
     return candidates.where((line) => !line.personal && normalizeForCompare(line.text) == target).firstOrNull;
   }
+}
+
+/// The bundled recording of [text], a word of [track]'s picture decks (`word_clips.g.dart`, made by
+/// `scripts/src/synthesize-word-audio.ts`): every word card can be heard, offline too, whether or not a course line
+/// says the word alone and whatever voices the device has.
+String? wordClip(String track, String text) {
+  final clips = wordClips[track == 'chinese-mandarin' ? 'chinese-simplified' : track];
+  if (clips == null) return null;
+  if (clips[text] case final file?) return file;
+  final target = normalizeForCompare(text);
+  if (target.isEmpty) return null;
+  for (final entry in clips.entries) {
+    if (normalizeForCompare(entry.key) == target) return entry.value;
+  }
+  return null;
 }

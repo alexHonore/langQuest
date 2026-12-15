@@ -22,6 +22,7 @@
     "synthesize-bundle-audio": "NODE_USE_ENV_PROXY=1 tsx src/synthesize-bundle-audio.ts",
     "publish-content": "NODE_USE_ENV_PROXY=1 tsx src/publish-content.ts",
     "synthesize-narration": "NODE_USE_ENV_PROXY=1 tsx src/synthesize-narration.ts",
+    "synthesize-word-audio": "NODE_USE_ENV_PROXY=1 tsx src/synthesize-word-audio.ts",
     "import-factory-chapters": "tsx src/import-factory-chapters.ts"
   },
   "dependencies": {
