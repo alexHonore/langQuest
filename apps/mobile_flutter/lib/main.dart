@@ -38,6 +38,7 @@ Future<void> main() async {
   // Outfit and Inter ship in assets/fonts: text never waits on, or reports to, a font CDN.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Tatoeba recordings'], await rootBundle.loadString('assets/audio/tatoeba/clean/NOTICE.txt'));
     yield LicenseEntryWithLineBreaks(['Word audio'], await rootBundle.loadString('assets/sounds/words/NOTICE.txt'));
     for (final family in ['Inter', 'Outfit']) {
       yield LicenseEntryWithLineBreaks(['google_fonts: $family'], await rootBundle.loadString('assets/fonts/OFL-$family.txt'));

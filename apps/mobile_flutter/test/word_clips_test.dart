@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/audio/clip_player.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
+import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/services/speech_service.dart';
 import 'package:langquest_mobile/features/adventure/scene_words.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
@@ -38,6 +39,20 @@ class _Device extends SpeechService {
   void unavailable() {
     failed = true;
   }
+}
+
+void checkEnding(String asset) {
+  final pcm = decodeAudio(File(asset).readAsBytesSync());
+  final samples = pcm.samples;
+  final perSecond = pcm.sampleRate * pcm.channels;
+  final tail = perSecond ~/ 5;
+  // Check exactly 200 ms from the end. A partial final meter bin
+  // otherwise changes how much of the preceding word gets measured.
+  final last = samples.lastIndexWhere((sample) => sample.abs() > 820);
+  final first = samples.indexWhere((sample) => sample.abs() > 820);
+  expect(first, isNonNegative, reason: 'Silent clip $asset');
+  expect(last - first, greaterThan(perSecond ~/ 20), reason: 'Speech too short in $asset');
+  expect(samples.length - last - 1, greaterThanOrEqualTo(tail), reason: 'Abrupt ending in $asset');
 }
 
 void main() {
@@ -84,18 +99,24 @@ void main() {
     expect(missing.take(8), isEmpty, reason: 'Rebuild word audio with tool/word_audio.py');
     final excerpts = Directory('assets/sounds/beginner').listSync().whereType<File>().where((f) => f.path.endsWith('.mp3'));
     for (final asset in [...clips.keys, ...excerpts.map((f) => f.path)]) {
-      final pcm = decodeAudio(File(asset).readAsBytesSync());
-      final samples = pcm.samples;
-      final perSecond = pcm.sampleRate * pcm.channels;
-      final tail = perSecond ~/ 5;
-      // Check exactly 200 ms from the end. A partial final meter bin
-      // otherwise changes how much of the preceding word gets measured.
-      final last = samples.lastIndexWhere((sample) => sample.abs() > 820);
-      final first = samples.indexWhere((sample) => sample.abs() > 820);
-      expect(first, isNonNegative, reason: 'Silent clip $asset');
-      expect(last - first, greaterThan(perSecond ~/ 20), reason: 'Speech too short in $asset');
-      expect(samples.length - last - 1, greaterThanOrEqualTo(tail), reason: 'Abrupt ending in $asset');
+      checkEnding(asset);
     }
     expect(wordClip('chinese-simplified', '一'), wordClip('chinese-mandarin', '一'));
   });
+
+  test('lesson lines, narration, story intros and real examples leave room after speech', () {
+    // Resolve the same replacements as the player, including cached names.
+    final base = Uri.directory(Directory.current.path);
+    final manifest = File('assets/audio/repairs.json').readAsStringSync();
+    final location = ContentLocation(base.resolve('assets/')).withAudioRepairs(manifest, base.resolve('assets/'));
+    final files = <String>{};
+    for (final dir in ['assets/audio', 'assets/sounds/story']) {
+      for (final f in Directory(dir).listSync(recursive: true).whereType<File>()) {
+        if (f.path.endsWith('.mp3')) files.add(location.clip(f.path).toFilePath());
+      }
+    }
+    for (final file in files) {
+      checkEnding(file);
+    }
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }

@@ -204,12 +204,13 @@
     "sourceSha256": "cebf526d8c1a96a123891e8b18a54e4658fb00609407fda2a1aa73ad54b3b162"
   },
   "lines/ary-charon-3d0c9f08581b0e3a.mp3": {
-    "file": "lines/clean/ary-charon-3d0c9f08581b0e3a.4f17728d1889.mp3",
+    "file": "lines/clean/ary-charon-3d0c9f08581b0e3a.121ee70165e3.mp3",
     "startMs": 12830,
     "endMs": 15501,
     "sourceSha256": "3c1e4dedd76851331c3375005a46f854adffb80bfabc781511917c8431f89c00",
     "previousFiles": [
-      "lines/clean/ary-charon-3d0c9f08581b0e3a.b7959e458bf1.mp3"
+      "lines/clean/ary-charon-3d0c9f08581b0e3a.b7959e458bf1.mp3",
+      "lines/clean/ary-charon-3d0c9f08581b0e3a.4f17728d1889.mp3"
     ]
   },
   "lines/ary-charon-490020f75ecce251.mp3": {
@@ -1937,6 +1938,15 @@
       "narration/clean/narrator-en-sulafat-9c16c88c8f3f71d6.16b0081f94fd.mp3"
     ]
   },
+  "narration/narrator-fr-sulafat-1ec36baf343416c1.mp3": {
+    "file": "narration/clean/narrator-fr-sulafat-1ec36baf343416c1.1ee2e50d3192.mp3",
+    "startMs": 0,
+    "endMs": 3290,
+    "sourceSha256": "ddf3530d3ba4de49c03c37fd8abae10fa12a6dda7f02fa006cb63c5b5872d9e9",
+    "continuation": "narration/narrator-fr-sulafat-2bfa61c638243cbd.mp3",
+    "continuationStartMs": 1810,
+    "crossfadeMs": 35
+  },
   "narration/narrator-fr-sulafat-7c5cc60be8b01564.mp3": {
     "file": "narration/clean/narrator-fr-sulafat-7c5cc60be8b01564.449d8cf751e2.mp3",
     "startMs": 0,
@@ -1952,10 +1962,34 @@
       "narration/clean/narrator-fr-sulafat-a5e8b0b029f886e3.b55cacbd889f.mp3"
     ]
   },
+  "narration/narrator-fr-sulafat-f51915d217d14747.mp3": {
+    "file": "narration/clean/narrator-fr-sulafat-f51915d217d14747.c019fa1643a0.mp3",
+    "startMs": 0,
+    "endMs": 1450,
+    "sourceSha256": "d1650557d35dbc808c65ee262bc9c16f411df18796389418472ea27f7be11333",
+    "continuation": "narration/narrator-fr-sulafat-d0c95f395d8ae43f.mp3",
+    "continuationStartMs": 210,
+    "crossfadeMs": 35
+  },
   "narration/narrator-fr-sulafat-fad463ee0bda64ba.mp3": {
     "file": "narration/clean/narrator-fr-sulafat-fad463ee0bda64ba.dedc35d97649.mp3",
     "startMs": 0,
     "endMs": 3821,
     "sourceSha256": "ddd5dd45abcbc166e0f6cf90019705c5c2b9dba31d7347d76a0a578d8b9010be"
+  },
+  "tatoeba/1099982.mp3": {
+    "file": "tatoeba/clean/1099982.443274d268c5.mp3",
+    "sourceSha256": "9437bf544d929ae891e5852de63083802350e1692ff4edcc0673f6431cf4f6c1",
+    "paddingMs": 175
+  },
+  "tatoeba/1112877.mp3": {
+    "file": "tatoeba/clean/1112877.307adf7c0e75.mp3",
+    "sourceSha256": "867b4d1ccc3b13c906fe6f836851ed9bab68541a5d50154d4f51381cfbfd99f4",
+    "paddingMs": 160
+  },
+  "tatoeba/961976.mp3": {
+    "file": "tatoeba/clean/961976.c3a5634af303.mp3",
+    "sourceSha256": "7b997c079442d51da88c3455f0f43fe4baecfc95a611d9c1b789d6f0801fc020",
+    "paddingMs": 160
   }
 }

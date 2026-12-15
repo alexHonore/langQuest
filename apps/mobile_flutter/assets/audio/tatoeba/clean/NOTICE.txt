@@ -1,0 +1,13 @@
+Tatoeba recordings
+
+These recordings include a short pause added after the original speech.
+The original licenses apply to the copies with added silence.
+
+Them, CC BY 4.0
+https://tatoeba.org/audio/download/1099982
+https://tatoeba.org/audio/download/1112877
+https://creativecommons.org/licenses/by/4.0/
+
+Auride, CC BY-SA 4.0
+https://tatoeba.org/audio/download/961976
+https://creativecommons.org/licenses/by-sa/4.0/

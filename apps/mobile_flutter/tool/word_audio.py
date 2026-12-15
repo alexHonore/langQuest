@@ -97,6 +97,47 @@ def spoken_word(voice, track, text):
     return (best[1] * 32767).astype("<i2").tobytes(), rate
 
 
+def settle_espeak(pcm, rate):
+    """Release an abrupt synthetic ending before the engine's own silence."""
+    samples = np.frombuffer(pcm, dtype="<i2").astype(float)
+    peak = np.max(np.abs(samples), initial=0)
+    if not peak:
+        return pcm
+    stop = np.flatnonzero(np.abs(samples) > peak * 0.0036)[-1] + 1
+    window = round(rate * 0.016)
+    # Ignore endings that have already settled. Leave very short inputs
+    # to the silence/length checks in the encoder.
+    if stop < 2 * window or np.mean(samples[stop - window : stop] ** 2) < (peak * 0.02) ** 2:
+        return pcm
+
+    # A vowel can end within a single pitch cycle. Match the waveform
+    # just before the cut, then let it die away over 20 ms. Never repeat
+    # unvoiced sounds (such as a final s or t).
+    seam = stop - round(rate * 0.003)
+    frame = samples[stop - window : seam]
+    periods = np.arange(round(rate * 0.003), round(rate * 0.014))
+    earlier = np.lib.stride_tricks.sliding_window_view(samples, len(frame))[
+        stop - window - periods
+    ]
+    energy = (earlier**2).sum(axis=1) * (frame @ frame)
+    score = (earlier @ frame) / np.sqrt(np.maximum(energy, 1))
+    best = np.argmax(score)
+    if score[best] >= 0.85:
+        period = periods[best]
+        release = np.resize(samples[seam - period : seam], round(rate * 0.020))
+        release *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, len(release)))
+        # Blend the last three milliseconds so a small pitch drift cannot
+        # introduce a discontinuity at the join.
+        blend = np.linspace(0, 1, stop - seam)
+        release[:len(blend)] = samples[seam:stop] * (1 - blend) + release[:len(blend)] * blend
+        return np.concatenate([samples[:seam], release]).astype("<i2").tobytes()
+
+    # For a noise-like consonant only smooth the edge of the signal.
+    n = round(rate * 0.008)
+    samples[stop - n : stop] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, n))
+    return samples[:stop].astype("<i2").tobytes()
+
+
 def encode(pcm, rate, output):
     pcm = np.frombuffer(pcm, dtype="<i2")
     active = np.flatnonzero(np.abs(pcm.astype("i4")) > 100)
@@ -286,9 +327,9 @@ def generate():
                 else:
                     raw = render(track, text, reading)
                     with wave.open(BytesIO(raw)) as wav:
-                        encode(
-                            wav.readframes(wav.getnframes()), wav.getframerate(), dest
-                        )
+                        rate = wav.getframerate()
+                        pcm = settle_espeak(wav.readframes(wav.getnframes()), rate)
+                        encode(pcm, rate, dest)
                 count += 1
             except Exception as ex:
                 raise ValueError((t, text)) from ex

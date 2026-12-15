@@ -24,6 +24,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import audioRepairs from '../../apps/mobile_flutter/assets/audio/repairs.json';
 import { flagBool, flagNumber, flagString, isDirectRun, runCli, type CliIo, type CliSpec, type ParsedArgs } from './lib/cli';
 import { fileExists, repoRoot } from './lib/io';
 import { BUNDLE_DIR } from './lib/flutter-bundle';
@@ -87,9 +88,16 @@ export function planRelease(root: string): { objects: PlannedObject[]; index: Re
     index[key] = name;
     objects.push({ name, path, contentType: 'application/json; charset=utf-8', cacheControl: IMMUTABLE });
   }
+  // Keep source takes available locally for attribution and re-editing.
+  // The player maps old manifests to the versioned copies in repairs.json.
+  const superseded = new Set(Object.entries(audioRepairs).flatMap(([key, repair]) =>
+    [key, ...('previousFiles' in repair ? repair.previousFiles : [])],
+  ));
   const audioDir = resolve(root, AUDIO_DIR);
   for (const path of walk(audioDir).filter((p) => p.endsWith('.mp3'))) {
-    objects.push({ name: `audio/${relative(audioDir, path).split('\\').join('/')}`, path, contentType: 'audio/mpeg', cacheControl: IMMUTABLE });
+    const key = relative(audioDir, path).split('\\').join('/');
+    if (superseded.has(key)) continue;
+    objects.push({ name: `audio/${key}`, path, contentType: 'audio/mpeg', cacheControl: IMMUTABLE });
   }
   return { objects, index };
 }

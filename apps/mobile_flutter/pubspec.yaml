@@ -92,6 +92,7 @@ flutter:
     - assets/audio/repairs.json
     - assets/audio/lines/clean/
     - assets/audio/narration/clean/
+    - assets/audio/tatoeba/clean/
     # Interface sounds (`core/audio/sound_effects.dart`): CC0 sounds by Kenney, credited in its LICENSE.md. Bundled,
     # never published: `publish-content` uploads `assets/audio/` only.
     - assets/sounds/ui/
