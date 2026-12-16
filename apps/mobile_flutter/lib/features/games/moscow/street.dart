@@ -71,6 +71,32 @@ class _Frame extends Projection {
     _sky();
     _ground();
     _facades();
+    for (final shop in world.shopsHere) {
+      final p = shop.pos, side = shop.side;
+      final dir = side ? Offset(0, -p.dx.sign) : const Offset(1, 0);
+      final center = p + Offset(dir.dy, -dir.dx) * .43;
+      item(p, 1.6, () {
+        box(
+          Rect.fromCenter(center: p, width: side ? .78 : 2.12, height: side ? 2.12 : .78),
+          0,
+          1.04,
+          0x187565,
+          lid: ivory,
+        );
+        box(
+          Rect.fromCenter(center: p, width: side ? 1.04 : 2.32, height: side ? 2.32 : 1.04),
+          2.15,
+          2.32,
+          0x934158,
+          lid: gold,
+        );
+        for (final d in [-1.0, 1.0]) {
+          _post(p + dir * d, .06, 1, 2.32, 0x763821);
+        }
+        flush();
+        sign(canvas, camera, center - dir * 1.12, center + dir * 1.12, 2.75, .58, shop.sign, 0x251d50);
+      }, obstructs: true);
+    }
     flush();
     if (world.zone == 1 && !world.inside) {
       for (final p in trees) {

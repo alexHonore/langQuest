@@ -98,7 +98,6 @@ extension _Life on _Journal {
         : part > 0 || assisted
         ? 'Mot retrouvé avec aide'
         : 'Mot retrouvé sans indice';
-    b.light = 2;
     part = 3;
     FocusManager.instance.primaryFocus?.unfocus();
     reward('Carte postale de nuit', amount: 55);
@@ -144,7 +143,7 @@ extension _Life on _Journal {
         return [
           Image.asset('assets/games/${b.patch}.webp', height: 92),
           title('Votre nouveau sac vous attend !', size: 18),
-          action('Retrouver Marina', () => go(8, to: Neighbor.marina, open: Panel.activity)),
+          action('Aller au quai de Marina', () => go(8, to: Neighbor.marina, open: Panel.activity)),
           action('Voir mon sac dans la rue', () => go(3), soft: true),
         ];
       }
@@ -251,9 +250,6 @@ extension _Life on _Journal {
       widget.prefs.look.scarf = i == 0 ? 3 : 2;
       unawaited(widget.prefs.save(b.store));
     }
-    if (who == Neighbor.maya) b.weather = i + 1;
-    if (who == Neighbor.polina) b.weather = i == 0 ? 2 : 0;
-    if (who == Neighbor.marina) b.light = i + 1;
     reward(
       choice,
       amount: who == Neighbor.rita
@@ -266,7 +262,7 @@ extension _Life on _Journal {
     if (who == Neighbor.katya) go(i == 0 ? 0 : 8);
     if (who == Neighbor.dmitri) go(i == 0 ? 2 : 7);
     if (who == Neighbor.karim) go(i == 0 ? 5 : 1);
-    if (who == Neighbor.bella) go(5, inside: true);
+    if (who == Neighbor.bella) go(5);
     if (who == Neighbor.boris) go(8);
   }
 

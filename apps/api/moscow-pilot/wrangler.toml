@@ -20,3 +20,8 @@ new_sqlite_classes = ["Allowance"]
 [[r2_buckets]]
 binding = "COURSE_AUDIO"
 bucket_name = "langquest-course-audio"
+
+[[services]]
+binding = "BUDGET"
+service = "langquest-api"
+entrypoint = "MoscowBudget"

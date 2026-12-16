@@ -5,16 +5,14 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/take_recorder.dart';
+import '../../../core/backend/moscow_usage.dart';
 import 'dialogue.dart';
 import 'neighborhood.dart';
 
-/// The hosted pilot has its own bounded API. In particular no course,
-/// account token, installation ID or avatar travels with a guest turn.
 final moscowGuestProvider = Provider<GuestPractice?>((ref) {
   const origin = String.fromEnvironment('MOSCOW_GUEST_ORIGIN');
   if (origin.isEmpty) return null;
-  final client = http.Client();
-  ref.onDispose(client.close);
+  final client = ref.watch(moscowClientProvider);
   return GuestPractice(Uri.parse(origin), client);
 });
 

@@ -14,10 +14,15 @@ const sample = {
 function fixture() {
   const calls = [];
   const storage = new Map();
-  const gate = new Allowance({
-    storage: { get: (k) => storage.get(k), put: (k, v) => storage.set(k, v) },
-  });
+  const bindings = { BUDGET: { reserve: async () => ({ status: 204 }) } };
+  const gate = new Allowance(
+    {
+      storage: { get: (k) => storage.get(k), put: (k, v) => storage.set(k, v) },
+    },
+    bindings,
+  );
   const env = {
+    ...bindings,
     PILOT_ORIGIN: origin,
     AI: {
       async run(name, data) {
@@ -27,7 +32,10 @@ function fixture() {
           : { response: JSON.stringify(sample) };
       },
     },
-    QUOTA: { idFromName: () => 0, get: () => ({ fetch: (url) => gate.fetch(new Request(url)) }) },
+    QUOTA: {
+      idFromName: () => 0,
+      get: () => ({ fetch: (url, init) => gate.fetch(new Request(url, init)) }),
+    },
   };
   const post = (path, body, from = origin) =>
     worker.fetch(
@@ -137,4 +145,79 @@ test('malformed hints get a single budgeted retry before signing', async () => {
 test('all district residents are registered on the guest service', async () => {
   const response = await worker.fetch(new Request('https://api.test/health'), fixture().env);
   assert.equal((await response.json()).residents, 45);
+});
+
+const exhausted = {
+  status: 429,
+  details: { reason: 'ai_monthly_rest', resumesAt: '2027-01-01T00:00:00.000Z' },
+};
+test('monthly budget stops voice, chat, retries and private synthesis before provider calls', async () => {
+  const { env, post, calls } = fixture();
+  const attempts = [];
+  env.BUDGET.reserve = async (payload) => {
+    attempts.push(payload);
+    return exhausted;
+  };
+  for (const [path, body] of [
+    ['/voice', { audio: 'UklGR' + 'A'.repeat(1024) }],
+    ['/chat', { person: 'olga', words: 'Привет' }],
+  ]) {
+    const r = await post(path, body);
+    assert.equal(r.status, 429);
+    assert.deepEqual((await r.json()).error.details, exhausted.details);
+  }
+  assert.equal(calls.length, 0);
+  assert.deepEqual(
+    attempts.map((a) => a.task),
+    ['voice', 'chat'],
+  );
+  assert.equal(JSON.stringify(attempts).includes('Привет'), false);
+  env.BUDGET.reserve = async () =>
+    attempts.length === 2 ? (attempts.push(1), { status: 204 }) : exhausted;
+  let runs = 0;
+  env.AI.run = async () => {
+    runs++;
+    return { response: 'bad' };
+  };
+  assert.equal((await post('/chat', { person: 'olga', words: 'Привет' })).status, 429);
+  assert.equal(runs, 1);
+  const { ticket } = await import('./speech.mjs');
+  env.SPEECH_SIGNING_KEY = 'secret';
+  env.OPENROUTER_API_KEY = 'fake';
+  const text = 'Привет!';
+  const r = await post('/turn-audio', { text, ticket: await ticket('secret', 'olga', text) });
+  assert.equal(r.status, 429);
+  assert.deepEqual((await r.json()).error.details, exhausted.details);
+});
+
+test('production requires identity, binding failures stop paid work, cache hits remain free', async () => {
+  const { env, post, calls } = fixture();
+  const chat = { person: 'olga', words: 'Привет' };
+  assert.equal((await post('/chat', chat, 'https://web-languest.tayoo.app')).status, 401);
+  env.BUDGET.reserve = async () => {
+    throw Error('unavailable');
+  };
+  assert.equal((await post('/chat', chat)).status, 503);
+  assert.equal(calls.length, 0);
+  env.OPENROUTER_API_KEY = 'test';
+  const city = (await import('./city.json', { with: { type: 'json' } })).default;
+  const body = { kind: 'moscow', text: Object.keys(city.audio)[0] };
+  env.COURSE_AUDIO = { get: async () => ({ body: new Uint8Array(8) }) };
+  assert.equal((await post('/course-audio', body)).status, 200);
+});
+
+test('concurrent attempts are serialized across the spend read and insert', async () => {
+  const { env, post, calls } = fixture();
+  let used = 0;
+  env.BUDGET.reserve = async () => {
+    if (used) return exhausted;
+    await new Promise((r) => setTimeout(r, 5));
+    used++;
+    return { status: 204 };
+  };
+  const responses = await Promise.all(
+    [1, 2].map(() => post('/chat', { person: 'olga', words: 'Привет' })),
+  );
+  assert.deepEqual(responses.map((r) => r.status).sort(), [200, 429]);
+  assert.equal(calls.length, 1);
 });

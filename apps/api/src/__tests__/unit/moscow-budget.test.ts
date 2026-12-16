@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { signTestToken } from '../harness';
+import { routeHarness } from './route-fixtures';
+import { reserveMoscow } from '../../lib/moscow-budget';
+import { nextMonthStart } from '../../lib/ai-budget';
+import { testerInstallationId } from '../../lib/installation';
+
+const user = '11111111-1111-4111-8111-111111111111';
+const off = { capUsd: null, alertUsd: null };
+let h: ReturnType<typeof routeHarness>;
+afterEach(() => h.restore());
+async function setup(policy: Record<string, unknown> = {}, tester = false) {
+  h = routeHarness();
+  h.db.seed('audit_logs', [
+    {
+      id: crypto.randomUUID(),
+      entity_table: 'ai_spending_policy',
+      entity_id: 'monthly-usd',
+      action: 'spending.policy_saved',
+      after: {
+        global: off,
+        account: off,
+        device: off,
+        economyUsd: null,
+        users: {},
+        devices: {},
+        ...policy,
+      },
+    },
+  ]);
+  const token = await signTestToken(user, { tester });
+  const request = {
+    token,
+    installation: crypto.randomUUID(),
+    preview: false,
+    task: 'chat' as const,
+    units: 1500,
+  };
+  return (options: Partial<Parameters<typeof reserveMoscow>[2]> = {}) =>
+    reserveMoscow(h.ctx.shared, h.ctx.verifier, { ...request, ...options });
+}
+describe('Moscow reservations', () => {
+  it('uses the verified tester device and records every billed attempt without content', async () => {
+    const reserve = await setup({}, true);
+    for (const task of ['chat', 'voice', 'speech'] as const)
+      expect(await reserve({ task })).toEqual({ status: 204 });
+    const rows = h.db.rows('ai_requests');
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(row.user_id).toBe(user);
+      expect(row.estimated_cost_usd).toBeGreaterThan(0);
+      expect(row.redacted_log).toEqual({
+        installation: testerInstallationId(user),
+        platform: 'flutter-web (tester)',
+        purpose: 'moscow',
+        stage: 'authorized_attempt',
+      });
+    }
+  });
+  it.each(['account', 'global', 'device', 'users', 'devices'])(
+    'halts at the Studio %s request cap and returns the reset',
+    async (scope) => {
+      const rule = { ...off, maxRequests: 0 };
+      const reserve = await setup(
+        {
+          [scope]:
+            scope === 'users'
+              ? { [user]: rule }
+              : scope === 'devices'
+                ? { [testerInstallationId(user)]: rule }
+                : rule,
+        },
+        scope === 'devices',
+      );
+      expect(await reserve()).toEqual({
+        status: 429,
+        details: { reason: 'ai_monthly_rest', resumesAt: nextMonthStart(new Date()) },
+      });
+      expect(h.db.rows('ai_requests')).toHaveLength(0);
+    },
+  );
+  it('refuses a projected overspend and fails closed if totals cannot be read', async () => {
+    const reserve = await setup({ global: { capUsd: 1, alertUsd: null } });
+    h.db.rpcs.ai_usage_totals = () => [
+      {
+        global_usd: 0.99999,
+        account_usd: 0,
+        device_usd: 0,
+        global_requests: 1,
+        account_requests: 0,
+        device_requests: 0,
+      },
+    ];
+    expect((await reserve()).status).toBe(429);
+    h.db.rpcs.ai_usage_totals = () => [];
+    expect((await reserve()).status).toBe(503);
+    expect(h.db.rows('ai_requests')).toHaveLength(0);
+  });
+  it('rejects unsigned production traffic and never downgrades an invalid token to a guest', async () => {
+    const reserve = await setup({ global: { ...off, capUsd: 0 } });
+    expect((await reserve({ token: '' })).status).toBe(401);
+    expect((await reserve({ token: 'bogus', preview: true })).status).toBe(401);
+    expect((await reserve({ token: '', preview: true })).status).toBe(429);
+  });
+});

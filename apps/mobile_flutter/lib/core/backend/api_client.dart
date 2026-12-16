@@ -142,9 +142,10 @@ class LangQuestApi {
     required String audioBase64,
     required String encoding,
     required String clientRequestId,
+    bool moscow = false,
     double? peakLevelDb,
   }) async => _object(
-    await _send('POST', '/v1/speech/transcribe', {
+    await _send('POST', moscow ? '/v1/speech/transcribe?game=moscow' : '/v1/speech/transcribe', {
       'enrollmentId': enrollmentId,
       'targetVarietyId': targetVarietyId,
       'audio': {'source': 'inline', 'base64': audioBase64, 'encoding': encoding, 'sampleRateHz': null},

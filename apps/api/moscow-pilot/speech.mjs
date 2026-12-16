@@ -1,3 +1,4 @@
+import { Refused, reserve } from './budget.mjs';
 import prompts from '../src/services/narration-phrases.json' with { type: 'json' };
 import words from './words.json' with { type: 'json' };
 import profiles from './profiles.json' with { type: 'json' };
@@ -185,7 +186,7 @@ const audio = (bytes, source) =>
 // Calls go through a single Durable Object per clip only on a cache miss.
 // Concurrent listeners wait for the same promise, including the R2 write.
 // R2 is strongly consistent. Read errors must never trigger a paid cache miss.
-export async function sharedAudio(env, clip) {
+export async function sharedAudio(env, clip, actor) {
   const key =
     'natural/v1/' + clip.group + '/' + (await hash(JSON.stringify([clip.voice, clip.text])));
   const stored = await env.COURSE_AUDIO.get(key).catch(() => {
@@ -193,7 +194,7 @@ export async function sharedAudio(env, clip) {
   });
   if (stored) return audio(stored.body, 'stored');
   const id = env.QUOTA.idFromName(key);
-  const body = JSON.stringify({ key, clip });
+  const body = JSON.stringify({ key, clip, actor: clip.group === 'moscow/ru' ? actor : undefined });
   // A disconnect invalidates a Durable Object stub. Get a fresh stub and
   // re-enter the same object, which always checks storage before synthesis.
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -212,15 +213,21 @@ export class ClipWriter {
     this.synth = synth;
   }
 
-  async render(key, clip) {
+  async render(key, clip, actor) {
     const waiting = !!this.pending;
-    this.pending ??= this.create(key, clip).finally(() => {
+    this.pending ??= this.create(key, clip, actor).finally(() => {
       this.pending = null;
     });
     let result;
     try {
       result = await this.pending;
     } catch (error) {
+      // Never report the first listener's personal ceiling to a different
+      // learner waiting on the same public line.
+      if (error instanceof Refused) {
+        if (waiting && [401, 403, 429].includes(error.status)) return this.render(key, clip, actor);
+        return error.response();
+      }
       // Retain only the failure category. Neither input nor upstream errors
       // containing text, metadata or credentials belong in logs or responses.
       const reason = ['provider', 'silent', 'length', 'timeout', 'transport'].includes(
@@ -234,12 +241,13 @@ export class ClipWriter {
     return audio(result.bytes.slice(0), waiting ? 'joined' : result.source);
   }
 
-  async create(key, clip) {
+  async create(key, clip, actor) {
     const store = this.env.COURSE_AUDIO;
     const found = await store.get(key);
     if (found) return { bytes: await found.arrayBuffer(), source: 'stored' };
     const gate = this.env.QUOTA.get(this.env.QUOTA.idFromName('course-limits'));
     if (!(await gate.fetch('https://internal/course')).ok) return;
+    if (clip.group === 'moscow/ru') await reserve(this.env, actor, 'speech', clip.text.length);
     const bytes = await this.synth(this.env, clip);
     const saved = await store.put(key, bytes, {
       onlyIf: new Headers({ 'If-None-Match': '*' }),
@@ -251,7 +259,7 @@ export class ClipWriter {
   }
 }
 
-export async function serveSpeech(env, path, body, headers) {
+export async function serveSpeech(env, path, body, headers, actor) {
   try {
     const clip =
       path === '/course-audio'
@@ -261,17 +269,19 @@ export async function serveSpeech(env, path, body, headers) {
     if (!env.OPENROUTER_API_KEY) throw Error('configuration');
     let result;
     if (clip.group) {
-      result = await sharedAudio(env, clip);
+      result = await sharedAudio(env, clip, actor);
     } else {
       const gate = env.QUOTA.get(env.QUOTA.idFromName('moscow'));
       if (!(await gate.fetch('https://internal/turn-audio')).ok)
         return new Response(null, { status: 429, headers });
+      await reserve(env, actor, 'speech', clip.text.length);
       result = audio(await generate(env, clip), 'private');
     }
     const res = new Response(result.body, result);
     for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
     return res;
   } catch (error) {
+    if (error instanceof Refused) return error.response(headers);
     const reason = [
       'provider',
       'silent',

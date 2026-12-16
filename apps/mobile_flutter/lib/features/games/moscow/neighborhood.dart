@@ -165,6 +165,15 @@ class Neighborhood extends ChangeNotifier {
   bool get entering => !inside && (player.pos - door).distance < 2.2;
   late final List<Rect> limits = [];
   final residentsHere = <Neighbor>[];
+  void refreshSky() => notifyListeners();
+  List<StreetShop> shopsHere = [];
+  StreetShop? get nearbyShop {
+    for (final shop in shopsHere) {
+      if ((shop.pos - player.pos).distance < 2.05) return shop;
+    }
+    return null;
+  }
+
   void visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom}) {
     _neutral();
     _reverseView = _blend = 0;
@@ -177,6 +186,10 @@ class Neighborhood extends ChangeNotifier {
     inside = interior;
     people.clear();
     limits.clear();
+    shopsHere = interior ? [] : StreetShop.values.where((s) => s.zone == next).toList();
+    for (final shop in shopsHere) {
+      if (shop.side) limits.add(Rect.fromCenter(center: shop.pos, width: 1.4, height: 2.66));
+    }
     yaw = player.yaw = 0;
     player.pos = Offset.zero;
     if (interior) {
@@ -212,7 +225,7 @@ class Neighborhood extends ChangeNotifier {
           Rect.fromCircle(
             center: Offset(
               (old
-                      ? 1.95
+                      ? (zone == 2 ? 4.95 : 1.95)
                       : orbit
                       ? 2.43
                       : zone == 8

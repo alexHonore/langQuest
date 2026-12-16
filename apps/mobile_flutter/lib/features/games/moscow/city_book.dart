@@ -47,7 +47,8 @@ const eventHosts = [
 /// Local, course-scoped game save. No account credentials, recordings or
 /// conversation transcripts. A new instance always begins in free roam.
 class CityBook {
-  CityBook(this.store, {DateTime? today}) : day = (today ?? DateTime.now()).toUtc().millisecondsSinceEpoch ~/ 86400000 {
+  CityBook(this.store, {DateTime? today}) {
+    updateClock(today ?? DateTime.now());
     try {
       final data = jsonDecode(store.readHistory(key) ?? '{}') as Map;
       int n(String k, [int max = 1000000000, int fallback = 0]) => data[k] is int ? (data[k] as int).clamp(0, max) : fallback;
@@ -63,9 +64,8 @@ class CityBook {
       balance = n('balance', 100000000, 300);
       xp = n('xp');
       zone = n('zone', 8, 1);
-      band = n('band', 4);
-      light = n('light', 2);
-      weather = n('weather', 2);
+      savings = n('savings');
+      read('jobs', jobs, 5, 1000000);
       decor = n('decor');
       done.addAll(items('done', 360).where((i) => i > 0));
       collection.addAll(items('items', 5));
@@ -84,7 +84,8 @@ class CityBook {
       }
       if (n('week') == week) weekdays.addAll(items('days', 1000000));
       if (n('date') == day) events.addAll(items('events', 8));
-      if (n('date') != day && data.isNotEmpty) weather = (day % 5 < 3 ? 0 : day % 5 - 2);
+      _progress();
+      if (placeLock(zone) != null) zone = 1;
     } on FormatException {
       /* An incomplete local save must not prevent entry. */
     } on TypeError {
@@ -108,16 +109,85 @@ class CityBook {
     if (picture.isNotEmpty && picture.length < 110000) unawaited(store.writeHistory('$key.portrait', base64Encode(picture)));
   }
 
-  final int day;
+  // Moscow observes UTC+3 year-round. The local forecast is shared by all
+  // districts for four hours and never needs a network call.
+  int day = -1, light = 0, weather = 0;
+  void updateClock(DateTime utc) {
+    final time = utc.toUtc().add(const Duration(hours: 3));
+    final next = time.millisecondsSinceEpoch ~/ 86400000;
+    if (next != day) {
+      if (week != (next + 3) ~/ 7) weekdays.clear();
+      events.clear();
+      day = next;
+    }
+    final h = time.hour;
+    light = h < 6 || h >= 21
+        ? 2
+        : h >= 18
+        ? 1
+        : 0;
+    final wet = ((day * 31 + h ~/ 4 * 7) % 17) < 5;
+    weather = !wet ? 0 : (time.month <= 3 || time.month >= 11 ? 2 : 1);
+  }
+
+  int? get surprise => int.tryParse(memo['surprise'] ?? '');
+  bool invite(int index) {
+    if (surprise != null || memo['lastInvite'] == '$day') return false;
+    memo['surprise'] = '$index';
+    memo['lastEncounter'] = '$index';
+    memo['lastInvite'] = '$day';
+    save();
+    return true;
+  }
+
+  void closeInvite({required bool solved}) {
+    if (memo.remove('surprise') == null) return;
+    if (solved) {
+      balance += 45;
+      xp += 15;
+      weekdays.add(day);
+    }
+    save();
+  }
+
+  bool finishJob(int i) {
+    if (zone != 5 || i < 0 || i > band || jobs[i + 1] == day) return false;
+    jobs[i + 1] = day;
+    balance += pay(i);
+    xp += 15;
+    weekdays.add(day);
+    save();
+    return true;
+  }
+
+  int pay(int i) => 65 + i * 35;
+  bool purchase(StreetShop vendor, int i) {
+    if (zone != vendor.zone || vendors[i] != vendor || collection.contains(i) || !buy(prices[i])) return false;
+    collection.add(i);
+    save();
+    return true;
+  }
+
+  int savings = 0;
+  final jobs = <int, int>{};
+  bool transfer(int amount) {
+    if (zone != 0 || amount == 0 || amount > balance || -amount > savings) return false;
+    balance -= amount;
+    savings += amount;
+    save();
+    return true;
+  }
+
   int get week => (day + 3) ~/ 7;
-  int zone = 1, band = 0, weather = 0, light = 0, balance = 300, xp = 0, decor = 0;
+  int zone = 1, _band = 0, balance = 300, xp = 0, decor = 0;
   final Set<int> done = {}, collection = {}, events = {}, weekdays = {};
   final Map<int, int> paused = {}, friends = {}, recall = {}, due = {}, shifts = {}, stages = {}, visits = {};
   final Map<String, String> memo = {};
   Adventure? active;
   int step = 0;
   bool replay = false, marker = false, assisted = false;
-  bool get atEvent => (zone == day % 9 || zone == (day + 4) % 9 || light == 2 || hasFinal(zone));
+  bool get atEvent => festival(zone);
+  bool festival(int z) => z == day % 9 || z == (day + 4) % 9 || light == 2 || hasFinal(z);
   bool hasFinal(int z) => done.contains([129, 129, 129, 129, 193, 233, 273, 313, 353][z]);
   String get rank => xp >= 1500
       ? 'Ambassadeur'
@@ -142,8 +212,58 @@ class CityBook {
   List<int> get shops => List.generate(3, (j) => stages[j + 1] ?? 0);
   List<String> get signs => List.generate(3, (j) => memo['name$j'] ?? projectNames[j]);
   int get homeBusiness => projectZones.indexOf(zone);
-  int get levelCount => adventures.where((a) => a.band == band && done.contains(a.id)).length;
-  Iterable<Adventure> get available => adventures.where((a) => !done.contains(a.id) && !paused.containsKey(a.id) && a != active);
+  int get band => _band;
+  static const threshold = 8;
+  final _known = <Neighbor>{};
+  final _visited = <int>{};
+  void _progress() {
+    _counts.fillRange(0, _counts.length, 0);
+    for (final id in done) {
+      final a = adventures[id - 1];
+      _counts[a.band]++;
+      _known.add(a.who);
+      _visited.add(a.zone);
+    }
+    while (_band < bands.length - 1 && _counts[_band] >= threshold) {
+      _band++;
+    }
+  }
+
+  String get progress => band == bands.length - 1 ? 'C1 · $levelCount sur 72' : '${bands[band]} · $levelCount/$threshold vers ${bands[band + 1]}';
+  bool known(Neighbor n) => _known.contains(n);
+
+  String? placeLock(int z) {
+    // Existing saves can always finish an accepted story and visit owned shops.
+    if (_visited.contains(z) || active?.zone == z || paused.keys.any((id) => adventures[id - 1].zone == z) || (z == 6 && shops[1] > 0)) return null;
+    return switch (z) {
+      3 when done.isEmpty => 'Terminez une première mission.',
+      4 when done.length < 3 => 'Terminez 3 missions (${done.length}/3).',
+      6 when band < 1 && !done.contains(17) => 'Terminez « ${adventures[16].title} » ou atteignez A2.',
+      7 when band < 1 => 'Atteignez le niveau A2.',
+      8 when band < 2 && !done.contains(169) => 'Terminez « ${adventures[168].title} » ou atteignez B1.',
+      _ => null,
+    };
+  }
+
+  String? doorLock(int z) => switch (z) {
+    0 when !done.contains(1) && band < 1 => 'Terminez « ${adventures.first.title} » ou atteignez A2.',
+    4 when !done.contains(161) && band < 1 => 'Terminez « ${adventures[160].title} » ou atteignez A2.',
+    8 when band < 2 => 'Atteignez le niveau B1.',
+    _ => null,
+  };
+  String? missionLock(Adventure a) {
+    if (done.contains(a.id) || paused.containsKey(a.id) || active == a) return null;
+    if (a.arc >= 0 && a.episode > 1) {
+      final prev = adventures.firstWhere((m) => m.arc == a.arc && m.episode == a.episode - 1);
+      if (!done.contains(prev.id)) return 'Terminez « ${prev.title} » (ép. ${prev.episode}).';
+    }
+    if (a.band > band) return 'Niveau ${bands[a.band]} requis · $progress';
+    return placeLock(a.zone);
+  }
+
+  final _counts = List.filled(bands.length, 0);
+  int get levelCount => _counts[band];
+  Iterable<Adventure> get available => adventures.where((a) => !done.contains(a.id) && !paused.containsKey(a.id) && a != active && missionLock(a) == null);
   Iterable<Adventure> get reviews => adventures.where((a) => done.contains(a.id) && (due[a.id] ?? day + 1) <= day);
   List<Adventure> get suggestions {
     final list = available.where((a) => a.band == band).toList();
@@ -151,14 +271,14 @@ class CityBook {
     return list..sort((a, b) => priority(a).compareTo(priority(b)));
   }
 
-  void save() {
+  void save() => unawaited(checkpoint());
+
+  Future<bool> checkpoint() {
     final snapshot = {
       'balance': balance,
       'xp': xp,
-      'band': band,
+      'savings': savings,
       'zone': zone,
-      'weather': weather,
-      'light': light,
       'decor': decor,
       'done': done.toList(),
       'items': collection.toList(),
@@ -168,6 +288,7 @@ class CityBook {
       'days': weekdays.toList(),
       'date': day,
       for (final e in {
+        'jobs': jobs,
         'paused': {...paused, if (active != null && !replay && !done.contains(active!.id)) active!.id: step},
         'due': due,
         'recall': recall,
@@ -178,7 +299,7 @@ class CityBook {
       }.entries)
         e.key: e.value.map((k, v) => MapEntry('$k', v)),
     };
-    unawaited(store.writeHistory(key, jsonEncode(snapshot)));
+    return store.writeHistory(key, jsonEncode(snapshot));
   }
 
   void pause() {
@@ -192,7 +313,7 @@ class CityBook {
   }
 
   void start(Adventure a, {bool replaying = false}) {
-    if (replaying != done.contains(a.id)) return;
+    if (missionLock(a) != null || replaying != done.contains(a.id)) return;
     pause();
     active = a;
     step = paused.remove(a.id) ?? 0;
@@ -238,6 +359,7 @@ class CityBook {
       pause();
       return 0;
     }
+    _progress();
     if (ending != null) memo['ending'] = ending;
     if (a.arc >= 0) memo['arc${a.arc}'] = a.title;
     if (a.id == 146) memo['credit'] ??= 'Recette familiale • Rita et ses cousins';

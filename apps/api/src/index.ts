@@ -8,7 +8,7 @@ import type { Env, ExecutionContextLike } from './env';
 
 let appContext: AppContext | null = null;
 
-function getApp(env: Env): AppContext {
+export function getApp(env: Env): AppContext {
   appContext ??= createApp({ env });
   return appContext;
 }

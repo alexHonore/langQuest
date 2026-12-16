@@ -175,7 +175,6 @@ extension _Scenes on _Journal {
           help: 'À gauche, au-dessus, à droite.',
           onSuccess: () {
             b.memo['sky'] ??= b.animal.isEmpty ? 'fox' : b.animal;
-            b.light = 2;
           },
         );
       case 233:

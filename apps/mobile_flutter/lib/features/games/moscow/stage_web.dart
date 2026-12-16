@@ -19,7 +19,7 @@ extension type _Stage(JSObject _) implements JSObject {
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=city1').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=city2').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
   script.onerror = ((web.Event e) => ready.complete(false)).toJS;
@@ -126,6 +126,9 @@ class _StreetStageState extends State<StreetStage> {
             'elapsed': world.time - world.trickStart,
             'festival': world.festival,
             'shops': world.shops,
+            'services': [
+              for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side],
+            ],
             'signs': world.signs,
             'decor': world.decoration,
             'item': world.object,

@@ -7,8 +7,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:langquest_mobile/core/backend/api_client.dart';
+import 'package:langquest_mobile/core/backend/moscow_usage.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/games/moscow/city_book.dart';
+import 'package:langquest_mobile/features/games/moscow/journal.dart';
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -170,12 +175,16 @@ void main() {
     }
 
     await choose('Carnet');
+    final b = t.widget<CityJournal>(find.byType(CityJournal)).book;
+    for (final id in [2, 3, 4, 161, 30, 5, 6, 7, 169, 321]) {
+      finish(b, adventures[id - 1]);
+    }
     await choose('Un dessin dans le ciel');
     await choose('Лису!');
     await choose('Montrer ma carte à Zoya');
     await choose('Кита, пожалуйста.');
     await choose('Le dessin de ma carte');
-    await choose('Retrouver Marina');
+    await choose('Aller au quai de Marina');
     await t.enterText(find.byType(TextField).last, 'лиса');
     await choose('Répondre');
     await choose('Retour au quai');
@@ -183,7 +192,7 @@ void main() {
     expect(book.patch, 'fox');
     expect(book.memo['sky'], 'fox');
     expect(book.zone, 8);
-    expect(book.light, 2);
+    expect(book.light, CityBook(book.store).light);
     expect(book.active, isNull);
     expect(find.text('Quitter'), findsOneWidget);
   });
@@ -205,15 +214,32 @@ void main() {
     }
 
     await openMap();
-    await choose('1 · Parc Orbite');
+    expect(find.text('Retrouver quelqu’un'), findsNothing);
+    expect(find.text('Tous les quartiers'), findsNothing);
+    await t.tap(find.byTooltip(zones[4]));
+    await frames(t);
+    expect(find.text('Quartier verrouillé'), findsOneWidget);
+    expect(find.text('Voyager ici · Gratuit'), findsNothing);
+    final b1 = t.widget<CityJournal>(find.byType(CityJournal)).book;
+    for (final id in [2, 3, 4, 161]) {
+      finish(b1, adventures[id - 1]);
+    }
+    await t.tap(find.byTooltip(zones[4]));
+    await frames(t);
+    await choose('Voyager ici · Gratuit');
     expect(world.zone, 4);
-    await openMap();
+    world.player.pos = world.door;
+    await choose('Carnet');
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
     await choose('Entrer · Planétarium');
     expect(world.inside, true);
     expect(world.nearest, Neighbor.inga);
     await choose('Sortir');
     await openMap();
-    await choose('4 · Étangs propres');
+    await t.tap(find.byTooltip(zones[1]));
+    await frames(t);
+    await choose('Voyager ici · Gratuit');
     for (final t1 in ['Дай лапу!', 'Прыгай!', 'Апорт!', 'Прыгай!']) {
       if (find.text('Parler à Olga').evaluate().isNotEmpty) await choose('Parler à Olga');
       await choose('Activités');
@@ -250,21 +276,214 @@ void main() {
     final b = await fresh();
     final a = adventures[128];
     b.start(a);
-    for (int i = 0; i < 3; i++) {
-      b.advance();
+    expect(b.active, isNull);
+    while (b.available.isNotEmpty) {
+      final next = b.available.first;
+      finish(b, next);
     }
-    b.finish(ending: 'Séance privée');
+    expect(b.done, hasLength(360));
+    expect(b.band, 4);
     expect(b.hasFinal(0), true);
     b.start(a, replaying: true);
     for (int i = 0; i < 3; i++) {
       b.advance();
     }
-    b.finish(ending: 'Autre fin');
+    expect(b.finish(ending: 'Autre fin'), 0);
     expect(b.memo['ending'], 'Séance privée');
-    expect(b.suggestions, everyElement(isNot(a)));
-    for (int level = 0; level < 5; level++) {
-      b.band = level;
-      expect(b.suggestions, hasLength(level == 4 ? 71 : 72));
+    expect(b.suggestions, isEmpty);
+  });
+
+  test('Eight distinct missions advance the level. Replays, chats and manual legacy settings cannot skip it', () async {
+    final b = await fresh();
+    b.chat(Neighbor.inga);
+    expect(b.known(Neighbor.inga), false);
+    expect(b.placeLock(4), isNotNull);
+    expect(b.missionLock(adventures[8]), contains(adventures.first.title));
+    finish(b, adventures.first);
+    expect(b.missionLock(adventures[8]), isNull);
+    b.start(adventures.first, replaying: true);
+    for (int i = 0; i < 3; i++) {
+      b.advance();
+    }
+    b.finish();
+    for (int i = 1; i < 7; i++) {
+      finish(b, adventures[i]);
+    }
+    expect(b.band, 0);
+    expect(b.placeLock(4), isNull);
+    expect(b.doorLock(4), isNotNull);
+    expect(b.missionLock(adventures[33]), isNotNull);
+    finish(b, adventures[7]);
+    expect(b.band, 1);
+    expect(b.missionLock(adventures[33]), isNull);
+    expect(CityBook(b.store).band, 1);
+    await b.store.writeHistory(CityBook.key, '{"band":4,"paused":{"129":2}}');
+    final legacy = CityBook(b.store);
+    expect(legacy.band, 0);
+    legacy.start(adventures[128]);
+    expect(legacy.step, 2);
+  });
+
+  test('Moscow clock, local weather and safe purchases, savings, paid shifts and daily invitations', () async {
+    final b = await fresh();
+    b.updateClock(DateTime.utc(2026, 6, 2, 15));
+    expect(b.light, 1);
+    b.updateClock(DateTime.utc(2026, 6, 2, 19));
+    expect(b.light, 2);
+    expect(b.weather, isNot(2));
+    b.zone = 0;
+    expect(b.transfer(350), false);
+    expect(b.transfer(100), true);
+    expect(b.transfer(-101), false);
+    expect(CityBook(b.store).savings, 100);
+    b.zone = 2;
+    expect(b.purchase(StreetShop.bags, 3), false);
+    expect(b.purchase(StreetShop.hats, 3), true);
+    expect(b.purchase(StreetShop.hats, 3), false);
+    expect(b.balance, 20);
+    b.zone = 5;
+    expect(b.finishJob(1), false);
+    expect(b.finishJob(0), true);
+    expect(b.finishJob(0), false);
+    expect(b.invite(2), true);
+    b.closeInvite(solved: true);
+    b.closeInvite(solved: true);
+    expect(b.balance, 130);
+    expect(b.invite(1), false);
+    b.updateClock(DateTime.utc(2026, 6, 2, 21));
+    expect(b.invite(1), true);
+    expect(b.finishJob(0), true);
+    for (final s in StreetShop.values) {
+      final w = Neighborhood()..visit(s.zone);
+      w.player.pos = s.pos + (s.side ? Offset(-s.pos.dx.sign * 1.4, 0) : const Offset(0, -1));
+      expect(w.nearbyShop, s);
+      expect(w.limits.any((r) => r.contains(w.player.pos)), false);
+      w.dispose();
     }
   });
+
+  testWidgets('Bank, agency and separate stores operate only at their street counters on a small screen', (t) async {
+    final app = await enter(t);
+    t.view.physicalSize = const Size(640, 1136);
+    await frames(t);
+    final store = app.read(learnerStoreProvider);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    Future<void> close() async {
+      await t.tap(find.byTooltip('Fermer'));
+      await frames(t);
+    }
+
+    Future<void> arrive(StreetShop place) async {
+      await t.tap(find.byTooltip('Plan de Moscou'));
+      await frames(t);
+      await t.tap(find.byTooltip(zones[place.zone]));
+      await frames(t);
+      expect(find.textContaining('Entrer ·'), findsNothing);
+      await press(t, 'Voyager ici · Gratuit');
+      expect(world.zone, place.zone);
+      expect(world.nearbyShop, isNull);
+      world.player.pos = place.pos + (place.side ? Offset(-place.pos.dx.sign * 1.2, 0) : const Offset(0, -1.1));
+      await press(t, 'Carnet');
+      expect(find.text('Plan de Moscou'), findsNothing);
+      expect(find.text('Heure et météo'), findsNothing);
+      await close();
+      await press(t, place.label);
+    }
+
+    await arrive(StreetShop.bank);
+    await press(t, '100 ₽');
+    expect(CityBook(store).savings, 100);
+    await close();
+    await arrive(StreetShop.work);
+    expect(find.textContaining('Niveau requis'), findsNWidgets(4));
+    await press(t, 'Au café');
+    await press(t, 'Deux thés');
+    expect(CityBook(store).balance, 265);
+    await close();
+    await arrive(StreetShop.hats);
+    await press(t, 'Acheter et équiper · 180 ₽');
+    expect(CityBook(store).collection, contains(3));
+    expect(CityBook(store).balance, 85);
+    await close();
+    await press(t, 'Carnet');
+    await press(t, 'Mes projets');
+    expect(find.textContaining('Il manque 295 ₽'), findsNWidgets(2));
+    expect(find.text('Quartier verrouillé'), findsOneWidget);
+    await close();
+  });
+
+  testWidgets('The catalogue shows all missions on day one, locks sequels and keeps the story level automatic', (t) async {
+    await enter(t);
+    await press(t, 'Carnet');
+    final book = t.widget<CityJournal>(find.byType(CityJournal)).book;
+    await press(t, 'Missions');
+    expect(find.text('360 histoire(s)'), findsOneWidget);
+    await press(t, 'C1');
+    expect(book.band, 0);
+    await t.enterText(find.byType(TextField).last, adventures[128].ru);
+    await frames(t);
+    await press(t, adventures[128].title);
+    expect(find.text('Mission verrouillée'), findsOneWidget);
+    expect(find.text('Accepter'), findsNothing);
+  });
+
+  testWidgets('A monthly pause saves the current mission step, shows remaining days and allows free roam', (t) async {
+    final app = await enter(t);
+    await press(t, 'Carnet');
+    final b = t.widget<CityJournal>(find.byType(CityJournal)).book;
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
+    b.start(adventures[9]);
+    b.step = 2;
+    app.read(moscowUsageProvider).value = DateTime.now().toUtc().add(const Duration(hours: 30));
+    await frames(t);
+    expect(find.textContaining('Revenez dans 2 jours'), findsOneWidget);
+    expect(CityBook(b.store).paused[10], 2);
+    await press(t, 'Continuer la balade');
+    expect(find.text('Quitter'), findsOneWidget);
+    expect(daysUntilReset(DateTime.utc(2027), DateTime.utc(2026, 12, 31, 23, 59)), 1);
+  });
+
+  test('Only Moscow on the first-party host receives auth and monthly rests are distinct from burst throttles', () async {
+    final rest = ValueNotifier<DateTime?>(null);
+    final api = LangQuestApi(baseUrl: '', accessToken: () async => 'test-token', installationId: 'test-key');
+    final reset = DateTime.now().toUtc().add(const Duration(days: 3));
+    final client = MoscowClient(
+      MockClient((req) async {
+        final trusted = req.url.host.startsWith('langquest-') && !req.body.contains('word');
+        expect(req.headers['Authorization'], trusted ? 'Bearer test-token' : null);
+        expect(req.headers['X-Installation-Id'], trusted ? 'test-key' : null);
+        if (req.url.path == '/chat') {
+          return http.Response(
+            jsonEncode({
+              'error': {
+                'code': 'rate_limited',
+                'details': {'reason': 'ai_monthly_rest', 'resumesAt': reset.toIso8601String()},
+              },
+            }),
+            429,
+          );
+        }
+        return http.Response('{"error":"limit"}', 429);
+      }),
+      api,
+      rest,
+    );
+    final host = Uri.parse('https://langquest-moscow-pilot.langquest-nsh.workers.dev/');
+    await client.post(host.resolve('/voice'));
+    await client.post(host.resolve('/course-audio'), body: '{"kind":"word"}');
+    await client.post(Uri.parse('https://preview.example/chat'));
+    expect(rest.value, isNull);
+    await client.post(host.resolve('/chat'));
+    expect(rest.value, reset);
+  });
+}
+
+void finish(CityBook b, Adventure a) {
+  b.start(a);
+  expect(b.active, a, reason: a.title);
+  for (int i = 0; i < 3; i++) {
+    b.advance();
+  }
+  b.finish(ending: a.id == 129 ? 'Séance privée' : null);
 }

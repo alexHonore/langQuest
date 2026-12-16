@@ -16,7 +16,7 @@
  */
 import type { ModelProfileRegistry } from '@langquest/ai';
 import { hasUsageLimit, spendStatus } from '@langquest/contracts';
-import { readBudgetTotals, readSpendPolicy } from '@langquest/db/spending';
+import { readBudgetTotals, readSpend, readSpendPolicy } from '@langquest/db/spending';
 import type { DbClient } from '@langquest/db/client';
 import { ApiProblem } from '../http/envelope';
 import { testerInstallationId } from './installation';
@@ -82,9 +82,12 @@ export async function monthSpendUsd(service: DbClient, log: Logger, userId: stri
 }
 
 /** Resolve Studio rules before entering any billable API service, including staff probes. */
-export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; device?: string | undefined; limits: AiBudgetLimits; now?: Date }): Promise<AiBudget> {
+export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; device?: string | undefined; limits: AiBudgetLimits; now?: Date; reserveUsd?: number }): Promise<AiBudget> {
   const now = deps.now ?? new Date();
   const resumesAt = nextMonthStart(now);
+  const cost = deps.reserveUsd ?? 0;
+  const exceeds = (spent: number, cap?: number | null) => cap != null && spent + cost > cap;
+
   // The configured ceilings include paid staff probes, jobs and new learner
   // traffic. Never reuse the legacy cached account spend for those decisions.
   // A failed policy/ledger read cannot silently disable a configured ceiling.
@@ -106,7 +109,17 @@ export async function learnerAiBudget(deps: { service: DbClient; log: Logger; us
       userId: testerDevice ? deps.userId : needsAccount ? userId : null,
       device: needsDevice && !testerDevice ? deps.device ?? null : null,
     });
+    // Anonymous preview rows have no account. Migration 173 counts only
+    // signed-in devices, so sum the one preview installation explicitly.
+    if (!deps.userId && needsDevice && deps.device) {
+      const preview = await readSpend(deps.service, now, { global: false, userId: null, device: deps.device });
+      totals.device_usd = preview.totals.usd;
+      totals.device_requests = preview.totals.requests;
+    }
     if (
+      exceeds(totals.global_usd, global.capUsd) ||
+      exceeds(testerDevice ? totals.account_usd : totals.device_usd, device?.capUsd) ||
+      exceeds(totals.account_usd, account?.capUsd) ||
       spendStatus(totals.global_usd, global, totals.global_requests) === 'paused' ||
       (device && spendStatus(testerDevice ? totals.account_usd : totals.device_usd, device, testerDevice ? totals.account_requests : totals.device_requests) === 'paused') ||
       (account?.maxRequests != null && totals.account_requests >= account.maxRequests)
@@ -119,6 +132,11 @@ export async function learnerAiBudget(deps: { service: DbClient; log: Logger; us
     return { mode, resumesAt };
   }
   if (!deps.userId || deps.staff) return { mode: 'normal', resumesAt };
+  if (deps.reserveUsd != null) {
+    const totals = await readBudgetTotals(deps.service, now, { global: false, userId: deps.userId, device: null });
+    const mode = exceeds(totals.account_usd, deps.limits.capUsd) ? 'resting' : budgetModeFor(totals.account_usd, deps.limits);
+    return { mode, resumesAt };
+  }
   const spentUsd = await monthSpendUsd(deps.service, deps.log, deps.userId, now);
   const mode = budgetModeFor(spentUsd, deps.limits);
   if (mode !== 'normal') deps.log.info('ai.budget_mode', { mode });

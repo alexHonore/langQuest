@@ -2,59 +2,87 @@ part of 'journal.dart';
 
 extension _Adventures on _Journal {
   Widget missionCard(Adventure a) {
-    final state = b.active == a
-        ? 'En cours · Étape ${b.step + 1}/4'
-        : b.done.contains(a.id)
-        ? 'Terminée'
-        : b.paused.containsKey(a.id)
-        ? 'En pause'
-        : a.who.label;
+    final lock = b.missionLock(a);
+    final state =
+        lock ??
+        (b.active == a
+            ? 'En cours · Étape ${b.step + 1}/4'
+            : b.done.contains(a.id)
+            ? 'Terminée'
+            : b.paused.containsKey(a.id)
+            ? 'En pause'
+            : a.who.label);
     return line(
       a.title,
-      a.arc >= 0 ? Icons.movie_filter_outlined : Icons.explore_outlined,
+      lock != null
+          ? Icons.lock_outline
+          : a.arc >= 0
+          ? Icons.movie_filter_outlined
+          : Icons.explore_outlined,
       () {
         selected = a;
         open(Panel.detail);
       },
       sub: '$state · ${zones[a.zone]}\n${a.subtitle}',
-      color: b.done.contains(a.id) ? _teal : _main,
+      color: lock != null
+          ? _text
+          : b.done.contains(a.id)
+          ? _teal
+          : _main,
     );
   }
 
   List<Widget> browse() {
+    // A level chip filters the catalogue only. Progress comes from play.
+    int priority(Adventure a) => b.done.contains(a.id)
+        ? 5
+        : b.active == a
+        ? 0
+        : b.missionLock(a) != null
+        ? 4
+        : a.band != b.band
+        ? 3
+        : a.zone == b.zone
+        ? 1
+        : 2;
     final source = switch (filter) {
       1 => b.paused.keys.map((i) => adventures[i - 1]),
       2 => b.done.toList().reversed.map((i) => adventures[i - 1]),
-      3 => b.available.where((a) => a.arc >= 0),
-      _ => b.suggestions,
+      3 => adventures.where((a) => a.arc >= 0),
+      _ => adventures,
     };
     final list = source
         .where(
           (a) =>
+              (storyFilter < 0 || a.band == storyFilter) &&
               (area < 0 || area == a.zone) &&
               (category.isEmpty || category == a.kind) &&
               '${a.title} ${a.who.label} ${a.ru} ${a.fr} ${zones[a.zone]} ${a.subtitle}'.toLowerCase().contains(query.toLowerCase()),
         )
         .toList();
+    if (filter == 0) {
+      final priorityById = {for (final a in list) a.id: priority(a)};
+      list.sort((a, b) => (priorityById[a.id]! - priorityById[b.id]!) * 400 + a.id - b.id);
+    }
     if (filter == 3) list.sort((a, b) => a.arc == b.arc ? a.episode - b.episode : a.arc - b.arc);
     return [
-      chips(['À découvrir', 'En pause', 'Terminées', 'Séries'], filter, (i) {
+      chips(['Toutes', 'En pause', 'Terminées', 'Séries'], filter, (i) {
         filter = i;
         query = category = '';
-        area = -1;
+        area = storyFilter = -1;
+        limit = 16;
         input.clear();
         refresh();
       }),
       if (filter == 0) ...[
-        cap('Niveau des histoires · indépendant des aides de parole'),
-        chips(bands, b.band, (i) {
-          b.band = i;
-          b.save();
+        cap(b.progress),
+        if (b.band < 4) desc('8 missions différentes du niveau en cours ouvrent le suivant.'),
+        chips(['Tout', ...bands], storyFilter + 1, (i) {
+          storyFilter = i - 1;
+          limit = 16;
           refresh();
         }),
       ],
-      if (b.active case final a?)
-        if (filter == 0) missionCard(a),
       if (filter == 0 || filter == 3) ...[
         field(
           'Titre, personnage, russe ou français…',
@@ -74,7 +102,7 @@ extension _Adventures on _Journal {
                 refresh();
               },
               itemBuilder: (_) => [
-                for (final (i, n) in ['Tous les quartiers', ...zones].indexed) PopupMenuItem(value: i - 1, child: Text(n)),
+                for (final (i, n) in ['Partout', ...zones].indexed) PopupMenuItem(value: i - 1, child: Text(n)),
               ],
               child: Chip(label: Text(area < 0 ? 'Quartier' : zones[area]), avatar: const Icon(Icons.map_outlined)),
             ),
@@ -126,7 +154,10 @@ extension _Adventures on _Journal {
         '${a.who.label} · ${zones[a.zone]}\n${done ? 'Rejouer pour le plaisir · solde et choix conservés' : '+${a.reward} ₽  ·  +${30 + a.band * 10} XP'}',
       ),
       if (a.arc >= 0 && prev != null && !active) box([cap('Auparavant · ${prev.title}'), desc(prev.fr)]),
-      if (!active) ...[
+      if (b.missionLock(a) case final reason?) ...[
+        line('Mission verrouillée', Icons.lock_outline, null, sub: reason),
+        action('Retour aux missions', () => open(Panel.missions), soft: true),
+      ] else if (!active) ...[
         desc(
           'Écoutez ${a.who.label} et décidez comment réagir. ${a.collect
               ? 'Retrouvez l’objet et rapportez-le.'
@@ -164,6 +195,8 @@ extension _Adventures on _Journal {
           action('Relever le défi', () => open(Panel.play))
         else if (step == 3)
           action('Terminer', () => complete())
+        else if (!b.known(a.who))
+          action('Chercher ${a.who.label} à pied', back, icon: Icons.directions_walk)
         else
           action('Retrouver ${a.who.label}', () => go(a.zone, to: a.who), icon: Icons.near_me),
         action(
@@ -189,10 +222,10 @@ extension _Adventures on _Journal {
         title(arcs[a.arc], size: 16),
         for (final x in (adventures.where((m) => m.arc == a.arc).toList()..sort((a, b) => a.episode - b.episode)))
           if (x != a && !b.done.contains(x.id))
-            line('${x.episode}. ${x.title}', Icons.play_circle_outline, () {
+            line('${x.episode}. ${x.title}', b.missionLock(x) == null ? Icons.play_circle_outline : Icons.lock_outline, () {
               selected = x;
               open(Panel.detail);
-            }, sub: '${bands[x.band]} · ${x.who.label}'),
+            }, sub: b.missionLock(x) ?? '${bands[x.band]} · ${x.who.label}'),
       ],
     ];
   }
@@ -458,13 +491,16 @@ extension _Adventures on _Journal {
       open(Panel.ending);
       return;
     }
+    final prior = b.band;
     final reward = b.finish(ending: ending);
     final follow = adventures.where((m) => m.arc == a.arc && a.arc >= 0 && m.episode == a.episode + 1 && !b.done.contains(m.id)).firstOrNull;
     open(
       Panel.journal,
       feedback: reward == 0
           ? 'Relecture terminée · progression préservée'
-          : '${a.title} · +$reward ₽${follow == null ? '' : ' · Suite disponible · ${follow.title}'}',
+          : b.band > prior
+          ? 'Niveau ${bands[b.band]} débloqué ! · +$reward ₽'
+          : '${a.title} · +$reward ₽${follow == null || b.missionLock(follow) != null ? '' : ' · Suite disponible · ${follow.title}'}',
     );
   }
 

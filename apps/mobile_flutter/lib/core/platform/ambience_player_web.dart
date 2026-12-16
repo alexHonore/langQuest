@@ -8,26 +8,50 @@ import '../audio/ambience_loop.dart';
 
 AmbienceLoopFactory? get ambienceLoopFactory => _WebAmbienceLoop.new;
 
-/// An audio element looping the file; its volume is ramped by steps of 50 ms (iOS ignores it: there the ambience
-/// keeps the file's own low level, and only pauses).
+/// Fade a looping file in 50 ms steps. On iOS the media element's volume
+/// can be read-only, so send quiet game loops through Web Audio instead.
 class _WebAmbienceLoop implements AmbienceLoop {
   _WebAmbienceLoop(String asset)
     : _audio = web.HTMLAudioElement()
         // The web build serves an asset under `assets/` + its key.
         ..src = Uri.base.resolve('assets/$asset').toString()
         ..loop = true
-        ..preload = 'auto'
-        ..volume = 0;
+        ..preload = 'auto' {
+    _set(0);
+  }
 
   final web.HTMLAudioElement _audio;
   Timer? _ramp;
+  web.AudioContext? _context;
+  web.GainNode? _gain;
+  bool _started = false;
+
+  void _quietFallback() {
+    try {
+      final context = _context = web.AudioContext();
+      final node = context.createGain();
+      node.gain.value = 0;
+      context.createMediaElementSource(_audio).connect(node);
+      node.connect(context.destination);
+      _gain = node;
+      context.resume().toDart.ignore();
+    } catch (_) {
+      // Never play a quiet loop at full volume on an unsupported browser.
+      _audio.muted = true;
+    }
+  }
+
   double _volume = 0;
   bool _released = false;
 
   void _set(double volume) {
     _volume = volume;
     try {
-      _audio.volume = volume;
+      if (_gain case final node?) {
+        node.gain.value = volume;
+      } else {
+        _audio.volume = volume;
+      }
     } catch (_) {}
   }
 
@@ -36,6 +60,10 @@ class _WebAmbienceLoop implements AmbienceLoop {
     if (_released) return;
     _ramp?.cancel();
     final target = volume.clamp(0.0, 1.0);
+    if (!_started && target > 0) {
+      _started = true;
+      if (target < .2 && _audio.volume > .2) _quietFallback();
+    }
     // Refused before the learner's first tap (autoplay rules) or when the file is missing: the place stays silent.
     if (target > 0 && _audio.paused) _audio.play().toDart.ignore();
     final steps = math.max(1, over.inMilliseconds ~/ 50);
@@ -66,6 +94,8 @@ class _WebAmbienceLoop implements AmbienceLoop {
         ..pause()
         ..removeAttribute('src')
         ..load();
+      _gain?.disconnect();
+      _context?.close().toDart.ignore();
     });
   }
 }

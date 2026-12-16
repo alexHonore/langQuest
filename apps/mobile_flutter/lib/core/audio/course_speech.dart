@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../backend/moscow_usage.dart';
 import 'wav.dart';
 
 /// Only authored words and instruction prompts enter the shared library.
@@ -70,7 +71,6 @@ Future<String?> fetchSpeech(http.Client client, Uri endpoint, Map<String, Object
 final courseSpeechProvider = Provider<CourseSpeech?>((ref) {
   const origin = String.fromEnvironment('COURSE_AUDIO_ORIGIN', defaultValue: 'https://langquest-moscow-pilot.langquest-nsh.workers.dev');
   if (origin.isEmpty) return null;
-  final client = http.Client();
-  ref.onDispose(client.close);
+  final client = ref.watch(moscowClientProvider);
   return CourseSpeech(Uri.parse(origin), client);
 });

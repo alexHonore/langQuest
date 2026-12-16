@@ -80,11 +80,12 @@ String spokenWords(String input) => input
 /// speaking steps).
 @immutable
 class SpeechTarget {
-  const SpeechTarget({required this.expressionId, this.chapterKey, this.missionKey, this.excerpt, this.reading});
+  const SpeechTarget({required this.expressionId, this.chapterKey, this.missionKey, this.excerpt, this.reading, this.moscow = false});
 
   /// These are local comparison forms. They are never sent as course ids or
   /// model answers, and do not qualify for a pronunciation report or XP.
   final String? excerpt, reading;
+  final bool moscow;
 
   /// The bundle's expression id (`<chapter>:<mission>:<expression>`).
   final String expressionId;
@@ -94,7 +95,8 @@ class SpeechTarget {
 
 /// The check could not be made (offline, the server refused this phrase, AI unavailable): the learner compares by ear.
 class SpeechCheckUnavailable implements Exception {
-  const SpeechCheckUnavailable(this.reason);
+  const SpeechCheckUnavailable(this.reason, {this.restsUntil});
+  final DateTime? restsUntil;
   final String reason;
 
   @override
@@ -131,6 +133,7 @@ class ApiSpeechChecker implements SpeechChecker {
     try {
       if (target.excerpt != null) {
         final data = await api.transcribeTake(
+          moscow: target.moscow,
           enrollmentId: course.enrollmentId,
           targetVarietyId: course.targetVarietyId,
           audioBase64: base64Encode(bytes),
@@ -152,7 +155,7 @@ class ApiSpeechChecker implements SpeechChecker {
       );
       return SpeechVerdict.fromResponse(data);
     } on ApiException catch (e) {
-      throw SpeechCheckUnavailable('${e.status} ${e.code}');
+      throw SpeechCheckUnavailable('${e.status} ${e.code}', restsUntil: e.aiRestsUntil);
     }
   }
 }

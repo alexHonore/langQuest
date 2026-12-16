@@ -178,3 +178,40 @@ test('Moscow only renders published dialogue, mission and project lines with ser
     undefined,
   );
 });
+
+test('one listener at their cap cannot deny another listener the same authored Moscow line', async () => {
+  let generated = 0;
+  let attempts = 0;
+  const env = {
+    COURSE_AUDIO: { get: async () => null, put: async () => true },
+    QUOTA: {
+      idFromName: (key) => key,
+      get: () => ({
+        async fetch(url, init) {
+          if (url.endsWith('/reserve')) {
+            attempts++;
+            const identity = JSON.parse(init.body);
+            assert.equal(identity.task, 'speech');
+            if (identity.token === 'resting')
+              return Response.json({ details: { reason: 'ai_monthly_rest' } }, { status: 429 });
+          }
+          return new Response(null, { status: 204 });
+        },
+      }),
+    },
+  };
+  const writer = new ClipWriter(env, async () => {
+    generated++;
+    return new ArrayBuffer(8000);
+  });
+  const clip = { group: 'moscow/ru', text: 'Привет!', voice: 'Aoede' };
+  const [paused, allowed] = await Promise.all([
+    writer.render('test', clip, { token: 'resting' }),
+    writer.render('test', clip, { token: 'allowed' }),
+  ]);
+  assert.equal(paused.status, 429);
+  assert.equal((await paused.json()).error.details.reason, 'ai_monthly_rest');
+  assert.equal(allowed.status, 200);
+  assert.equal(generated, 1);
+  assert.equal(attempts, 2);
+});

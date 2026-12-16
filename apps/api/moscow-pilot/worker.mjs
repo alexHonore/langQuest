@@ -1,5 +1,6 @@
-// Isolated guest pilot. No Supabase access, user identifiers or transcript store.
-// Only public authored course clips and aggregate limits persist.
+// No database secrets or transcript storage. The bound API verifies the
+// learner and records a redacted usage reservation before each paid attempt.
+import { identity, Refused, reserve } from './budget.mjs';
 import { ClipWriter, serveSpeech, ticket } from './speech.mjs';
 import city from './city.json' with { type: 'json' };
 const roles = {
@@ -23,12 +24,32 @@ export class Allowance {
   constructor(state, env) {
     this.writer = new ClipWriter(env);
     this.storage = state.storage;
+    this.env = env;
+    this.queue = Promise.resolve();
   }
   async fetch(request) {
     const kind = new URL(request.url).pathname;
+    if (kind === '/reserve') {
+      const payload = await request.json();
+      // Serialize the policy read through the committed ledger write, even
+      // when chat and speech from different edge locations overlap.
+      const decision = this.queue.then(() => this.env.BUDGET.reserve(payload));
+      this.queue = decision.then(
+        () => {},
+        () => {},
+      );
+      try {
+        const result = await decision;
+        return result.status === 204
+          ? new Response(null, { status: 204 })
+          : Response.json(result, { status: result.status });
+      } catch {
+        return new Response(null, { status: 503 });
+      }
+    }
     if (kind === '/render') {
-      const { key, clip } = await request.json();
-      return this.writer.render(key, clip);
+      const { key, clip, actor } = await request.json();
+      return this.writer.render(key, clip, actor);
     }
     const day = Math.floor(Date.now() / 86400000);
     const minute = Math.floor(Date.now() / 60000);
@@ -49,7 +70,7 @@ export class Allowance {
 
 const tidy = (s) => (typeof s === 'string' ? s.trim().slice(0, 300) : '');
 
-async function speak(ai, body) {
+async function speak(env, actor, body) {
   const instructions =
     roles[body.person] +
     ' Ты в Москве. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
@@ -60,7 +81,13 @@ async function speak(ai, body) {
       messages.push({ role: row.actor === 'npc' ? 'assistant' : 'user', content: tidy(row.text) });
   }
   messages.push({ role: 'user', content: tidy(body.words) });
-  const result = await ai.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+  await reserve(
+    env,
+    actor,
+    'chat',
+    messages.reduce((n, m) => n + m.content.length, 0),
+  );
+  const result = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
     messages,
     temperature: 0.28,
     max_tokens: 210,
@@ -89,7 +116,7 @@ export default {
     const headers = {
       'Access-Control-Allow-Origin': allowed ? origin : 'null',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Installation-Id',
       'Cache-Control': 'no-store',
       Vary: 'Origin',
     };
@@ -99,7 +126,7 @@ export default {
       return json({
         service: 'moscow',
         residents: Object.keys(roles).length,
-        available: !!env.AI && !!env.QUOTA,
+        available: !!env.AI && !!env.QUOTA && !!env.BUDGET,
       });
     const speech = path === '/course-audio' || path === '/turn-audio';
     const native = speech && !origin && request.headers.get('x-langquest-client') === 'native';
@@ -121,7 +148,8 @@ export default {
     } catch {
       return json({}, 400);
     }
-    if (speech) return serveSpeech(env, path, b, headers);
+    const actor = identity(request, env);
+    if (speech) return serveSpeech(env, path, b, headers, actor);
     if (
       path === '/chat' &&
       (!Object.hasOwn(roles, b?.person) ||
@@ -143,13 +171,13 @@ export default {
       const permit = await budget.fetch('https://quota' + path);
       if (!permit.ok) return json({ error: 'limit' }, 429);
       if (path === '/chat') {
-        const reply = await speak(env.AI, b).catch(async (error) => {
+        const reply = await speak(env, actor, b).catch(async (error) => {
           // One more attempt for malformed model output. Charge it against
           // the same global allowance and never pass invalid text to speech.
           if (!(error instanceof SyntaxError) && !['empty', 'language'].includes(error.message))
             throw error;
           if (!(await budget.fetch('https://quota/chat')).ok) throw error;
-          return speak(env.AI, b);
+          return speak(env, actor, b);
         });
         return json({
           ...reply,
@@ -157,6 +185,7 @@ export default {
           hintSpeech: await ticket(env.SPEECH_SIGNING_KEY, 'hint', reply.hint),
         });
       }
+      await reserve(env, actor, 'voice', b.audio.length);
       const transcript = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
         audio: b.audio,
         language: 'ru',
@@ -165,6 +194,7 @@ export default {
       });
       return json({ text: tidy(transcript.text) });
     } catch (e) {
+      if (e instanceof Refused) return e.response(headers);
       return json(
         {
           error: ['empty', 'language'].includes(e.message)

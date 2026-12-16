@@ -368,7 +368,11 @@ class CallSession extends ChangeNotifier {
     } on ApiException catch (e) {
       if (mine != null) lines.remove(mine);
       thinking = false;
-      if (e.status == 412) {
+      if (scope?['kind'] == 'moscow' && e.aiRestsUntil != null) {
+        restsUntil = e.aiRestsUntil;
+        phase = CallPhase.failed;
+        failure = CallFailure.resting;
+      } else if (e.status == 412) {
         phase = CallPhase.failed;
         failure = CallFailure.ended;
       } else {

@@ -18,12 +18,13 @@ import 'dialogue.dart';
 import 'neighborhood.dart';
 import 'preferences.dart';
 part 'missions.dart';
+part 'services.dart';
 part 'activities.dart';
 part 'projects.dart';
 part 'studio.dart';
 part 'scenes.dart';
 
-enum Panel { journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
+enum Panel { inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
 
 class Trip {
   const Trip(this.zone, {this.inside = false, this.to, this.practice, this.edge, this.open, this.storefront = false});
@@ -61,7 +62,7 @@ class _Journal extends ConsumerState<CityJournal> {
   late final ClipPlayer? audio;
   final scroll = ScrollController();
   final input = TextEditingController();
-  int limit = 16;
+  int limit = 16, storyFilter = -1;
   int filter = 0, area = -1, focus = -1;
   String category = '', query = '', message = '';
   bool gloss = false, pending = false, playing = false;
@@ -154,8 +155,15 @@ class _Journal extends ConsumerState<CityJournal> {
     }
   }
 
-  void go(int zone, {Neighbor? to, bool inside = false, Panel? open, Phrase? practice}) =>
-      Navigator.pop(context, Trip(zone, to: to, inside: inside, open: open, practice: practice));
+  void go(int zone, {Neighbor? to, Panel? open, Phrase? practice}) {
+    final locked = b.placeLock(zone);
+    if (locked != null) {
+      refresh(locked);
+      return;
+    }
+    Navigator.pop(context, Trip(zone, to: to, open: open, practice: practice));
+  }
+
   void back() => Navigator.pop(context);
   @override
   void dispose() {
@@ -309,6 +317,8 @@ class _Journal extends ConsumerState<CityJournal> {
     ),
   );
   String get heading => switch (page) {
+    Panel.inbox => 'Courrier',
+    Panel.service => world.nearbyShop!.label,
     Panel.journal => 'Carnet',
     Panel.map => 'Plan de Moscou',
     Panel.person => who.label,
@@ -325,6 +335,8 @@ class _Journal extends ConsumerState<CityJournal> {
   @override
   Widget build(BuildContext context) {
     final body = switch (page) {
+      Panel.inbox => inbox(),
+      Panel.service => service(world.nearbyShop!),
       Panel.journal => home(),
       Panel.map => map(),
       Panel.person => person(),
@@ -435,21 +447,21 @@ class _Journal extends ConsumerState<CityJournal> {
           soft: true,
         ),
       ],
-      line(
-        'Missions',
-        Icons.auto_stories_rounded,
-        () => open(Panel.missions),
-        sub: '${bands[b.band]} · ${b.levelCount} sur 72   /   ${b.paused.length} en pause',
-      ),
+      line('Missions', Icons.auto_stories_rounded, () => open(Panel.missions), sub: '${b.progress}   /   ${b.paused.length} en pause'),
       line('Mes projets', Icons.storefront_rounded, () => open(Panel.projects), sub: 'Créer et faire grandir une activité'),
-      line('Plan de Moscou', Icons.map_outlined, () => open(Panel.map), sub: '9 quartiers · 45 habitants · trajets gratuits'),
+      line(
+        'Messages et invitations',
+        Icons.mail_outline_rounded,
+        () => open(Panel.inbox),
+        sub: b.surprise == null ? 'Nouvelles des voisins et fêtes du quartier' : 'Une rencontre inattendue vous attend !',
+      ),
       line(
         'Souvenirs et amitiés',
         Icons.photo_library_outlined,
         () => open(Panel.album),
         sub: '${b.friends.length} rencontres · ${b.reviews.length} phrases à retrouver',
       ),
-      line('Collection et achats', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${b.collection.length} objets · Modifier ma tenue'),
+      line('Collection', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${b.collection.length} objets · Modifier ma tenue'),
       if (b.atEvent) eventCard(),
       if (b.animal.isEmpty)
         line(
@@ -463,19 +475,8 @@ class _Journal extends ConsumerState<CityJournal> {
           'Mon ciel de Moscou',
           Icons.auto_awesome,
           () => go(b.memo['sewn'] == null ? 3 : 8, to: b.memo['sewn'] == null ? Neighbor.zoya : Neighbor.marina, open: Panel.activity),
-          sub: b.memo['sewn'] == null ? 'Montrer la carte à Zoya' : 'Retrouver Marina sur le quai',
+          sub: b.memo['sewn'] == null ? 'Montrer la carte à Zoya' : 'Rencontrer Marina sur le quai',
         ),
-      title('Heure et météo', size: 17),
-      chips(['Jour', 'Coucher du soleil', 'Nuit'], b.light, (i) {
-        b.light = i;
-        b.save();
-        refresh();
-      }),
-      chips(['Soleil', 'Pluie', 'Neige'], b.weather, (i) {
-        b.weather = i;
-        b.save();
-        refresh();
-      }),
       desc('Progression locale sur cet appareil. Les événements reviennent. Le soir, chaque quartier fait la fête.'),
     ];
   }
@@ -492,7 +493,8 @@ class _Journal extends ConsumerState<CityJournal> {
   }
 
   List<Widget> map() {
-    final residents = Neighbor.values.where((v) => v.district == region);
+    final residents = Neighbor.values.where((v) => v.district == region && b.known(v));
+    final locked = b.placeLock(region);
     return [
       ClipRRect(
         borderRadius: BorderRadius.circular(17),
@@ -520,10 +522,12 @@ class _Journal extends ConsumerState<CityJournal> {
                         shape: BoxShape.circle,
                         border: Border.all(color: id == b.zone ? const Color(0xff55e6b8) : Colors.white, width: id == b.zone ? 3 : 1.5),
                       ),
-                      child: Text(
-                        '${i + 1}',
-                        style: TextStyle(fontWeight: FontWeight.w800, color: id == region ? ink : Colors.white),
-                      ),
+                      child: b.placeLock(id) != null
+                          ? Icon(Icons.lock, size: 16, color: id == region ? ink : Colors.white)
+                          : Text(
+                              '${i + 1}',
+                              style: TextStyle(fontWeight: FontWeight.w800, color: id == region ? ink : Colors.white),
+                            ),
                     ),
                   ),
                 ),
@@ -533,16 +537,18 @@ class _Journal extends ConsumerState<CityJournal> {
       ),
       title('${cityGrid.indexOf(region) + 1} · ${zones[region]}'),
       desc(highlights[region]),
-      if (region != b.zone || world.inside)
+      for (final shop in StreetShop.values.where((s) => s.zone == region)) cap('${shop.sign} · ${shop.label} · ${shop.direction}'),
+      if (b.doorLock(region) case final reason?) desc('${venues[region]} · $reason'),
+      if (locked != null)
+        line('Quartier verrouillé', Icons.lock_outline, null, sub: locked)
+      else if (region != b.zone || world.inside)
         action('Voyager ici · Gratuit', () => go(region), icon: Icons.tram_rounded)
       else
         cap('Vous êtes ici · Marchez jusqu’au bord du quartier pour traverser.'),
-      action('Entrer · ${venues[region]}', () => go(region, inside: true), soft: true, icon: Icons.door_front_door_outlined),
-      title('Retrouver quelqu’un', size: 17),
-      for (final n in residents) line(n.label, Icons.person_outline_rounded, () => go(region, to: n), sub: '${n.profile.job} · ${n.profile.play}'),
-      title('Tous les quartiers', size: 17),
-      for (final (i, id) in cityGrid.indexed)
-        line('${i + 1} · ${zones[id]}', id == b.zone ? Icons.my_location : Icons.place_outlined, () => go(id), sub: highlights[id]),
+      if (residents.isNotEmpty && locked == null) ...[
+        title('Retrouver quelqu’un', size: 17),
+        for (final n in residents) line(n.label, Icons.person_outline_rounded, () => go(region, to: n), sub: '${n.profile.job} · ${n.profile.play}'),
+      ],
     ];
   }
 

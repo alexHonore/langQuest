@@ -426,6 +426,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
       return noSpeech('empty_transcript');
     }
     const sentInput: LearnerTurnInput = normalised;
+    if (b.scope?.kind === 'moscow') assertAiAvailable(await s.aiBudget());
 
     const ai = await s.ai(session.id);
     const { context, persona } = await contextFor(s, b);
@@ -573,6 +574,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
     let setup: { ai: Awaited<ReturnType<RequestServices['ai']>>; context: Awaited<ReturnType<typeof contextFor>>['context'] } | null = null;
     if (session.state !== 'finished') {
       // Everything that can fail before the transition is prepared first, so such a failure leaves the session open for a retry.
+      if (b.scope?.kind === 'moscow') assertAiAvailable(await s.aiBudget());
       setup = { ai: await s.ai(session.id), context: (await contextFor(s, b)).context };
       finishing = await claimFinish(s, session.id, body.clientState.lastSeq);
     }

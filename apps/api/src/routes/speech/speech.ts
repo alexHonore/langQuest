@@ -146,6 +146,7 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const { db, principal } = s.requireUser();
     const enrollment = await loadOwnedEnrollment(db, body.enrollmentId);
     assertVarietyMatches(enrollment, body.targetVarietyId);
+    if (c.req.query('game') === 'moscow') assertAiAvailable(await s.aiBudget());
     const ai = await s.ai();
     const locale = providerLocaleFor(body.targetVarietyId, enrollment.regional_preference);
     const pick = await ai.registry.recognizerFor(locale);

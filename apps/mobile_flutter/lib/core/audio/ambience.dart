@@ -29,7 +29,8 @@ enum Ambience {
 
 /// Plays one place at a time, following the voices and the microphone.
 class AmbienceController {
-  AmbienceController(this._make);
+  AmbienceController(this._make, {this.gain = 1});
+  final double gain;
 
   final AmbienceLoopFactory? _make;
   AmbienceLoop? _loop;
@@ -45,7 +46,7 @@ class AmbienceController {
   bool get playing => _loop != null;
 
   bool get _muted => recordingsInProgress.value > 0 || previewsInProgress.value > 0;
-  double get _target => _muted ? 0 : (voicesPlaying.value > 0 ? underVoices : 1);
+  double get _target => _muted ? 0 : gain * (voicesPlaying.value > 0 ? underVoices : 1);
 
   /// Starts [ambience] (stopping any other), faded in.
   void play(Ambience ambience) {

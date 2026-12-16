@@ -72,6 +72,7 @@ export interface RouteOptions {
 export interface AppContext {
   app: Hono<AppEnv>;
   shared: SharedServices;
+  verifier: TokenVerifier;
   registered: Set<RouteKey>;
   /** Await all background work started during handled requests (tests / Node). */
   flush(): Promise<void>;
@@ -175,6 +176,7 @@ export function createApp(options: AppOptions): AppContext {
   return {
     app,
     shared,
+    verifier,
     registered,
     async flush() {
       while (background.size > 0) {

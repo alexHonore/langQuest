@@ -601,6 +601,18 @@ describe('French to Russian neighborhood', () => {
     expect(prompt).toContain('Дима');
     expect(prompt).toContain('ordered tea');
     expect(prompt).not.toContain('taxi driver');
+    // Unlike an ordinary call, roaming in the city can keep a session alive
+    // across a budget change. The next paid turn must check again.
+    const off = { capUsd: null, alertUsd: null };
+    f.h.db.seed('audit_logs', [{
+      id: crypto.randomUUID(), entity_table: 'ai_spending_policy', entity_id: 'monthly-usd', action: 'spending.policy_saved',
+      after: { global: off, account: { ...off, maxRequests: 0 }, device: off, economyUsd: null, users: {}, devices: {} },
+    }]);
+    const calls = f.h.openrouter.calls.length;
+    const stopped = await f.h.call('/v1/ai/conversation/' + id + '/turn', { token: f.token, body: turnBody({ kind: 'text', text: 'Спасибо!' }) });
+    expect(stopped.status).toBe(429);
+    expect(stopped.json.error.details.reason).toBe('ai_monthly_rest');
+    expect(f.h.openrouter.calls).toHaveLength(calls);
   });
 
   it('rejects other courses, invented scenes and client-selected personas', async () => {

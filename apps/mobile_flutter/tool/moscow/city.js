@@ -277,9 +277,32 @@ export function buildCity(scene, mat, shadow, sun, white, rim, state) {
         if (z === 4 || z === 8) continue;
         e.tree((classic ? 3.86 : 5.5) * d, classic ? 4.24 : 5.6);
         e.tree(6.75 * d, 9.9);
-        e.lamp((classic ? 1.95 : 5.3) * d, classic ? 3.85 : 3.55);
+        e.lamp((z === 2 ? 4.95 : classic ? 1.95 : 5.3) * d, classic ? 3.85 : 3.55);
         e.tree(6.95 * d, -4.68);
       }
+    }
+    for (const [i, sign, x, depth, side] of state.services ?? []) {
+      const booth = group(root, x, 0, depth),
+        stand = new Shapes(mat);
+      if (side) booth.rotation.y = (-Math.sign(x) * Math.PI) / 2;
+      const shade = [0x066b61, 0x244598, 0xaa3254, 0x3a7284, 0x814737][i];
+      stand.box(shade, 0, 0.52, 0, 2.07, 1.04, 0.78);
+      stand.round(cream, 0, 1.06, 0, 2.18, 0.12, 0.88);
+      for (const side of [-1, 1]) stand.tube(wood, side * 0.96, 1.67, 0, 0.056, 0.062, 2.1);
+      for (let j = -3; j <= 3; j++)
+        stand.box(j % 2 ? shade : cream, j * 0.34, 2.33, 0.14, 0.344, 0.11, 1.2, 0.19);
+      if (i < 2) {
+        stand.box(navy, 0, 1.38, 0, 0.69, 0.49, 0.12);
+        stand.box(0x9ededa, 0, 1.38, 0.07, 0.57, 0.38, 0.03);
+      } else
+        for (let k = -1; k <= 1; k++) {
+          const c = [gold, shade, red][k + 1];
+          if (i === 3) stand.oval(c, k * 0.6, 1.22, 0, 0.24, 0.2, 0.21);
+          else stand.round(c, k * 0.6, 1.26, 0, 0.47, 0.31, 0.36);
+          if (i === 4) stand.round(c, k * 0.6, 1.44, 0, 0.2, 0.19, 0.07);
+        }
+      panel(booth, 0, 2.72, 0.19, 2.34, 0.59, sign, '#251d50', '#fff1ae');
+      stand.create(booth);
     }
     const q = [1, 6, 0].indexOf(z);
     if (q >= 0 && state.shops?.[q]) {

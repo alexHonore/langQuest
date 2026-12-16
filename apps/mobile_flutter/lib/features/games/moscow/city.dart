@@ -130,3 +130,22 @@ class Adventure {
           'S': 'Franchir la ligne',
         }[kind]!;
 }
+
+/// World coordinates are shared by the collision map, the HUD and WebGL.
+enum StreetShop {
+  bank(0, 'Banque', 'БАНК', Offset(5.88, .42)),
+  work(5, 'Agence pour l’emploi', 'РАБОТА', Offset(-5.88, .42)),
+  clothes(2, 'Vêtements', 'ОДЕЖДА', Offset(-2.8, 5.14)),
+  hats(2, 'Chapellerie', 'ШЛЯПЫ', Offset(2.8, 5.14)),
+  bags(2, 'Maroquinerie', 'СУМКИ', Offset(5.88, .42));
+
+  const StreetShop(this.zone, this.label, this.sign, this.pos);
+  final String label, sign;
+  final Offset pos;
+  final int zone;
+  bool get side => pos.dx.abs() > 5;
+  String get direction => side ? (pos.dx > 0 ? 'à droite' : 'à gauche') : (pos.dx < 0 ? 'devant à gauche' : 'devant à droite');
+}
+
+const vendors = {2: StreetShop.clothes, 3: StreetShop.hats, 4: StreetShop.bags, 5: StreetShop.clothes};
+const prices = [0, 0, 240, 180, 290, 450];

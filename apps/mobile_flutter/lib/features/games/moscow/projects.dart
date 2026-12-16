@@ -1,36 +1,137 @@
 part of 'journal.dart';
 
 extension _Commerce on _Journal {
+  Widget projectCard(int j, {bool details = false}) {
+    final level = b.shops[j], served = b.shifts[j + 1] ?? 0;
+    final gate = level == 3 ? 0 : projectCost[level];
+    final need = level * 2 - served;
+    final locked = b.placeLock(projectZones[j]);
+    final Color tint = const [Color(0xff076357), Color(0xff994929), Color(0xff483083)][j];
+    final status = locked != null
+        ? 'Quartier verrouillé'
+        : level == 3
+        ? 'Projet achevé'
+        : need > 0
+        ? 'Encore $need commande(s)'
+        : gate > b.balance
+        ? 'Il manque ${gate - b.balance} ₽'
+        : level == 0
+        ? 'Achat possible'
+        : 'Travaux possibles';
+    final good = locked == null && (level == 3 || (need <= 0 && b.balance >= gate));
+    return Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: details
+            ? null
+            : () {
+                focus = j;
+                variant = part = 0;
+                input.clear();
+                if (scroll.hasClients) scroll.jumpTo(0);
+                refresh();
+              },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: tint,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 105,
+                    height: 104,
+                    child: CustomPaint(
+                      painter: _ShopIllustration(j, level),
+                      child: Align(
+                        alignment: const Alignment(0, .1),
+                        child: Icon([Icons.local_cafe_rounded, Icons.palette_rounded, Icons.mic_rounded][j], size: 29, color: const Color(0xffffdd8c)),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 14, 14, 14),
+                      child: stack([
+                        Text(
+                          zones[projectZones[j]],
+                          style: const TextStyle(fontSize: 13, color: Color(0xffffe3ac), fontWeight: FontWeight.w700),
+                        ),
+                        Text(b.signs[j], style: displayStyle(size: 19, color: Colors.white)),
+                        Text('${projectStage[level]} · $level/3', style: const TextStyle(color: Colors.white, fontSize: 13)),
+                      ], gap: 4),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: stack([
+                if (level < 3)
+                  Row(
+                    children: [
+                      Expanded(child: title(projectStage[level + 1], size: 16)),
+                      title('$gate ₽', size: 17),
+                    ],
+                  ),
+                if (level < 3)
+                  ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: math.min(1, b.balance / gate),
+                      minHeight: 6,
+                      borderRadius: BorderRadius.circular(4),
+                      color: good ? _teal : const Color(0xffd49022),
+                      backgroundColor: const Color(0xffefedf6),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Icon(
+                      good
+                          ? Icons.check_circle
+                          : locked != null
+                          ? Icons.lock_outline
+                          : Icons.hourglass_bottom,
+                      size: 18,
+                      color: good ? _teal : _text,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        status,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: good ? _teal : _text),
+                      ),
+                    ),
+                    if (!details) const Icon(Icons.chevron_right, color: _text),
+                  ],
+                ),
+                if (locked != null) desc(locked) else if (level > 0) desc('$served commandes · +${35 + level * 25} ₽ par vente'),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> projects() {
     if (focus < 0) {
       return [
-        hero(
-          'Mon entreprise · ${b.balance} ₽',
-          'Devenez propriétaire',
-          'Gagnez des roubles en aidant les voisins, en participant aux fêtes ou en jouant des scènes. Vos boutiques restent ouvertes.',
-        ),
-        for (final (i, name) in b.signs.indexed)
-          line(
-            name,
-            [Icons.coffee, Icons.palette, Icons.radio][i],
-            () {
-              focus = i;
-              variant = 0;
-              input.clear();
-              refresh();
-            },
-            sub:
-                '${zones[projectZones[i]]} · ${partners[i].label}\n${b.shops[i] == 0 ? 'Ouvrir pour 380 ₽' : '${projectStage[b.shops[i]]} · ${b.shifts[i + 1] ?? 0} commandes'}',
-          ),
+        title('Vos commerces', size: 21),
+        desc('En poche ${b.balance}\u00a0₽  ·  Épargne ${b.savings}\u00a0₽'),
+        for (int i = 0; i < 3; i++) projectCard(i),
         desc('Chaque vente finance vos travaux. Pas de loyer, de dette ou de délai. Votre enseigne apparaît dans le quartier.'),
       ];
     }
     final j = focus, n = partners[j], level = b.shops[j], count = b.shifts[j + 1] ?? 0;
-    final name = b.signs[j];
+
     if (b.zone != projectZones[j]) {
       return [
-        hero(zones[projectZones[j]], name, '${n.label} vous attend sur place.'),
-        action('Prendre le tram gratuit', () => go(projectZones[j], open: Panel.projects), icon: Icons.tram),
+        projectCard(j, details: true),
+        if (b.placeLock(projectZones[j]) == null) action('Prendre le tram gratuit', () => go(projectZones[j], open: Panel.projects), icon: Icons.tram),
         action('Autres projets', () {
           focus = -1;
           refresh();
@@ -52,7 +153,7 @@ extension _Commerce on _Journal {
     }
 
     return [
-      hero('${n.label} · ${projectStage[level]}', name, '${zones[b.zone]}  ·  $count commandes livrées'),
+      projectCard(j, details: true),
       if (level == 0) ...[
         field('Nom de votre enseigne', name: true),
         desc('Commencez avec un comptoir. Deux ventes permettent de lancer la prochaine étape dès que le budget est réuni.'),
@@ -99,7 +200,7 @@ extension _Commerce on _Journal {
             icon: Icons.handshake,
           )
         else ...[
-          cap('Au téléphone avec le fournisseur'),
+          cap('Chez le fournisseur'),
           desc('Demandez ${['un meilleur prix', 'deux cartons', 'une livraison demain'][variant]}.'),
           for (final (i, text) in ['Можно дешевле?', 'Я беру две коробки.', 'Доставьте завтра, пожалуйста.'].indexed)
             action(
@@ -115,7 +216,7 @@ extension _Commerce on _Journal {
                 read(text);
               },
               soft: true,
-              icon: Icons.phone_outlined,
+              icon: Icons.chat_bubble_outline,
             ),
           if (part == 2) action('Confirmer · −$gate ₽', invest, icon: Icons.construction),
         ],
@@ -170,19 +271,12 @@ extension _Commerce on _Journal {
             ? () => equip(i)
             : i < 2
             ? () => go(b.animal.isEmpty ? 4 : 3, to: b.animal.isEmpty ? Neighbor.inga : Neighbor.zoya, open: Panel.activity)
-            : () {
-                if (!b.buy([0, 0, 240, 180, 290, 450][i])) {
-                  refresh('Pas assez de roubles.');
-                  return;
-                }
-                b.collection.add(i);
-                equip(i);
-              },
+            : null,
         sub: b.collection.contains(i)
             ? 'Équiper'
             : i < 2
             ? 'À broder avec Zoya'
-            : 'Acheter et équiper · ${[0, 0, 240, 180, 290, 450][i]} ₽',
+            : 'Marché de l’Horloge · ${vendors[i]!.label} · ${prices[i]} ₽',
         trailing: i < 2 ? Image.asset('assets/games/${i == 0 ? 'fox' : 'whale'}.webp', width: 46) : null,
       ),
     if (b.patch.isNotEmpty)
@@ -204,7 +298,7 @@ extension _Commerce on _Journal {
       title(id == 'fox' ? 'Le renard de la Moskova' : 'La baleine de la Moskova', size: 18),
       desc(b.memo['recallSky'] ?? 'Ma croisière avec Inga et Marina.'),
     ],
-    if (b.memo['ending'] case final end?) line('À l’affiche · Iskra', Icons.local_movies_outlined, () => go(0, inside: true), sub: end),
+    if (b.memo['ending'] case final end?) line('À l’affiche · Iskra', Icons.local_movies_outlined, () => go(0), sub: end),
     if (b.portrait != null)
       ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -228,7 +322,7 @@ extension _Commerce on _Journal {
       line(
         n.label,
         Icons.favorite_outline,
-        () => go(n.district, to: n),
+        b.known(n) ? () => go(n.district, to: n) : null,
         sub: '${b.friendship(n)} · ${b.bond(n)} échanges\n${b.memo['visit${n.slot}'] ?? n.profile.bio}',
       ),
     if (b.done.isNotEmpty) title('Derniers acquis', size: 18),
@@ -238,4 +332,40 @@ extension _Commerce on _Journal {
         open(Panel.review);
       }, sub: '${adventures[id - 1].ru}\n${['Découverte', 'Avec aide', 'En autonomie', 'Réutilisée'][b.recall[id] ?? 0]}'),
   ];
+}
+
+/// Vector storefront, with an extra lit window for each upgrade.
+class _ShopIllustration extends CustomPainter {
+  const _ShopIllustration(this.kind, this.level);
+  final int kind, level;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    void block(double x, double y, double w, double h, int c, [double r = 3]) {
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)), paint..color = Color(c));
+    }
+
+    final accent = [0xffe76546, 0xff258e95, 0xffd3587b][kind];
+    block(10, 88, 91, 7, 0x40341739);
+    block(19, 29, 70, 58, 0xffffdea0);
+    block(25, 34, 58, 39, 0xff282449);
+    block(15, 69, 78, 7, 0xfffef0d8);
+    for (int i = 0; i < 7; i++) {
+      final x = 15.0 + i * 11;
+      block(x, 18, 11, 22, i.isEven ? accent : 0xffffefd9, 5);
+      block(x, 17, 11, 14, i.isEven ? accent : 0xffffefd9, 1);
+    }
+    block(14, 14, 80, 6, 0xfff7ac58);
+    for (int i = 0; i < 3; i++) {
+      block(30 + i * 17, 79, 14, 5, i < level ? 0xff209871 : 0xffc18a4a);
+    }
+    if (level == 3) {
+      for (final x in [9.0, 93.0]) {
+        block(x, 52, 6, 6, 0xffffdb65);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ShopIllustration old) => old.kind != kind || old.level != level;
 }

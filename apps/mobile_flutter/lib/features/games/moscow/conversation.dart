@@ -6,10 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/audio/clip_player.dart';
-import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/clip_player_provider.dart';
+import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/take_recorder.dart';
 import '../../../core/backend/account.dart';
+import '../../../core/backend/moscow_usage.dart';
 import '../../../core/backend/server_voice.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
@@ -303,7 +304,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         _localAnswer(input.text.trim());
       } else if (checker != null) {
         final target = model.phrase;
-        final verdict = await checker.check(take, SpeechTarget(expressionId: target.id ?? 'moscow', excerpt: target.ru, reading: target.latin));
+        final verdict = await checker.check(take, SpeechTarget(moscow: true, expressionId: target.id ?? 'moscow', excerpt: target.ru, reading: target.latin));
         if (!mounted) return;
         if (verdict.kind == SpeechVerdictKind.noSpeech) {
           _error('Aucune parole détectée. Réessayez.');
@@ -318,9 +319,20 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         preview = take;
       }
     } on GuestLimit {
-      _error('Limite temporaire. Réessayez plus tard ou écrivez aux niveaux 1 à 4.');
-    } catch (_) {
       if (!mounted) return;
+      final reset = ref.read(moscowUsageProvider).value;
+      if (reset != null && reset.isAfter(DateTime.now())) {
+        _error(restMessage(reset, DateTime.now()));
+        return;
+      }
+      _error('Limite temporaire. Réessayez plus tard ou écrivez aux niveaux 1 à 4.');
+    } catch (error) {
+      if (!mounted) return;
+      if (error is SpeechCheckUnavailable && error.restsUntil != null) {
+        ref.read(moscowUsageProvider).value = error.restsUntil;
+        _error(restMessage(error.restsUntil!, DateTime.now()));
+        return;
+      }
       if (level == 5 && guest != null) {
         _error('Réponse indisponible. Réessayez ou choisissez le niveau 4.');
         return;
@@ -372,6 +384,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         return;
       }
       if (call.phase != CallPhase.active) {
+        if (call.restsUntil != null) ref.read(moscowUsageProvider).value = call.restsUntil;
         _error(
           call.failure == CallFailure.resting
               ? 'La limite de conversation a été atteinte. Essayez le niveau 4.'
@@ -384,6 +397,11 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final reply = take == null ? await call.sendText(input.text.trim()) : await call.sendTake(take);
     if (!mounted) return;
     if (reply == null) {
+      if (call.restsUntil case final reset?) {
+        ref.read(moscowUsageProvider).value = reset;
+        _error(restMessage(reset, DateTime.now()));
+        return;
+      }
       _error(call.notice == CallNotice.noSpeech ? 'Aucune parole détectée. Réessayez.' : 'Réponse indisponible. Réessayez.');
       return;
     }
