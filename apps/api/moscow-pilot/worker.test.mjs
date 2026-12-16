@@ -221,3 +221,15 @@ test('concurrent attempts are serialized across the spend read and insert', asyn
   assert.deepEqual(responses.map((r) => r.status).sort(), [200, 429]);
   assert.equal(calls.length, 1);
 });
+
+test('usage is read-only and ignores identity and percent supplied by clients', async () => {
+  const { env, post, calls, storage } = fixture();
+  env.BUDGET.reserve = async (req) => {
+    assert.deepEqual(req, { token: '', installation: '', preview: true, task: 'usage', units: 0 });
+    return { status: 200, percent: 67, resumesAt: '2027-01-01T00:00:00Z' };
+  };
+  const response = await post('/usage', { token: 'forged', percent: 0 });
+  assert.deepEqual(await response.json(), { percent: 67, resumesAt: '2027-01-01T00:00:00Z' });
+  assert.equal((await post('/usage', {}, 'https://web-languest.tayoo.app')).status, 401);
+  assert.equal(calls.length + storage.size, 0);
+});

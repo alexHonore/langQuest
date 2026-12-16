@@ -12,6 +12,7 @@ import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/wav.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/theme/typography.dart';
+import 'apartment.dart';
 import 'city_book.dart';
 import 'city_controls.dart';
 import 'dialogue.dart';
@@ -448,6 +449,16 @@ class _Journal extends ConsumerState<CityJournal> {
         ),
       ],
       line('Missions', Icons.auto_stories_rounded, () => open(Panel.missions), sub: '${b.progress}   /   ${b.paused.length} en pause'),
+      line(
+        'Mon appartement',
+        Icons.chair_outlined,
+        () async {
+          await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ApartmentScreen(b, widget.prefs.look)));
+          if (mounted) refresh();
+        },
+        sub: 'Моя квартира · Aménager et décorer',
+        color: _teal,
+      ),
       line('Mes projets', Icons.storefront_rounded, () => open(Panel.projects), sub: 'Créer et faire grandir une activité'),
       line(
         'Messages et invitations',

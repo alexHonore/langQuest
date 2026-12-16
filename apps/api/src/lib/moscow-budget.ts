@@ -12,7 +12,7 @@ type Reservation = {
   token: string;
   installation: string;
   preview: boolean;
-  task: 'chat' | 'voice' | 'speech';
+  task: 'chat' | 'voice' | 'speech' | 'usage';
   units: number;
 };
 
@@ -87,7 +87,7 @@ export async function reserveMoscow(
     if ((await deviceAccess(service, tag.installation)).blocked) return { status: 403 };
     const userId = actor?.userId ?? null;
     const staff = userId ? (await resolveRoles(service, userId)).length > 0 : false;
-    const charge = estimate(task, units);
+    const charge = task === 'usage' ? null : estimate(task, units);
     const budget = await learnerAiBudget({
       service,
       log,
@@ -95,9 +95,12 @@ export async function reserveMoscow(
       staff,
       device: tag.installation,
       limits: aiBudgetLimits(config.env),
-      reserveUsd: charge.estimated_cost_usd,
+      reserveUsd: charge?.estimated_cost_usd ?? 0,
+      measure: task === 'usage',
     });
     assertAiAvailable(budget);
+    if (!charge)
+      return { status: 200, percent: budget.percent ?? null, resumesAt: budget.resumesAt };
     const { error } = await service.from('ai_requests').insert({
       ...charge,
       user_id: userId,
@@ -107,8 +110,20 @@ export async function reserveMoscow(
     });
     return { status: error ? 503 : 204 };
   } catch (error) {
-    if (error instanceof ApiProblem && error.code === 'rate_limited')
+    if (error instanceof ApiProblem && error.code === 'rate_limited') {
+      const details = error.details;
+      if (
+        request.task === 'usage' &&
+        details &&
+        typeof details === 'object' &&
+        'reason' in details &&
+        details.reason === 'ai_monthly_rest' &&
+        'resumesAt' in details &&
+        typeof details.resumesAt === 'string'
+      )
+        return { status: 200, percent: 100, resumesAt: details.resumesAt };
       return { status: 429, details: error.details };
+    }
     if (error instanceof TokenError && error.reason !== 'provider_unavailable')
       return { status: 401 };
     return { status: 503 };

@@ -132,7 +132,7 @@ export default {
     const native = speech && !origin && request.headers.get('x-langquest-client') === 'native';
     if (!native && (!origin || !allowed)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method !== 'POST' || (!speech && !['/voice', '/chat'].includes(path)))
+    if (request.method !== 'POST' || (!speech && !['/voice', '/chat', '/usage'].includes(path)))
       return json({}, 404);
     const limit = path === '/voice' ? 660000 : 10000;
     if (
@@ -149,6 +149,16 @@ export default {
       return json({}, 400);
     }
     const actor = identity(request, env);
+    if (path === '/usage') {
+      if (!actor.token && !actor.preview) return json({}, 401);
+      try {
+        const result = await env.BUDGET.reserve({ ...actor, task: 'usage', units: 0 });
+        if (result.status !== 200) return json({}, result.status);
+        return json({ percent: result.percent, resumesAt: result.resumesAt });
+      } catch {
+        return json({}, 503);
+      }
+    }
     if (speech) return serveSpeech(env, path, b, headers, actor);
     if (
       path === '/chat' &&

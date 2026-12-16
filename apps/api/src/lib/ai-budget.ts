@@ -9,7 +9,7 @@
  * - from the cap, the optional AI features rest until the 1st of next month (UTC): new live calls, and pronunciation
  *   reports (and the older per-take feedback). A call already started finishes; takes are still checked for meaning
  *   (cheap speech-to-text), and narration still plays (its audio is cached and shared between learners).
- * The learner is never shown an amount or a meter (CONVENTIONS §6): a resting feature answers `rate_limited` with
+ * Moscow settings can show a percentage without disclosing costs. A resting feature answers `rate_limited` with
  * `details.reason = 'ai_monthly_rest'` and the date it comes back. The original account-only rule applies until a Studio policy is saved.
  * Studio also supports device and global ceilings, including staff. These use fresh totals
  * and block paid work on a failed read. Only the legacy account RPC defaults to normal on error.
@@ -26,6 +26,8 @@ export type AiBudgetMode = 'normal' | 'economy' | 'resting';
 
 export interface AiBudget {
   mode: AiBudgetMode;
+  /** Only requested by the game meter. Null means no applicable monthly cap. */
+  percent?: number | null;
   /** When a resting learner's AI comes back: the first instant of next month (UTC). */
   resumesAt: string;
 }
@@ -82,10 +84,17 @@ export async function monthSpendUsd(service: DbClient, log: Logger, userId: stri
 }
 
 /** Resolve Studio rules before entering any billable API service, including staff probes. */
-export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; device?: string | undefined; limits: AiBudgetLimits; now?: Date; reserveUsd?: number }): Promise<AiBudget> {
+export async function learnerAiBudget(deps: { service: DbClient; log: Logger; userId: string | null; staff: boolean; device?: string | undefined; limits: AiBudgetLimits; now?: Date; reserveUsd?: number; measure?: boolean }): Promise<AiBudget> {
   const now = deps.now ?? new Date();
   const resumesAt = nextMonthStart(now);
   const cost = deps.reserveUsd ?? 0;
+  const report = (mode: AiBudgetMode, ...ratios: number[]): AiBudget => {
+    if (!deps.measure) return { mode, resumesAt };
+    const percent = ratios.length ? Math.min(100, Math.floor(100 * Math.max(0, ...ratios))) : null;
+    return { mode, resumesAt, percent };
+  };
+  const ratio = (used: number, limit?: number | null) =>
+    limit == null ? [] : [limit === 0 ? 1 : used / limit];
   const exceeds = (spent: number, cap?: number | null) => cap != null && spent + cost > cap;
 
   // The configured ceilings include paid staff probes, jobs and new learner
@@ -103,7 +112,7 @@ export async function learnerAiBudget(deps: { service: DbClient; log: Logger; us
     // must count toward device limits in the same way as the report.
     const testerDevice = Boolean(needsDevice && deps.userId && deps.device === testerInstallationId(deps.userId));
     const needsAccount = account && (hasUsageLimit(account) || policy.economyUsd !== null);
-    if (!hasUsageLimit(global) && !needsDevice && !needsAccount) return { mode: 'normal', resumesAt };
+    if (!hasUsageLimit(global) && !needsDevice && !needsAccount) return report('normal');
     const totals = await readBudgetTotals(deps.service, now, {
       global: hasUsageLimit(global),
       userId: testerDevice ? deps.userId : needsAccount ? userId : null,
@@ -129,13 +138,22 @@ export async function learnerAiBudget(deps: { service: DbClient; log: Logger; us
     const mode = account
       ? budgetModeFor(totals.account_usd, { softUsd: policy.economyUsd ?? Infinity, capUsd: account.capUsd ?? Infinity })
       : 'normal';
-    return { mode, resumesAt };
+    if (!deps.measure) return { mode, resumesAt };
+    return report(
+      mode,
+      ...ratio(totals.global_usd, global.capUsd),
+      ...ratio(totals.global_requests, global.maxRequests),
+      ...ratio(totals.account_usd, account?.capUsd),
+      ...ratio(totals.account_requests, account?.maxRequests),
+      ...ratio(testerDevice ? totals.account_usd : totals.device_usd, device?.capUsd),
+      ...ratio(testerDevice ? totals.account_requests : totals.device_requests, device?.maxRequests),
+    );
   }
-  if (!deps.userId || deps.staff) return { mode: 'normal', resumesAt };
-  if (deps.reserveUsd != null) {
+  if (!deps.userId || deps.staff) return report('normal');
+  if (deps.reserveUsd != null || deps.measure) {
     const totals = await readBudgetTotals(deps.service, now, { global: false, userId: deps.userId, device: null });
     const mode = exceeds(totals.account_usd, deps.limits.capUsd) ? 'resting' : budgetModeFor(totals.account_usd, deps.limits);
-    return { mode, resumesAt };
+    return report(mode, ...ratio(totals.account_usd, deps.limits.capUsd));
   }
   const spentUsd = await monthSpendUsd(deps.service, deps.log, deps.userId, now);
   const mode = budgetModeFor(spentUsd, deps.limits);

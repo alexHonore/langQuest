@@ -368,13 +368,15 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     final canChange = conversation.currentState?.openSettings() ?? true;
     menu = true;
     _updateTicker();
+    const origin = String.fromEnvironment('MOSCOW_GUEST_ORIGIN');
+    final allowance = origin.isEmpty ? Future<MoscowAllowance?>.value() : readMoscowAllowance(ref.read(moscowClientProvider), Uri.parse(origin));
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .94),
-      builder: (c) => CitySettingsSheet(prefs, allowLevel: canChange, changed: _save),
+      builder: (c) => CitySettingsSheet(prefs, allowance: allowance, allowLevel: canChange, changed: _save),
     );
     if (!mounted) return;
     menu = false;

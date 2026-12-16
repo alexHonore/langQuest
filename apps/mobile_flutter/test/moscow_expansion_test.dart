@@ -12,7 +12,9 @@ import 'package:http/testing.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/moscow_usage.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
+import 'package:langquest_mobile/features/games/moscow/apartment.dart';
 import 'package:langquest_mobile/features/games/moscow/city_book.dart';
+import 'package:langquest_mobile/features/games/moscow/city_controls.dart';
 import 'package:langquest_mobile/features/games/moscow/journal.dart';
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
@@ -29,6 +31,72 @@ void main() {
     return CityBook(LearnerStore(await SharedPreferences.getInstance(), adventure: true), today: DateTime.utc(2026, 3, 15));
   }
 
+  test('Furniture persists, can be switched free and cannot be bought twice or on credit', () async {
+    final b = await fresh();
+    expect(b.furnish(Fixture.sofa, 1), isTrue);
+    expect(b.balance, 205);
+    expect(b.furnish(Fixture.sofa, 1), isFalse);
+    expect(b.furnish(Fixture.books, 3), isFalse);
+    expect(b.furnish(Fixture.sofa, 99), isFalse);
+    expect(b.furnish(Fixture.sofa, 0), isTrue);
+    expect(b.furnish(Fixture.sofa, 1), isTrue);
+    b.rearrange();
+    await b.checkpoint();
+    final restored = CityBook(b.store);
+    expect(restored.installed(Fixture.sofa), 1);
+    expect(restored.roomPlan, 1);
+    expect(restored.balance, 205);
+    expect(restored.installed(Fixture.books), 0);
+    restored.memo['flat.carpet'] = '3';
+    expect(restored.installed(Fixture.carpet), 0);
+    for (final f in Fixture.values) {
+      expect(f.options.first.price, 0);
+      expect(f.options.skip(1).every((o) => o.price > 0), isTrue);
+    }
+  });
+
+  testWidgets('Inspect and buy furniture on a narrow phone without leaving the district', (t) async {
+    final app = await enter(t);
+    t.view.physicalSize = const Size(640, 1136);
+    await frames(t);
+    await press(t, 'Carnet');
+    await t.ensureVisible(find.text('Mon appartement'));
+    await press(t, 'Mon appartement');
+    await press(t, 'Velours bleu');
+    final store = app.read(learnerStoreProvider);
+    expect(CityBook(store).balance, 300);
+    await press(t, 'Acheter et installer · 95 ₽');
+    expect(CityBook(store).balance, 205);
+    await press(t, 'Réagencer');
+    expect(CityBook(store).roomPlan, 1);
+    await press(t, 'Tapis');
+    await press(t, 'Kilim');
+    await t.tap(find.byType(BackButton).last);
+    await frames(t);
+    expect(CityBook(store).installed(Fixture.carpet), 0);
+    expect(find.text('205 ₽'), findsOneWidget);
+  });
+
+  testWidgets('Monthly usage strip shows a real percentage and distinguishes unavailable from uncapped', (t) async {
+    final reset = DateTime.now().toUtc().add(const Duration(days: 6));
+    final client = MockClient((req) async {
+      expect(req.url.path, '/usage');
+      return http.Response(jsonEncode({'percent': 73, 'resumesAt': reset.toIso8601String()}), 200);
+    });
+    final data = await readMoscowAllowance(client, Uri.https('example.test'));
+    expect(data?.percent, 73);
+    Future<void> show(MoscowAllowance? value) async {
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: UsageStrip(Future.value(value)))));
+      await t.pump();
+    }
+
+    await show(data);
+    expect(t.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, .73);
+    await show((percent: null, reset: reset));
+    expect(find.text('Sans plafond'), findsOneWidget);
+    await show(null);
+    expect(find.text('Indisponible'), findsOneWidget);
+  });
   test('Each district has 40 distinct stories, 5 residents, an indoor host and bidirectional pedestrian exits', () {
     final world = Neighborhood();
     final voices = jsonDecode(File('../api/moscow-pilot/city.json').readAsStringSync());

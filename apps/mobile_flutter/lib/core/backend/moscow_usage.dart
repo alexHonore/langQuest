@@ -32,7 +32,7 @@ class MoscowClient extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     if (request.url.origin != 'https://langquest-moscow-pilot.langquest-nsh.workers.dev') return inner.send(request);
     if (request.url.path == '/course-audio' && (request is! http.Request || (jsonDecode(request.body) as Map)['kind'] != 'moscow')) return inner.send(request);
-    if (!const ['/course-audio', '/turn-audio', '/chat', '/voice'].contains(request.url.path)) return inner.send(request);
+    if (!const ['/course-audio', '/turn-audio', '/chat', '/voice', '/usage'].contains(request.url.path)) return inner.send(request);
     final session = api;
     if (session != null) {
       final token = await session.accessToken();
@@ -67,3 +67,21 @@ final moscowClientProvider = Provider<http.Client>((ref) {
   ref.onDispose(client.close);
   return client;
 });
+
+/// A single read when opening settings. No background polling or AI calls.
+typedef MoscowAllowance = ({int? percent, DateTime reset});
+
+Future<MoscowAllowance?> readMoscowAllowance(http.Client client, Uri base) async {
+  try {
+    final response = await client.post(base.resolve('/usage'), headers: {'content-type': 'application/json'}, body: '{}').timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200) return null;
+    final data = jsonDecode(response.body) as Map;
+    if (!data.containsKey('percent')) return null;
+    final reset = DateTime.parse(data['resumesAt'] as String);
+    final percent = data['percent'] as int?;
+    if (!reset.isAfter(DateTime.now()) || (percent != null && (percent < 0 || percent > 100))) return null;
+    return (percent: percent, reset: reset);
+  } catch (_) {
+    return null;
+  }
+}

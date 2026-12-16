@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/backend/moscow_usage.dart';
 import '../../../core/theme/typography.dart';
 import 'characters.dart';
 import 'preferences.dart';
@@ -151,7 +152,8 @@ class PrimaryAction extends StatelessWidget {
 }
 
 class CitySettingsSheet extends StatefulWidget {
-  const CitySettingsSheet(this.prefs, {required this.changed, this.allowLevel = true, super.key});
+  final Future<MoscowAllowance?>? allowance;
+  const CitySettingsSheet(this.prefs, {required this.changed, this.allowance, this.allowLevel = true, super.key});
   final CitySettings prefs;
   final VoidCallback changed;
   final bool allowLevel;
@@ -225,6 +227,7 @@ class _CitySettingsSheetState extends State<CitySettingsSheet> {
               ],
             ),
           ),
+          if (widget.allowance != null) UsageStrip(widget.allowance!),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
@@ -603,4 +606,57 @@ class _EditorState extends State<_Editor> {
       ),
     );
   }
+}
+
+class UsageStrip extends StatelessWidget {
+  const UsageStrip(this.reading, {super.key});
+  final Future<MoscowAllowance?> reading;
+  @override
+  Widget build(BuildContext context) => FutureBuilder<MoscowAllowance?>(
+    future: reading,
+    builder: (context, snapshot) {
+      final reading = snapshot.data;
+      final percent = reading?.percent;
+      final days = reading == null ? null : daysUntilReset(reading.reset, DateTime.now());
+      final label = snapshot.connectionState == ConnectionState.waiting
+          ? '…'
+          : reading == null
+          ? 'Indisponible'
+          : percent == null
+          ? 'Sans plafond'
+          : '$percent % utilisés';
+      final color = (percent ?? 0) >= 90 ? Theme.of(context).colorScheme.error : purple;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                const Text('IA du mois', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  label,
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            ExcludeSemantics(
+              excluding: percent == null,
+              child: LinearProgressIndicator(
+                value: (percent ?? 0) / 100,
+                minHeight: 4,
+                color: color,
+                backgroundColor: purple.withValues(alpha: .13),
+                borderRadius: BorderRadius.circular(4),
+                semanticsLabel: 'Limite mensuelle de l’IA',
+              ),
+            ),
+            if (percent != null) Text("Renouvellement dans $days jour${days == 1 ? '' : 's'}", style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      );
+    },
+  );
 }

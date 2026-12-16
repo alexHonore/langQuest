@@ -18,6 +18,10 @@ Walk to **БАНК** on the right of Place Iskra to transfer roubles to or from 
 
 **Mes projets** supports a café, a pottery workshop and a radio station. Earn the initial investment by meeting people, practicing at a festival or completing a mission. Negotiate stock, choose a name, fill customer orders and reinvest at three construction stages. Construction changes the street, and the journal shows what is needed for the next stage. No simulated debt or maintenance charges accrue between sessions.
 
+**Carnet → Mon appartement** opens the player’s furnished room without changing their street position or mission. Drag the room to rotate, double-tap to centre it or use **Réagencer** to change the floor plan. Scroll the item categories sideways. Selecting an option previews it. Only **Acheter et installer** spends roubles. Purchased choices remain available to install at no charge. The apartment draws on demand with the street ticker paused.
+
+**Réglages** reads `/usage` once on opening. It displays the percentage used against the closest applicable monthly ceiling and the days until the UTC reset. Neither a failed read nor an uncapped policy is interpreted as a zero balance.
+
 The city ledger uses the device preference key `langquest.moscow.fr-ru.city.v1` with the app's usual course-mode suffix. A single small game-rendered portrait is stored separately. No microphone recordings or conversation transcripts go into the city ledger. Activities use a mixture of authored text, tap gestures and the existing conversation practice controls. The local portrait and detailed environmental reactions require WebGL.
 
 When editing the catalogue, keep numeric mission IDs and resident slots stable across saves. Keep the Russian audio allowlist and resident names in `apps/api/moscow-pilot/city.json` aligned with the Flutter catalogue. The expansion test checks coverage, navigation, save and replay behavior, project orders, and the constellation story. Run it from the mobile app with the API directory available.
@@ -62,7 +66,7 @@ The first tap on **Activer le micro** explains how the current service will proc
 
 ## Hosted service and guest testing
 
-The [Cloudflare Worker](../../../api/moscow-pilot/worker.mjs) accepts four POST routes from the configured pilot origin and the production learner app at `https://web-languest.tayoo.app`. The production Docker build sets `MOSCOW_GUEST_ORIGIN` to use this service. The first-party host receives the account session and installation key for Moscow calls. The API authenticates the session and derives the same pseudonymous device tag used in Studio. Public vocabulary, course narration and custom preview hosts receive neither credential. Other activities keep their existing services.
+The [Cloudflare Worker](../../../api/moscow-pilot/worker.mjs) accepts five POST routes from the configured pilot origin and the production learner app at `https://web-languest.tayoo.app`. The production Docker build sets `MOSCOW_GUEST_ORIGIN` to use this service. The first-party host receives the account session and installation key for Moscow calls. The API authenticates the session and derives the same pseudonymous device tag used in Studio. Public vocabulary, course narration and custom preview hosts receive neither credential. Other activities keep their existing services.
 
 - `/voice` takes a base64-encoded mono WAV and transcribes it in Russian. Levels 1 through 4 compare the transcript with the local lesson.
 - `/chat` takes a resident, the learner's words and up to five previous lines for free conversation. It returns a Russian answer, a Latin reading, a French translation and a suggested follow-up.

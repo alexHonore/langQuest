@@ -103,3 +103,37 @@ describe('Moscow reservations', () => {
     expect((await reserve({ token: '', preview: true })).status).toBe(429);
   });
 });
+
+describe('Moscow usage meter', () => {
+  it('reports the tightest percentage, without a dollar figure or paid request', async () => {
+    const inspect = await setup({
+      account: { ...off, capUsd: 10 },
+      device: { ...off, maxRequests: 20 },
+      global: { ...off, maxRequests: 100 },
+    });
+    h.db.rpcs.ai_usage_totals = () => [
+      {
+        global_usd: 0,
+        global_requests: 48,
+        account_usd: 6.25,
+        account_requests: 18,
+        device_usd: 0,
+        device_requests: 15,
+      },
+    ];
+    expect(await inspect({ task: 'usage' })).toEqual({
+      status: 200,
+      percent: 75,
+      resumesAt: nextMonthStart(new Date()),
+    });
+    expect(h.db.rows('ai_requests')).toHaveLength(0);
+  });
+  it('distinguishes unlimited from zero allowance', async () => {
+    const inspect = await setup();
+    expect(await inspect({ task: 'usage' })).toMatchObject({ status: 200, percent: null });
+    h.restore();
+    const capped = await setup({ account: { ...off, maxRequests: 0 } });
+    expect(await capped({ task: 'usage' })).toMatchObject({ status: 200, percent: 100 });
+    expect(h.db.rows('ai_requests')).toHaveLength(0);
+  });
+});
