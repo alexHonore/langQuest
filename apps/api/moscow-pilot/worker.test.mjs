@@ -64,6 +64,22 @@ test('a guest conversation uses bounded context and persists aggregate counts on
   assert.deepEqual(Object.keys(storage.get('/chat')).sort(), ['count', 'day', 'minute', 'recent']);
 });
 
+test('live app and private preview can both preflight the microphone, lookalike origins cannot', async () => {
+  const { env, calls } = fixture();
+  const live = 'https://web-languest.tayoo.app';
+  for (const from of [origin, live, live + '.example', 'null']) {
+    const request = new Request('https://api.example/voice', {
+      method: 'OPTIONS',
+      headers: { origin: from },
+    });
+    const response = await worker.fetch(request, env);
+    const allowed = from === origin || from === live;
+    assert.equal(response.status, allowed ? 204 : 403);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), allowed ? from : null);
+  }
+  assert.equal(calls.length, 0);
+});
+
 test('foreign origins, invalid residents and malformed audio never invoke AI', async () => {
   const { post, calls, storage } = fixture();
   assert.equal(

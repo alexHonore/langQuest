@@ -39,7 +39,8 @@ COPY apps/mobile_flutter/ ./
 RUN export LC_ALL=C \
  && sha256sum assets/sounds/words/*.mp3 assets/sounds/beginner/*.mp3 assets/sounds/story/*.mp3 > /tmp/spoken.sha256 \
  && version=$(sha256sum /tmp/spoken.sha256 | cut -c1-16) \
- && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=LQ_AUDIO_VERSION="$version"
+ && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=LQ_AUDIO_VERSION="$version" \
+    --dart-define=MOSCOW_GUEST_ORIGIN=https://langquest-moscow-pilot.langquest-nsh.workers.dev
 # The web engine downloads every font in the manifest at start-up: drop the icon package's unused weight variants
 # (about 1.4 MB of a first visit). The tool refuses if the app ever imports one of their libraries.
 RUN dart tool/prune_web_fonts.dart build/web

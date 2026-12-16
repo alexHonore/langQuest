@@ -40,9 +40,13 @@ pnpm run build
 
 The district uses metres. A positive north coordinate in `neighborhood.dart` corresponds to negative Z in the renderer. Keep the buildings, stall, pond and other obstacles aligned when changing the layout.
 
-## Running a guest test
+## Microphone consent
 
-The isolated [Cloudflare Worker](../../../api/moscow-pilot/worker.mjs) takes two POST requests from the configured pilot origin.
+The first tap on **Activer le micro** explains how the current service will process the recording. **Écrire** opens the text field. Dismissing the dialog leaves the microphone off. **J’accepte** stores a versioned flag in local preferences on the device for this site and processing mode. Clearing site data removes consent. Only a new hold can start recording. The browser can also ask for its own microphone permission.
+
+## Hosted service and guest testing
+
+The isolated [Cloudflare Worker](../../../api/moscow-pilot/worker.mjs) accepts two POST routes from the configured pilot origin and the production learner app at `https://web-languest.tayoo.app`. The production Docker build sets `MOSCOW_GUEST_ORIGIN` so the game uses this service independently of the learner account. Other activities keep their existing services.
 
 - `/voice` takes a base64-encoded mono WAV and transcribes it in Russian. Levels 1 through 4 compare the transcript with the local lesson.
 - `/chat` takes a resident, the learner's words and up to five previous lines for free conversation. It returns a Russian answer, a Latin reading, a French translation and a suggested follow-up.

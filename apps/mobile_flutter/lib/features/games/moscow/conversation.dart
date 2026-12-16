@@ -13,6 +13,7 @@ import '../../../core/backend/server_voice.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
 import '../../../core/services/app_state.dart';
+import '../../../core/services/learner_store.dart';
 import '../../../core/services/speech_service.dart';
 import '../../call/call_screen.dart' show liveCallCourseProvider;
 import '../../call/call_session.dart';
@@ -24,6 +25,21 @@ import 'guest.dart';
 import 'bubble.dart';
 import 'neighborhood.dart';
 import 'preferences.dart';
+
+// A grant for local playback must never authorize an upload. Version the
+// disclosure separately from the avatar, progress and account sync.
+enum _VoiceUse {
+  cloudflare(
+    'Quand vous relâchez le bouton, votre réponse audio est envoyée à Cloudflare pour être transcrite. Le jeu utilise le texte pour vérifier votre réponse ou poursuivre la conversation.',
+  ),
+  local('Vous pouvez écouter votre voix et la comparer au modèle sur cet appareil. Aucun enregistrement n’est envoyé.'),
+  online('Votre réponse audio est envoyée au service de reconnaissance vocale de LangQuest pour être vérifiée. Le jeu ne conserve pas votre enregistrement.'),
+  retained('Votre réponse audio est envoyée au service de reconnaissance vocale de LangQuest pour être vérifiée. Votre compte conserve les enregistrements.');
+
+  const _VoiceUse(this.disclosure);
+  final String disclosure;
+  String get key => 'langquest.moscow.microphone.v1.$name';
+}
 
 class StreetConversation extends ConsumerStatefulWidget {
   const StreetConversation({super.key, required this.person, required this.course, required this.prefs, required this.world, required this.level});
@@ -240,9 +256,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       return;
     }
     _stop();
-    final checker = ref.read(speechCheckerProvider);
     final guest = ref.read(moscowGuestProvider);
-    final live = level == 5 && ref.read(liveCallCourseProvider) != null;
+    final checker = guest == null ? ref.read(speechCheckerProvider) : null;
+    final live = guest == null && level == 5 && ref.read(liveCallCourseProvider) != null;
     setState(() {
       busy = true;
       message = null;
@@ -416,7 +432,38 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _autoplay();
   }
 
-  Widget _action(TakeRecorder Function()? create, bool local) {
+  Future<void> _askForVoice(_VoiceUse use) async {
+    _stop();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        icon: const Icon(LucideIcons.mic),
+        title: const Text('Parler à Moscou'),
+        content: Text('${use.disclosure}\n\nVotre accord sera mémorisé sur cet appareil. Vous pouvez aussi répondre par écrit.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Écrire')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('J’accepte')),
+        ],
+      ),
+    );
+    if (!mounted || accepted == null) return;
+    if (!accepted) {
+      setState(() => typing = true);
+      return;
+    }
+    // Require a fresh press after the dialog. Accepting never opens the
+    // browser microphone or sends a recording by itself.
+    final prefs = ref.read(learnerStoreProvider).prefs;
+    try {
+      if (!await prefs.setBool(use.key, true)) throw StateError('Voice consent');
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) _error('Impossible de mémoriser votre accord. Vous pouvez écrire votre réponse.');
+    }
+  }
+
+  Widget _action(TakeRecorder Function()? create, _VoiceUse use) {
     if (finished) return PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again);
     if (busy) {
       return const Center(
@@ -444,9 +491,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         ),
       );
     }
+    if (ref.read(learnerStoreProvider).prefs.getBool(use.key) != true) {
+      return PrimaryAction(LucideIcons.mic, 'Activer le micro', press: () => _askForVoice(use));
+    }
     return StreetMicrophone(
+      key: ValueKey(use),
       create: create,
-      local: local,
+      local: use == _VoiceUse.local,
       error: _error,
       recording: (value) {
         if (value) _stop();
@@ -634,24 +685,26 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   @override
   Widget build(BuildContext context) {
-    final checker = ref.watch(speechCheckerProvider);
-    final server = ref.watch(liveCallCourseProvider);
+    // Hosted Moscow uses the same dedicated service even if the rest of
+    // LangQuest is connected to a tester account.
     final guest = ref.watch(moscowGuestProvider);
+    final checker = guest == null ? ref.watch(speechCheckerProvider) : null;
+    final server = guest == null ? ref.watch(liveCallCourseProvider) : null;
     final online = level == 5 && (server != null || guest != null);
     final create = ref.watch(takeRecorderFactoryProvider);
     final mic = online && server != null && !server.voiceConversation ? null : create;
     final local = !online && checker == null && guest == null;
-    final keeps = online ? ref.watch(accountProvider).lastReport?.keepsRecordings ?? false : checker?.keepsRecordings ?? false;
+    final keeps = guest == null && (online ? ref.watch(accountProvider).lastReport?.keepsRecordings ?? false : checker?.keepsRecordings ?? false);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final pad = MediaQuery.paddingOf(context);
     final guide = !finished && !busy && !recording && (hint || preview != null || (!online && !keyboard));
-    final notice = guest != null && server == null
-        ? 'Audio envoyé à Cloudflare pour transcription'
+    final voiceUse = guest != null
+        ? _VoiceUse.cloudflare
         : local
-        ? 'Écoute et comparaison sur cet appareil'
+        ? _VoiceUse.local
         : keeps
-        ? 'Le compte conserve les enregistrements.'
-        : 'Vérification en ligne sans conservation de la voix';
+        ? _VoiceUse.retained
+        : _VoiceUse.online;
     // Resolve the course voice even when the learner does not need a guide.
     ref.watch(lineVoiceNowProvider('ru-RU'));
     return LayoutBuilder(
@@ -722,21 +775,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                         ),
                       ),
                     if (icons) ...[const SizedBox(height: 6), _tools(mic != null, width)],
-                    if (!busy && !typing && !finished && !recording && mic != null && preview == null && h > 540)
-                      Center(
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 2),
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                          decoration: BoxDecoration(color: const Color(0xad17152b), borderRadius: BorderRadius.circular(15)),
-                          child: Text(
-                            notice,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.white),
-                          ),
-                        ),
-                      ),
                     const SizedBox(height: 7),
-                    _action(mic, local),
+                    _action(mic, voiceUse),
                   ],
                 ),
               ),

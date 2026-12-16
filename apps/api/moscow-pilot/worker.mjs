@@ -63,9 +63,9 @@ async function speak(ai, body) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('origin');
-    const allowed = env.PILOT_ORIGIN;
+    const allowed = origin === env.PILOT_ORIGIN || origin === 'https://web-languest.tayoo.app';
     const headers = {
-      'Access-Control-Allow-Origin': allowed,
+      'Access-Control-Allow-Origin': allowed ? origin : 'null',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Cache-Control': 'no-store',
@@ -75,7 +75,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === 'GET' && path === '/health')
       return json({ service: 'moscow', available: !!env.AI && !!env.QUOTA });
-    if (!origin || origin !== allowed) return new Response(null, { status: 403 });
+    if (!origin || !allowed) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'POST' || !['/voice', '/chat'].includes(path)) return json({}, 404);
     const limit = path === '/voice' ? 660000 : 10000;

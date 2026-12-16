@@ -792,12 +792,42 @@ void main() {
         return http.Response.bytes(utf8.encode(jsonEncode(response)), 200);
       }),
     );
-    await enter(
+    var created = 0;
+    final app = await enter(
       t,
       guest: guest,
-      factory: () => FakeRecorder(take: FakeTake()),
+      check: FakeChecker([]),
+      factory: () {
+        created++;
+        return FakeRecorder(take: FakeTake());
+      },
     );
+    t.view.physicalSize = const Size(640, 1136);
+    await frames(t);
     await press(t, 'Parler à Olga');
+    final disclosure = find.textContaining('Cloudflare');
+    expect(disclosure, findsNothing);
+    await press(t, 'Activer le micro');
+    expect(disclosure, findsOneWidget);
+    expect(created, 0);
+    await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Écrire')));
+    await frames(t);
+    expect(find.byKey(const ValueKey('moscow-reply')), findsOneWidget);
+    expect(requests, isEmpty);
+    await press(t, 'Parler');
+    await press(t, 'Activer le micro');
+    expect(disclosure, findsOneWidget);
+    await press(t, 'J’accepte');
+    expect(created, 0);
+    expect(requests, isEmpty);
+    expect(app.read(learnerStoreProvider).prefs.getBool('langquest.moscow.microphone.v1.cloudflare'), isTrue);
+    expect(disclosure, findsNothing);
+    await press(t, 'Repartir');
+    await press(t, 'Quitter');
+    await press(t, 'Balade à Moscou');
+    await press(t, 'Parler à Olga');
+    expect(disclosure, findsNothing);
+    expect(find.text('Activer le micro'), findsNothing);
     final hold = await t.startGesture(t.getCenter(find.text('Maintenez pour parler')));
     await frames(t);
     await hold.up();
@@ -856,6 +886,9 @@ void main() {
       factory: () => FakeRecorder(take: FakeTake()),
     );
     await press(t, 'Parler à Olga');
+    await press(t, 'Activer le micro');
+    expect(find.textContaining('service de reconnaissance'), findsOneWidget);
+    await press(t, 'J’accepte');
     const hold = 'Maintenez pour parler';
     await press(t, hold);
     expect(check.checked, isEmpty);
@@ -888,6 +921,9 @@ void main() {
     await t.tap(find.byTooltip('Écouter le modèle'));
     await frames(t);
     expect(clips.played.last, endsWith('russian-order.mp3'));
+    await press(t, 'Activer le micro');
+    expect(find.textContaining('Aucun enregistrement'), findsOneWidget);
+    await press(t, 'J’accepte');
     final gesture = await t.startGesture(t.getCenter(find.text('Maintenez pour parler')));
     await frames(t);
     await gesture.up();

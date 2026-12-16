@@ -88,7 +88,7 @@ class GamesHubScreen extends ConsumerWidget {
                         child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                       ),
                       if (moscow) ...[
-                        const SizedBox(height: 10),
+                        SizedBox(height: compact ? 5 : 10),
                         Material(
                           color: colors.surface,
                           borderRadius: BorderRadius.circular(22),
@@ -97,10 +97,13 @@ class GamesHubScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(22),
                               side: BorderSide(color: colors.border),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            leading: IconBadge(icon: LucideIcons.mapPinned, color: appState.accent.primaryText, size: 52),
-                            title: Text('Balade à Moscou', style: displayStyle(size: 19, color: colors.textPrimary)),
-                            subtitle: const Text('Glissez pour marcher en 3D. Touchez un passant pour lui parler en russe.'),
+                            contentPadding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 0 : 6),
+                            leading: IconBadge(icon: LucideIcons.mapPinned, color: appState.accent.primaryText, size: compact ? 36 : 48),
+                            title: Text(
+                              'Balade à Moscou',
+                              style: displayStyle(size: compact ? 17 : 19, color: colors.textPrimary),
+                            ),
+                            subtitle: compact ? null : const Text('Explorez la ville en 3D et parlez russe avec les passants.'),
                             trailing: const Icon(LucideIcons.play, size: 20),
                             onTap: () => context.push('/play/moscow'),
                           ),
@@ -108,7 +111,7 @@ class GamesHubScreen extends ConsumerWidget {
                       ],
                       if (lab) ...[const SizedBox(height: 10), const LabEntry(fromPlay: true)],
                       if (abc) ...[const SizedBox(height: 10), AbcThemes(course)],
-                      if (abc || lab || moscow) ...[
+                      if ((abc || lab || moscow) && !(moscow && compact && games.isEmpty)) ...[
                         SizedBox(height: compact ? 8 : 14),
                         Semantics(
                           header: true,
