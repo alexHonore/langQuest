@@ -55,6 +55,12 @@ export const ConversationSessionScopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('mission'), missionId: UuidSchema }),
   z.object({ kind: z.literal('audio_lesson'), audioLessonId: UuidSchema, transcriptSegmentIds: z.array(UuidSchema).max(200).optional() }),
   z.object({ kind: z.literal('free') }),
+  z.object({
+    kind: z.literal('moscow'),
+    person: z.enum(['olga', 'dima', 'valentina', 'dmitri']),
+    cue: z.string().regex(/^[a-z]{1,12}$/),
+    tea: z.boolean().optional(),
+  }),
 ]);
 export type ConversationSessionScope = z.infer<typeof ConversationSessionScopeSchema>;
 

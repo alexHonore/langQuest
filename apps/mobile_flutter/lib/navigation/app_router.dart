@@ -16,6 +16,8 @@ import '../features/account/account_screen.dart';
 import '../features/catalog/catalog_screen.dart';
 import '../features/catalog/course_detail_screen.dart';
 import '../features/games/game_screens.dart';
+import '../features/games/moscow/moscow_screen.dart';
+import '../features/games/moscow/neighborhood.dart';
 import '../features/games/games_hub_screen.dart';
 import '../features/games/abc_screen.dart';
 import '../features/home/home_screen.dart';
@@ -141,6 +143,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       page('/accent-lab', (_) => const AccentLabScreen()),
       page('/play/accents', (_) => const AccentLabScreen()),
       // Mini-games (the Play tab opens them): the phrases already taught, another way.
+      GoRoute(
+        path: '/play/moscow',
+        parentNavigatorKey: rootKey,
+        redirect: (_, _) => canVisitMoscow(ref.read(appStateProvider).activeCourse) ? null : '/play',
+        builder: (_, _) => const MoscowScreen(),
+      ),
       page('/play/memory', (_) => const MemoryGameScreen()),
       page('/play/quick', (_) => const QuickGameScreen()),
       page('/play/ear', (_) => const EarGameScreen()),
@@ -171,6 +179,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(router.dispose);
   return router;
+});
+
+/// The router notifies synchronously even as the initial course gate
+/// mounts. Only change the frame on transitions into/out of a wide game.
+final wideGameProvider = Provider<ValueNotifier<bool>>((ref) {
+  final delegate = ref.watch(appRouterProvider).routerDelegate;
+  bool expanded() => delegate.currentConfiguration.lastOrNull?.matchedLocation == '/play/moscow';
+  final value = ValueNotifier(expanded());
+  void update() {
+    if (value.value == expanded()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ref.mounted) value.value = expanded();
+    });
+  }
+
+  delegate.addListener(update);
+  ref.onDispose(() {
+    delegate.removeListener(update);
+    value.dispose();
+  });
+  return value;
 });
 
 /// The tab shell (five tabs at most): Learn (Home and the pathway it opens), Speak when live calls back the course

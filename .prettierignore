@@ -4,3 +4,6 @@ dist
 .expo
 pnpm-lock.yaml
 *.min.js
+
+# Three.js bundle built from apps/mobile_flutter/tool/moscow
+apps/mobile_flutter/web/moscow-scene.js

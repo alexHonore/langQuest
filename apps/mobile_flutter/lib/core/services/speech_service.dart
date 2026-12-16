@@ -113,6 +113,22 @@ class SpeechService {
     return parts.length < 2 ? parts.first : '${parts.first}-${parts.sublist(1).join('-').toUpperCase()}';
   }
 
+  /// Follow spoken text at the word boundaries supplied by the device.
+  /// Engines without boundary events still play the complete utterance.
+  Future<void> speakFollowing(String text, {required String locale, required bool slow, required ValueChanged<double> progress}) async {
+    final request = ++_progressId;
+    _tts.setProgressHandler((spoken, start, end, word) {
+      if (request == _progressId && spoken == text && text.isNotEmpty) progress(start / text.length);
+    });
+    try {
+      await speak(text, locale: locale, slow: slow);
+    } finally {
+      if (request == _progressId) _tts.setProgressHandler((_, _, _, _) {});
+    }
+  }
+
+  int _progressId = 0;
+
   /// Speak [text]; completes when the utterance ends (or is stopped).
   Future<void> speak(String text, {required String locale, bool slow = false}) async {
     final token = _generation;

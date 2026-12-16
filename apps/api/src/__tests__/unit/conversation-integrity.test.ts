@@ -578,3 +578,39 @@ describe('(e) the variety boundary covers scenarios and audio lessons', () => {
     expect(f.h.openrouter.calls).toHaveLength(0);
   });
 });
+
+describe('French to Russian neighborhood', () => {
+  let f: Fixture;
+  afterEach(() => f.h.restore());
+
+  it('keeps the café question and order for the first free reply, without the roster persona', async () => {
+    f = await setup();
+    applySessionDefaults(f);
+    const [ru] = f.h.db.seed('user_course_enrollments', [enrollmentRow(LEARNER, 'russian', { source_language_code: 'fr' })]);
+    f.h.db.seed('characters', [characterRow({ id: crypto.randomUUID(), character_key: 'ru-taxi-driver-dmitri', target_variety_id: 'ru', name: 'Дмитрий', role: 'taxi driver' })]);
+    const id = crypto.randomUUID();
+    const scope = { kind: 'moscow', person: 'dima', cue: 'size', tea: true };
+    const res = await f.h.call('/v1/ai/conversation/session', { token: f.token, body: { enrollmentId: ru!.id, clientSessionId: id, mode: 'text_only', scope } });
+    expect(res.status, JSON.stringify(res.json)).toBe(201);
+    expect(res.json).toMatchObject({ data: { character: { name: 'Дима', portraitAssetId: null }, openingTurn: { text: 'Вам маленький или большой?' } } });
+    expect(f.h.openrouter.callsTo('/chat/completions')).toHaveLength(0);
+    f.h.openrouter.chat = () => JSON.stringify({ ...JSON.parse(CHARACTER_REPLY), text: 'Ваш чай. Что-нибудь ещё?' });
+    const reply = await f.h.call('/v1/ai/conversation/' + id + '/turn', { token: f.token, body: turnBody({ kind: 'text', text: 'Большой, пожалуйста.' }) });
+    expect(reply.status, JSON.stringify(reply.json)).toBe(200);
+    const prompt = promptOf(f.h.openrouter.callsTo('/chat/completions')[0]!.body!);
+    expect(prompt).toContain('Дима');
+    expect(prompt).toContain('ordered tea');
+    expect(prompt).not.toContain('taxi driver');
+  });
+
+  it('rejects other courses, invented scenes and client-selected personas', async () => {
+    f = await setup();
+    const [ru, en] = f.h.db.seed('user_course_enrollments', [enrollmentRow(LEARNER, 'russian', { source_language_code: 'fr' }), enrollmentRow(LEARNER, 'russian')]);
+    const scope = { kind: 'moscow', person: 'olga', cue: 'start', tea: false };
+    for (const fields of [{ enrollmentId: f.french.id }, { enrollmentId: en!.id }, { scope: { ...scope, cue: 'size' } }, { characterId: CHARACTER_ID }]) {
+      const res = await f.h.call('/v1/ai/conversation/session', { token: f.token, body: { enrollmentId: ru!.id, clientSessionId: crypto.randomUUID(), mode: 'text_only', scope, ...fields } });
+      expect(res.status, JSON.stringify(res.json)).toBe(422);
+    }
+    expect(f.h.db.rows('conversation_sessions')).toHaveLength(0);
+  });
+});

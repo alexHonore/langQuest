@@ -1,0 +1,14 @@
+{
+  "name": "langquest-moscow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild scene.js --bundle --minify --format=iife --target=es2020 --outfile=../../web/moscow-scene.js --legal-comments=linked && cat node_modules/three/LICENSE >> ../../web/moscow-scene.js.LEGAL.txt"
+  },
+  "dependencies": {
+    "three": "0.172.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

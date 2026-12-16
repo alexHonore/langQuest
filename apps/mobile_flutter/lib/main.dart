@@ -123,6 +123,7 @@ class LangQuestApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final wideGame = ref.watch(wideGameProvider);
     final appState = ref.watch(appStateProvider);
     // The active course's recorded narration is read as soon as the course is active, not when a lesson first speaks.
     ref.listen(narratorProvider, (_, _) {});
@@ -153,12 +154,20 @@ class LangQuestApp extends ConsumerWidget {
         ),
         child: DisplayPreferences(
           learner: appState.learner,
-          child: PhoneFrame(
-            enabled: kIsWeb || isNativeMobile,
-            backdrop: Color.alphaBlend(Colors.black.withValues(alpha: appState.isDark ? 0.5 : 0.07), colors.background),
-            outline: colors.border,
-            child: EmailLinkPrompt(
-              child: PasscodeGate(child: ActiveCourseGate(child: child ?? const SizedBox.shrink())),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: wideGame,
+            builder: (context, expanded, content) => PhoneFrame(
+              enabled: (kIsWeb || isNativeMobile) && !expanded,
+              backdrop: Color.alphaBlend(Colors.black.withValues(alpha: appState.isDark ? 0.5 : 0.07), colors.background),
+              outline: colors.border,
+              child: content!,
+            ),
+            // Preserve the mounted router when a tablet sheds the phone frame.
+            child: KeyedSubtree(
+              key: GlobalObjectKey(router),
+              child: EmailLinkPrompt(
+                child: PasscodeGate(child: ActiveCourseGate(child: child ?? const SizedBox.shrink())),
+              ),
             ),
           ),
         ),

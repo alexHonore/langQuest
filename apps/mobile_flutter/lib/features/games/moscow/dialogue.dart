@@ -1,0 +1,176 @@
+import '../../../core/backend/speech_check.dart';
+import '../../../core/content/content_bundle.dart';
+import 'neighborhood.dart';
+
+class Phrase {
+  const Phrase(this.ru, this.latin, this.fr, {this.id, this.clip});
+  final String ru, latin, fr;
+  final String? id, clip;
+}
+
+class Reply {
+  const Reply(this.phrase, this.next, [this.alternatives = '']);
+  final Phrase phrase;
+  final String next;
+  final String alternatives;
+  bool accepts(String words) {
+    return [phrase.ru, phrase.latin, ...alternatives.split('|')].any((s) => s.isNotEmpty && spokenWords(s) == words);
+  }
+}
+
+class Exchange {
+  const Exchange(this.line, this.goal, this.replies);
+  final Phrase line;
+  final String goal;
+  final List<Reply> replies;
+  bool get finished => replies.isEmpty;
+}
+
+/// Four small branching conversations. The first choice of every prompt is
+/// a course recording. No fuzzy substring matching ("не хочу чай" is not
+/// an order for tea). The same branch drives typed and transcribed answers.
+class StreetDialogue {
+  StreetDialogue(this.person, Course course) {
+    final mission = course.missions.firstWhere((m) => m.key == 'russian_${person.lesson}');
+    for (final e in mission.expressions) {
+      lines[e.key] = Phrase(e.text, e.romanization ?? '', e.meaningIn('fr')!.meaning, id: e.id);
+    }
+  }
+  final Neighbor person;
+  final lines = <String, Phrase>{};
+  String stage = 'start';
+  bool retry = false, tea = false;
+  static const coffee = Phrase('Капучино, пожалуйста.', 'Kapuchino, pozhaluysta.', 'Un cappuccino, s’il vous plaît.', clip: 'russian-order');
+  static const chai = Phrase('Чай, пожалуйста.', 'Chay, pozhaluysta.', 'Un thé, s’il vous plaît.', clip: 'russian-tea-order');
+  static const thanks = Phrase('Спасибо!', 'Spasibo!', 'Merci !', clip: 'russian-thanks');
+  static const large = Phrase('Большой, пожалуйста.', 'Bolshoy, pozhaluysta.', 'Grand, s’il vous plaît.');
+  static const pet = Phrase('Как зовут вашу собаку?', 'Kak zovut vashu sobaku?', 'Comment s’appelle votre chien ?');
+  static const dog = Phrase('Его зовут Рыжик! А я Ольга.', 'Yego zovut Ryzhik! A ya Olga.', 'Il s’appelle Ryjik ! Et moi, c’est Olga.');
+  static const repeat = Phrase('Не понимаю. Повторите, пожалуйста.', 'Ne ponimayu. Povtorite, pozhaluysta.', 'Je ne comprends pas. Répétez, s’il vous plaît.');
+  static const teaServed = Phrase('Вот ваш чай. Что-нибудь ещё?', 'Vot vash chay. Chto-nibud yeshchyo?', 'Voici votre thé. Autre chose ?');
+  static const streetHello = Phrase('Вам помочь?', 'Vam pomoch?', 'Je peux vous aider ?', id: 'russian_ch1:russian_meet_neighbour:offer_help_variant_10');
+  static const dogQuestion = Reply(pet, 'dog', 'как его зовут|как зовут собаку|как зовут пса|kak zovut sobaku');
+
+  Phrase get prompt => retry ? repeat : exchange.line;
+  Exchange get exchange {
+    Phrase line(String key) => lines[key]!;
+    Reply say(String key, String to, [String alt = '']) => Reply(line(key), to, alt);
+    Exchange at(String key, String goal, List<Reply> replies) => Exchange(line(key), goal, replies);
+    final bye = Reply(thanks, 'end', 'большое спасибо|спасибо большое|до свидания|spasibo bolshoe');
+    return switch (person) {
+      Neighbor.dima => switch (stage) {
+        'start' => at('dima_hello', 'Commandez une boisson.', const [
+          Reply(
+            coffee,
+            'size',
+            'капучино|мне капучино|можно капучино|мне капучино пожалуйста|я хочу капучино|я хотел бы капучино пожалуйста|я хотела бы капучино пожалуйста|kapuchino',
+          ),
+          Reply(chai, 'size', 'чай|чёрный чай|можно чай|мне чай пожалуйста|чай без сахара|можно чёрный чай пожалуйста|chay'),
+        ]),
+        'size' => at('options', 'Précisez la taille de votre boisson.', [
+          say('choice', 'serve', 'маленький|маленький спасибо|маленький капучино|malenkiy|маленькую'),
+          const Reply(large, 'serve', 'большой|большой спасибо|большой капучино|bolshoy|bol\'shoy pozhaluysta'),
+        ]),
+        'serve' => Exchange(tea ? teaServed : line('dima_coffee'), 'Demandez l’addition ou remerciez Dima.', [
+          say('bill', 'bill', 'счет|можно счет|можно счет пожалуйста'),
+          say('thanks', 'end', 'спасибо|нет спасибо'),
+        ]),
+        'bill' => at('dima_total', 'Remerciez Dima.', [say('thanks', 'end', 'спасибо'), bye]),
+        _ => at('dima_bye', '', []),
+      },
+      Neighbor.olga => switch (stage) {
+        'start' => at('olga_morning', 'Saluez votre voisine.', [
+          say('greeting', 'meet', 'привет|добрый день|privet'),
+          say('greet_hello_variant_8', 'meet'),
+          dogQuestion,
+        ]),
+        'meet' => at('olga_not_met', 'Faites connaissance avec Olga.', [say('your_name', 'name', 'как тебя зовут|а как вас зовут'), dogQuestion]),
+        'name' => at('olga_name', 'Réagissez ou posez une question sur le chien.', [
+          say('nice_to_meet', 'farewell', 'приятно познакомиться'),
+          dogQuestion,
+          say('how_are_you', 'how', 'как дела'),
+        ]),
+        'dog' => Exchange(dog, 'Répondez à Olga.', [
+          say('nice_to_meet', 'farewell', 'какой милый|очень милый|приятно познакомиться'),
+          say('how_are_you', 'how', 'как дела'),
+        ]),
+        'how' => at('olga_fine', 'Dites comment vous allez.', [say('fine', 'farewell', 'хорошо|хорошо спасибо|все хорошо'), say('goodbye', 'end')]),
+        'farewell' => at('olga_hurry', 'Dites au revoir.', [say('goodbye', 'end', 'пока'), say('say_goodbye_variant_9', 'end')]),
+        _ => at('olga_bye', '', []),
+      },
+      Neighbor.valentina => switch (stage) {
+        'start' => at('valya_hello', 'Demandez le prix des pommes.', [
+          say('how_much', 'price', 'сколько стоят яблоки|почем эти яблоки|сколько стоит килограмм яблок|сколько|skolko stoyat yabloki'),
+          say('ask_price_variant_8', 'price'),
+        ]),
+        'price' => at('price', 'Négociez le prix ou acceptez.', [
+          say('lower', 'lower', 'можно дешевле|можно подешевле'),
+          say('deal', 'pears', 'беру|да беру'),
+          say('expensive', 'haggle'),
+        ]),
+        'haggle' => at('valya_homegrown', 'Proposez un autre prix.', [
+          say('offer_lower_price_variant_9', 'lower', 'давайте за сто|за сто'),
+          say('lower', 'lower'),
+        ]),
+        'lower' => at('valya_deal', 'Acceptez ou refusez l’offre.', [say('deal', 'pears', 'беру|хорошо'), say('no_thanks', 'end', 'нет спасибо')]),
+        'pears' => at('valya_pears', 'Répondez à la proposition.', [say('no_thanks', 'end', 'нет спасибо|нет'), say('deal', 'end', 'да|да спасибо')]),
+        _ => at('valya_bye', '', []),
+      },
+      Neighbor.dmitri => switch (stage) {
+        'start' => Exchange(streetHello, 'Demandez le chemin de la gare.', [
+          say('where_is', 'route', 'где вокзал|где находится вокзал|как дойти до вокзала'),
+          say('ask_where_is_variant_4', 'route'),
+        ]),
+        'route' => at('straight', 'Demandez de répéter ou de ralentir.', [
+          say('repeat', 'again', 'повторите|еще раз пожалуйста'),
+          say('slower', 'slow', 'помедленнее пожалуйста'),
+          say('far', 'near'),
+        ]),
+        'again' || 'slow' => at(stage == 'again' ? 'dmitry_again' : 'dmitry_slowly', 'Demandez la distance à pied.', [
+          say('far', 'near', 'далеко'),
+          say('ask_is_it_far_variant_8', 'near', 'сколько минут пешком'),
+        ]),
+        'near' => at('near', 'Remerciez Dmitri.', [say('thanks', 'end', 'спасибо за помощь'), bye]),
+        _ => at('dmitry_bye', '', []),
+      },
+    };
+  }
+
+  void choose(Reply r) {
+    if (person == Neighbor.dima && stage == 'start') tea = r.phrase == chai;
+    stage = r.next;
+    retry = false;
+  }
+
+  bool respond(String text, {required int level, int choice = 0}) {
+    final words = spokenWords(text);
+    final answers = exchange.replies;
+    if (words.isEmpty || answers.isEmpty) return false;
+    Reply? reply;
+    if (level <= 2) {
+      final selected = answers[level == 1 ? 0 : choice];
+      if (level == 1) {
+        if ([selected.phrase.ru, selected.phrase.latin].any((s) => spokenWords(s) == words)) reply = selected;
+      } else if (selected.accepts(words)) {
+        reply = selected;
+      }
+    } else {
+      reply = answers.where((r) => r.accepts(words)).firstOrNull;
+      if (level == 5 && reply == null) {
+        // Local conversation without a live session can also change topics.
+        if (person == Neighbor.olga && dogQuestion.accepts(words)) reply = dogQuestion;
+        if (person == Neighbor.dima && ['можно вместо кофе чай', 'а можно вместо кофе чай', 'чай', 'чай пожалуйста'].contains(words)) {
+          tea = true;
+          reply = const Reply(chai, 'size');
+        }
+        if (['до свидания', 'пока', 'спасибо до свидания'].contains(words)) reply = const Reply(thanks, 'end');
+      }
+    }
+    if (reply == null) {
+      retry = true;
+      return false;
+    }
+    choose(reply);
+    return true;
+  }
+}

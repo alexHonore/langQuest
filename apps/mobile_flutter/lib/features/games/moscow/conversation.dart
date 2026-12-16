@@ -1,0 +1,749 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../core/audio/clip_player.dart';
+import '../../../core/audio/clip_player_provider.dart';
+import '../../../core/audio/take_recorder.dart';
+import '../../../core/backend/account.dart';
+import '../../../core/backend/server_voice.dart';
+import '../../../core/backend/speech_check.dart';
+import '../../../core/content/content_bundle.dart';
+import '../../../core/services/app_state.dart';
+import '../../../core/services/speech_service.dart';
+import '../../call/call_screen.dart' show liveCallCourseProvider;
+import '../../call/call_session.dart';
+import '../../learn/record_take.dart';
+import 'city_controls.dart';
+import 'dialogue.dart';
+import 'microphone.dart';
+import 'guest.dart';
+import 'bubble.dart';
+import 'neighborhood.dart';
+import 'preferences.dart';
+
+class StreetConversation extends ConsumerStatefulWidget {
+  const StreetConversation({super.key, required this.person, required this.course, required this.prefs, required this.world, required this.level});
+  final Neighbor person;
+  final Course course;
+  final CitySettings prefs;
+  final Neighborhood world;
+  final int level;
+  @override
+  ConsumerState<StreetConversation> createState() => StreetConversationState();
+}
+
+class StreetConversationState extends ConsumerState<StreetConversation> {
+  late StreetDialogue dialogue = StreetDialogue(widget.person, widget.course);
+  late final SpeechService speech;
+  late final ClipPlayer? player = ref.read(clipPlayerFactoryProvider)?.call();
+  final history = <Map<String, String>>[];
+  Phrase? guestSuggestion;
+  final input = TextEditingController();
+  bool slowVoice = false;
+  CallSession? session;
+  CallLine? liveLine;
+  RecordedTake? preview;
+  String? message, heard;
+  bool translated = false, hint = false, typing = false, busy = false, recording = false, talking = false;
+  int choice = 0, playId = 0;
+  int get level => widget.level;
+  bool get locked => recording || busy;
+  bool get finished => dialogue.exchange.finished || session?.characterEnded == true;
+  Reply get model => dialogue.exchange.replies[choice];
+  Phrase get prompt {
+    final live = liveLine;
+    return live == null ? dialogue.prompt : Phrase(live.text ?? '', live.transliteration ?? '', live.gloss ?? '');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    player?.prime();
+    // Initialize the shared speech service while the ref is still active.
+    speech = ref.read(speechServiceProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _autoplay();
+    });
+  }
+
+  void _endSession() {
+    session?.abandon();
+    session?.dispose();
+    session = null;
+    liveLine = null;
+    history.clear();
+    guestSuggestion = null;
+  }
+
+  final progress = ValueNotifier<double>(0);
+  StreamSubscription<double>? _meter, _timing;
+
+  void _silence() {
+    unawaited(_meter?.cancel());
+    unawaited(_timing?.cancel());
+    _meter = _timing = null;
+    widget.world
+      ..talking = false
+      ..voiceEnergy = 0;
+    talking = false;
+    slowVoice = false;
+  }
+
+  void _stop() {
+    playId++;
+    _silence();
+    player?.stop();
+    preview?.stop();
+    unawaited(speech.stop());
+  }
+
+  bool openSettings() {
+    if (!recording) setState(_stop);
+    return !locked;
+  }
+
+  @override
+  void didUpdateWidget(StreetConversation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.level != level) {
+      _stop();
+      if (oldWidget.level == 5) _endSession();
+      dialogue.retry = false;
+      _resetTools();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    _endSession();
+    preview?.dispose();
+    player?.dispose();
+    input.dispose();
+    progress.dispose();
+    super.dispose();
+  }
+
+  void _autoplay() {
+    if (ref.read(appStateProvider).learner.readAloud && widget.prefs.sound && !recording && ModalRoute.isCurrentOf(context) != false) {
+      unawaited(_say(prompt, npc: true, automatic: true));
+    }
+  }
+
+  Future<void> _say(Phrase phrase, {bool npc = false, bool slow = false, bool automatic = false}) async {
+    if (recording) return;
+    _stop();
+    final id = playId;
+    final voice = ref.read(lineVoiceNowProvider('ru-RU'));
+    final clip = phrase.clip;
+    final bundled = voice?.bundled;
+    final key = voice != null && voice.references.containsKey(phrase.id) ? voice.references[phrase.id] : phrase.id;
+    final asset = bundled?.voices.clipOf(key);
+    final url =
+        (npc ? liveLine?.audioUrl : null) ??
+        (clip != null
+            ? bundledClipUrl('assets/sounds/beginner/$clip.mp3')
+            : asset != null
+            ? bundled!.location.clip(asset).toString()
+            : null);
+    final audio = url != null ? player : voice?.server?.player;
+    progress.value = 0;
+    setState(() {
+      talking = npc;
+      slowVoice = npc && slow;
+      if (npc) {
+        message = null;
+        widget.world.talking = true;
+      }
+    });
+    void follow(double fraction) {
+      if (mounted && id == playId && npc) progress.value = fraction.clamp(0, 1);
+    }
+
+    if (npc && audio != null) {
+      _timing = audio.progress.listen(follow);
+      _meter = audio.levels.listen((level) {
+        if (id == playId && mounted) widget.world.voiceEnergy = level;
+      });
+    }
+    try {
+      if (player != null && url != null) {
+        player!.prime();
+        await player!.play(url, rate: slow ? slowPlaybackRate : 1);
+      } else if (voice?.canSay(expressionId: phrase.id) == true) {
+        await voice!.say(text: phrase.ru, expressionId: phrase.id, slow: slow);
+      } else if (await speech.supports('ru-RU')) {
+        if (!mounted || id != playId) return;
+        if (npc) widget.world.voiceEnergy = -1;
+        await speech.speakFollowing(phrase.ru, locale: 'ru-RU', slow: slow, progress: follow);
+      } else if (!automatic && mounted && id == playId) {
+        _error('Activez une voix russe sur votre appareil pour écouter cette réplique.');
+      }
+    } catch (_) {
+      if (mounted && id == playId) _error('Lecture indisponible. Vous pouvez continuer par écrit.');
+    } finally {
+      if (mounted && id == playId) setState(_silence);
+    }
+  }
+
+  void _resetTools() {
+    choice = 0;
+    hint = false;
+    translated = false;
+    heard = null;
+    message = null;
+    input.clear();
+    preview?.dispose();
+    preview = null;
+  }
+
+  void _again() {
+    _stop();
+    _endSession();
+    setState(() {
+      _resetTools();
+      dialogue = StreetDialogue(widget.person, widget.course);
+      typing = false;
+    });
+    _autoplay();
+  }
+
+  void _localAnswer(String text, {bool spoken = false}) {
+    if (text.trim().isEmpty) return;
+    final ok = dialogue.respond(text, level: level, choice: choice);
+    setState(() {
+      if (ok) {
+        _resetTools();
+      } else {
+        hint = true;
+        translated = false;
+        message = null;
+      }
+      if (spoken) heard = text;
+    });
+    if (ok) FocusManager.instance.primaryFocus?.unfocus();
+    _autoplay();
+  }
+
+  void _error(String value) {
+    if (!mounted) return;
+    setState(() => message = value);
+  }
+
+  Future<void> _send({RecordedTake? take}) async {
+    if (locked || finished || ModalRoute.isCurrentOf(context) == false || take == null && input.text.trim().isEmpty) {
+      take?.dispose();
+      return;
+    }
+    _stop();
+    final checker = ref.read(speechCheckerProvider);
+    final guest = ref.read(moscowGuestProvider);
+    final live = level == 5 && ref.read(liveCallCourseProvider) != null;
+    setState(() {
+      busy = true;
+      message = null;
+      heard = null;
+    });
+    try {
+      if (live) {
+        await _live(take);
+      } else if (guest != null && (level == 5 || take != null && checker == null)) {
+        final words = take == null ? input.text.trim() : await guest.transcribe(take);
+        if (!mounted) return;
+        if (words.isEmpty) {
+          _error('Aucune parole détectée. Réessayez.');
+        } else if (level == 5) {
+          await _guestTurn(guest, words, take != null);
+        } else {
+          _localAnswer(words, spoken: true);
+        }
+      } else if (take == null) {
+        _localAnswer(input.text.trim());
+      } else if (checker != null) {
+        final target = model.phrase;
+        final verdict = await checker.check(take, SpeechTarget(expressionId: target.id ?? 'moscow', excerpt: target.ru, reading: target.latin));
+        if (!mounted) return;
+        if (verdict.kind == SpeechVerdictKind.noSpeech) {
+          _error('Aucune parole détectée. Réessayez.');
+        } else if (verdict.kind == SpeechVerdictKind.unsure || verdict.heard == null && !verdict.understood) {
+          _error('Vérification incertaine. Réessayez ou écrivez votre réponse.');
+        } else {
+          _localAnswer(verdict.heard ?? target.ru, spoken: true);
+        }
+      } else {
+        // No recognizer: let the learner compare and explicitly choose their
+        // own meaning. Never advance automatically on a microphone signal.
+        preview = take;
+      }
+    } on GuestLimit {
+      _error('Limite temporaire. Réessayez plus tard ou écrivez aux niveaux 1 à 4.');
+    } catch (_) {
+      if (!mounted) return;
+      if (level == 5 && guest != null) {
+        _error('Réponse indisponible. Réessayez ou choisissez le niveau 4.');
+        return;
+      }
+      if (take != null && !live) preview = take;
+      _error(live ? 'Connexion interrompue. Réessayez.' : 'Vérification indisponible. Comparez votre voix au modèle.');
+    } finally {
+      if (preview != take) take?.dispose();
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _guestTurn(GuestPractice client, String words, bool spoken) async {
+    if (history.isEmpty) history.add({'actor': 'npc', 'text': prompt.ru});
+    final next = await client.chat(widget.person, words, history);
+    if (!mounted) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _resetTools();
+      history.addAll([
+        {'actor': 'user', 'text': words},
+        {'actor': 'npc', 'text': next.reply.ru},
+      ]);
+      if (history.length > 5) history.removeRange(0, history.length - 5);
+      liveLine = CallLine.character(id: 'guest', text: next.reply.ru, transliteration: next.reply.latin, gloss: next.reply.fr);
+      guestSuggestion = next.suggestion;
+      if (spoken) heard = words;
+    });
+    _autoplay();
+  }
+
+  /// Start on the learner's first free response. The server reconstructs
+  /// the question from a closed set of scene keys, never from client prose.
+  Future<void> _live(RecordedTake? take) async {
+    final course = ref.read(liveCallCourseProvider)!;
+    if (session?.phase != CallPhase.active) {
+      _endSession();
+      final call = session = CallSession(
+        api: ref.read(apiProvider)!,
+        course: course,
+        voice: course.voiceConversation && ref.read(takeRecorderFactoryProvider) != null,
+        scope: {'kind': 'moscow', 'person': widget.person.name, 'cue': dialogue.tea && dialogue.stage == 'serve' ? 'tea' : dialogue.stage, 'tea': dialogue.tea},
+      );
+      await call.start();
+      if (!mounted) {
+        call.abandon();
+        return;
+      }
+      if (call.phase != CallPhase.active) {
+        _error(
+          call.failure == CallFailure.resting
+              ? 'La limite de conversation a été atteinte. Essayez le niveau 4.'
+              : 'Conversation indisponible. Réessayez ou passez au niveau 4.',
+        );
+        return;
+      }
+    }
+    final call = session!;
+    final reply = take == null ? await call.sendText(input.text.trim()) : await call.sendTake(take);
+    if (!mounted) return;
+    if (reply == null) {
+      _error(call.notice == CallNotice.noSpeech ? 'Aucune parole détectée. Réessayez.' : 'Réponse indisponible. Réessayez.');
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _resetTools();
+      liveLine = reply;
+      if (take != null) heard = call.lines.where((l) => l.fromLearner).lastOrNull?.text;
+    });
+    _autoplay();
+  }
+
+  Future<void> _help(bool translation) async {
+    if (locked) return;
+    final call = session;
+    if (liveLine == null || call == null || translation && prompt.fr.isNotEmpty) {
+      setState(() {
+        if (translation) {
+          translated = !translated;
+        } else {
+          hint = !hint;
+        }
+      });
+      return;
+    }
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      if (translation) {
+        final ok = await call.translateLast();
+        if (!mounted) return;
+        if (ok) {
+          translated = true;
+        } else {
+          _error('Traduction indisponible.');
+        }
+      } else {
+        final suggestion = await call.sendCommand('hint');
+        if (!mounted) return;
+        if (suggestion != null) {
+          liveLine = suggestion;
+          translated = true;
+          _autoplay();
+        } else {
+          _error('Indice indisponible.');
+        }
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _compare() async {
+    _stop();
+    try {
+      await preview?.play();
+    } catch (_) {
+      _error('Lecture indisponible. Réessayez.');
+    }
+  }
+
+  void _confirm() {
+    _stop();
+    setState(() {
+      dialogue.choose(model);
+      _resetTools();
+    });
+    _autoplay();
+  }
+
+  Widget _action(TakeRecorder Function()? create, bool local) {
+    if (finished) return PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again);
+    if (busy) {
+      return const Center(
+        child: Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator()),
+      );
+    }
+    if (preview != null) return PrimaryAction(LucideIcons.check, 'Valider moi-même', press: _confirm);
+    if (typing || create == null) {
+      return TextField(
+        key: const ValueKey('moscow-reply'),
+        controller: input,
+        autofocus: typing,
+        maxLength: 400,
+        style: const TextStyle(color: ink),
+        textInputAction: TextInputAction.send,
+        onSubmitted: (_) => _send(),
+        decoration: InputDecoration(
+          counterText: '',
+          filled: true,
+          fillColor: Colors.white,
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(19), borderSide: BorderSide.none),
+          hintText: 'Répondre en russe…',
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(19)),
+          suffixIcon: IconButton.filled(tooltip: 'Envoyer', onPressed: () => _send(), icon: const Icon(LucideIcons.arrowUp)),
+        ),
+      );
+    }
+    return StreetMicrophone(
+      create: create,
+      local: local,
+      error: _error,
+      recording: (value) {
+        if (value) _stop();
+        setState(() {
+          recording = value;
+          message = null;
+        });
+      },
+      submit: (take) => _send(take: take),
+    );
+  }
+
+  Widget _model(Phrase line, {bool showFrench = true}) {
+    final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
+    final available =
+        line.clip != null && player != null || voice?.canSay(expressionId: line.id) == true || ref.watch(voiceAvailableProvider('ru-RU')).asData?.value == true;
+    return Row(
+      children: [
+        if (available) ...[
+          IconButton.filledTonal(
+            onPressed: locked ? null : () => _say(line),
+            tooltip: 'Écouter le modèle',
+            style: IconButton.styleFrom(backgroundColor: const Color(0xffedeaff), foregroundColor: purple),
+            icon: const Icon(LucideIcons.volume2, size: 21),
+          ),
+          const SizedBox(width: 9),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                line.ru,
+                style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700, height: 1.25),
+              ),
+              if (widget.prefs.latin && line.latin.isNotEmpty) Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
+              if (showFrench && line.fr.isNotEmpty)
+                Text(
+                  line.fr,
+                  style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Color(0xff504295)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _guide(bool online) {
+    final exchange = dialogue.exchange;
+    final answer = model.phrase;
+    final compare = preview != null;
+    final choices = level == 2 || level > 2 && (compare || hint);
+    final full = level <= 2 || hint || compare;
+    final title = compare
+        ? 'Comparez votre voix au modèle'
+        : switch (level) {
+            1 => hint ? exchange.goal : 'À vous de répéter',
+            2 => hint ? exchange.goal : 'Choisissez votre réponse',
+            3 || 4 => exchange.goal,
+            _ => online ? 'Une idée de réponse' : 'Dialogue local limité',
+          };
+    final words = answer.ru.replaceAll(RegExp('[!?.,…]'), '').split(' ').where((s) => s.length > 2).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(color: Color(0xff5847be), fontWeight: FontWeight.w700, fontSize: 14),
+          ),
+          if (level == 3 && !full)
+            Text(
+              words.length < 2 ? answer.ru : '${words.first}  ·  ${words.last}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: ink),
+            ),
+          if (hint && guestSuggestion != null) ...[
+            const SizedBox(height: 5),
+            guestSuggestion!.ru.isEmpty ? const Text('Posez une autre question en russe.') : _model(guestSuggestion!),
+          ],
+          if (full && liveLine == null) ...[
+            const SizedBox(height: 5),
+            if (!choices || compare) _model(answer),
+            if (choices && exchange.replies.length > 1)
+              for (final (i, r) in exchange.replies.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Material(
+                    color: choice == i ? const Color(0xffeeeaff) : const Color(0xfff6f5f9),
+                    borderRadius: BorderRadius.circular(13),
+                    child: Semantics(
+                      selected: choice == i,
+                      button: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(13),
+                        onTap: locked
+                            ? null
+                            : () {
+                                setState(() {
+                                  choice = i;
+                                  input.clear();
+                                });
+                                unawaited(_say(r.phrase));
+                              },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          child: Row(
+                            children: [
+                              Icon(choice == i ? LucideIcons.circleCheck : LucideIcons.circle, color: purple, size: 19),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      r.phrase.ru,
+                                      style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w600),
+                                    ),
+                                    if (choice == i && (hint || translated)) Text(r.phrase.fr, style: const TextStyle(color: ink, fontSize: 14)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            if (choices && exchange.replies.length == 1 && !compare) _model(answer),
+          ],
+          if (compare)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                TextButton.icon(onPressed: _compare, label: const Text('Ma voix'), icon: const Icon(LucideIcons.play, size: 17)),
+                TextButton(
+                  onPressed: () {
+                    _stop();
+                    setState(() {
+                      preview?.dispose();
+                      preview = null;
+                      message = null;
+                    });
+                  },
+                  child: const Text('Réessayer'),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tools(bool mic, double width) {
+    Widget tool(IconData icon, String text, VoidCallback press) => TextButton.icon(
+      style: TextButton.styleFrom(
+        elevation: 2,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xff42349a),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        minimumSize: const Size(0, 42),
+        padding: EdgeInsets.symmetric(horizontal: width < 340 ? 8 : 13),
+      ),
+      onPressed: locked ? null : press,
+      icon: Icon(icon, size: 17),
+      label: Text(text),
+    );
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 6,
+      children: [
+        tool(LucideIcons.languages, translated ? 'Masquer' : 'Traduire', () => _help(true)),
+        if (!finished) tool(LucideIcons.lightbulb, hint ? 'Fermer' : 'Indice', () => _help(false)),
+        if (!finished && mic && preview == null)
+          tool(typing ? LucideIcons.mic : LucideIcons.keyboard, typing ? 'Parler' : 'Écrire', () {
+            if (typing) FocusManager.instance.primaryFocus?.unfocus();
+            setState(() => typing = !typing);
+          }),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final checker = ref.watch(speechCheckerProvider);
+    final server = ref.watch(liveCallCourseProvider);
+    final guest = ref.watch(moscowGuestProvider);
+    final online = level == 5 && (server != null || guest != null);
+    final create = ref.watch(takeRecorderFactoryProvider);
+    final mic = online && server != null && !server.voiceConversation ? null : create;
+    final local = !online && checker == null && guest == null;
+    final keeps = online ? ref.watch(accountProvider).lastReport?.keepsRecordings ?? false : checker?.keepsRecordings ?? false;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final pad = MediaQuery.paddingOf(context);
+    final guide = !finished && !busy && !recording && (hint || preview != null || (!online && !keyboard));
+    final notice = guest != null && server == null
+        ? 'Audio envoyé à Cloudflare pour transcription'
+        : local
+        ? 'Écoute et comparaison sur cet appareil'
+        : keeps
+        ? 'Le compte conserve les enregistrements.'
+        : 'Vérification en ligne sans conservation de la voix';
+    // Resolve the course voice even when the learner does not need a guide.
+    ref.watch(lineVoiceNowProvider('ru-RU'));
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth, h = box.maxHeight;
+        final wide = w > h * 1.12;
+        final bottom = math.max(pad.bottom, keyboard ? 7.0 : 16.0);
+        final width = math.min(430.0, wide ? math.max(310.0, w * .46) : w - 28);
+        final maxHeight = math.max(80.0, h * (wide ? .49 : .41) - bottom);
+        final icons = !recording && !busy && h > 325;
+        final caption =
+            message ??
+            (recording || busy
+                ? null
+                : heard == null
+                ? null
+                : 'Entendu  « $heard »');
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (h > 228)
+              SpeechBubble(
+                world: widget.world,
+                person: widget.person,
+                line: prompt,
+                translated: translated,
+                latin: widget.prefs.latin,
+                speaking: talking,
+                slow: slowVoice,
+                progress: progress,
+                replay: locked ? null : () => _say(prompt, npc: true),
+                slower: locked ? null : () => _say(prompt, npc: true, slow: true),
+              ),
+            Positioned(
+              left: wide ? math.max(pad.left, 15) : (w - width) / 2,
+              bottom: bottom,
+              width: width,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: math.max(122, maxHeight)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (guide || caption != null)
+                      Flexible(
+                        child: Material(
+                          color: const Color(0xfffefdfc),
+                          elevation: 5,
+                          borderRadius: BorderRadius.circular(21),
+                          clipBehavior: Clip.antiAlias,
+                          child: SingleChildScrollView(
+                            key: ValueKey((level, dialogue.stage, hint, caption)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (caption != null)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(14, 9, 14, 7),
+                                    child: Text(
+                                      caption,
+                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: message == null ? ink : const Color(0xff9c2336)),
+                                    ),
+                                  ),
+                                if (guide) _guide(online),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (icons) ...[const SizedBox(height: 6), _tools(mic != null, width)],
+                    if (!busy && !typing && !finished && !recording && mic != null && preview == null && h > 540)
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                          decoration: BoxDecoration(color: const Color(0xad17152b), borderRadius: BorderRadius.circular(15)),
+                          child: Text(
+                            notice,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 7),
+                    _action(mic, local),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

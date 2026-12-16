@@ -41,6 +41,7 @@ import type { DefineRoute } from '../../app';
 import { AI_TIMEOUT_MS } from '../../app';
 import { problem, respondErr, respondOk } from '../../http/envelope';
 import { parseBody, parseParams } from '../../http/validate';
+import { moscowVisit } from '../../lib/moscow';
 import { attachAudio, audioLessonScene, buildContext, CharacterRefSchema, currentSession, evaluateSession, EVALUATE_EVERY_TURNS, existingSkillReviews, hasForbiddenControlChars, isCreditedLearnerTurn, listTurns, loadOwnedSession, MAX_LEARNER_TEXT_CHARS, MAX_SESSION_MS, normaliseLearnerText, objectivesFromMission, personaFor, recentWeaknesses, refreshSummary, relationshipSummary, resolveCharacterRef, scenarioFit, sessionScope, sessionState, storedEvaluatorOutput, syntheticVoiceOf, updateOpenSession, voiceConfig, type AudioLessonScene, type CharacterRow, type SessionRow } from '../../lib/conversation';
 import { assertAiAvailable } from '../../lib/ai-budget';
 import { parsePrivacy } from '../../lib/dto';
@@ -165,6 +166,7 @@ async function loadBundle(s: RequestServices, sessionId: string): Promise<Sessio
     if (fit === 'unknown') scenario = null; // its mission or character is no longer visible: none of its facts are used
   }
   const scope = sessionScope(session);
+  if (scope?.kind === 'moscow' && (variety !== 'ru' || enrollment.source_language_code !== 'fr' || mission || scenario || moscowVisit(scope)?.voice !== character.character_key)) throw courseMismatch(variety);
   const lesson = scope?.kind === 'audio_lesson' ? await audioLessonScene(db, scope, enrollment.source_language_code) : null;
   if (lesson && lesson.targetVarietyId !== variety) throw courseMismatch(variety);
   return { session, enrollment, character, mission, scenario, scope, lesson };
@@ -177,11 +179,13 @@ async function contextFor(s: RequestServices, b: SessionBundle) {
   // `audio_lesson` scope: the lesson's transcript lines become the scene facts (read under the learner's RLS, of the
   // enrollment's variety: `loadBundle` / session create checked it). A lesson no longer visible is a 404, as before.
   if (b.scope?.kind === 'audio_lesson' && !b.lesson) throw problem.notFound('Audio lesson');
-  const sceneFacts = b.lesson?.facts ?? null;
-  const [weaknesses, relationship] = await Promise.all([recentWeaknesses(s, b.enrollment.id), relationshipSummary(db, b.character.id, b.enrollment.id)]);
+  const visit = b.scope?.kind === 'moscow' ? moscowVisit(b.scope) : null;
+  const sceneFacts = visit?.facts ?? b.lesson?.facts ?? null;
+  const [weaknesses, relationship] = await Promise.all([recentWeaknesses(s, b.enrollment.id), visit ? null : relationshipSummary(db, b.character.id, b.enrollment.id)]);
   const objectives = objectivesFromMission(b.mission, b.enrollment.source_language_code, b.session.objectives_completed);
   const context = buildContext({ language, session: b.session, character: b.character, scenario: b.scenario, objectives, weaknesses, relationship, sceneFacts });
-  return { context, persona: personaFor(b.character), objectives };
+  const persona = personaFor(b.character);
+  return { context, persona: visit ? { ...persona, name: visit.name, role: visit.role, region: 'Moscow', personality: 'Warm, patient, curious' } : persona, objectives };
 }
 
 async function capabilitiesFor(ai: Awaited<ReturnType<RequestServices['ai']>>, locale: string, voiceId: string, interruptible: boolean): Promise<{ realtime: Capability; recognition: Capability; synthesis: Capability; pronunciation: Capability }> {
@@ -260,7 +264,11 @@ export function registerConversationRoutes(define: DefineRoute): void {
       }
       // Character: as requested (uuid or roster key, published rows only under RLS), else the scenario's, else the
       // first published character of the enrollment's variety ranked by its regional preference (§5.2).
-      const characterRef = body.characterId ?? scenario?.character_id ?? null;
+      const visit = scope?.kind === 'moscow' ? moscowVisit(scope) : null;
+      if (scope?.kind === 'moscow' && (!visit || variety !== 'ru' || enrollment.source_language_code !== 'fr' || mission || scenario || body.characterId)) {
+        throw problem.validation('Invalid Moscow encounter or course');
+      }
+      const characterRef = visit?.voice ?? body.characterId ?? scenario?.character_id ?? null;
       let found: CharacterRow | null;
       if (characterRef) {
         found = await resolveCharacterRef(repos.characters, characterRef);
@@ -313,9 +321,13 @@ export function registerConversationRoutes(define: DefineRoute): void {
     } else {
       const started = Date.now();
       try {
-        const opening = await ai.characterAgent.respond({ context, persona, learnerInput: null, lastCharacterText: null, traceId: s.requestId });
-        let turn = opening.turn;
-        if (pipeline === 'stt_llm_tts' && capabilities.synthesis.supported) {
+        // The opening has already been played locally. Start the live turn at
+        // exactly that cue, without paying to generate or speak it again.
+        const visit = scope?.kind === 'moscow' ? moscowVisit(scope) : null;
+        let turn: CharacterTurn = visit
+          ? { turnId: crypto.randomUUID(), characterId: character.id, text: visit.cue, transliteration: null, sourceGloss: null, expression: 'talking', respondsToCommand: null, tentativeObjectiveIds: [], audio: null, endsConversation: false, model: null, latencyMs: null }
+          : (await ai.characterAgent.respond({ context, persona, learnerInput: null, lastCharacterText: null, traceId: s.requestId })).turn;
+        if (!visit && pipeline === 'stt_llm_tts' && capabilities.synthesis.supported) {
           try {
             const audio = await ai.synthesizer.synthesize(turn.text, config.locale, config.voiceId, { traceId: s.requestId, enrollmentId: enrollment.id, cacheScope: scriptedLine(context, turn.text) ? 'shared_approved' : 'none' });
             turn = await attachAudio(s, turn, audio);
@@ -340,7 +352,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
       ConversationSessionCreateResponseSchema.parse({
         session: sessionState(session, null, openingTurn?.turnId ?? null),
         provider,
-        character: { id: character.id, name: character.name, role: character.role, targetVarietyId: character.target_variety_id, syntheticVoice: syntheticVoiceOf(character), portraitAssetId: character.portrait_visual_asset_id },
+        character: { id: character.id, name: persona.name, role: persona.role, targetVarietyId: character.target_variety_id, syntheticVoice: syntheticVoiceOf(character), portraitAssetId: scope?.kind === 'moscow' ? null : character.portrait_visual_asset_id },
         capabilities,
         // Learner-facing: source-language text only (empty when the goal is not localized for this enrollment, §10.1).
         objectives: objectives.map((o) => ({ id: o.id, description: o.description, skillKeys: o.skillKeys })),
@@ -592,7 +604,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
       const profile = await repos.profiles.getByUserId(principal.userId);
       const consented = parsePrivacy(profile?.privacy_options).personalize_from_interests;
       const memoryUpdate = evaluation.relationshipMemoryUpdate ?? sum.relationshipMemoryUpdate;
-      if (consented && memoryUpdate) {
+      if (b.scope?.kind !== 'moscow' && consented && memoryUpdate) {
         const existing = await s.service.from('character_relationship_memory').select('story_summary, missions_completed_together').eq('user_id', principal.userId).eq('character_id', b.character.id).eq('enrollment_id', b.enrollment.id).maybeSingle();
         const story = `${existing.data?.story_summary ?? ''} ${memoryUpdate}`.trim().slice(-2000);
         await s.service.from('character_relationship_memory').upsert({ user_id: principal.userId, character_id: b.character.id, enrollment_id: b.enrollment.id, story_summary: story, consented: true, missions_completed_together: (existing.data?.missions_completed_together ?? 0) + (body.reason === 'completed' ? 1 : 0), last_interaction_at: new Date().toISOString() }, { onConflict: 'user_id,character_id,enrollment_id' });

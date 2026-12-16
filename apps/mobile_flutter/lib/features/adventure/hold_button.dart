@@ -34,12 +34,14 @@ class HoldButton extends StatefulWidget {
     this.compact = false,
     this.local = false,
     this.showLabel = true,
+    this.face,
   });
   final bool active, opening, finishing, enabled, compact, showLabel, local;
   final double level;
   final VoidCallback start, release;
   final ValueChanged<HoldCancellation> cancel;
   final String elapsed;
+  final Widget? face;
   @override
   State<HoldButton> createState() => _HoldButtonState();
 }
@@ -219,73 +221,75 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                 onPointerCancel: (e) {
                   if (_pointer == e.pointer) _cancel();
                 },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 55),
-                      tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
-                      builder: (context, power, child) {
-                        final size = widget.compact
-                            ? 60.0
-                            : MediaQuery.sizeOf(context).height < 690
-                            ? 64.0
-                            : 82.0;
-                        final active = widget.active && !widget.opening;
-                        final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
-                        final diameter = widget.opening && !context.reduceMotion ? size * .92 : size;
-                        return SizedBox.square(
-                          dimension: size + (widget.compact ? 16 : 32),
-                          child: Center(
-                            child: Container(
-                              key: const ValueKey('round-microphone'),
-                              width: diameter,
-                              height: diameter,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
-                                boxShadow: [
-                                  BoxShadow(color: tint.withValues(alpha: .16), spreadRadius: (widget.compact ? 3 : 7) + power * 4),
-                                  BoxShadow(color: tint.withValues(alpha: .09), spreadRadius: (widget.compact ? 7 : 14) + power * 7),
-                                  BoxShadow(color: tint.withValues(alpha: .26), blurRadius: 16, offset: const Offset(0, 4)),
-                                ],
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: !widget.enabled
-                                      ? [theme.outline, theme.outline]
-                                      : active
-                                      ? const [Color(0xFFFF8293), Color(0xFFCC2D58)]
-                                      : const [Color(0xFF9A8BFD), Color(0xFF6049E7)],
+                child:
+                    widget.face ??
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 55),
+                          tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
+                          builder: (context, power, child) {
+                            final size = widget.compact
+                                ? 60.0
+                                : MediaQuery.sizeOf(context).height < 690
+                                ? 64.0
+                                : 82.0;
+                            final active = widget.active && !widget.opening;
+                            final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
+                            final diameter = widget.opening && !context.reduceMotion ? size * .92 : size;
+                            return SizedBox.square(
+                              dimension: size + (widget.compact ? 16 : 32),
+                              child: Center(
+                                child: Container(
+                                  key: const ValueKey('round-microphone'),
+                                  width: diameter,
+                                  height: diameter,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,
+                                    boxShadow: [
+                                      BoxShadow(color: tint.withValues(alpha: .16), spreadRadius: (widget.compact ? 3 : 7) + power * 4),
+                                      BoxShadow(color: tint.withValues(alpha: .09), spreadRadius: (widget.compact ? 7 : 14) + power * 7),
+                                      BoxShadow(color: tint.withValues(alpha: .26), blurRadius: 16, offset: const Offset(0, 4)),
+                                    ],
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: !widget.enabled
+                                          ? [theme.outline, theme.outline]
+                                          : active
+                                          ? const [Color(0xFFFF8293), Color(0xFFCC2D58)]
+                                          : const [Color(0xFF9A8BFD), Color(0xFF6049E7)],
+                                    ),
+                                  ),
+                                  child: child,
                                 ),
                               ),
-                              child: child,
+                            );
+                          },
+                          child: Icon(
+                            widget.opening || widget.finishing
+                                ? LucideIcons.ellipsis
+                                : widget.active
+                                ? LucideIcons.audioLines
+                                : LucideIcons.mic,
+                            color: Colors.white,
+                            size: widget.compact ? 26 : 32,
+                          ),
+                        ),
+                        if (!widget.compact && (widget.showLabel || widget.active || widget.opening || widget.finishing))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
                             ),
                           ),
-                        );
-                      },
-                      child: Icon(
-                        widget.opening || widget.finishing
-                            ? LucideIcons.ellipsis
-                            : widget.active
-                            ? LucideIcons.audioLines
-                            : LucideIcons.mic,
-                        color: Colors.white,
-                        size: widget.compact ? 26 : 32,
-                      ),
+                        if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
+                      ],
                     ),
-                    if (!widget.compact && (widget.showLabel || widget.active || widget.opening || widget.finishing))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
-                        ),
-                      ),
-                    if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
-                  ],
-                ),
               ),
             ),
           ),
@@ -313,7 +317,11 @@ class ReviewTakeBar extends StatelessWidget {
           icon: Icon(playing ? LucideIcons.square : LucideIcons.play, size: 18),
         ),
         TextButton.icon(onPressed: onRestart, icon: const Icon(LucideIcons.rotateCcw, size: 17), label: Text(l.journeyRestart)),
-        FilledButton.icon(onPressed: onSend, icon: Icon(local ? LucideIcons.check : LucideIcons.send, size: 17), label: Text(local ? l.journeyKeep : l.journeySend)),
+        FilledButton.icon(
+          onPressed: onSend,
+          icon: Icon(local ? LucideIcons.check : LucideIcons.send, size: 17),
+          label: Text(local ? l.journeyKeep : l.journeySend),
+        ),
       ],
     );
   }

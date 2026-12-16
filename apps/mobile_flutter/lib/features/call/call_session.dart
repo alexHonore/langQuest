@@ -168,6 +168,7 @@ class CallSession extends ChangeNotifier {
     required this.course,
     this.missionId,
     this.characterId,
+    this.scope,
     required this.voice,
     String Function()? newId,
     DateTime Function()? now,
@@ -182,6 +183,7 @@ class CallSession extends ChangeNotifier {
 
   /// The character called (`characters.id`); null lets the server pick the mission's.
   final String? characterId;
+  final Map<String, Object?>? scope;
 
   /// Spoken (push to talk, the character's voice) or written only.
   final bool voice;
@@ -247,6 +249,7 @@ class CallSession extends ChangeNotifier {
         clientSessionId: _newId(),
         missionId: missionId,
         characterId: characterId,
+        scope: scope,
         voice: voice,
       );
     } on ApiException catch (e) {

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:langquest_mobile/core/services/speech_service.dart';
 
 void main() {
@@ -22,6 +23,25 @@ void main() {
   int voiceQueries(List<String> calls) => calls.where((c) => c == 'getVoices').length;
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+  test('the bubble follows only the active Russian utterance, then releases the voice', () async {
+    final tts = FlutterTts();
+    final speech = SpeechService(tts: tts);
+    final positions = <double>[];
+    const line = 'Доброе утро!';
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'speak') {
+        tts.progressHandler?.call('Другая реплика', 0, 6, 'Другая');
+        tts.progressHandler?.call(line, 7, 11, 'утро');
+      }
+      return 1;
+    });
+    await speech.speakFollowing(line, locale: 'ru-RU', slow: true, progress: positions.add);
+    expect(positions, [7 / line.length]);
+    tts.progressHandler?.call(line, 0, 6, 'Доброе');
+    await speech.speak(line, locale: 'ru-RU');
+    expect(positions, [7 / line.length]);
+  });
 
   test('a voice list that loads late still counts (browsers fill it asynchronously)', () async {
     final calls = engineAnswers([

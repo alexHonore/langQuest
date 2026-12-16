@@ -239,12 +239,14 @@ class LangQuestApi {
     required String clientSessionId,
     String? missionId,
     String? characterId,
+    Map<String, Object?>? scope,
     required bool voice,
   }) async => _object(
     await _send('POST', '/v1/ai/conversation/session', {
       'enrollmentId': enrollmentId,
       'missionId': ?missionId,
       'characterId': ?characterId,
+      'scope': ?scope,
       'clientSessionId': clientSessionId,
       'mode': voice ? 'push_to_talk' : 'text_only',
       'inputEncoding': isNativeMobile ? 'wav' : 'webm_opus',

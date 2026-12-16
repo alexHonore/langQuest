@@ -16,6 +16,7 @@ import 'abc_words.dart';
 import 'game_logic.dart';
 import 'game_pool.dart';
 import 'game_widgets.dart';
+import 'moscow/neighborhood.dart';
 
 /// The phrases of the pool that can be said here (their bundled clip, or a voice for the course).
 final audiblePoolProvider = Provider.autoDispose<List<GamePhrase>>((ref) => ref.watch(audibleRoundPoolProvider(null)));
@@ -46,6 +47,7 @@ class GamesHubScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
+    final moscow = canVisitMoscow(course);
     final abc = appState.learner.adventure && hasAbcs(course.track.id);
     final lab = appState.lab != null;
     final compact = MediaQuery.sizeOf(context).height < 750;
@@ -72,7 +74,7 @@ class GamesHubScreen extends ConsumerWidget {
       children: [
         SafeArea(
           bottom: false,
-          child: games.isEmpty && !abc && !lab
+          child: games.isEmpty && !abc && !lab && !moscow
               ? const _NothingToPlay()
               : FitPage(
                   alignment: Alignment.topCenter,
@@ -85,9 +87,28 @@ class GamesHubScreen extends ConsumerWidget {
                         header: true,
                         child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                       ),
+                      if (moscow) ...[
+                        const SizedBox(height: 10),
+                        Material(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(22),
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                              side: BorderSide(color: colors.border),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            leading: IconBadge(icon: LucideIcons.mapPinned, color: appState.accent.primaryText, size: 52),
+                            title: Text('Balade à Moscou', style: displayStyle(size: 19, color: colors.textPrimary)),
+                            subtitle: const Text('Glissez pour marcher en 3D. Touchez un passant pour lui parler en russe.'),
+                            trailing: const Icon(LucideIcons.play, size: 20),
+                            onTap: () => context.push('/play/moscow'),
+                          ),
+                        ),
+                      ],
                       if (lab) ...[const SizedBox(height: 10), const LabEntry(fromPlay: true)],
                       if (abc) ...[const SizedBox(height: 10), AbcThemes(course)],
-                      if (abc || lab) ...[
+                      if (abc || lab || moscow) ...[
                         SizedBox(height: compact ? 8 : 14),
                         Semantics(
                           header: true,
