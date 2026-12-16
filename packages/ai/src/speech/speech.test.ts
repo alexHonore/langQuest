@@ -117,6 +117,21 @@ describe('OpenRouterSpeechRecognizer', () => {
     expect((calls[2]?.body as Record<string, unknown>).response_format).toBe('json');
   });
 
+  it('preserves a quiet final consonant and pads only the missing release time', async () => {
+    const pcm = new Int16Array(24000);
+    pcm[23039] = -44;
+    const { client } = makeClient([{
+      match: (url) => url.endsWith('/audio/speech'),
+      respond: () => new Response(pcm.buffer, { headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } }),
+    }]);
+    const tts = new OpenRouterSpeechSynthesizer({ client });
+    const out = await tts.synthesize('Привет!', 'ru-RU', 'ru-f-1');
+    const result = base64ToBytes(out.base64!);
+    expect(new DataView(result.buffer, result.byteOffset).getInt16(23039 * 2, true)).toBe(-44);
+    expect(result.byteLength).toBe((23040 + 5760) * 2);
+    expect(out.durationMs).toBe(1200);
+  });
+
   it('surfaces an exhausted operator balance (402) as provider_unavailable without credits wording', async () => {
     const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/transcriptions'), respond: () => jsonResponse({ error: { message: 'Insufficient credits. Add more credits and retry.', code: 402 } }, 402) }]);
     const sink = new MemoryAiRequestSink();
@@ -148,14 +163,16 @@ describe('voice registry + synthesizer', () => {
         expect(voice.varietyId).toBe(v);
         // The declared locale must denote the voice's own variety (no MSA/Egyptian locale under a Levantine or Darija voice).
         expect(resolveVariety(voice.locale), `${voice.voiceId} locale ${voice.locale}`).toBe(v);
-        if (voice.model.startsWith('google/')) expect(voice.responseFormat).toBe('pcm');
+        expect(voice.model).toBe('google/gemini-3.8-flash-tts');
+        expect(voice.responseFormat).toBe('pcm');
+        expect(voice.instructions).toBeTruthy();
       }
     }
-    expect(VOICE_REGISTRY.rw).toBe('unsupported');
-    expect(VOICE_REGISTRY.ln).toBe('unsupported');
+    expect(defaultVoiceFor('rw')).toMatchObject({ locale: 'rw-RW', status: 'limited' });
+    expect(defaultVoiceFor('ln')).toMatchObject({ locale: 'ln-CD', status: 'limited' });
     expect(defaultVoiceFor('fr', 'FR')?.status).toBe('verified');
     expect(defaultVoiceFor('en', 'GB')?.locale).toBe('en-GB');
-    expect(findVoice('pt-pt-m-1')?.providerVoice).toBe('pt-PT-Rui:MAI-Voice-2.1-Flash');
+    expect(findVoice('pt-pt-m-1')?.instructions).toContain('European Portuguese');
   });
 
   it('serves every variety with voices through its own locale (Levantine, Darija and MSA included)', async () => {
@@ -183,8 +200,11 @@ describe('voice registry + synthesizer', () => {
     const tts = new OpenRouterSpeechSynthesizer({ client });
     expect((await tts.supports('ar-MA', 'arz-f-1')).reasons).toContain('variety_boundary');
     expect((await tts.supports('ht-HT', 'fr-fr-f-1')).reasons).toContain('variety_boundary');
-    expect((await tts.supports('rw-RW')).supported).toBe(false);
-    expect((await tts.supports('ln-CD')).supported).toBe(false);
+    expect(await tts.supports('rw-RW')).toMatchObject({ supported: true, effectiveLocale: 'rw-RW' });
+    expect(await tts.supports('ln-CD')).toMatchObject({ supported: true, effectiveLocale: 'ln-CD' });
+    expect((await tts.supports('ln-CD', 'fr-fr-f-1')).supported).toBe(false);
+    expect((await tts.supports('rw-RW', 'sw-f-1')).supported).toBe(false);
+    expect((await tts.supports('xx-ZZ')).supported).toBe(false);
     expect((await tts.supports('pt-PT')).effectiveLocale).toBe('pt-PT');
     expect((await tts.supports('pt-PT', 'pt-br-f-1')).supported).toBe(false);
     await expect(tts.synthesize('Bonjou', 'ht-HT', 'fr-fr-f-1')).rejects.toMatchObject({ code: 'capability_unsupported' });
@@ -197,7 +217,7 @@ describe('voice registry + synthesizer', () => {
     const sink = new MemoryAiRequestSink();
     const tts = new OpenRouterSpeechSynthesizer({ client, sink, cache: { get: async (k) => store.get(k) ?? null, set: async (k, v) => void store.set(k, v) } });
     const out = await tts.synthesize('صباح الخير', 'ar-MA', 'ary-f-1', { cacheScope: 'shared_approved', rate: 0.75 });
-    expect(calls[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', response_format: 'pcm' });
+    expect(calls[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-tts', voice: 'Kore', response_format: 'pcm' });
     expect(String((calls[0]?.body as Record<string, unknown>).instructions)).toMatch(/Darija/);
     expect(String((calls[0]?.body as Record<string, unknown>).instructions)).toMatch(/slowly/);
     expect((calls[0]?.body as Record<string, unknown>).speed).toBeUndefined();

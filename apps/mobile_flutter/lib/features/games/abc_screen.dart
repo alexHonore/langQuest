@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/audio/clip_player.dart';
 import '../../core/audio/clip_player_provider.dart';
+import '../../core/audio/course_speech.dart';
 import '../../core/audio/word_clips.dart';
 import '../../core/audio/sound_effects.dart';
 import '../../core/content/content_bundle.dart';
@@ -313,9 +314,8 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
       TargetText(expression: _words[index], track: course.track, fontSize: font, textAlign: align);
 
   Widget _listen(int index) {
-    if (_player != null) prepareClip(_player, bundledClipUrl(wordClip(course.track.id, _words[index].text)));
-    final locale = course.track.voiceLocale;
-    if (_player == null && (locale == null || ref.watch(voiceAvailableProvider(locale)).asData?.value != true)) return const SizedBox.shrink();
+    if (_player == null) return const SizedBox.shrink();
+    prepareWord(_player, course.source, course.track.id, _words[index].text);
     return ValueListenableBuilder<int?>(
       valueListenable: _playing,
       builder: (context, playing, _) => IconButton(
@@ -326,7 +326,14 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
           if (playing == index) return;
           _playing.value = index;
           final token = _speech.generation;
-          await sayWord(speech: _speech, player: _player, track: course.track.id, text: _words[index].text, locale: locale);
+          await sayWord(
+            speech: _speech,
+            player: _player,
+            track: course.track.id,
+            text: _words[index].text,
+            source: course.source,
+            library: ref.read(courseSpeechProvider),
+          );
           if (mounted && token == _speech.generation) _playing.value = null;
         },
       ),

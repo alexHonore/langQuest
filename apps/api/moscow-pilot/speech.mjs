@@ -1,0 +1,272 @@
+import prompts from '../src/services/narration-phrases.json' with { type: 'json' };
+import words from './words.json' with { type: 'json' };
+import profiles from './profiles.json' with { type: 'json' };
+
+const model = 'google/gemini-3.8-flash-tts';
+const roles = { olga: 'Aoede', dima: 'Orus', valentina: 'Aoede', dmitri: 'Orus', hint: 'Puck' };
+const utf8 = new TextEncoder();
+const hex = (buffer) =>
+  Array.from(new Uint8Array(buffer), (v) => v.toString(16).padStart(2, '0')).join('');
+const hash = async (text) => hex(await crypto.subtle.digest('SHA-256', utf8.encode(text)));
+
+// Only an exact, authored entry is eligible for shared storage. The client
+// never chooses a prompt, voice, model, storage key or synthesis parameters.
+export async function approvedClip(body) {
+  if (typeof body?.text !== 'string' || body.text.length > 1200) return;
+  const text = body.text.trim();
+  if (!text) return;
+  if (body.kind === 'word' && typeof body.track === 'string') {
+    const track = body.track === 'chinese-mandarin' ? 'chinese-simplified' : body.track;
+    if (!Object.hasOwn(words, track) || !words[track].includes(text)) return;
+    // Spelling alone can trigger the French readings /ɥit/ and /nœf/.
+    if (track === 'haitian-creole' && (text === 'uit' || text === 'nèf')) {
+      return {
+        text,
+        reading: text === 'uit' ? 'Wit' : 'Nèf',
+        voice: 'Kore',
+        group: 'word/' + track,
+        instructions:
+          'Pale kreyòl ayisyen natif natal Pòtoprens. Read the number once. ' +
+          (text === 'uit'
+            ? 'Use [wit] with /w/ as in water.'
+            : 'Use [nɛf] with unrounded /ɛ/ as in English left.'),
+      };
+    }
+    const [voice, variety] = profiles[track];
+    return {
+      text,
+      voice,
+      group: 'word/' + track,
+      instructions:
+        variety +
+        '. Read this vocabulary item clearly and naturally for a beginner. Say it once, without explanation.',
+    };
+  }
+  if (body.kind === 'narration' && (body.language === 'en' || body.language === 'fr')) {
+    if (!prompts[body.language].includes((await hash(text)).slice(0, 32))) return;
+    const variety = body.language === 'en' ? 'American English' : 'French from France';
+    return {
+      text,
+      voice: 'Sulafat',
+      group: 'narration/' + body.language,
+      instructions:
+        variety + '. Warm, clear and natural teaching voice. Read the whole prompt once.',
+    };
+  }
+}
+
+// Short-lived authorization for a character's own reply or suggested answer.
+// Only AI-generated text is signed. No learner submission enters this cache.
+async function signingKey(secret) {
+  return crypto.subtle.importKey(
+    'raw',
+    utf8.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  );
+}
+const message = (role, text, expires) =>
+  utf8.encode(JSON.stringify(['moscow-v1', role, text, expires]));
+export async function ticket(secret, role, text) {
+  if (!secret || !text || !/^[^a-z]*[а-яё][^a-z]*$/i.test(text)) return;
+  const expires = Date.now() + 60 * 60 * 1000;
+  const signature = await crypto.subtle.sign(
+    'HMAC',
+    await signingKey(secret),
+    message(role, text, expires),
+  );
+  return { role, expires, signature: hex(signature) };
+}
+
+export async function privateClip(secret, body) {
+  const { text, ticket: grant } = body ?? {};
+  if (!secret || !grant || typeof text !== 'string' || text.length > 300) return;
+  const { role, expires, signature } = grant;
+  if (
+    typeof role !== 'string' ||
+    !Object.hasOwn(roles, role) ||
+    !Number.isSafeInteger(expires) ||
+    Date.now() > expires ||
+    typeof signature !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(signature)
+  )
+    return;
+  const bytes = Uint8Array.from(signature.match(/../g), (s) => parseInt(s, 16));
+  if (
+    !(await crypto.subtle.verify(
+      'HMAC',
+      await signingKey(secret),
+      bytes,
+      message(role, text, expires),
+    ))
+  )
+    return;
+  return {
+    text,
+    voice: roles[role],
+    instructions: 'Native Russian from Moscow. Speak warmly, with a natural conversational rhythm.',
+  };
+}
+
+// 24 kHz mono signed PCM. Keep soft consonants, a short lead-in and at least
+// 240 ms of release. Never promote an error page or silent result to permanent audio.
+export function finishPCM(raw) {
+  if (raw.byteLength % 2 || raw.byteLength < 4800 || raw.byteLength > 48000 * 65)
+    throw Error('length');
+  const s = new Int16Array(raw);
+  const first = s.findIndex((x) => Math.abs(x) > 40);
+  const last = s.findLastIndex((x) => Math.abs(x) > 40);
+  if (first < 0 || last - first < 1200 || !s.some((x) => Math.abs(x) > 820)) throw Error('silent');
+  const start = Math.max(0, first - 1440);
+  const pcm = new Int16Array(last + 1 - start + 5760);
+  pcm.set(s.subarray(start, start + pcm.length));
+  return pcm.buffer;
+}
+
+export async function generate(env, clip, request = fetch) {
+  const response = await request('https://openrouter.ai/api/v1/audio/speech', {
+    method: 'POST',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(35000),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + env.OPENROUTER_API_KEY,
+    },
+    body: JSON.stringify({
+      model,
+      voice: clip.voice,
+      response_format: 'pcm',
+      instructions: clip.instructions,
+      input:
+        clip.group?.startsWith('word/') && !/[.!?؟。]$/.test(clip.text)
+          ? (clip.reading ?? clip.text) + '.'
+          : clip.text,
+    }),
+  }).catch((error) => {
+    throw Error(error.name === 'TimeoutError' ? 'timeout' : 'transport');
+  });
+  const mime = response.headers.get('content-type') || '';
+  if (
+    !response.ok ||
+    !/^audio\/pcm\b/i.test(mime) ||
+    /rate=(?!24000\b)|channels=(?!1\b)/i.test(mime)
+  )
+    throw Error('provider');
+  return finishPCM(await response.arrayBuffer());
+}
+
+const audio = (bytes, source) =>
+  new Response(bytes, {
+    headers: {
+      'Content-Type': 'audio/pcm;rate=24000;channels=1',
+      'X-Voice-Source': source,
+      'Cache-Control': 'no-store',
+    },
+  });
+
+// Calls go through a single Durable Object per clip only on a cache miss.
+// Concurrent listeners wait for the same promise, including the R2 write.
+// R2 is strongly consistent. Read errors must never trigger a paid cache miss.
+export async function sharedAudio(env, clip) {
+  const key =
+    'natural/v1/' + clip.group + '/' + (await hash(JSON.stringify([clip.voice, clip.text])));
+  const stored = await env.COURSE_AUDIO.get(key).catch(() => {
+    throw Error('storage');
+  });
+  if (stored) return audio(stored.body, 'stored');
+  const id = env.QUOTA.idFromName(key);
+  const body = JSON.stringify({ key, clip });
+  // A disconnect invalidates a Durable Object stub. Get a fresh stub and
+  // re-enter the same object, which always checks storage before synthesis.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await env.QUOTA.get(id).fetch('https://internal/render', { method: 'POST', body });
+    } catch (error) {
+      if (attempt || error.overloaded) throw Error('coordination');
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+  }
+}
+
+export class ClipWriter {
+  constructor(env, synth = generate) {
+    this.env = env;
+    this.synth = synth;
+  }
+
+  async render(key, clip) {
+    const waiting = !!this.pending;
+    this.pending ??= this.create(key, clip).finally(() => {
+      this.pending = null;
+    });
+    let result;
+    try {
+      result = await this.pending;
+    } catch (error) {
+      // Retain only the failure category. Neither input nor upstream errors
+      // containing text, metadata or credentials belong in logs or responses.
+      const reason = ['provider', 'silent', 'length', 'timeout', 'transport'].includes(
+        error.message,
+      )
+        ? error.message
+        : 'storage';
+      return new Response(null, { status: 503, headers: { 'X-Voice-Error': reason } });
+    }
+    if (!result) return new Response(null, { status: 429 });
+    return audio(result.bytes.slice(0), waiting ? 'joined' : result.source);
+  }
+
+  async create(key, clip) {
+    const store = this.env.COURSE_AUDIO;
+    const found = await store.get(key);
+    if (found) return { bytes: await found.arrayBuffer(), source: 'stored' };
+    const gate = this.env.QUOTA.get(this.env.QUOTA.idFromName('course-limits'));
+    if (!(await gate.fetch('https://internal/course')).ok) return;
+    const bytes = await this.synth(this.env, clip);
+    const saved = await store.put(key, bytes, {
+      onlyIf: new Headers({ 'If-None-Match': '*' }),
+      httpMetadata: { contentType: 'audio/pcm;rate=24000;channels=1' },
+      customMetadata: { model, voice: clip.voice },
+    });
+    if (saved) return { bytes, source: 'created' };
+    return { bytes: await (await store.get(key)).arrayBuffer(), source: 'stored' };
+  }
+}
+
+export async function serveSpeech(env, path, body, headers) {
+  try {
+    const clip =
+      path === '/course-audio'
+        ? await approvedClip(body)
+        : await privateClip(env.SPEECH_SIGNING_KEY, body);
+    if (!clip) return new Response(null, { status: 403, headers });
+    if (!env.OPENROUTER_API_KEY) throw Error('configuration');
+    let result;
+    if (clip.group) {
+      result = await sharedAudio(env, clip);
+    } else {
+      const gate = env.QUOTA.get(env.QUOTA.idFromName('moscow'));
+      if (!(await gate.fetch('https://internal/turn-audio')).ok)
+        return new Response(null, { status: 429, headers });
+      result = audio(await generate(env, clip), 'private');
+    }
+    const res = new Response(result.body, result);
+    for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);
+    return res;
+  } catch (error) {
+    const reason = [
+      'provider',
+      'silent',
+      'length',
+      'timeout',
+      'transport',
+      'storage',
+      'coordination',
+      'configuration',
+    ].includes(error.message)
+      ? error.message
+      : 'unavailable';
+    return new Response(null, { status: 503, headers: { ...headers, 'X-Voice-Error': reason } });
+  }
+}

@@ -87,11 +87,20 @@ const az = (locale: string | null, tonal = false, notes?: string): Pronunciation
 
 type Partial30 = Record<VarietyId, VarietyCapabilityProfile>;
 
+const spoken: SupportEntry = {
+  status: 'verified',
+  evidence: '2026-12-16 Gemini 3.8 Flash TTS returned 24 kHz speech. All registered voices passed an automated listening check.',
+};
+const regionalSpeech: SupportEntry = {
+  status: 'limited',
+  evidence: '2026-12-16 Gemini 3.8 Flash TTS read a sample in this variety. Regional pronunciation needs native review.',
+};
+
 const V: Partial30 = {
   'ar-levant': {
     varietyId: 'ar-levant',
     stt: { status: 'limited', languageHint: 'ar', models: WHISPER_CHAIN, evidence: 'Whisper "ar" is pan-Arabic; Levantine lexicon not benchmarked. Darija/Egyptian smoke tests on 2026-10-14 showed dialect-word errors, so Levantine is assumed similar until a native fixture suite runs.' },
-    tts: { status: 'limited', evidence: 'No provider documents Levantine Arabic. ElevenLabs flash v2.5 / Gemini TTS read Arabic-script text with a generic or Egyptian voice; not native-reviewed for Shami.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; bounded by limited STT/TTS dialect fidelity.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'ar-SY / ar-LB / ar-JO / ar-PS are NOT in the Azure pronunciation-assessment list (only ar-EG and ar-SA are). Never score Levantine with ar-SA.'),
@@ -99,7 +108,7 @@ const V: Partial30 = {
   ary: {
     varietyId: 'ary',
     stt: { status: 'limited', languageHint: 'ar', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Gemini-TTS Darija sample → Whisper "ar" returned "صباح الخير لبس عليك؟" (لاباس misheard). Pan-Arabic ASR; Darija lexicon not reliable.' },
-    tts: { status: 'limited', evidence: 'Live 2026-10-14: google/gemini-3.8-flash-lite-tts synthesised Darija text (117 KB PCM) and Whisper read it back; no native review of accent/lexicon. No provider documents Darija.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; dialect fidelity limited (see STT/TTS).' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'ar-MA is NOT in the Azure pronunciation-assessment list (only ar-EG and ar-SA). Darija gets reference-comparison feedback only.'),
@@ -107,7 +116,7 @@ const V: Partial30 = {
   arz: {
     varietyId: 'arz',
     stt: { status: 'limited', languageHint: 'ar', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Egyptian sample round-trip via Whisper "ar" was exact ("صباح الخير عامل إيه النهاردة؟"); single synthetic sample, pan-Arabic model.' },
-    tts: { status: 'vendor_documented', evidence: 'Gemini TTS documents ar-EG; live 2026-10-14 smoke synthesis succeeded. Not native-reviewed.' },
+    tts: spoken,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; STT dialect fidelity limited.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('ar-EG'),
@@ -115,7 +124,7 @@ const V: Partial30 = {
   arb: {
     varietyId: 'arb',
     stt: { status: 'vendor_documented', languageHint: 'ar', models: WHISPER_CHAIN, evidence: whisperDoc('Arabic (MSA-dominant training data)') },
-    tts: { status: 'vendor_documented', evidence: 'ElevenLabs flash v2.5 documents Arabic (32-language list); Gemini TTS ar-EG voice reads MSA text. Not native-reviewed.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available with documented STT/TTS.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('ar-SA', false, 'LIMITED: Azure has no MSA locale; ar-SA (Saudi) is the closest documented scripted-assessment locale and is used with a limited confidence label.'),
@@ -123,7 +132,7 @@ const V: Partial30 = {
   yue: {
     varietyId: 'yue',
     stt: { status: 'verified', languageHint: 'yue', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Whisper large-v3 with language=yue returned exact "早晨,你今日點呀?" for a synthetic Cantonese sample (1 sample).' },
-    tts: { status: 'limited', evidence: 'No provider documents Cantonese (ElevenLabs/MAI "Chinese" = Mandarin). Live 2026-10-14: Gemini TTS read Cantonese text and Whisper(yue) transcribed it exactly — suggestive, not native-reviewed.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; TTS Cantonese fidelity not established.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('zh-HK', true),
@@ -131,7 +140,7 @@ const V: Partial30 = {
   cmn: {
     varietyId: 'cmn',
     stt: { status: 'vendor_documented', languageHint: 'zh', models: WHISPER_CHAIN, evidence: whisperDoc('Chinese (Mandarin)') },
-    tts: { status: 'vendor_documented', evidence: 'microsoft/mai-voice-2.1-flash lists zh-CN voices (live catalog 2026-10-14); ElevenLabs and Kokoro document Chinese.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available with documented STT/TTS.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('zh-CN', true),
@@ -139,7 +148,7 @@ const V: Partial30 = {
   en: {
     varietyId: 'en',
     stt: { status: 'vendor_documented', languageHint: 'en', models: WHISPER_CHAIN, evidence: whisperDoc('English') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists en-US / en-GB voices (live catalog 2026-10-14).' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('en-US'),
@@ -147,7 +156,7 @@ const V: Partial30 = {
   da: {
     varietyId: 'da',
     stt: { status: 'vendor_documented', languageHint: 'da', models: WHISPER_CHAIN, evidence: whisperDoc('Danish') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists da-DK voices; ElevenLabs documents Danish.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('da-DK'),
@@ -155,7 +164,7 @@ const V: Partial30 = {
   fr: {
     varietyId: 'fr',
     stt: { status: 'verified', languageHint: 'fr', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Whisper (verbose_json, words), Gemini-3.5-transcribe (multipart) and Scribe v2 all returned "Bonjour, comment ça va aujourd\'hui ?" exactly.' },
-    tts: { status: 'verified', evidence: 'Live 2026-10-14: Gemini flash-lite TTS (Kore, pcm 24 kHz) and Kokoro (ff_siwis, mp3) synthesised French; MAI lists fr-FR voices. fr-CA: no MAI voice; generic French only (limited).' },
+    tts: spoken,
     realtimePipeline: { status: 'verified', evidence: 'STT and TTS components verified live; end-to-end latency not yet measured in production.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('fr-FR'),
@@ -163,7 +172,7 @@ const V: Partial30 = {
   de: {
     varietyId: 'de',
     stt: { status: 'vendor_documented', languageHint: 'de', models: WHISPER_CHAIN, evidence: whisperDoc('German') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists de-DE voices.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('de-DE'),
@@ -171,7 +180,7 @@ const V: Partial30 = {
   el: {
     varietyId: 'el',
     stt: { status: 'vendor_documented', languageHint: 'el', models: WHISPER_CHAIN, evidence: whisperDoc('Greek') },
-    tts: { status: 'vendor_documented', evidence: 'ElevenLabs flash v2.5 documents Greek; no MAI/Gemini Greek voice.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'el-GR is NOT in the Azure pronunciation-assessment list (it appears only in STT/TTS lists).'),
@@ -179,7 +188,7 @@ const V: Partial30 = {
   ht: {
     varietyId: 'ht',
     stt: { status: 'limited', languageHint: 'ht', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Whisper "ht" returned "Monjou, ki jan ou ye jodia?" for "Bonjou, kijan ou ye jodi a?" — recognisable but with errors; 17.5 s latency.' },
-    tts: { status: 'limited', evidence: 'No provider documents Haitian Creole. Live 2026-10-14: Gemini TTS produced audio that Whisper(ht) mostly recognised; accent not native-reviewed. Never substitute French voices.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; fidelity limited.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'ht-HT is absent from every Azure Speech table. Reference comparison only; fr-FR must never be used.'),
@@ -187,7 +196,7 @@ const V: Partial30 = {
   he: {
     varietyId: 'he',
     stt: { status: 'vendor_documented', languageHint: 'he', models: WHISPER_CHAIN, evidence: whisperDoc('Hebrew') },
-    tts: { status: 'limited', evidence: 'Hebrew is not in the ElevenLabs flash v2.5 32-language list; eleven-v3 (70+ languages) is expected to cover it but is unverified here. No MAI/Gemini Hebrew voice.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; TTS unverified.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'he-IL is NOT in the Azure pronunciation-assessment list.'),
@@ -195,7 +204,7 @@ const V: Partial30 = {
   hi: {
     varietyId: 'hi',
     stt: { status: 'vendor_documented', languageHint: 'hi', models: WHISPER_CHAIN, evidence: whisperDoc('Hindi') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists hi-IN voices; Gemini TTS and Kokoro document Hindi.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('hi-IN'),
@@ -203,7 +212,7 @@ const V: Partial30 = {
   it: {
     varietyId: 'it',
     stt: { status: 'vendor_documented', languageHint: 'it', models: WHISPER_CHAIN, evidence: whisperDoc('Italian') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists it-IT voices.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('it-IT'),
@@ -211,7 +220,7 @@ const V: Partial30 = {
   ja: {
     varietyId: 'ja',
     stt: { status: 'vendor_documented', languageHint: 'ja', models: WHISPER_CHAIN, evidence: whisperDoc('Japanese') },
-    tts: { status: 'vendor_documented', evidence: 'Gemini TTS documents ja-JP; Kokoro lists Japanese voices; ElevenLabs documents Japanese.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('ja-JP'),
@@ -219,7 +228,7 @@ const V: Partial30 = {
   ko: {
     varietyId: 'ko',
     stt: { status: 'vendor_documented', languageHint: 'ko', models: WHISPER_CHAIN, evidence: whisperDoc('Korean') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists ko-KR voices.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('ko-KR'),
@@ -227,7 +236,7 @@ const V: Partial30 = {
   'pt-BR': {
     varietyId: 'pt-BR',
     stt: { status: 'vendor_documented', languageHint: 'pt', models: WHISPER_CHAIN, evidence: whisperDoc('Portuguese (Brazilian-dominant data)') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists pt-BR voices; Gemini TTS documents pt-BR.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('pt-BR'),
@@ -235,7 +244,7 @@ const V: Partial30 = {
   'pt-PT': {
     varietyId: 'pt-PT',
     stt: { status: 'vendor_documented', languageHint: 'pt', models: WHISPER_CHAIN, evidence: 'Whisper "pt" has no European/Brazilian switch; transcripts are orthographically shared, but ASR of EU-PT phonology is not benchmarked.' },
-    tts: { status: 'verified', evidence: 'Live 2026-10-14: microsoft/mai-voice-2.1-flash voice pt-PT-Rui synthesised "Bom dia, está tudo bem consigo?" (mp3, 527 ms). Not native-reviewed.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available; TTS verified, STT documented.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('pt-PT'),
@@ -243,7 +252,7 @@ const V: Partial30 = {
   ro: {
     varietyId: 'ro',
     stt: { status: 'vendor_documented', languageHint: 'ro', models: WHISPER_CHAIN, evidence: whisperDoc('Romanian') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists ro-RO voices; Gemini TTS documents ro-RO.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'ro-RO is NOT in the Azure pronunciation-assessment list.'),
@@ -251,7 +260,7 @@ const V: Partial30 = {
   ru: {
     varietyId: 'ru',
     stt: { status: 'vendor_documented', languageHint: 'ru', models: WHISPER_CHAIN, evidence: whisperDoc('Russian') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists ru-RU voices; Gemini TTS documents ru-RU.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('ru-RU'),
@@ -259,7 +268,7 @@ const V: Partial30 = {
   'es-419': {
     varietyId: 'es-419',
     stt: { status: 'vendor_documented', languageHint: 'es', models: WHISPER_CHAIN, evidence: whisperDoc('Spanish') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists es-MX voices (regional default for es-419).' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('es-MX', false, 'es-MX is the only Latin-American locale in the Azure pronunciation list; es-CO/es-AR/es-PE/es-CL regional preferences are scored with es-MX (same variety es-419, surfaced to the learner).'),
@@ -267,7 +276,7 @@ const V: Partial30 = {
   'es-ES': {
     varietyId: 'es-ES',
     stt: { status: 'vendor_documented', languageHint: 'es', models: WHISPER_CHAIN, evidence: whisperDoc('Spanish') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists es-ES-Marta.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('es-ES'),
@@ -275,7 +284,7 @@ const V: Partial30 = {
   sw: {
     varietyId: 'sw',
     stt: { status: 'limited', languageHint: 'sw', models: WHISPER_CHAIN, evidence: 'Live 2026-10-14: Whisper "sw" returned "Habariya subuhi? Uhaligani leo," for "Habari ya asubuhi, u hali gani leo?" — word-boundary errors.' },
-    tts: { status: 'limited', evidence: 'No configured provider documents Swahili (ElevenLabs v3 70+ list unverified). Live 2026-10-14: Gemini TTS produced audio that Whisper partially recognised; not native-reviewed.' },
+    tts: regionalSpeech,
     realtimePipeline: { status: 'limited', evidence: 'Pipeline available; fidelity limited.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'sw-KE / sw-TZ are NOT in the Azure pronunciation-assessment list (STT-only locales).'),
@@ -283,15 +292,15 @@ const V: Partial30 = {
   rw: {
     varietyId: 'rw',
     stt: { status: 'limited', languageHint: null, models: [SCRIBE, GEMINI_STT, WHISPER], evidence: 'Kinyarwanda is not in the Whisper language list; Scribe v2 / Gemini transcribe coverage unverified. Language hint omitted (auto-detect).' },
-    tts: { status: 'unavailable', evidence: 'No configured provider documents Kinyarwanda; native-recorded audio required (§9.6).' },
-    realtimePipeline: { status: 'unavailable', evidence: 'No TTS for Kinyarwanda; text-only or native-audio lessons only.' },
+    tts: regionalSpeech,
+    realtimePipeline: { status: 'limited', evidence: 'Gemini speech output available. Recognition accuracy and accent fidelity are unbenchmarked.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'rw-RW is absent from every Azure Speech table.'),
   },
   sv: {
     varietyId: 'sv',
     stt: { status: 'vendor_documented', languageHint: 'sv', models: WHISPER_CHAIN, evidence: whisperDoc('Swedish') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists sv-SE voices.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('sv-SE'),
@@ -299,15 +308,15 @@ const V: Partial30 = {
   ln: {
     varietyId: 'ln',
     stt: { status: 'limited', languageHint: 'ln', models: WHISPER_CHAIN, evidence: 'Whisper lists Lingala ("ln") but accuracy is unbenchmarked; not exercised.' },
-    tts: { status: 'unavailable', evidence: 'No configured provider documents Lingala; native-recorded audio required. French voices must never be substituted.' },
-    realtimePipeline: { status: 'unavailable', evidence: 'No TTS for Lingala.' },
+    tts: regionalSpeech,
+    realtimePipeline: { status: 'limited', evidence: 'Gemini speech output available. Recognition accuracy and accent fidelity are unbenchmarked.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'ln-CD is absent from every Azure Speech table.'),
   },
   uk: {
     varietyId: 'uk',
     stt: { status: 'vendor_documented', languageHint: 'uk', models: WHISPER_CHAIN, evidence: whisperDoc('Ukrainian') },
-    tts: { status: 'vendor_documented', evidence: 'Gemini TTS documents uk-UA; ElevenLabs documents Ukrainian.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az(null, false, 'uk-UA is NOT in the Azure pronunciation-assessment list.'),
@@ -315,7 +324,7 @@ const V: Partial30 = {
   vi: {
     varietyId: 'vi',
     stt: { status: 'vendor_documented', languageHint: 'vi', models: WHISPER_CHAIN, evidence: whisperDoc('Vietnamese') },
-    tts: { status: 'vendor_documented', evidence: 'MAI-Voice-2.1-Flash lists vi-VN voices; Gemini TTS documents vi-VN. North/South voice selection not yet differentiated.' },
+    tts: spoken,
     realtimePipeline: { status: 'vendor_documented', evidence: 'Pipeline available.' },
     realtimeDuplex: DUPLEX_UNAVAILABLE,
     pronunciation: az('vi-VN', true),

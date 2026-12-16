@@ -3,6 +3,7 @@
  * language, with defaults for every `AiTaskName` and a loader hook so the API can overlay rows from the
  * database. Model ids are never hard-coded in UI; they live here and in the DB.
  */
+import { COURSE_VOICE_MODEL } from './speech/voices';
 import {
   AI_TASK_NAME_VALUES,
   ModelProfileSchema,
@@ -114,7 +115,7 @@ const CALL_FALLBACKS = ['anthropic/claude-sonnet-5.5', 'google/gemini-3.8-flash'
  * Defaults for all thirteen tasks (global scope) plus variety-scoped overrides for low-resource varieties
  * where a stronger model is the responsible default. Live-verified on 2026-10-14: `anthropic/claude-haiku-5.5`
  * structured output in Darija, `openai/whisper-large-v3` / `elevenlabs/scribe-v2` / `google/gemini-3.5-transcribe`
- * STT, `google/gemini-3.8-flash-lite-tts` / `hexgrad/kokoro-82m` / `microsoft/mai-voice-2.1-flash` TTS.
+ * STT, Gemini 3.8 Flash TTS with regional voices.
  */
 export const DEFAULT_PROFILES: readonly ModelProfile[] = [
   mk({ task: 'content_generation', provider: 'openrouter', primary: 'anthropic/claude-sonnet-5.5', fallbacks: ['google/gemini-3.8-flash'], latency: 'batch', params: { temperature: 0.8, maxOutputTokens: 4000, timeoutMs: 90_000, maxRetries: 2 } }),
@@ -126,7 +127,7 @@ export const DEFAULT_PROFILES: readonly ModelProfile[] = [
   mk({ task: 'source_explanation', provider: 'openrouter', primary: 'anthropic/claude-haiku-5.5', fallbacks: CHEAP_FAST, latency: 'interactive', params: { temperature: 0.2, maxOutputTokens: 300, timeoutMs: 10_000 } }),
   mk({ task: 'learner_evaluation', provider: 'openrouter', primary: 'google/gemini-3.8-flash', fallbacks: ['anthropic/claude-haiku-5.5', 'deepseek/deepseek-v4.1-flash'], latency: 'batch', params: { temperature: 0.1, maxOutputTokens: 2048, timeoutMs: 30_000 } }),
   mk({ task: 'speech_recognition', provider: 'openrouter', primary: 'openai/whisper-large-v3', fallbacks: ['elevenlabs/scribe-v2', 'google/gemini-3.5-transcribe'], latency: 'interactive', params: { timeoutMs: 20_000, maxRetries: 1 } }),
-  mk({ task: 'speech_synthesis', provider: 'openrouter', primary: 'google/gemini-3.8-flash-lite-tts', fallbacks: ['elevenlabs/eleven-flash-v2.5', 'microsoft/mai-voice-2.1-flash'], latency: 'realtime', params: { timeoutMs: 15_000, maxRetries: 1 } }),
+  mk({ task: 'speech_synthesis', provider: 'openrouter', primary: COURSE_VOICE_MODEL, fallbacks: [], latency: 'realtime', params: { timeoutMs: 15_000, maxRetries: 1 } }),
   mk({ task: 'realtime_conversation', provider: 'other', primary: 'pipeline:stt_llm_tts', fallbacks: [], latency: 'realtime', params: { timeoutMs: 20_000 } }),
   mk({ task: 'pronunciation_assessment', provider: 'azure_speech', primary: 'azure:pronunciation-assessment', fallbacks: ['reference-comparison'], latency: 'interactive', params: { timeoutMs: 15_000 } }),
   mk({ task: 'transcription_alignment', provider: 'openrouter', primary: 'openai/whisper-large-v3', fallbacks: ['elevenlabs/scribe-v2'], latency: 'batch', params: { timeoutMs: 60_000, maxRetries: 2 } }),

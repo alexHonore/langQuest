@@ -611,7 +611,7 @@ void main() {
   test('a negative is not an order and tea stays tea', () {
     final d = StreetDialogue(Neighbor.dima, russian);
     expect(d.respond('Я не хочу чай', level: 4), isFalse);
-    expect(d.prompt, StreetDialogue.repeat);
+    expect(d.prompt, StreetDialogue.repeatMale);
     expect(d.respond('Чай, пожалуйста!', level: 4), isTrue);
     expect(d.respond('большой', level: 3), isTrue);
     expect(d.prompt, StreetDialogue.teaServed);

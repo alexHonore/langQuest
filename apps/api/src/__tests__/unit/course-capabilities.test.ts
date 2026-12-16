@@ -95,10 +95,10 @@ describe('deriveCourseCapabilities', () => {
     expect(keys(french)).not.toContain('instruction_language_draft');
     const darijaAzure = derive({ env: env({ azure: true }) });
     expect(darijaAzure.pronunciationScoring.mode).toBe('reference_comparison'); // Azure never scores Darija with ar-SA
-    // Kinyarwanda: STT limited/usable, TTS unavailable in the matrix → text-only conversation.
+    // A limited Kinyarwanda voice enables conversation without enabling acoustic scores.
     const rw = derive({ trackId: 'kinyarwanda', sourceLanguageCode: 'en', counts: counts({ publishedCharacters: 1 }) });
-    if (rw.liveConversation.mode === 'text_only') expect(keys(rw)).toContain('text_only_conversation');
-    expect(['text_and_voice', 'text_only']).toContain(rw.liveConversation.mode);
+    expect(rw.liveConversation.mode).toBe('text_and_voice');
+    expect(rw.pronunciationScoring.mode).toBe('reference_comparison');
   });
 
   it('flags partial interface languages from the locales catalog completeness', () => {

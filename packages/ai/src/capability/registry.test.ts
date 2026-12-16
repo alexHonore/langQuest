@@ -24,8 +24,8 @@ describe('capability matrix', () => {
     for (const v of ['ary', 'arz', 'ar-levant', 'rw', 'ln', 'ht', 'sw'] as const) expect(['limited', 'unavailable']).toContain(VARIETY_CAPABILITIES[v].stt.status);
     expect(VARIETY_CAPABILITIES.arz.pronunciation.azureLocale).toBe('ar-EG');
     expect(VARIETY_CAPABILITIES.yue.pronunciation.azureLocale).toBe('zh-HK');
-    expect(VARIETY_CAPABILITIES.rw.tts.status).toBe('unavailable');
-    expect(VARIETY_CAPABILITIES.ln.tts.status).toBe('unavailable');
+    expect(VARIETY_CAPABILITIES.rw.tts.status).toBe('limited');
+    expect(VARIETY_CAPABILITIES.ln.tts.status).toBe('limited');
     for (const v of VARIETY_IDS) expect(VARIETY_CAPABILITIES[v].realtimeDuplex.status).toBe('unavailable');
   });
   it('carries evidence strings everywhere', () => {

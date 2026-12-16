@@ -107,6 +107,57 @@ async function checkAccentLab(browser) {
   console.log('ok - French Accent Lab selection, sample, microphone, multiple rounds and bundled word audio');
 }
 
+// No credentials or provider calls in CI. Exercise the compiled Flutter
+// player with a short mono PCM response and confirm a replay costs no request.
+async function checkProgressiveSpeech(browser) {
+  const page = await browser.newPage({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
+  const requests = [];
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/course-audio', async (route) => {
+    const body = route.request().postDataJSON();
+    if (body.kind === 'word') requests.push(body);
+    const pcm = Buffer.alloc(24000);
+    for (let i = 0; i < 6000; i++) pcm.writeInt16LE(Math.round(5000 * Math.sin(Math.PI * i / 30)), i * 2);
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': new URL(BASE).origin, 'Content-Type': 'audio/pcm;rate=24000;channels=1' },
+      body: pcm,
+    });
+  });
+  await page.addInitScript(() => {
+    window.deliveredWords = 0;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.startsWith('data:audio/wav')) this.addEventListener('ended', () => {
+        if (this.currentTime >= 0.49) window.deliveredWords++;
+      }, {once: true});
+      return play.call(this);
+    };
+  });
+  const open = async (route) => {
+    await page.goto('about:blank');
+    await page.goto(new URL('#' + route, BASE).href);
+    await page.waitForFunction(() => !document.getElementById('splash') && document.querySelector('flt-semantics-placeholder'), null, {timeout: 60000});
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+  };
+  const button = (name) => page.getByRole('button', {name}).first();
+  await open('/course/french?from=en');
+  await button(/Start this course|Commencer ce cours/).click();
+  await page.waitForURL(/#\/(arrival|journey)/);
+  await open('/play/abc/numbers');
+  const word = button(/Écouter le mot|Listen to the word/);
+  await word.waitFor();
+  if (requests.length) throw new Error('English course generated speech before the first tap');
+  for (const count of [1, 2]) {
+    await word.click();
+    await page.waitForFunction((n) => window.deliveredWords === n, count, {timeout: 15000});
+  }
+  if (requests.length !== 1 || requests[0].track !== 'french' || requests[0].text !== 'zéro') throw new Error('Expected a single request for zéro');
+  if (errors.length) throw new Error(errors.join('\n'));
+  await page.close();
+  console.log('ok - English course waits until first play, then reuses the recorded word');
+}
+
 // Safari on iPad can identify as desktop Safari. Feed a known, continuous tone
 // through the real worklet, Flutter hold control and preview player. A nonempty
 // blob alone does not prove that a short recording can be heard to the end.
@@ -443,6 +494,7 @@ async function checkTabletReplay(browser) {
 
   await checkTabletReplay(browser);
   await checkAccentLab(browser);
+  await checkProgressiveSpeech(browser);
   await browser.close();
   if (errors.length) throw new Error(`${errors.length} page error(s):\n  ${errors.join('\n  ')}`);
   ok('no page errors');

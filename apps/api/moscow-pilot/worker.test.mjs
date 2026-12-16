@@ -112,3 +112,24 @@ test('an incorrectly mixed-language model response is never taught to the learne
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error, 'language');
 });
+
+test('Russian proper names in a translation preserve both spoken lines', async () => {
+  const { post, env, storage } = fixture();
+  env.SPEECH_SIGNING_KEY = 'test';
+  env.AI.run = async () => ({ response: { ...sample, fr: 'Il s’appelle Рыжик.' } });
+  const response = await post('/chat', { person: 'olga', words: 'Как его зовут?' });
+  const { fr, speech, hintSpeech } = await response.json();
+  assert.equal(fr, 'Il s’appelle Ryjik.');
+  assert.equal(speech.role, 'olga');
+  assert.equal(hintSpeech.role, 'hint');
+  assert.equal(storage.get('/chat').count, 1);
+});
+
+test('malformed hints get a single budgeted retry before signing', async () => {
+  const { post, env, storage } = fixture();
+  let runs = 0;
+  env.AI.run = async () => ({ response: ++runs === 1 ? { ...sample, hint: 'Yes' } : sample });
+  const result = await post('/chat', { person: 'olga', words: 'Привет!' });
+  assert.deepEqual(await result.json(), sample);
+  assert.equal(storage.get('/chat').count, 2);
+});

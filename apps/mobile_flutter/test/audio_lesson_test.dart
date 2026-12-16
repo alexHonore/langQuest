@@ -21,18 +21,19 @@ import 'package:langquest_mobile/navigation/app_router.dart';
 import 'call_fakes.dart';
 import 'support.dart';
 
-/// A device with voices for Spain Spanish and English; what is said is recorded, and each utterance ends at once.
+/// Track the audio lesson sequence without a real media backend.
+class _TestLine extends LineVoice {
+  const _TestLine(SpeakingDevice output) : super(source: LineVoiceSource.bundled, speech: output);
+
+  @override
+  Future<void> say({required String text, String? expressionId, bool slow = false, Future<void> Function()? onFailure}) =>
+      (speech as SpeakingDevice).speak(text, locale: 'es-ES', slow: slow);
+}
+
 class SpeakingDevice extends SpeechService {
   final said = <(String text, String locale, bool slow)>[];
   var stops = 0;
 
-  @override
-  Future<bool> supports(String? locale) async => locale == 'es-ES';
-
-  @override
-  Future<String?> voiceForLanguage(String language) async => language == 'en' ? 'en-US' : null;
-
-  @override
   Future<void> speak(String text, {required String locale, bool slow = false}) async => said.add((text, locale, slow));
 
   @override
@@ -131,7 +132,10 @@ void main() {
     // Every mission of the bundle now has a character who answers: this one keeps only the learner's lines, as the
     // missions written before the conversations had.
     final mission = testBundle.mission('es_greet_and_introduce')!;
-    final solo = mission.withExpressions([for (final e in mission.expressions) if (e.byLearner) e]);
+    final solo = mission.withExpressions([
+      for (final e in mission.expressions)
+        if (e.byLearner) e,
+    ]);
     final plan = buildLearnPlan(mission: solo, track: testBundle.track('spanish-spain')!, source: 'en', character: testBundle.characterOf(solo));
     expect(plan.sceneLines.length, greaterThanOrEqualTo(2));
     expect(plan.sceneLines.every((l) => l.byLearner), isTrue);
@@ -208,7 +212,7 @@ void main() {
     var finished = 0;
     final player = AudioLessonPlayer(
       lesson: lesson,
-      voice: LineVoice(source: LineVoiceSource.device, locale: 'es-ES', speech: device),
+      voice: _TestLine(device),
       narrate: (text) => device.speak(text, locale: 'en-US'),
       onFinished: () => finished++,
     );
@@ -256,7 +260,7 @@ void main() {
     final lesson = buildAudioLesson(planOf('es_greet_and_introduce'), narration);
     final player = AudioLessonPlayer(
       lesson: lesson,
-      voice: LineVoice(source: LineVoiceSource.device, locale: 'es-ES', speech: device),
+      voice: _TestLine(device),
       narrate: (text) => device.speak(text, locale: 'en-US'),
     )..speakAtTurns = true;
     addTearDown(player.dispose);
@@ -281,10 +285,7 @@ void main() {
   testWidgets('the learner\'s turn waits, counting down', (t) async {
     final device = SpeakingDevice();
     final lesson = buildAudioLesson(planOf('es_greet_and_introduce'), narration);
-    final player = AudioLessonPlayer(
-      lesson: lesson,
-      voice: LineVoice(source: LineVoiceSource.device, locale: 'es-ES', speech: device),
-    );
+    final player = AudioLessonPlayer(lesson: lesson, voice: _TestLine(device));
     addTearDown(player.dispose);
     final turn = lesson.steps.indexWhere((s) => s.kind == AudioStepKind.yourTurn);
     player.seek(turn);

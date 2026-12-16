@@ -55,6 +55,21 @@ export async function ttsCacheKey(input: { text: string; voiceId: string; rate?:
 /** Models with a documented `speed` parameter on OpenRouter (OpenAI only, per docs 2026-10-14). */
 const SPEED_CAPABLE = new Set<string>(['openai/gpt-4o-mini-tts', 'openai/tts-1', 'openai/tts-1-hd']);
 
+// Preserve the provider's final samples, including a soft release, and pad
+// only the missing quiet time. Duration and the cached payload must agree.
+function finishMonoSpeech(bytes: Uint8Array, rate: number): Uint8Array {
+  if (!bytes.byteLength || bytes.byteLength % 2) return bytes;
+  const samples = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tail = Math.round(rate * 0.24) * 2;
+  for (let i = bytes.byteLength - 2; i >= Math.max(0, bytes.byteLength - tail); i -= 2) {
+    if (Math.abs(samples.getInt16(i, true)) <= 40) continue;
+    const finished = new Uint8Array(i + 2 + tail);
+    finished.set(bytes);
+    return finished;
+  }
+  return bytes;
+}
+
 export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
   readonly provider = 'openrouter';
   private readonly client: OpenRouterClient;
@@ -150,7 +165,8 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       throw wrapOperatorError(error, 'Speech synthesis', this.provider);
     }
     const sampleRateHz = res.sampleRateHz ?? voice.sampleRateHz;
-    const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(res.bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
+    const bytes = voice.encoding === 'pcm16' && (res.channels ?? 1) === 1 ? finishMonoSpeech(res.bytes, sampleRateHz) : res.bytes;
+    const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
     await this.record({ model: voice.model, traceId, attribution, latencyMs: res.latencyMs, success: true, errorCode: null, cost: res.estimatedCostUsd, characters: text.length });
     const output: AudioOutput = {
       encoding: voice.encoding,
@@ -158,7 +174,7 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       durationMs,
       assetId: null,
       url: null,
-      base64: bytesToBase64(res.bytes),
+      base64: bytesToBase64(bytes),
       provider: this.provider,
       voiceId: voice.voiceId,
       synthetic: true,

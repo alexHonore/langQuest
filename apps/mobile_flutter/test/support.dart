@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:langquest_mobile/core/audio/course_speech.dart';
 import 'package:langquest_mobile/core/content/content_bundle.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
@@ -54,6 +55,7 @@ Future<List<Override>> testOverrides({
   final sp = await SharedPreferences.getInstance();
   final c = clock ?? TestClock();
   return [
+    courseSpeechProvider.overrideWithValue(null),
     contentBundleProvider.overrideWith(() => ContentNotifier(content ?? testBundle, read: read)),
     learnerStoreProvider.overrideWithValue(LearnerStore(sp, adventure: adventure)),
     clockProvider.overrideWithValue(c.call),

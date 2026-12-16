@@ -13,7 +13,6 @@ import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
-import 'package:langquest_mobile/core/services/speech_service.dart';
 import 'package:langquest_mobile/features/games/game_logic.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
 import 'package:langquest_mobile/features/games/game_screens.dart';
@@ -28,23 +27,6 @@ import 'support.dart';
 const courseId = 'spanish-spain|en';
 const firstMission = 'es_greet_and_introduce';
 const secondMission = 'es_cafe_order_drink';
-
-/// A device with a voice for Spain Spanish; what is said is recorded, and each utterance ends at once.
-class SpeakingDevice extends SpeechService {
-  final said = <String>[];
-
-  @override
-  Future<bool> supports(String? locale) async => locale == 'es-ES';
-
-  @override
-  Future<String?> voiceForLanguage(String language) async => null;
-
-  @override
-  Future<void> speak(String text, {required String locale, bool slow = false}) async => said.add(text);
-
-  @override
-  Future<void> stop() async {}
-}
 
 List<GameItem> items(int count) => [
   for (var i = 0; i < count; i++) GameItem(id: 'p$i', text: 'frase $i', meaning: 'phrase $i', intent: 'intent$i', tileSource: 'uno dos tres $i'),
@@ -69,7 +51,6 @@ Future<ProviderContainer> openApp(
   WidgetTester t, {
   List<String> learned = const [firstMission],
   String route = '/',
-  SpeechService? device,
   FakeClipPlayer? clips,
   TestClock? clock,
   List<String>? sounds,
@@ -81,7 +62,6 @@ Future<ProviderContainer> openApp(
     ProviderScope(
       overrides: [
         ...await testOverrides(clock: clock),
-        if (device != null) speechServiceProvider.overrideWithValue(device),
         if (clips != null) clipPlayerFactoryProvider.overrideWithValue(() => clips),
         // The interface sounds heard, by file name ('match', 'complete'…), as the learner's setting allows.
         if (sounds != null)
@@ -377,8 +357,8 @@ void main() {
       expect(find.text('This mission is not part of your current course.'), findsOneWidget);
     });
 
-    testWidgets('the device\'s own voice does not add By ear: it is never used, it sounds robotic', (t) async {
-      await openApp(t, learned: const [firstMission, secondMission], route: '/play', device: SpeakingDevice());
+    testWidgets('By ear requires a playable reference recording', (t) async {
+      await openApp(t, learned: const [firstMission, secondMission], route: '/play');
       expect(find.text('By ear'), findsNothing);
     });
 

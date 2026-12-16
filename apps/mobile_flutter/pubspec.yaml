@@ -46,7 +46,6 @@ dependencies:
   intl: ^0.20.3
   lucide_icons_flutter: ^4.0.0
   # Device speech, accounts, content and native recording/playback.
-  flutter_tts: ^4.2.3
   supabase_flutter: ^2.18.3
   crypto: ^3.0.8
   web: ^1.1.2

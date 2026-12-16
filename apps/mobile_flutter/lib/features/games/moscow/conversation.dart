@@ -30,7 +30,7 @@ import 'preferences.dart';
 // disclosure separately from the avatar, progress and account sync.
 enum _VoiceUse {
   cloudflare(
-    'Quand vous relâchez le bouton, votre réponse audio est envoyée à Cloudflare pour être transcrite. Le jeu utilise le texte pour vérifier votre réponse ou poursuivre la conversation.',
+    'Quand vous relâchez le bouton, votre réponse audio est envoyée à Cloudflare pour être transcrite. Le jeu utilise le texte pour vérifier votre réponse ou poursuivre la conversation. Gemini reçoit via OpenRouter le texte des répliques et des suggestions du jeu pour les lire à voix haute.',
   ),
   local('Vous pouvez écouter votre voix et la comparer au modèle sur cet appareil. Aucun enregistrement n’est envoyé.'),
   online('Votre réponse audio est envoyée au service de reconnaissance vocale de LangQuest pour être vérifiée. Le jeu ne conserve pas votre enregistrement.'),
@@ -57,7 +57,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   late final SpeechService speech;
   late final ClipPlayer? player = ref.read(clipPlayerFactoryProvider)?.call();
   final history = <Map<String, String>>[];
-  Phrase? guestSuggestion;
+  Phrase? guestSuggestion, guestReply;
   final input = TextEditingController();
   bool slowVoice = false;
   CallSession? session;
@@ -71,6 +71,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   bool get finished => dialogue.exchange.finished || session?.characterEnded == true;
   Reply get model => dialogue.exchange.replies[choice];
   Phrase get prompt {
+    if (guestReply case final reply?) return reply;
     final live = liveLine;
     return live == null ? dialogue.prompt : Phrase(live.text ?? '', live.transliteration ?? '', live.gloss ?? '');
   }
@@ -92,7 +93,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     session = null;
     liveLine = null;
     history.clear();
-    guestSuggestion = null;
+    guestSuggestion = guestReply = null;
   }
 
   final progress = ValueNotifier<double>(0);
@@ -159,14 +160,14 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final bundled = voice?.bundled;
     final key = voice != null && voice.references.containsKey(phrase.id) ? voice.references[phrase.id] : phrase.id;
     final asset = bundled?.voices.clipOf(key);
-    final url =
+    var url =
         (npc ? liveLine?.audioUrl : null) ??
         (clip != null
             ? bundledClipUrl('assets/sounds/beginner/$clip.mp3')
             : asset != null
             ? bundled!.location.clip(asset).toString()
             : null);
-    final audio = url != null ? player : voice?.server?.player;
+    final audio = url != null || phrase.audio != null ? player : voice?.server?.player;
     progress.value = 0;
     setState(() {
       talking = npc;
@@ -187,17 +188,19 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       });
     }
     try {
+      if (player != null && phrase.audio != null) {
+        player!.prime();
+        url = await phrase.audio!();
+        if (!mounted || id != playId) return;
+      }
       if (player != null && url != null) {
         player!.prime();
-        await player!.play(url, rate: slow ? slowPlaybackRate : 1);
-      } else if (voice?.canSay(expressionId: phrase.id) == true) {
+        if (await playClip(player!, url, rate: slow ? slowPlaybackRate : 1) || !mounted || id != playId) return;
+      }
+      if (voice?.canSay(expressionId: phrase.id) == true) {
         await voice!.say(text: phrase.ru, expressionId: phrase.id, slow: slow);
-      } else if (await speech.supports('ru-RU')) {
-        if (!mounted || id != playId) return;
-        if (npc) widget.world.voiceEnergy = -1;
-        await speech.speakFollowing(phrase.ru, locale: 'ru-RU', slow: slow, progress: follow);
-      } else if (!automatic && mounted && id == playId) {
-        _error('Activez une voix russe sur votre appareil pour écouter cette réplique.');
+      } else if (mounted && id == playId) {
+        _error('Audio indisponible. Réessayez ou continuez par écrit.');
       }
     } catch (_) {
       if (mounted && id == playId) _error('Lecture indisponible. Vous pouvez continuer par écrit.');
@@ -324,6 +327,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       ]);
       if (history.length > 5) history.removeRange(0, history.length - 5);
       liveLine = CallLine.character(id: 'guest', text: next.reply.ru, transliteration: next.reply.latin, gloss: next.reply.fr);
+      guestReply = next.reply;
       guestSuggestion = next.suggestion;
       if (spoken) heard = words;
     });
@@ -339,7 +343,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       final call = session = CallSession(
         api: ref.read(apiProvider)!,
         course: course,
-        voice: course.voiceConversation && ref.read(takeRecorderFactoryProvider) != null,
+        voice: course.voiceConversation && player != null,
         scope: {'kind': 'moscow', 'person': widget.person.name, 'cue': dialogue.tea && dialogue.stage == 'serve' ? 'tea' : dialogue.stage, 'tea': dialogue.tea},
       );
       await call.start();
@@ -512,8 +516,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   Widget _model(Phrase line, {bool showFrench = true}) {
     final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
-    final available =
-        line.clip != null && player != null || voice?.canSay(expressionId: line.id) == true || ref.watch(voiceAvailableProvider('ru-RU')).asData?.value == true;
+    final available = ((line.clip != null || line.audio != null) && player != null) || voice?.canSay(expressionId: line.id) == true;
     return Row(
       children: [
         if (available) ...[

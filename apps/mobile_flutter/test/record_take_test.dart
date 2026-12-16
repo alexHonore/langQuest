@@ -20,15 +20,9 @@ import 'recording_fakes.dart';
 import 'call_fakes.dart';
 import 'support.dart';
 
-/// The device voice, without a synthesizer: every locale has a voice; stops are counted.
+/// Count requests to stop speech before opening the microphone.
 class FakeSpeech extends SpeechService {
   int stops = 0;
-
-  @override
-  Future<bool> supports(String? locale) async => locale != null;
-
-  @override
-  Future<void> speak(String text, {required String locale, bool slow = false}) async {}
 
   @override
   Future<void> stop() async => stops++;

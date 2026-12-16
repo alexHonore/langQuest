@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../audio/clip_player.dart';
 import '../audio/clip_player_provider.dart';
+import '../audio/course_speech.dart';
 import '../audio/wav.dart';
 import '../content/content_bundle.dart';
 import '../content/content_source.dart';
@@ -20,13 +21,13 @@ import 'server_course.dart';
 /// Karim says…", "How do you say “Good morning”?"). The phrases themselves are never narrated: they are said in the
 /// course's own voice (`LineVoice`), so the narrator can never be mistaken for a model to imitate.
 abstract class Narrator {
-  /// Whether the server's AI voice narrates (else the device's voice for the instruction language).
+  /// Whether a natural narrator is available.
   bool get ai;
 
   /// Says [text]; completes when it ends, is stopped, or at once when nothing can say it.
   Future<void> say(String text);
 
-  /// Fetches [text]'s clip ahead of time (nothing to do for the device voice).
+  /// Prepare an existing clip without creating a new one.
   void prepare(String text) {}
 
   void stop();
@@ -82,9 +83,7 @@ class ServerNarrator implements Narrator {
   }
 
   @override
-  void prepare(String text) {
-    if (!_unsupported) unawaited(_clip(text));
-  }
+  void prepare(String text) {}
 
   @override
   Future<void> say(String text) async {
@@ -93,6 +92,41 @@ class ServerNarrator implements Narrator {
     final url = await _clip(text);
     if (generation != _generation) return;
     if (url != null) await player.play(url);
+  }
+
+  @override
+  void stop() {
+    _generation++;
+    player.stop();
+  }
+}
+
+/// English lessons use this for all authored instructions. A cancelled
+/// request can populate the library but must never interrupt the next speaker.
+class ProgressiveNarrator implements Narrator {
+  ProgressiveNarrator(this.library, this.language, this.player, this.speech);
+
+  final CourseSpeech library;
+  final String language;
+  final ClipPlayer player;
+  final SpeechService speech;
+  int _generation = 0;
+
+  @override
+  bool get ai => true;
+
+  @override
+  void prepare(String text) {}
+
+  @override
+  Future<void> say(String text) async {
+    stop();
+    final token = _generation;
+    player.prime();
+    final url = await library.narrate(language, text);
+    if (token != _generation) return;
+    if (url != null && await playClip(player, url)) return;
+    if (token == _generation) speech.unavailable();
   }
 
   @override
@@ -153,17 +187,18 @@ class BundledNarrator implements Narrator {
   final ClipPlayer player;
   final ContentLocation location;
   final Narrator? server;
+  int _generation = 0;
 
   @override
   bool get ai => true;
 
   @override
   Future<void> say(String text) async {
+    stop();
+    final token = _generation;
     final clip = narration.clipOf(text);
-    if (clip == null) return server?.say(text);
-    server?.stop();
-    player.stop();
-    await player.play(location.clip(clip).toString());
+    if (clip != null && await playClip(player, location.clip(clip).toString())) return;
+    if (token == _generation) await server?.say(text);
   }
 
   void prepareRecording(String text) {
@@ -180,6 +215,7 @@ class BundledNarrator implements Narrator {
 
   @override
   void stop() {
+    _generation++;
     player.stop();
     server?.stop();
   }
@@ -205,7 +241,10 @@ final narratorProvider = Provider<Narrator?>((ref) {
     return p;
   }
 
-  final ServerNarrator? server = api == null || course == null || offer == null || !offer.aiVoice
+  final library = ref.watch(courseSpeechProvider);
+  final Narrator? server = library != null && const {'en', 'fr'}.contains(active.source)
+      ? ProgressiveNarrator(library, active.source, player(), speech)
+      : api == null || course == null || offer == null || !offer.aiVoice
       ? null
       : ServerNarrator(api: api, course: course, player: player());
   final Narrator? narrator = recorded.isEmpty
@@ -216,6 +255,7 @@ final narratorProvider = Provider<Narrator?>((ref) {
   speech.addStopListener(narrator.stop);
   ref.onDispose(() {
     speech.removeStopListener(narrator.stop);
+    narrator.stop();
     for (final p in players) {
       p.dispose();
     }

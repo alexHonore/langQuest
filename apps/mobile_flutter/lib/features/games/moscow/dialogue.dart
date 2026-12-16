@@ -3,9 +3,10 @@ import '../../../core/content/content_bundle.dart';
 import 'neighborhood.dart';
 
 class Phrase {
-  const Phrase(this.ru, this.latin, this.fr, {this.id, this.clip});
+  const Phrase(this.ru, this.latin, this.fr, {this.id, this.clip, this.audio});
   final String ru, latin, fr;
   final String? id, clip;
+  final Future<String?> Function()? audio;
 }
 
 class Reply {
@@ -43,15 +44,35 @@ class StreetDialogue {
   static const coffee = Phrase('Капучино, пожалуйста.', 'Kapuchino, pozhaluysta.', 'Un cappuccino, s’il vous plaît.', clip: 'russian-order');
   static const chai = Phrase('Чай, пожалуйста.', 'Chay, pozhaluysta.', 'Un thé, s’il vous plaît.', clip: 'russian-tea-order');
   static const thanks = Phrase('Спасибо!', 'Spasibo!', 'Merci !', clip: 'russian-thanks');
-  static const large = Phrase('Большой, пожалуйста.', 'Bolshoy, pozhaluysta.', 'Grand, s’il vous plaît.');
-  static const pet = Phrase('Как зовут вашу собаку?', 'Kak zovut vashu sobaku?', 'Comment s’appelle votre chien ?');
-  static const dog = Phrase('Его зовут Рыжик! А я Ольга.', 'Yego zovut Ryzhik! A ya Olga.', 'Il s’appelle Ryjik ! Et moi, c’est Olga.');
-  static const repeat = Phrase('Не понимаю. Повторите, пожалуйста.', 'Ne ponimayu. Povtorite, pozhaluysta.', 'Je ne comprends pas. Répétez, s’il vous plaît.');
-  static const teaServed = Phrase('Вот ваш чай. Что-нибудь ещё?', 'Vot vash chay. Chto-nibud yeshchyo?', 'Voici votre thé. Autre chose ?');
+  static const large = Phrase('Большой, пожалуйста.', 'Bolshoy, pozhaluysta.', 'Grand, s’il vous plaît.', clip: 'russian-large');
+  static const pet = Phrase('Как зовут вашу собаку?', 'Kak zovut vashu sobaku?', 'Comment s’appelle votre chien ?', clip: 'russian-pet');
+  static const dog = Phrase('Его зовут Рыжик! А я Ольга.', 'Yego zovut Ryzhik! A ya Olga.', 'Il s’appelle Ryjik ! Et moi, c’est Olga.', clip: 'russian-dog');
+  static const repeat = Phrase(
+    'Не понимаю. Повторите, пожалуйста.',
+    'Ne ponimayu. Povtorite, pozhaluysta.',
+    'Je ne comprends pas. Répétez, s’il vous plaît.',
+    clip: 'russian-repeat-f',
+  );
+  static const teaServed = Phrase(
+    'Вот ваш чай. Что-нибудь ещё?',
+    'Vot vash chay. Chto-nibud yeshchyo?',
+    'Voici votre thé. Autre chose ?',
+    clip: 'russian-tea-served',
+  );
   static const streetHello = Phrase('Вам помочь?', 'Vam pomoch?', 'Je peux vous aider ?', id: 'russian_ch1:russian_meet_neighbour:offer_help_variant_10');
   static const dogQuestion = Reply(pet, 'dog', 'как его зовут|как зовут собаку|как зовут пса|kak zovut sobaku');
 
-  Phrase get prompt => retry ? repeat : exchange.line;
+  static const repeatMale = Phrase(
+    'Не понимаю. Повторите, пожалуйста.',
+    'Ne ponimayu. Povtorite, pozhaluysta.',
+    'Je ne comprends pas. Répétez, s’il vous plaît.',
+    clip: 'russian-repeat-m',
+  );
+  Phrase get prompt {
+    if (!retry) return exchange.line;
+    return person == Neighbor.dima || person == Neighbor.dmitri ? repeatMale : repeat;
+  }
+
   Exchange get exchange {
     Phrase line(String key) => lines[key]!;
     Reply say(String key, String to, [String alt = '']) => Reply(line(key), to, alt);

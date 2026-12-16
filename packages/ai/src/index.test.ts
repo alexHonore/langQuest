@@ -8,7 +8,7 @@ describe('createAiServices', () => {
     expect(services.azureAssessor.enabled).toBe(false);
     expect(warnings).toContain('ai.tickets.ephemeral_secret');
     expect((await services.registry.recognizerFor('ar-MA'))?.adapter.provider).toBe('openrouter');
-    expect((await services.registry.synthesizerFor('rw-RW'))).toBeNull();
+    expect((await services.registry.synthesizerFor('rw-RW'))?.capability.effectiveLocale).toBe('rw-RW');
     expect((await services.registry.realtimeFor('fr-FR', true))?.adapter.provider).toBe('pipeline_stt_llm_tts');
     expect((await services.registry.assessorFor('ar-EG', ['phoneme']))).toBeNull(); // Azure disabled
     expect((await services.registry.assessorFor('ar-EG', ['word']))?.adapter.provider).toBe('reference_comparison');

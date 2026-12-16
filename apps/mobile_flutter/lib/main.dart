@@ -106,7 +106,6 @@ Future<void> main() async {
         contentBundleProvider.overrideWith(() => ContentNotifier(content, read: source.read)),
         contentSourceProvider.overrideWithValue(source),
         learnerStoreProvider.overrideWithValue(learnerStore),
-        if (adventure) deviceSlowFactorProvider.overrideWithValue(0.5),
         backendConfigProvider.overrideWithValue(backend),
         startupEmailLinkProvider.overrideWithValue(emailLink),
       ],

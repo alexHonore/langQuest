@@ -23,6 +23,7 @@ jobs:
       - name: ffmpeg + ffprobe (apps/jobs and packages/media tests)
         run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - run: pnpm install --frozen-lockfile
+      - run: node --test apps/api/moscow-pilot/*.test.mjs
       - run: pnpm typecheck
       - run: pnpm lint
       # turbo's default runs up to 10 package suites at once, each with its own vitest worker pool, on a 4-vCPU runner:

@@ -71,17 +71,11 @@ class _FailOnce extends FakeClipPlayer implements CheckedClipPlayer, ClipPreload
   }
 }
 
-class _Device extends SpeechService {
-  final calls = <(String, String, bool)>[];
+class _Output extends SpeechService {
+  int errors = 0;
 
   @override
-  Future<void> stop() async {}
-
-  @override
-  Future<bool> supports(String? locale) async => locale == 'en-GB';
-
-  @override
-  Future<void> speak(String text, {required String locale, bool slow = false}) async => calls.add((text, locale, slow));
+  void unavailable() => errors++;
 }
 
 Future<void> _tap(WidgetTester t, Finder target) async {
@@ -95,7 +89,7 @@ Future<ProviderContainer> _open(
   WidgetTester t, {
   _Playback? player,
   FakeTake? take,
-  _Device? device,
+  _Output? device,
   FakeChecker? checker,
   FakeReporter? reporter,
   bool adventure = true,
@@ -104,7 +98,7 @@ Future<ProviderContainer> _open(
     ProviderScope(
       overrides: [
         ...await testOverrides(adventure: adventure),
-        speechServiceProvider.overrideWithValue(device ?? _Device()),
+        speechServiceProvider.overrideWithValue(device ?? _Output()),
         clipPlayerFactoryProvider.overrideWithValue(player?.make),
         takeRecorderFactoryProvider.overrideWithValue(take == null ? null : () => FakeRecorder(take: take)),
         if (reporter != null) pronunciationReporterProvider.overrideWithValue(reporter),
@@ -232,7 +226,7 @@ void main() {
 
   testWidgets('Home lab plays matching clips, compares locally and changes the model without changing lesson audio', (t) async {
     final player = _Playback();
-    final device = _Device();
+    final device = _Output();
     final take = FakeTake();
     final checker = FakeChecker([]);
     final c = await _open(t, player: player, device: device, take: take, checker: checker);
@@ -265,7 +259,7 @@ void main() {
     expect(find.text('0 / 4'), findsOneWidget);
     expect(find.text('[ɑː]'), findsOneWidget);
     await _tap(t, find.text('Écouter'));
-    expect(device.calls, isEmpty);
+    expect(device.errors, 0);
     expect(player.played, hasLength(2));
     expect(player.played.last, endsWith(labClip('en-GB', 'Is it far?', slow: false)));
     expect(c.read(appStateProvider).activeCourse!.track.voiceLocale, original);
@@ -463,7 +457,7 @@ void main() {
 
   testWidgets('Classic plays both local takes at full speed for each accent, even with matching device voices', (t) async {
     final player = _Playback();
-    final device = _Device();
+    final device = _Output();
     final c = await _open(t, adventure: false, player: player, device: device);
     final state = c.read(appStateProvider.notifier)
       ..setUiLanguage('fr')
@@ -496,7 +490,7 @@ void main() {
       }
     }
     expect(player.played.toSet(), hasLength(112));
-    expect(device.calls, isEmpty);
+    expect(device.errors, 0);
     expect(c.read(appStateProvider).learner.courses, isEmpty);
     expect(c.read(appStateProvider).learner.xpTotal, 0);
   });

@@ -316,12 +316,18 @@ describe('POST /v1/speech/synthesize', () => {
       expect(f.h.openrouter.calls).toHaveLength(0);
     });
 
-    it('a variety without any verified voice answers capability_unsupported instead of borrowing one', async () => {
-      const res = await synth({ enrollmentId: f.kinyarwanda.id, targetVarietyId: 'rw', expressionId: rwExpression.id });
-      expect(res.status).toBe(501);
-      expect(res.json.error.code).toBe('capability_unsupported');
-      expect(res.json.error.details.capability).toMatchObject({ supported: false, effectiveLocale: null });
+    it('Kinyarwanda uses its own Gemini voice and refuses a neighbouring variety', async () => {
+      const body = { enrollmentId: f.kinyarwanda.id, targetVarietyId: 'rw', expressionId: rwExpression.id };
+      const wrong = await synth({ ...body, voiceId: 'sw-f-1' });
+      expect(wrong.status).toBe(501);
+      expect(wrong.json.error.code).toBe('capability_unsupported');
       expect(f.h.openrouter.calls).toHaveLength(0);
+      const res = await synth(body);
+      expect(res.status).toBe(200);
+      expect(res.json.data.audio.voiceId).toBe('rw-f-1');
+      expect(f.h.openrouter.callsTo('/audio/speech')[0]?.body).toMatchObject({
+        model: 'google/gemini-3.8-flash-tts', voice: 'Aoede', instructions: expect.stringContaining('Kinyarwanda'),
+      });
     });
 
     it('Darija is synthesised with a Darija voice under its dialect instruction', async () => {

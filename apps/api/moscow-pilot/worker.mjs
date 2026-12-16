@@ -1,5 +1,6 @@
 // Isolated guest pilot. No Supabase access, user identifiers or transcript store.
-// The only persistent values are two aggregate counters. No keys in the browser.
+// Only public authored course clips and aggregate limits persist.
+import { ClipWriter, serveSpeech, ticket } from './speech.mjs';
 const roles = {
   olga: 'Ты Ольга, гуляешь на Чистых прудах с двухлетним корги Рыжиком. Он любит яблоки. Ты живёшь рядом.',
   dima: 'Ты Дима, официант на террасе кафе. В меню капучино, чай, пирожки и торты. Обычный заказ стоит триста рублей.',
@@ -12,33 +13,39 @@ const roles = {
 // A single durable object limits the whole pilot, including requests to
 // individual edge locations. Short-lived counter keys are overwritten in place.
 export class Allowance {
-  constructor(state) {
+  constructor(state, env) {
+    this.writer = new ClipWriter(env);
     this.storage = state.storage;
   }
   async fetch(request) {
     const kind = new URL(request.url).pathname;
+    if (kind === '/render') {
+      const { key, clip } = await request.json();
+      return this.writer.render(key, clip);
+    }
     const day = Math.floor(Date.now() / 86400000);
     const minute = Math.floor(Date.now() / 60000);
     const previous = await this.storage.get(kind);
     const count = previous?.day === day ? previous.count : 0;
     const recent = previous?.minute === minute ? previous.recent : 0;
-    if (count >= (kind === '/voice' ? 150 : 96) || recent >= 16)
+    const daily = { '/voice': 150, '/chat': 96, '/turn-audio': 240, '/course': 1500 }[kind];
+    if (
+      !daily ||
+      count >= daily ||
+      recent >= (kind === '/course' ? 60 : kind === '/turn-audio' ? 32 : 16)
+    )
       return new Response(null, { status: 429 });
     await this.storage.put(kind, { day, minute, count: count + 1, recent: recent + 1 });
     return new Response(null, { status: 204 });
   }
 }
 
-const props = Object.fromEntries(
-  ['ru', 'fr', 'latin', 'hint', 'hintFr'].map((key) => [key, { type: 'string' }]),
-);
-
 const tidy = (s) => (typeof s === 'string' ? s.trim().slice(0, 300) : '');
 
 async function speak(ai, body) {
   const instructions =
     roles[body.person] +
-    ' Сейчас осень, Москва, Чистые пруды. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский. latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
+    ' Сейчас осень, Москва, Чистые пруды. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
   const history = Array.isArray(body.history) ? body.history.slice(-5) : [];
   const messages = [{ role: 'system', content: instructions }];
   for (const row of history) {
@@ -55,10 +62,18 @@ async function speak(ai, body) {
     typeof result.response === 'string'
       ? JSON.parse(result.response.match(/\{[\s\S]*\}/)?.[0] || '{}')
       : result.response;
-  if (!tidy(reply?.ru) || !tidy(reply?.fr)) throw Error('empty');
-  if (!/^[^a-z]*[а-яё][^a-z]*$/i.test(reply.ru) || /[а-яё]/i.test(reply.fr))
+  if (!tidy(reply?.ru) || !tidy(reply?.fr) || !tidy(reply?.hint)) throw Error('empty');
+  // A frequent response leaves the proper names in Cyrillic inside otherwise
+  // valid French. Transliterate only the names we know from the script.
+  const french = (s) => tidy(s).replace(/Рыжик/gu, 'Ryjik').replace(/Ольга/gu, 'Olga');
+  const fr = french(reply.fr);
+  const hintFr = french(reply.hintFr);
+  if (
+    ![reply.ru, reply.hint].every((s) => /^[^a-z]*[а-яё][^a-z]*$/i.test(tidy(s))) ||
+    /[а-яё]/i.test(fr + hintFr)
+  )
     throw Error('language');
-  return Object.fromEntries(Object.keys(props).map((k) => [k, tidy(reply[k])]));
+  return { ru: tidy(reply.ru), fr, latin: tidy(reply.latin), hint: tidy(reply.hint), hintFr };
 }
 export default {
   async fetch(request, env) {
@@ -75,9 +90,12 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === 'GET' && path === '/health')
       return json({ service: 'moscow', available: !!env.AI && !!env.QUOTA });
-    if (!origin || !allowed) return new Response(null, { status: 403 });
+    const speech = path === '/course-audio' || path === '/turn-audio';
+    const native = speech && !origin && request.headers.get('x-langquest-client') === 'native';
+    if (!native && (!origin || !allowed)) return new Response(null, { status: 403 });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method !== 'POST' || !['/voice', '/chat'].includes(path)) return json({}, 404);
+    if (request.method !== 'POST' || (!speech && !['/voice', '/chat'].includes(path)))
+      return json({}, 404);
     const limit = path === '/voice' ? 660000 : 10000;
     if (
       !request.headers.get('content-type')?.startsWith('application/json') ||
@@ -92,6 +110,7 @@ export default {
     } catch {
       return json({}, 400);
     }
+    if (speech) return serveSpeech(env, path, b, headers);
     if (
       path === '/chat' &&
       (!Object.hasOwn(roles, b?.person) ||
@@ -112,7 +131,21 @@ export default {
       const budget = env.QUOTA.get(env.QUOTA.idFromName('moscow'));
       const permit = await budget.fetch('https://quota' + path);
       if (!permit.ok) return json({ error: 'limit' }, 429);
-      if (path === '/chat') return json(await speak(env.AI, b));
+      if (path === '/chat') {
+        const reply = await speak(env.AI, b).catch(async (error) => {
+          // One more attempt for malformed model output. Charge it against
+          // the same global allowance and never pass invalid text to speech.
+          if (!(error instanceof SyntaxError) && !['empty', 'language'].includes(error.message))
+            throw error;
+          if (!(await budget.fetch('https://quota/chat')).ok) throw error;
+          return speak(env.AI, b);
+        });
+        return json({
+          ...reply,
+          speech: await ticket(env.SPEECH_SIGNING_KEY, b.person, reply.ru),
+          hintSpeech: await ticket(env.SPEECH_SIGNING_KEY, 'hint', reply.hint),
+        });
+      }
       const transcript = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
         audio: b.audio,
         language: 'ru',

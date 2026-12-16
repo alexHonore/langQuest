@@ -1,0 +1,22 @@
+name = "langquest-moscow-pilot"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+PILOT_ORIGIN = "https://langquest-balade-moscou.freeze-t.chatgpt.site"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Allowance"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Allowance"]
+
+[[r2_buckets]]
+binding = "COURSE_AUDIO"
+bucket_name = "langquest-course-audio"

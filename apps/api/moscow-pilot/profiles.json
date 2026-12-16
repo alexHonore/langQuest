@@ -1,0 +1,37 @@
+{
+  "arabic-eastern": ["Kore", "colloquial Syrian Levantine Arabic from Damascus, شامي سوري دمشقي"],
+  "arabic-egyptian": ["ar-eg-tutor-10", "Egyptian Arabic from Cairo, colloquial مصري"],
+  "arabic-moroccan": ["Kore", "Moroccan Darija spoken in Casablanca"],
+  "arabic-msa": ["ar-001-tutor-1", "Modern Standard Arabic, clear pausal pronunciation"],
+  "chinese-cantonese": ["yue-hk-advisor-1", "spoken Hong Kong Cantonese 廣東話"],
+  "chinese-simplified": ["zh-cn-concierge-1", "standard Beijing Mandarin Chinese 普通话"],
+  "danish": ["Aoede", "standard Danish from Copenhagen"],
+  "english": ["Achird", "General American English"],
+  "french": ["fr-fr-tutor-1", "standard French from France"],
+  "german": ["de-de-tutor-1", "standard German from Germany"],
+  "greek": ["el-gr-tutor-2", "Modern Greek from Athens"],
+  "haitian-creole": [
+    "Sulafat",
+    "Haitian Creole from Port-au-Prince. Pale kreyòl ayisyen ak aksan natif natal"
+  ],
+  "hebrew": ["Kore", "standard modern Israeli Hebrew, עברית ישראלית"],
+  "hindi": ["Aoede", "Standard Hindi from Delhi, मानक हिन्दी"],
+  "italian": ["it-it-tutor-1", "standard Italian from Italy"],
+  "japanese": [
+    "ja-jp-tutor-1",
+    "standard Japanese from Tokyo. For numbers 4,7,9 use よん、なな、きゅう"
+  ],
+  "kinyarwanda": ["Aoede", "Kinyarwanda from Kigali"],
+  "korean": ["ko-kr-tutor-1", "standard Korean from Seoul, Sino-Korean numerals"],
+  "lingala": ["Kore", "Lingala from Kinshasa, DR Congo"],
+  "portuguese-brazilian": ["pt-br-tutor-1", "Brazilian Portuguese from São Paulo"],
+  "portuguese-european": ["pt-pt-tutor-1", "European Portuguese from Lisbon"],
+  "romanian": ["ro-ro-podcaster-1", "standard Romanian from Bucharest"],
+  "russian": ["ru-ru-concierge-1", "Russian from Moscow"],
+  "spanish-latin-american": ["es-419-tutor-4", "Mexican Spanish"],
+  "spanish-spain": ["es-es-tutor-12", "Castilian Spanish of Madrid with distinción"],
+  "swahili": ["sw-ke-assistant-2", "Kenyan Kiswahili"],
+  "swedish": ["Kore", "standard Swedish from Stockholm"],
+  "ukrainian": ["uk-ua-advisor-1", "standard Ukrainian from Kyiv"],
+  "vietnamese": ["vi-vn-tutor-1", "standard northern Vietnamese from Hanoi"]
+}

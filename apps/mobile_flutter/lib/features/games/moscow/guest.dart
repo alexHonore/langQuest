@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/take_recorder.dart';
 import 'dialogue.dart';
 import 'neighborhood.dart';
@@ -44,8 +45,20 @@ class GuestPractice {
 
   Future<({Phrase reply, Phrase suggestion})> chat(Neighbor person, String words, List<Map<String, String>> history) async {
     final result = await _post('/chat', {'person': person.name, 'words': words, 'history': history});
-    final reply = Phrase(result['ru'] as String, result['latin'] as String? ?? '', result['fr'] as String);
-    final suggestion = Phrase(result['hint'] as String? ?? '', '', result['hintFr'] as String? ?? '');
+    // The current two phrases alone retain their private audio. An interrupted
+    // tap may reuse a pending request, while a failed request can be retried.
+    Phrase phrase(String text, String reading, String gloss, Object? ticket) {
+      if (ticket is! Map) return Phrase(text, reading, gloss);
+      Future<String?>? pending;
+      Future<String?> load() => pending ??= fetchSpeech(client, base.resolve('/turn-audio'), {'text': text, 'ticket': ticket}).then((url) {
+        if (url == null) pending = null;
+        return url;
+      });
+      return Phrase(text, reading, gloss, audio: load);
+    }
+
+    final reply = phrase(result['ru'] as String, result['latin'] as String? ?? '', result['fr'] as String, result['speech']);
+    final suggestion = phrase(result['hint'] as String? ?? '', '', result['hintFr'] as String? ?? '', result['hintSpeech']);
     return (reply: reply, suggestion: suggestion);
   }
 }

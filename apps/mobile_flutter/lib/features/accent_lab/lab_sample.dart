@@ -121,10 +121,7 @@ class _LabAudioState extends ConsumerState<LabAudio> {
     final accent = widget.accent;
     final player = widget.player;
     final clips = LabClips(accent, widget.sound);
-    final deviceLocale = accent.locale == 'ary-MA' ? null : accent.locale;
-    if (player != null) {
-      clips.prepare(player);
-    } else if (ref.watch(voiceAvailableProvider(deviceLocale)).asData?.value != true) {
+    if (player == null) {
       return Text(
         l.audioUnavailable,
         textAlign: TextAlign.center,
@@ -132,6 +129,7 @@ class _LabAudioState extends ConsumerState<LabAudio> {
       );
     }
 
+    clips.prepare(player);
     Future<void> play(bool slow) async {
       final stop = _playingSlow == slow;
       _speech.stop();
@@ -140,18 +138,16 @@ class _LabAudioState extends ConsumerState<LabAudio> {
       final line = widget.sound.line;
       setState(() => _playingSlow = slow);
       try {
-        if (player != null) {
-          if (await clips.play(player, _speech, slowly: slow) || !mounted || token != _speech.generation) return;
-          if (accent.courseAudio) {
-            final voice = ref.read(bundledVoiceProvider);
-            final course = ref.read(appStateProvider).activeCourse;
-            if (voice != null && course != null) {
-              final id = course.missions.expand((m) => m.expressions).where((e) => e.text == line && voice.has(e.id)).firstOrNull?.id;
-              if (id != null && await voice.speak(id, slow: slow)) return;
-            }
+        if (await clips.play(player, _speech, slowly: slow) || !mounted || token != _speech.generation) return;
+        if (accent.courseAudio) {
+          final voice = ref.read(bundledVoiceProvider);
+          final course = ref.read(appStateProvider).activeCourse;
+          if (voice != null && course != null) {
+            final id = course.missions.expand((m) => m.expressions).where((e) => e.text == line && voice.has(e.id)).firstOrNull?.id;
+            if (id != null && await voice.speak(id, slow: slow)) return;
           }
         }
-        if (mounted && token == _speech.generation) await _speech.recover(line, deviceLocale, slow: slow);
+        if (mounted && token == _speech.generation) _speech.unavailable();
       } finally {
         if (mounted && token == _speech.generation && _playingSlow == slow) _stopped();
       }
@@ -194,7 +190,7 @@ class _LabAudioState extends ConsumerState<LabAudio> {
         const SizedBox(height: 4),
         Tooltip(
           message: l.labNote,
-          child: Text(player == null ? l.labDevice : l.syntheticVoice, style: TextStyle(fontSize: 12, color: colors.textMuted)),
+          child: Text(l.syntheticVoice, style: TextStyle(fontSize: 12, color: colors.textMuted)),
         ),
       ],
     );

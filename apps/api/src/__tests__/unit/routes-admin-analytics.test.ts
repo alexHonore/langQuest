@@ -240,13 +240,13 @@ describe('admin analytics', () => {
       expect(res.json.data.rightsCoverageFraction).toBe(0.25);
     });
 
-    it('per-track live capabilities are honest (no voice claimed where the matrix has none) and follow the track filter', async () => {
+    it('per-track live capabilities report the Kinyarwanda voice and follow the track filter', async () => {
       const res = await get('quality', '&trackId=kinyarwanda&sourceLanguage=en');
       expect(res.status).toBe(200);
       const caps = res.json.data.liveCapabilityByTrack as { trackId: string; task: string; capability: { supported: boolean; effectiveLocale: string | null } }[];
       expect(caps.map((c) => c.task)).toEqual(['speech_recognition', 'speech_synthesis', 'realtime_conversation', 'pronunciation_assessment']);
       expect(caps.every((c) => c.trackId === 'kinyarwanda')).toBe(true);
-      expect(caps.find((c) => c.task === 'speech_synthesis')?.capability).toMatchObject({ supported: false, effectiveLocale: null });
+      expect(caps.find((c) => c.task === 'speech_synthesis')?.capability).toMatchObject({ supported: true, effectiveLocale: 'rw-RW' });
       expect(res.json.data.localizationCoverageBySource).toEqual([]);
       expect(res.json.data.falseCorrectionRateByTrack).toEqual([{ trackId: 'kinyarwanda', rate: null }]);
     });

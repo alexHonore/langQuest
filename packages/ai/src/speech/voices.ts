@@ -1,8 +1,7 @@
 /**
- * Per-variety TTS voice registry (§8.6): model + provider voice id + response format, with an explicit
- * `synthetic: true` flag surfaced to learners, and explicit `unsupported` entries where no provider is
- * documented. Verified voices were exercised live on 2026-10-14; others come from the live OpenRouter
- * model catalog (`supported_voices`) or vendor language lists.
+ * Public voice IDs and locale boundaries stay stable across providers.
+ * Every selectable voice, including those referenced by older characters,
+ * now uses Gemini PCM. A successful synthesis does not establish accent fidelity.
  */
 import type { AudioEncoding, VarietyId } from '@langquest/contracts';
 import type { SupportStatus } from '../capability/matrix';
@@ -38,108 +37,147 @@ export interface VoiceEntry {
   evidence: string;
 }
 
-const GEMINI = 'google/gemini-3.8-flash-lite-tts';
-const ELEVEN = 'elevenlabs/eleven-flash-v2.5';
-const ELEVEN_V3 = 'elevenlabs/eleven-v3';
-const MAI = 'microsoft/mai-voice-2.1-flash';
-const KOKORO = 'hexgrad/kokoro-82m';
+export const COURSE_VOICE_MODEL = 'google/gemini-3.8-flash-tts';
 
-const gemini = (varietyId: VarietyId, voiceId: string, providerVoice: string, locale: string, gender: VoiceGender, status: SupportStatus, instructions: string, evidence: string, regionalOptionId: string | null = null): VoiceEntry => ({
-  voiceId, varietyId, model: GEMINI, providerVoice, locale, gender, responseFormat: 'pcm', encoding: 'pcm16', sampleRateHz: 24_000, synthetic: true, status, regionalOptionId, instructions, evidence,
-});
-const mai = (varietyId: VarietyId, voiceId: string, providerVoice: string, locale: string, gender: VoiceGender, status: SupportStatus, evidence: string, regionalOptionId: string | null = null): VoiceEntry => ({
-  voiceId, varietyId, model: MAI, providerVoice: `${providerVoice}:MAI-Voice-2.1-Flash`, locale, gender, responseFormat: 'mp3', encoding: 'mp3', sampleRateHz: 24_000, synthetic: true, status, regionalOptionId, instructions: null, evidence,
-});
-const eleven = (varietyId: VarietyId, voiceId: string, providerVoice: string, locale: string, gender: VoiceGender, status: SupportStatus, evidence: string, model: string = ELEVEN): VoiceEntry => ({
-  voiceId, varietyId, model, providerVoice, locale, gender, responseFormat: 'mp3', encoding: 'mp3', sampleRateHz: 44_100, synthetic: true, status, regionalOptionId: null, instructions: null, evidence,
-});
-const kokoro = (varietyId: VarietyId, voiceId: string, providerVoice: string, locale: string, gender: VoiceGender, status: SupportStatus, evidence: string): VoiceEntry => ({
-  voiceId, varietyId, model: KOKORO, providerVoice, locale, gender, responseFormat: 'mp3', encoding: 'mp3', sampleRateHz: 24_000, synthetic: true, status, regionalOptionId: null, instructions: null, evidence,
+// Regional prompts tested with these voices. Keep spoken questions verbatim.
+const delivery: Readonly<Partial<Record<string, string>>> = {
+  'fr-ca-f-1': 'Lis le texte mot pour mot avec un accent montréalais naturel. Ne reformule rien et ne rajoute aucune syllabe.',
+  'vi-m-1': 'Đọc bằng giọng Hà Nội chuẩn miền Bắc Việt Nam, ấm áp, tự nhiên. Read the text once.',
+};
+
+const gemini = (
+  varietyId: VarietyId, voiceId: string, providerVoice: string, locale: string, gender: VoiceGender,
+  status: SupportStatus, variety: string, regionalOptionId: string | null = null,
+): VoiceEntry => ({
+  voiceId, varietyId, model: COURSE_VOICE_MODEL, providerVoice, locale, gender, responseFormat: 'pcm',
+  encoding: 'pcm16', sampleRateHz: 24_000, synthetic: true, status, regionalOptionId,
+  instructions: delivery[voiceId] ?? `Speak in natural ${variety}. Read the exact text once in a warm conversational voice.`,
+  evidence: status === 'limited'
+    ? 'Gemini Flash TTS generated samples in this variety. Regional pronunciation needs native review.'
+    : '2026-12-16 Gemini 3.8 Flash TTS playback check, 24 kHz PCM. No native review implied.',
 });
 
-/** Blind listening check (a listening model transcribed and rated naturalness without being told the text first). */
-const LISTENED_2026_11_11 = 'Live 2026-11-11: a narration read by this voice was transcribed exactly and rated 10/10 natural by a blind listening check; MAI-Voice en-US-Harper read the same text at 7/10 ("non-native accent").';
-const MAI_CATALOG = 'listed in the live OpenRouter catalog for microsoft/mai-voice-2.1-flash on 2026-10-14';
-const ELEVEN_DOC = 'ElevenLabs flash v2.5 documents this language (32-language list); multilingual voice reads the text; not native-reviewed';
-const GEMINI_DOC = 'Gemini TTS documents this locale; voice name from the live catalog; not native-reviewed';
-
-/** `unsupported` entries are explicit so that nothing silently picks a neighbouring language's voice. */
 export const VOICE_REGISTRY: Readonly<Record<VarietyId, readonly VoiceEntry[] | 'unsupported'>> = {
-  // ElevenLabs has no dialect-instruction channel, so its generic-Arabic voice (catalogue locale `ar` = MSA) is
-  // NOT listed under Levantine or Darija: that would be an MSA voice serving a colloquial course.
   'ar-levant': [
-    gemini('ar-levant', 'ar-levant-f-1', 'Kore', 'ar-SY', 'female', 'limited', 'Speak in natural Levantine (Syrian/Lebanese) Arabic, not Modern Standard Arabic.', 'No provider documents Levantine; Gemini is dialect-instructed and reads Arabic-script Levantine text with its Arabic voice. Accent unverified; not native-reviewed.', 'SY'),
-    gemini('ar-levant', 'ar-levant-m-1', 'Charon', 'ar-SY', 'male', 'limited', 'Speak in natural Levantine (Syrian/Lebanese) Arabic, not Modern Standard Arabic.', 'No provider documents Levantine; Gemini is dialect-instructed. Accent unverified; not native-reviewed.', 'SY'),
+    gemini('ar-levant', 'ar-levant-f-1', 'Kore', 'ar-SY', 'female', 'limited', 'Levantine Arabic from Damascus', 'SY'),
+    gemini('ar-levant', 'ar-levant-m-1', 'Charon', 'ar-SY', 'male', 'limited', 'Levantine Arabic from Damascus', 'SY'),
   ],
   ary: [
-    gemini('ary', 'ary-f-1', 'Kore', 'ar-MA', 'female', 'limited', 'Speak in Moroccan Darija as spoken in Casablanca, never Modern Standard Arabic.', 'Live 2026-10-14: synthesised Darija text; Whisper read it back with one lexical error. Not native-reviewed.'),
-    gemini('ary', 'ary-m-1', 'Charon', 'ar-MA', 'male', 'limited', 'Speak in Moroccan Darija as spoken in Casablanca, never Modern Standard Arabic.', 'Gemini is dialect-instructed; male Darija voice unverified; not native-reviewed.'),
+    gemini('ary', 'ary-f-1', 'Kore', 'ar-MA', 'female', 'limited', 'Moroccan Darija from Casablanca'),
+    gemini('ary', 'ary-m-1', 'Charon', 'ar-MA', 'male', 'limited', 'Moroccan Darija from Casablanca'),
   ],
   arz: [
-    gemini('arz', 'arz-f-1', 'Kore', 'ar-EG', 'female', 'vendor_documented', 'Speak in Egyptian (Cairene) Arabic.', 'Gemini TTS documents ar-EG; live 2026-10-14 smoke synthesis succeeded.'),
-    gemini('arz', 'arz-m-1', 'Charon', 'ar-EG', 'male', 'vendor_documented', 'Speak in Egyptian (Cairene) Arabic.', GEMINI_DOC),
+    gemini('arz', 'arz-f-1', 'Kore', 'ar-EG', 'female', 'verified', 'Cairene Egyptian Arabic'),
+    gemini('arz', 'arz-m-1', 'Charon', 'ar-EG', 'male', 'verified', 'Cairene Egyptian Arabic'),
   ],
   arb: [
-    eleven('arb', 'arb-m-1', 'george', 'ar', 'male', 'vendor_documented', ELEVEN_DOC),
-    gemini('arb', 'arb-f-1', 'Kore', 'ar', 'female', 'limited', 'Read in careful Modern Standard Arabic (Fusha).', 'Gemini TTS documents its Arabic voice as ar-EG; served here as MSA (locale ar) under instruction. MSA reading is plausible but unverified.'),
+    gemini('arb', 'arb-m-1', 'Charon', 'ar', 'male', 'verified', 'Modern Standard Arabic (Fusha)'),
+    gemini('arb', 'arb-f-1', 'Kore', 'ar', 'female', 'verified', 'Modern Standard Arabic (Fusha)'),
   ],
   yue: [
-    gemini('yue', 'yue-f-1', 'Kore', 'zh-HK', 'female', 'limited', 'Speak in Hong Kong Cantonese (廣東話), not Mandarin.', 'Live 2026-10-14: Cantonese text synthesised and transcribed back exactly by Whisper(yue). Not documented by vendor; not native-reviewed.'),
+    gemini('yue', 'yue-f-1', 'Kore', 'zh-HK', 'female', 'limited', 'Hong Kong Cantonese (廣東話)'),
   ],
   cmn: [
-    mai('cmn', 'cmn-f-1', 'zh-CN-Mei', 'zh-CN', 'female', 'vendor_documented', MAI_CATALOG, 'CN'),
-    mai('cmn', 'cmn-m-1', 'zh-CN-Wei', 'zh-CN', 'male', 'vendor_documented', MAI_CATALOG, 'CN'),
-    kokoro('cmn', 'cmn-f-2', 'zf_xiaoxiao', 'zh-CN', 'female', 'vendor_documented', 'Kokoro documents Chinese (Mandarin) voices.'),
-    gemini('cmn', 'cmn-tw-f-1', 'Kore', 'zh-TW', 'female', 'limited', 'Speak in Taiwanese Mandarin.', 'No MAI zh-TW voice; Gemini reads Traditional text. Unverified.', 'TW'),
+    gemini('cmn', 'cmn-f-1', 'Aoede', 'zh-CN', 'female', 'verified', 'Beijing Mandarin', 'CN'),
+    gemini('cmn', 'cmn-m-1', 'Orus', 'zh-CN', 'male', 'verified', 'Beijing Mandarin', 'CN'),
+    gemini('cmn', 'cmn-f-2', 'Kore', 'zh-CN', 'female', 'verified', 'Beijing Mandarin'),
+    gemini('cmn', 'cmn-tw-f-1', 'Kore', 'zh-TW', 'female', 'limited', 'Taiwanese Mandarin', 'TW'),
   ],
   en: [
-    gemini('en', 'en-us-f-2', 'Kore', 'en-US', 'female', 'verified', 'Speak in natural American English, warm and clear.', LISTENED_2026_11_11, 'US'),
-    mai('en', 'en-us-f-1', 'en-US-Harper', 'en-US', 'female', 'vendor_documented', MAI_CATALOG, 'US'),
-    mai('en', 'en-us-m-1', 'en-US-Ethan', 'en-US', 'male', 'vendor_documented', MAI_CATALOG, 'US'),
-    mai('en', 'en-gb-f-1', 'en-GB-Emily', 'en-GB', 'female', 'vendor_documented', MAI_CATALOG, 'GB'),
-    mai('en', 'en-gb-m-1', 'en-GB-Harry', 'en-GB', 'male', 'vendor_documented', MAI_CATALOG, 'GB'),
+    gemini('en', 'en-us-f-2', 'Kore', 'en-US', 'female', 'verified', 'General American English', 'US'),
+    gemini('en', 'en-us-f-1', 'Aoede', 'en-US', 'female', 'verified', 'General American English', 'US'),
+    gemini('en', 'en-us-m-1', 'Puck', 'en-US', 'male', 'verified', 'General American English', 'US'),
+    gemini('en', 'en-gb-f-1', 'en-gb-tutor-1', 'en-GB', 'female', 'verified', 'British English from southern England', 'GB'),
+    gemini('en', 'en-gb-m-1', 'en-gb-tutor-14', 'en-GB', 'male', 'verified', 'British English from southern England', 'GB'),
   ],
-  da: [mai('da', 'da-f-1', 'da-DK-Harper', 'da-DK', 'female', 'vendor_documented', MAI_CATALOG), mai('da', 'da-m-1', 'da-DK-Grant', 'da-DK', 'male', 'vendor_documented', MAI_CATALOG)],
+  da: [
+    gemini('da', 'da-f-1', 'Aoede', 'da-DK', 'female', 'verified', 'Danish from Copenhagen'),
+    gemini('da', 'da-m-1', 'Charon', 'da-DK', 'male', 'verified', 'Danish from Copenhagen'),
+  ],
   fr: [
-    mai('fr', 'fr-fr-f-1', 'fr-FR-Soleil', 'fr-FR', 'female', 'vendor_documented', MAI_CATALOG, 'FR'),
-    mai('fr', 'fr-fr-m-1', 'fr-FR-Marc', 'fr-FR', 'male', 'vendor_documented', MAI_CATALOG, 'FR'),
-    gemini('fr', 'fr-fr-f-2', 'Kore', 'fr-FR', 'female', 'verified', 'Speak in natural French from France.', 'Live 2026-10-14: synthesised "Bonjour, comment ça va aujourd\'hui ?" (pcm 24 kHz); three STT engines transcribed it exactly.', 'FR'),
-    kokoro('fr', 'fr-fr-f-3', 'ff_siwis', 'fr-FR', 'female', 'verified', 'Live 2026-10-14: Kokoro ff_siwis mp3 synthesis transcribed exactly by Scribe v2.'),
-    gemini('fr', 'fr-ca-f-1', 'Kore', 'fr-CA', 'female', 'limited', 'Speak in Québec French.', 'No provider offers a Québec voice; Gemini instruction-based accent is unverified.', 'CA'),
+    gemini('fr', 'fr-fr-f-2', 'Kore', 'fr-FR', 'female', 'verified', 'French from France', 'FR'),
+    gemini('fr', 'fr-fr-f-1', 'Aoede', 'fr-FR', 'female', 'verified', 'French from France', 'FR'),
+    gemini('fr', 'fr-fr-m-1', 'Puck', 'fr-FR', 'male', 'verified', 'French from France', 'FR'),
+    gemini('fr', 'fr-fr-f-3', 'Sulafat', 'fr-FR', 'female', 'verified', 'French from France'),
+    gemini('fr', 'fr-ca-f-1', 'fr-ca-tutor-1', 'fr-CA', 'female', 'limited', 'Québec French', 'CA'),
   ],
-  de: [mai('de', 'de-f-1', 'de-DE-Mia', 'de-DE', 'female', 'vendor_documented', MAI_CATALOG), mai('de', 'de-m-1', 'de-DE-Klaus', 'de-DE', 'male', 'vendor_documented', MAI_CATALOG)],
-  el: [eleven('el', 'el-f-1', 'sarah', 'el', 'female', 'vendor_documented', ELEVEN_DOC), eleven('el', 'el-m-1', 'george', 'el', 'male', 'vendor_documented', ELEVEN_DOC)],
+  de: [
+    gemini('de', 'de-f-1', 'Aoede', 'de-DE', 'female', 'verified', 'standard German from Germany'),
+    gemini('de', 'de-m-1', 'Charon', 'de-DE', 'male', 'verified', 'standard German from Germany'),
+  ],
+  el: [
+    gemini('el', 'el-f-1', 'Aoede', 'el', 'female', 'verified', 'Modern Greek from Athens'),
+    gemini('el', 'el-m-1', 'Charon', 'el', 'male', 'verified', 'Modern Greek from Athens'),
+  ],
   ht: [
-    gemini('ht', 'ht-f-1', 'Kore', 'ht-HT', 'female', 'limited', 'Speak in Haitian Creole (Kreyòl ayisyen) with Haitian pronunciation. This is not French.', 'Live 2026-10-14: synthesised Kreyòl text; Whisper(ht) recognised most words. No vendor documents Haitian Creole; not native-reviewed.'),
+    gemini('ht', 'ht-f-1', 'Sulafat', 'ht-HT', 'female', 'limited', 'Haitian Creole (Kreyòl ayisyen) from Port-au-Prince'),
   ],
-  he: [eleven('he', 'he-f-1', 'sarah', 'he', 'female', 'limited', 'Hebrew is absent from the flash v2.5 list; eleven-v3 (70+ languages) is expected to cover it. Unverified.', ELEVEN_V3)],
-  hi: [mai('hi', 'hi-f-1', 'hi-IN-Kavya', 'hi-IN', 'female', 'vendor_documented', MAI_CATALOG), mai('hi', 'hi-m-1', 'hi-IN-Arjun', 'hi-IN', 'male', 'vendor_documented', MAI_CATALOG)],
-  it: [mai('it', 'it-f-1', 'it-IT-Rosa', 'it-IT', 'female', 'vendor_documented', MAI_CATALOG), mai('it', 'it-m-1', 'it-IT-Luca', 'it-IT', 'male', 'vendor_documented', MAI_CATALOG)],
-  ja: [gemini('ja', 'ja-f-1', 'Kore', 'ja-JP', 'female', 'vendor_documented', 'Speak in natural Tokyo Japanese.', GEMINI_DOC), kokoro('ja', 'ja-m-1', 'jm_kumo', 'ja-JP', 'male', 'vendor_documented', 'Kokoro documents Japanese voices.')],
-  ko: [mai('ko', 'ko-f-1', 'ko-KR-Haena', 'ko-KR', 'female', 'vendor_documented', MAI_CATALOG), mai('ko', 'ko-m-1', 'ko-KR-Junho', 'ko-KR', 'male', 'vendor_documented', MAI_CATALOG)],
-  'pt-BR': [mai('pt-BR', 'pt-br-f-1', 'pt-BR-Luana', 'pt-BR', 'female', 'vendor_documented', MAI_CATALOG), mai('pt-BR', 'pt-br-m-1', 'pt-BR-Caio', 'pt-BR', 'male', 'vendor_documented', MAI_CATALOG)],
+  he: [
+    gemini('he', 'he-f-1', 'Aoede', 'he', 'female', 'limited', 'modern Israeli Hebrew'),
+  ],
+  hi: [
+    gemini('hi', 'hi-f-1', 'Aoede', 'hi-IN', 'female', 'verified', 'standard Hindi from Delhi'),
+    gemini('hi', 'hi-m-1', 'Charon', 'hi-IN', 'male', 'verified', 'standard Hindi from Delhi'),
+  ],
+  it: [
+    gemini('it', 'it-f-1', 'Aoede', 'it-IT', 'female', 'verified', 'standard Italian from Italy'),
+    gemini('it', 'it-m-1', 'Charon', 'it-IT', 'male', 'verified', 'standard Italian from Italy'),
+  ],
+  ja: [
+    gemini('ja', 'ja-f-1', 'Kore', 'ja-JP', 'female', 'verified', 'Japanese from Tokyo'),
+    gemini('ja', 'ja-m-1', 'Charon', 'ja-JP', 'male', 'verified', 'Japanese from Tokyo'),
+  ],
+  ko: [
+    gemini('ko', 'ko-f-1', 'Aoede', 'ko-KR', 'female', 'verified', 'Korean from Seoul'),
+    gemini('ko', 'ko-m-1', 'Charon', 'ko-KR', 'male', 'verified', 'Korean from Seoul'),
+  ],
+  'pt-BR': [
+    gemini('pt-BR', 'pt-br-f-1', 'Aoede', 'pt-BR', 'female', 'verified', 'Brazilian Portuguese from São Paulo'),
+    gemini('pt-BR', 'pt-br-m-1', 'Charon', 'pt-BR', 'male', 'verified', 'Brazilian Portuguese from São Paulo'),
+  ],
   'pt-PT': [
-    mai('pt-PT', 'pt-pt-m-1', 'pt-PT-Rui', 'pt-PT', 'male', 'verified', 'Live 2026-10-14: synthesised "Bom dia, está tudo bem consigo?" (mp3, 49 KB, 527 ms).'),
-    mai('pt-PT', 'pt-pt-f-1', 'pt-PT-Harper', 'pt-PT', 'female', 'vendor_documented', MAI_CATALOG),
+    gemini('pt-PT', 'pt-pt-m-1', 'Charon', 'pt-PT', 'male', 'verified', 'European Portuguese from Lisbon'),
+    gemini('pt-PT', 'pt-pt-f-1', 'Aoede', 'pt-PT', 'female', 'verified', 'European Portuguese from Lisbon'),
   ],
-  ro: [mai('ro', 'ro-f-1', 'ro-RO-Ioana', 'ro-RO', 'female', 'vendor_documented', MAI_CATALOG), mai('ro', 'ro-m-1', 'ro-RO-Andrei', 'ro-RO', 'male', 'vendor_documented', MAI_CATALOG)],
-  ru: [mai('ru', 'ru-f-1', 'ru-RU-Masha', 'ru-RU', 'female', 'vendor_documented', MAI_CATALOG), mai('ru', 'ru-m-1', 'ru-RU-Lev', 'ru-RU', 'male', 'vendor_documented', MAI_CATALOG)],
+  ro: [
+    gemini('ro', 'ro-f-1', 'Aoede', 'ro-RO', 'female', 'verified', 'standard Romanian from Bucharest'),
+    gemini('ro', 'ro-m-1', 'Charon', 'ro-RO', 'male', 'verified', 'standard Romanian from Bucharest'),
+  ],
+  ru: [
+    gemini('ru', 'ru-f-1', 'Aoede', 'ru-RU', 'female', 'verified', 'Russian from Moscow'),
+    gemini('ru', 'ru-m-1', 'Orus', 'ru-RU', 'male', 'verified', 'Russian from Moscow'),
+  ],
   'es-419': [
-    mai('es-419', 'es-mx-f-1', 'es-MX-Valeria', 'es-MX', 'female', 'vendor_documented', MAI_CATALOG, 'MX'),
-    mai('es-419', 'es-mx-m-1', 'es-MX-Alejo', 'es-MX', 'male', 'vendor_documented', MAI_CATALOG, 'MX'),
-    gemini('es-419', 'es-419-f-2', 'Kore', 'es-419', 'female', 'vendor_documented', 'Speak in neutral Latin American Spanish.', 'Gemini TTS documents es-US (Latin American Spanish).'),
+    gemini('es-419', 'es-mx-f-1', 'Aoede', 'es-MX', 'female', 'verified', 'Mexican Spanish', 'MX'),
+    gemini('es-419', 'es-mx-m-1', 'Charon', 'es-MX', 'male', 'verified', 'Mexican Spanish', 'MX'),
+    gemini('es-419', 'es-419-f-2', 'Kore', 'es-419', 'female', 'verified', 'neutral Latin American Spanish'),
   ],
   'es-ES': [
-    gemini('es-ES', 'es-es-f-2', 'Aoede', 'es-ES', 'female', 'verified', 'Speak in natural Castilian Spanish from Madrid, Spain (distinción, vosotros), warm and conversational.', 'Live 2026-11-11: the same voice and instruction on gemini-3.8-flash-tts read the Spanish course lines; a blind listening check heard Spanish (Spain) and rated them 9–10/10 natural.'),
-    mai('es-ES', 'es-es-f-1', 'es-ES-Marta', 'es-ES', 'female', 'vendor_documented', MAI_CATALOG),
-    gemini('es-ES', 'es-es-m-1', 'Charon', 'es-ES', 'male', 'limited', 'Speak in Castilian Spanish from Spain (distinción, vosotros).', 'Gemini documents es-US only; Castilian accent via instruction is unverified.'),
+    gemini('es-ES', 'es-es-f-2', 'Aoede', 'es-ES', 'female', 'verified', 'Castilian Spanish from Madrid with distinción'),
+    gemini('es-ES', 'es-es-f-1', 'Kore', 'es-ES', 'female', 'verified', 'Castilian Spanish from Madrid with distinción'),
+    gemini('es-ES', 'es-es-m-1', 'Charon', 'es-ES', 'male', 'verified', 'Castilian Spanish from Madrid with distinción'),
   ],
-  sw: [gemini('sw', 'sw-f-1', 'Kore', 'sw-KE', 'female', 'limited', 'Speak in Kiswahili.', 'Live 2026-10-14: synthesised Swahili text; Whisper(sw) partially recognised it. No vendor documents Swahili for Gemini TTS; not native-reviewed.')],
-  rw: 'unsupported',
-  sv: [mai('sv', 'sv-f-1', 'sv-SE-Harper', 'sv-SE', 'female', 'vendor_documented', MAI_CATALOG), mai('sv', 'sv-m-1', 'sv-SE-Grant', 'sv-SE', 'male', 'vendor_documented', MAI_CATALOG)],
-  ln: 'unsupported',
-  uk: [gemini('uk', 'uk-f-1', 'Kore', 'uk-UA', 'female', 'vendor_documented', 'Speak in natural Ukrainian.', GEMINI_DOC), eleven('uk', 'uk-m-1', 'george', 'uk', 'male', 'vendor_documented', ELEVEN_DOC)],
-  vi: [mai('vi', 'vi-f-1', 'vi-VN-Harper', 'vi-VN', 'female', 'vendor_documented', MAI_CATALOG), mai('vi', 'vi-m-1', 'vi-VN-Grant', 'vi-VN', 'male', 'vendor_documented', MAI_CATALOG)],
+  sw: [
+    gemini('sw', 'sw-f-1', 'Kore', 'sw-KE', 'female', 'limited', 'Kenyan Kiswahili'),
+  ],
+  rw: [
+    gemini('rw', 'rw-f-1', 'Aoede', 'rw-RW', 'female', 'limited', 'Kinyarwanda from Kigali'),
+  ],
+  sv: [
+    gemini('sv', 'sv-f-1', 'Aoede', 'sv-SE', 'female', 'verified', 'standard Swedish from Stockholm'),
+    gemini('sv', 'sv-m-1', 'Charon', 'sv-SE', 'male', 'verified', 'standard Swedish from Stockholm'),
+  ],
+  ln: [
+    gemini('ln', 'ln-f-1', 'Kore', 'ln-CD', 'female', 'limited', 'Lingala from Kinshasa in the Democratic Republic of the Congo'),
+  ],
+  uk: [
+    gemini('uk', 'uk-f-1', 'Kore', 'uk-UA', 'female', 'verified', 'standard Ukrainian from Kyiv'),
+    gemini('uk', 'uk-m-1', 'Charon', 'uk', 'male', 'verified', 'standard Ukrainian from Kyiv'),
+  ],
+  vi: [
+    gemini('vi', 'vi-f-1', 'Aoede', 'vi-VN', 'female', 'verified', 'northern Vietnamese from Hanoi'),
+    gemini('vi', 'vi-m-1', 'Orus', 'vi-VN', 'male', 'verified', 'northern Vietnamese from Hanoi'),
+  ],
 };
 
 export const voicesForVariety = (variety: VarietyId): readonly VoiceEntry[] => {

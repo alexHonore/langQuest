@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,8 +15,7 @@ import 'curriculum_ids.dart';
 import 'server_course.dart';
 
 /// The server's synthetic voice for a course's approved lines (`POST /v1/speech/synthesize` by expression id): used
-/// where the device has no voice for the course's exact variety (Darija, or a browser without that locale). Each clip
-/// is fetched once per session and kept in memory; nothing is stored on the device.
+/// when a published recording fails. Each clip is kept in memory for the session.
 class ServerVoice {
   ServerVoice({required this.api, required this.course, required this.player, this.slowRate = slowPlaybackRate});
   final double slowRate;
@@ -97,7 +94,7 @@ final serverVoiceProvider = Provider<ServerVoice?>((ref) {
   if (course == null || offer == null || !offer.aiVoice) return null;
   final player = makePlayer();
   final voice = ServerVoice(slowRate: _rate(ref), api: api, course: course, player: player);
-  // Whatever stops the device voice (a new line, a recording starting) stops this one too.
+  // Whatever stops current speech (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
   speech.addStopListener(voice.stop);
   ref.onDispose(() {
@@ -157,7 +154,7 @@ final bundledVoiceProvider = Provider<BundledVoice?>((ref) {
     player: player,
     location: ref.watch(contentLocationProvider),
   );
-  // Whatever stops the device voice (a new line, a recording starting) stops this one too.
+  // Whatever stops current speech (a new line, a recording starting) stops this one too.
   final speech = ref.read(speechServiceProvider);
   speech.addStopListener(voice.stop);
   ref.onDispose(() {
@@ -168,9 +165,8 @@ final bundledVoiceProvider = Provider<BundledVoice?>((ref) {
 });
 
 /// How a line is voiced on this device for the active course: its bundled AI clip first (any learner); else the
-/// server's AI voice (signed in, on a course it voices); else none (listen controls are then not shown). The app never
-/// picks [LineVoiceSource.device] ([lineVoiceProvider]); it is kept for tests of the players.
-enum LineVoiceSource { device, server, bundled, none }
+/// server's approved AI voice, or no playback when neither is available.
+enum LineVoiceSource { server, bundled, none }
 
 @immutable
 class LineVoice {
@@ -182,7 +178,7 @@ class LineVoice {
   /// The course's bundled AI clips, played first.
   final BundledVoice? bundled;
 
-  /// The device's voice locale for the exact variety, when it has one (with the server's voice: its fallback).
+  /// Exact course locale.
   final String? locale;
   final ServerVoice? server;
   final SpeechService speech;
@@ -203,11 +199,10 @@ class LineVoice {
   /// never make paid synthesis requests from a build method.
   void prepareRecording(String? expressionId) => bundled?.prepare(_reference(expressionId));
 
-  /// Audio lessons can also prepare an approved server clip.
+  /// Prepare published recordings only. An upcoming line may be skipped.
   void prepare(String? expressionId, {bool slow = false}) {
     expressionId = _reference(expressionId);
     if (bundled?.has(expressionId) ?? false) return bundled!.prepare(expressionId);
-    if (source == LineVoiceSource.server && expressionId != null) unawaited(server!.clip(expressionId));
   }
 
   /// Whether [expressionId] (or, without one, [text]) can be said: the server says approved lines only.
@@ -216,25 +211,25 @@ class LineVoice {
     expressionId = _reference(expressionId);
     return (bundled?.has(expressionId) ?? false) ||
         switch (source) {
-          LineVoiceSource.device => true,
           LineVoiceSource.server => expressionId != null,
           LineVoiceSource.bundled || LineVoiceSource.none => false,
         };
   }
 
-  /// Says a line: the approved line [expressionId] with the server's AI voice, else [text] with the device voice
-  /// (also when the server has no clip for it).
+  /// A blocked form must never trigger an alternative pronunciation.
   Future<void> say({required String text, String? expressionId, bool slow = false, Future<void> Function()? onFailure}) async {
     if (expressionId != null && _reference(expressionId) == null) return;
     expressionId = _reference(expressionId);
     final token = speech.generation;
-    Future<void> recover() => onFailure?.call() ?? speech.recover(text, locale, slow: slow);
+    Future<void> recover() async {
+      if (onFailure != null) return onFailure();
+      speech.unavailable();
+    }
+
     final recorded = bundled?.has(expressionId) == true;
     if (recorded && await bundled!.speak(expressionId!, slow: slow)) return;
     if (token != speech.generation) return;
     switch (source) {
-      case LineVoiceSource.device:
-        await speech.speak(text, locale: locale!, slow: slow);
       case LineVoiceSource.server:
         final said = expressionId != null && await server!.speak(expressionId, slow: slow);
         if (!said && token == speech.generation) await recover();
@@ -244,8 +239,7 @@ class LineVoice {
   }
 }
 
-/// Offer the course's recordings or the server's approved lines. Use an exact
-/// device voice only as recovery after an advertised clip failed to play.
+/// Offer the course recordings or the server’s approved lines.
 /// Never substitute a different regional variety or a blocked speaker form.
 final lineVoiceProvider = FutureProvider.autoDispose.family<LineVoice, String?>((ref, locale) async {
   final speech = ref.watch(speechServiceProvider);
@@ -259,9 +253,7 @@ final lineVoiceProvider = FutureProvider.autoDispose.family<LineVoice, String?>(
   return LineVoice(references: references, source: LineVoiceSource.none, speech: speech);
 });
 
-/// The voice for lines as far as it is known right now: [lineVoiceProvider]'s once the device has answered about its
-/// own voices (a browser can take a moment), and until then the bundled clips alone, which need nothing from the
-/// device. For what cannot wait: an exercise asked by ear is built, and said, as soon as its screen opens.
+/// Bundled recordings are ready even while the server offer is resolving. For what cannot wait: an exercise asked by ear is built, and said, as soon as its screen opens.
 final lineVoiceNowProvider = Provider.autoDispose.family<LineVoice?, String?>((ref, locale) {
   final resolved = ref.watch(lineVoiceProvider(locale)).asData?.value;
   if (resolved != null) return resolved;

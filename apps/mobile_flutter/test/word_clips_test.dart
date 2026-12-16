@@ -29,15 +29,7 @@ class _FailingOutput extends FakeClipPlayer implements CheckedClipPlayer {
 }
 
 class _Device extends SpeechService {
-  String? last;
   bool failed = false;
-  @override
-  Future<bool> supports(String? locale) async => locale == 'ru-RU';
-  @override
-  Future<void> speak(String text, {required String locale, bool slow = false}) async {
-    last = text;
-  }
-
   @override
   void unavailable() {
     failed = true;
@@ -87,17 +79,13 @@ void main() {
     expect(hints.admit('clip6'), isFalse);
   });
 
-  test('a failed word asset falls back only to a matching voice, including a visible failure with no voice', () async {
+  test('a failed word tries the recorded backup and signals a retry without system speech', () async {
     final player = _FailingOutput();
     final speech = _Device();
-    await sayWord(speech: speech, player: player, track: 'russian', text: 'ноль', locale: 'ru-RU', original: 'assets/sounds/existing.mp3');
+    await sayWord(speech: speech, player: player, track: 'russian', text: 'ноль', source: 'fr', library: null, original: 'assets/sounds/existing.mp3');
     expect(player.played, hasLength(2));
     expect(player.played.last, endsWith(wordClip('russian', 'ноль')));
-    expect(speech.last, 'ноль');
-    expect(speech.failed, isFalse);
-    await sayWord(speech: speech, player: player, track: 'arabic-moroccan', text: 'واحد', locale: null);
     expect(speech.failed, isTrue);
-    expect(speech.last, 'ноль');
   });
 
   test('game words, scene words and beginner excerpts contain speech and a quiet ending', () {
@@ -125,8 +113,22 @@ void main() {
       File(path).writeAsStringSync(jsonEncode(clips));
       return;
     }
+    final expected = <String, Set<String>>{};
+    for (final row in clips.values) {
+      expected.putIfAbsent(row.first!, () => <String>{}).add(row[1]!);
+    }
+    final words = {for (final track in expected.keys.toList()..sort()) track: expected[track]!.toList()..sort()};
+    final approved = File('../api/moscow-pilot/words.json');
+    // Keep Docker builds independent of the Worker sources.
+    if (const bool.fromEnvironment('WRITE_COURSE_AUDIO')) {
+      approved.writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(words)}\n');
+    } else if (approved.existsSync()) {
+      expect(jsonDecode(approved.readAsStringSync()), words);
+    }
+    clips.removeWhere((_, row) => row.first == 'french');
+    expect(Directory('assets/sounds/words').listSync().whereType<File>().where((f) => f.path.endsWith('.mp3')).map((f) => f.path).toSet(), clips.keys.toSet());
     final missing = clips.keys.where((p) => !File(p).existsSync() || File(p).lengthSync() < 700);
-    expect(missing.take(8), isEmpty, reason: 'Rebuild word audio with tool/word_audio.py');
+    expect(missing.take(8), isEmpty, reason: 'Missing recorded word');
     final excerpts = Directory('assets/sounds/beginner').listSync().whereType<File>().where((f) => f.path.endsWith('.mp3'));
     for (final asset in [...clips.keys, ...excerpts.map((f) => f.path)]) {
       checkEnding(asset);
