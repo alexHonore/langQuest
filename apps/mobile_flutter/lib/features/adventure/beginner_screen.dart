@@ -223,6 +223,14 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   Widget build(BuildContext context) {
     final app = ref.watch(appStateProvider);
     final voice = ref.watch(lineVoiceProvider(_plan.voiceLocale)).asData?.value;
+    for (final line in [_current, _step.model, if (!_last) _lesson.steps[_index + 1].model]) {
+      final file = BeginnerLesson.assetOf(line);
+      if (file != null) {
+        prepareClip(_player, bundledClipUrl(file));
+      } else {
+        voice?.prepareRecording(line.id);
+      }
+    }
     bool canHear(Expression line) => BeginnerLesson.assetOf(line) != null ? _player != null : voice?.canSay(expressionId: line.id) ?? false;
     final l = context.l10n;
     final name = partnerName(_plan);

@@ -75,6 +75,7 @@ class _PracticeWorkshopState extends ConsumerState<PracticeWorkshop> {
     if (line.personal) return null;
     final file = BeginnerLesson.assetOf(line);
     if (file != null && _player != null) {
+      prepareClip(_player, bundledClipUrl(file));
       return (slow) {
         _speech.stop();
         _player.play(bundledClipUrl(file), rate: slow ? .55 : .88);
@@ -82,6 +83,7 @@ class _PracticeWorkshopState extends ConsumerState<PracticeWorkshop> {
     }
     final id = line.id.startsWith('visit/') || line.id.startsWith('word/') ? null : line.id;
     if (voice == null || !voice.canSay(expressionId: id)) return null;
+    voice.prepareRecording(id);
     return (slow) {
       _speech.stop();
       voice.say(text: line.text, expressionId: id, slow: slow);

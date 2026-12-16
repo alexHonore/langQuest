@@ -22,7 +22,7 @@ TakeRecorder createTakeRecorder() => NativeRecorder();
 class NativeRecorder implements TakeRecorder {
   NativeRecorder({AudioRecorder? recorder}) : _recorder = recorder ?? AudioRecorder();
 
-  static const _config = RecordConfig(encoder: AudioEncoder.pcm16bits, numChannels: 1, sampleRate: 16000, streamBufferSize: 1024);
+  static const _config = RecordConfig(encoder: AudioEncoder.pcm16bits, numChannels: 1, sampleRate: 16000, streamBufferSize: 512);
 
   final AudioRecorder _recorder;
   final _pcm = BytesBuilder(copy: false);

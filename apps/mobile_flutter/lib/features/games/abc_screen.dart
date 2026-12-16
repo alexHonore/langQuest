@@ -254,6 +254,7 @@ class _AbcGameState extends ConsumerState<_AbcGame> {
       TargetText(expression: _words[index], track: course.track, fontSize: font, textAlign: align);
 
   Widget _listen(int index) {
+    if (_player != null) prepareClip(_player, bundledClipUrl(wordClip(course.track.id, _words[index].text)));
     final locale = course.track.voiceLocale;
     if (_player == null && (locale == null || ref.watch(voiceAvailableProvider(locale)).asData?.value != true)) return const SizedBox.shrink();
     return ValueListenableBuilder<int?>(

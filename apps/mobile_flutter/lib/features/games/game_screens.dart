@@ -253,6 +253,10 @@ class _MemoryGameScreenState extends ConsumerState<MemoryGameScreen> with _GameH
     if (board == null || track == null) return const MissionUnavailable();
     final outcome = _outcome;
     final best = bestOf(GameKind.memory, variant: _variant);
+    final voice = ref.watch(lineVoiceNowProvider(track.voiceLocale));
+    for (final phrase in _phrases.values.take(6)) {
+      voice?.prepareRecording(phrase.expression.id);
+    }
 
     if (outcome != null) {
       return GameScaffold(
@@ -545,6 +549,7 @@ class _QuickGameScreenState extends ConsumerState<QuickGameScreen> with _GameHos
 
     final statement = round.statementAt(_index);
     final phrase = _phrases[statement.item.id]!;
+    ref.watch(lineVoiceNowProvider(track.voiceLocale))?.prepareRecording(phrase.expression.id);
     final answered = _answered;
     final ink = switch (answered) {
       true => colors.success,
@@ -734,6 +739,10 @@ class _EarGameScreenState extends ConsumerState<EarGameScreen> with _GameHost {
     final questions = _questions;
     if (!mounted || questions == null || _index >= questions.length) return;
     final phrase = _phrases[questions[_index].item.id];
+    final voice = ref.read(lineVoiceNowProvider(course?.track.voiceLocale));
+    for (final q in questions.skip(_index + 1).take(2)) {
+      voice?.prepareRecording(_phrases[q.item.id]?.expression.id);
+    }
     if (phrase != null) say(phrase.expression);
   }
 
@@ -974,6 +983,10 @@ class _DashGameScreenState extends ConsumerState<DashGameScreen> with _GameHost 
     }
 
     final sentence = sentences[_index];
+    final voice = ref.watch(lineVoiceNowProvider(track.voiceLocale));
+    for (final next in sentences.skip(_index).take(2)) {
+      voice?.prepareRecording(_phrases[next.item.id]?.expression.id);
+    }
     final tiles = _tiles!;
     final verdict = tiles.verdict;
     final solved = verdict == TilesVerdict.correct;

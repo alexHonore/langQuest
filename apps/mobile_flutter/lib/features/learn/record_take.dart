@@ -218,8 +218,15 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       return;
     }
     _tenths = 0;
+    var firstLevel = true;
     _levels = recorder.levels.listen(
-      (level) => _level = level,
+      (level) {
+        _level = level;
+        if (firstLevel && mounted && _recorder == recorder) {
+          firstLevel = false;
+          setState(() {});
+        }
+      },
       onDone: () {
         if (mounted && _recorder == recorder) {
           _endRecording();

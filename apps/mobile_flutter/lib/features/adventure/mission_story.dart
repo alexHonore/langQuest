@@ -257,6 +257,7 @@ class _StoryOpeningState extends ConsumerState<StoryOpening> {
     final chapter = app.content.chapterOf(plan.mission)?.titleIn(plan.source);
     final heading = widget.basics ? l.firstBasicsTitle : storyTitle(l, plan.mission, plan.source);
     final canRead = story.clip != null && _clip != null || ref.watch(narratorProvider) != null;
+    if (story.clip case final clip?) prepareClip(_clip, bundledClipUrl(clip));
     final height = MediaQuery.sizeOf(context).height - MediaQuery.paddingOf(context).vertical;
     final small = height < 690;
     final tight = height < 610 || story.setting.length > 190;

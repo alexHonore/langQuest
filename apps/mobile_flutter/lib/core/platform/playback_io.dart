@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../audio/clip_player.dart';
+import '../audio/speech_start.dart';
 import '../audio/take_recorder.dart';
 import 'clip_source_io.dart';
 import 'mobile_io.dart';
@@ -31,7 +32,7 @@ List<double> clipPeaks(Uint8List bytes) {
   return result;
 }
 
-class NativeClipPlayer implements CheckedClipPlayer {
+class NativeClipPlayer implements CheckedClipPlayer, ClipPreloader {
   NativeClipPlayer({this.makePlayer = AudioPlayer.new, this.source = nativeSource});
 
   final AudioPlayer Function() makePlayer;
@@ -48,6 +49,13 @@ class NativeClipPlayer implements CheckedClipPlayer {
   @override
   void prime() {}
 
+  final _window = PreloadWindow();
+  @override
+  void preload(String url) {
+    if (_disposed || appInBackground || !url.startsWith('https:') || !_window.admit(url)) return;
+    prepareNativeClip(url);
+  }
+
   @override
   Future<void> play(String url, {double rate = 1}) async {
     await playChecked(url, rate: rate);
@@ -61,7 +69,7 @@ class NativeClipPlayer implements CheckedClipPlayer {
     voicesPlaying.value++;
     recordingsInProgress.addListener(_checkMic);
     try {
-      return await run.play(source(url), rate: rate, measure: _levels.hasListener);
+      return await run.play(source(url), rate: rate, measure: _levels.hasListener, startMs: SpeechStarts.forUrl(url));
     } finally {
       if (_active == run) stop();
       voicesPlaying.value--;
@@ -110,21 +118,21 @@ class _Playback {
   AppLifecycleListener? _lifecycle;
   List<double>? _peaks;
 
-  Future<bool> play(Future<AudioSource> source, {double rate = 1, bool measure = false}) {
+  Future<bool> play(Future<AudioSource> source, {double rate = 1, bool measure = false, int startMs = 0}) {
     _lifecycle = AppLifecycleListener(onHide: finish);
     _errors = player.errorStream.listen((_) => finish(success: false));
-    unawaited(_load(source, rate, measure));
+    unawaited(_load(source, rate, measure, startMs));
     return _done.future;
   }
 
-  Future<void> _load(Future<AudioSource> request, double rate, bool measure) async {
+  Future<void> _load(Future<AudioSource> request, double rate, bool measure, int startMs) async {
     try {
       final source = await request;
       if (_done.isCompleted) return;
       if (measure && source is MemoryClip) {
         compute(clipPeaks, source.bytes).then((peaks) => _peaks = peaks).ignore();
       }
-      final duration = await player.setAudioSource(source).timeout(const Duration(seconds: 15));
+      final duration = await player.setAudioSource(source, initialPosition: startMs == 0 ? null : Duration(milliseconds: startMs)).timeout(const Duration(seconds: 15));
       if (_done.isCompleted) return;
       await player.setSpeed(rate);
       if (_done.isCompleted) return;

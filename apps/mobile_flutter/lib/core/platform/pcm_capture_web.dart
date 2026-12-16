@@ -11,7 +11,7 @@ import '../audio/wav.dart';
 /// holds. Collect microphone samples on the audio thread instead. The level,
 /// duration, replay and submitted audio all come from the same samples.
 class PcmCapture {
-  static final _script = Uri.base.resolve('microphone.js').toString();
+  static final _script = Uri.base.resolve('microphone.js?v=2').toString();
   static Future<String>? _module;
 
   /// Fetch just the processor code once per page. A new AudioContext needs

@@ -399,6 +399,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final question = turn.question;
     final model = _index == 0 ? (_selected ?? turn.model) : turn.model;
     final target = turn.replies.where((line) => line.id == _chosenReply?.id).firstOrNull ?? model;
+    for (final line in [model, target, ...turn.cues, if (_index + 1 < episode.turns.length) ...episode.turns[_index + 1].cues].take(5)) {
+      voice?.prepareRecording(line.id);
+    }
     bool recorded(Expression line) => !line.id.startsWith('visit/') && (voice?.canSay(expressionId: line.id) ?? false);
     final dark = _beat == _Beat.respond;
     final place = sceneTitle(l, sceneIdForMission(plan.mission));

@@ -46,6 +46,47 @@ RecorderFailure _failureOf(Object error) {
   return RecorderFailure.failed;
 }
 
+/// A short sequence of iOS retries can share a registered processor. Only
+/// keep a suspended context after a clean stop. No stream, node, port or
+/// previous take survives here, and the next press reacquires permission.
+class _IdleProcessor {
+  static web.AudioContext? _idle;
+  static Timer? _expiry;
+  static StreamSubscription<web.Event>? _visibility;
+
+  static web.AudioContext? take() {
+    final context = _idle;
+    _idle = null;
+    _expiry?.cancel();
+    _visibility?.cancel();
+    _visibility = null;
+    if (context == null || context.state == 'closed') return null;
+    if (context.state != 'suspended') {
+      context.close().toDart.ignore();
+      return null;
+    }
+    return context;
+  }
+
+  static void _close() => take()?.close().toDart.ignore();
+
+  static void keep(web.AudioContext context) {
+    _close();
+    if (web.document.hidden || context.state != 'running') {
+      context.close().toDart.ignore();
+      return;
+    }
+    _idle = context;
+    context.suspend().toDart.then<void>((_) {}, onError: (Object _) {
+      if (_idle == context) _close();
+    });
+    _expiry = Timer(const Duration(seconds: 20), _close);
+    _visibility = web.document.onVisibilityChange.listen((_) {
+      if (web.document.hidden) _close();
+    });
+  }
+}
+
 class _WebTakeRecorder implements TakeRecorder {
   web.AudioContext? _context;
   web.MediaStream? _stream;
@@ -78,8 +119,14 @@ class _WebTakeRecorder implements TakeRecorder {
       recordingsInProgress.value++;
       final request = web.window.navigator.mediaDevices.getUserMedia(web.MediaStreamConstraints(audio: true.toJS)).toDart;
       try {
-        final context = _context = web.AudioContext();
-        if (_usePcm) preparing = PcmCapture.prepare(context);
+        final ready = _usePcm ? _IdleProcessor.take() : null;
+        final context = _context = ready ?? web.AudioContext();
+        if (ready != null) {
+          context.resume().toDart.ignore();
+          preparing = Future.value(true);
+        } else if (_usePcm) {
+          preparing = PcmCapture.prepare(context);
+        }
       } catch (_) {}
       stream = await request;
     } catch (error) {
@@ -205,13 +252,15 @@ class _WebTakeRecorder implements TakeRecorder {
     final pcm = _pcm;
     if (pcm != null) {
       _pcm = null;
+      var complete = false;
       try {
         final blob = await pcm.finish();
         if (blob == null || _disposed) return null;
+        complete = true;
         return _WebTake(blob, web.URL.createObjectURL(blob), pcm.duration, pcm.peakDb);
       } finally {
         pcm.dispose();
-        _release();
+        _release(reuseProcessor: complete);
       }
     }
     final recorder = _recorder;
@@ -239,7 +288,7 @@ class _WebTakeRecorder implements TakeRecorder {
   }
 
   /// Stops the microphone (the browser's recording indicator goes off) and the level analyser.
-  void _release() {
+  void _release({bool reuseProcessor = false}) {
     final ready = _ready;
     _ready = null;
     _pcm?.dispose();
@@ -257,7 +306,13 @@ class _WebTakeRecorder implements TakeRecorder {
     }
     final context = _context;
     _context = null;
-    if (context != null && context.state != 'closed') context.close().toDart.ignore();
+    if (context != null && context.state != 'closed') {
+      if (reuseProcessor) {
+        _IdleProcessor.keep(context);
+      } else {
+        context.close().toDart.ignore();
+      }
+    }
     // Only bring the room audio back after releasing the input track.
     if (_counted) {
       _counted = false;
@@ -280,7 +335,14 @@ class _WebTakeRecorder implements TakeRecorder {
 }
 
 class _WebTake implements RecordedTake {
-  _WebTake(this._blob, this._url, this.duration, this.peakLevelDb);
+  _WebTake(this._blob, this._url, this.duration, this.peakLevelDb) {
+    // Prepare only this take's private local URL, never the public clip pool.
+    _ready = web.HTMLAudioElement()
+      ..preload = 'auto'
+      ..src = _url;
+  }
+
+  web.HTMLAudioElement? _ready;
 
   final web.Blob _blob;
   final String _url;
@@ -312,9 +374,16 @@ class _WebTake implements RecordedTake {
       if (!done.isCompleted) done.complete(played);
     }
 
-    final audio = web.HTMLAudioElement()..src = _url;
-    audio.addEventListener('ended', ((web.Event _) => finish(true)).toJS);
-    audio.addEventListener('error', ((web.Event _) => finish(false)).toJS);
+    final ready = _ready;
+    _ready = null;
+    final audio = ready != null && ready.error == null ? ready : (web.HTMLAudioElement()..src = _url);
+    audio.onended = ((web.Event _) {
+      if (done.isCompleted) return;
+      finish(true);
+      // play() on an ended element starts again from the beginning.
+      _ready = audio;
+    }).toJS;
+    audio.onerror = ((web.Event _) => finish(false)).toJS;
     _audio = audio;
     _done = done;
     previewsInProgress.value++;
@@ -325,6 +394,8 @@ class _WebTake implements RecordedTake {
         throw const ReplayException();
       }
     } finally {
+      audio.onended = null;
+      audio.onerror = null;
       if (_audio == audio) stop();
       previewsInProgress.value--;
     }
@@ -344,6 +415,7 @@ class _WebTake implements RecordedTake {
     if (_disposed) return;
     _disposed = true;
     stop();
+    _ready = null;
     web.URL.revokeObjectURL(_url);
   }
 }

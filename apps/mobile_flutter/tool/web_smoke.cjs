@@ -20,9 +20,27 @@ async function checkAccentLab(browser) {
   const button = (name) => page.getByRole('button', { name }).first();
   await page.addInitScript(() => {
     window.wordPlayed = false;
+    window.wordStarted = false;
+    window.speechPlays = [];
+    const setter = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+    const prepared = new Set();
+    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+      ...setter,
+      set(url) {
+        if (url.includes('/sounds/words/')) {
+          this.addEventListener('canplay', () => { prepared.add(this); window.readyWords = prepared.size; });
+        }
+        setter.set.call(this, url);
+      },
+    });
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
+      if (this.src.includes('/audio/lines/en-us-')) {
+        this.addEventListener('playing', () => window.speechPlays.push({ rate: this.playbackRate, at: this.currentTime }), { once: true });
+      }
       if (this.src.includes('/sounds/words/')) {
+        window.wordStarted = true;
+        window.wordReady = prepared.has(this);
         this.addEventListener('ended', () => { window.wordPlayed = this.currentTime > 0.1; }, { once: true });
       }
       return play.call(this);
@@ -46,9 +64,8 @@ async function checkAccentLab(browser) {
   await button('Changer d’accent · Sud de l’Angleterre').click();
   await page.getByRole('checkbox', { name: 'États-Unis' }).click();
   await button('[ɹ]').waitFor();
-  const clip = page.waitForResponse((r) => r.ok() && r.url().includes('/audio/lines/en-us-') && r.url().endsWith('.mp3'));
   await button('Lentement').click();
-  await clip;
+  await page.waitForFunction(() => window.speechPlays.some(p => p.rate < 1 && p.at > .04));
   await page.context().grantPermissions(['microphone'], { origin: new URL(BASE).origin });
   const mic = await button('Maintenir pour parler').boundingBox();
   if (!mic || mic.y + mic.height > 844) throw new Error('The mic must be on screen');
@@ -69,14 +86,17 @@ async function checkAccentLab(browser) {
   await button('[ŋ]').waitFor();
 
   // No installed speech engine is necessary for the isolated words.
-  await open('/play/abc/numbers');
   const word = page.waitForResponse(r => r.ok() && new URL(r.url()).pathname.includes('/sounds/words/english-'));
+  await open('/play/abc/numbers');
+  await page.waitForFunction(() => window.readyWords >= 3);
+  if (await page.evaluate(() => window.wordStarted)) throw new Error('Preload played a word before a tap');
   await button('Écouter le mot').click();
   const wordUrl = new URL((await word).url());
   if (!wordUrl.pathname.endsWith('.mp3') || !/^[a-f0-9]{16}$/.test(wordUrl.searchParams.get('v'))) {
     throw new Error('Bundled speech needs a versioned URL for returning learners');
   }
   await page.waitForFunction(() => window.wordPlayed);
+  if (!await page.evaluate(() => window.wordReady)) throw new Error('Speaker tap did not use the prepared clip');
   await page.close();
   if (errors.length) throw new Error(errors.join('\n'));
   console.log('ok - French Accent Lab selection, sample, microphone, multiple rounds and bundled word audio');

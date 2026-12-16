@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:audio_decode/audio_decode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/audio/clip_player.dart';
+import 'package:langquest_mobile/core/audio/speech_start.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
@@ -41,11 +42,18 @@ class _Device extends SpeechService {
   }
 }
 
+final _starts = SpeechStarts(File('assets/audio/starts.json').readAsStringSync());
+
 void checkEnding(String asset) {
   final pcm = decodeAudio(File(asset).readAsBytesSync());
   final samples = pcm.samples;
   final perSecond = pcm.sampleRate * pcm.channels;
   final tail = perSecond ~/ 5;
+  final skip = _starts.lookup(asset);
+  if (skip != 0) {
+    final guard = (skip + 30) * perSecond ~/ 1000;
+    expect(samples.take(guard).any((sample) => sample.abs() > 100), isFalse, reason: 'Opening at risk in $asset. Rebuild with tool/speech_starts.py');
+  }
   // Check exactly 200 ms from the end. A partial final meter bin
   // otherwise changes how much of the preceding word gets measured.
   final last = samples.lastIndexWhere((sample) => sample.abs() > 820);
@@ -57,6 +65,25 @@ void checkEnding(String asset) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('onsets follow the same public clip on web and native, never a private take', () {
+    const path = 'assets/sounds/beginner/russian-price.mp3';
+    final lead = _starts.lookup('asset:///$path');
+    expect(lead, greaterThan(0));
+    expect(_starts.lookup('https://example.org/assets/$path?v=123'), lead);
+    expect(_starts.lookup('blob:https://example.org/$path'), 0);
+    expect(_starts.lookup('data:audio/wav;base64,abc'), 0);
+    expect(_starts.lookup('assets/unknown.mp3'), 0);
+  });
+
+  test('rebuilding a view does not start a stream of speculative requests', () {
+    final hints = PreloadWindow();
+    for (var index = 0; index < 6; index++) {
+      expect(hints.admit('clip$index'), isTrue);
+      expect(hints.admit('clip$index'), isFalse);
+    }
+    expect(hints.admit('clip6'), isFalse);
+  });
+
   test('a failed word asset falls back only to a matching voice, including a visible failure with no voice', () async {
     final player = _FailingOutput();
     final speech = _Device();

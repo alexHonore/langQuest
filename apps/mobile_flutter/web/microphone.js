@@ -3,7 +3,9 @@
 class Microphone extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.samples = new Int16Array(1024);
+    // Signal real input after one render quantum, then use larger blocks.
+    // Retain every sample, including a stop inside that first quantum.
+    this.samples = new Int16Array(128);
     this.used = 0;
     this.finished = false;
     this.port.onmessage = () => {
@@ -21,6 +23,7 @@ class Microphone extends AudioWorkletProcessor {
       this.samples[this.used++] = Math.round(Math.max(-1, Math.min(1, input[i])) * 32767);
       if (this.used === this.samples.length) {
         this.port.postMessage(this.samples);
+        if (this.samples.length === 128) this.samples = new Int16Array(1024);
         this.used = 0;
       }
     }

@@ -241,6 +241,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     }
     final progress = _progress!;
     final title = l10n.practiseTitle(plan.mission.titleIn(plan.source) ?? '');
+    for (final upcoming in progress.queue.skip(progress.index).take(2)) {
+      voice?.prepareRecording(upcoming.subject?.id);
+    }
 
     final step = progress.current;
     final Widget view;

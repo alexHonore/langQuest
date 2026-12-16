@@ -526,6 +526,9 @@ class _MissionPlayerScreenState extends ConsumerState<MissionPlayerScreen> {
     final l10n = context.l10n;
     final cue = exchange.cue;
     final wrong = _selected != null && _selected != exchange.answerIndex;
+    final voice = ref.watch(lineVoiceNowProvider(plan.voiceLocale));
+    voice?.prepareRecording(cue?.id);
+    voice?.prepareRecording(exchange.answer.id);
     final quiet = appState.progress.quietMissions.contains(widget.missionKey);
     final canAnswerOutLoud =
         !quiet &&

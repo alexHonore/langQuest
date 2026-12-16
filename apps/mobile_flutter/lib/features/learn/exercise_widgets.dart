@@ -189,6 +189,7 @@ class BigListen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final voice = ref.watch(lineVoiceNowProvider(locale));
     if (voice == null || !voice.canSay(expressionId: expression.id)) return const SizedBox.shrink();
+    voice.prepareRecording(expression.id);
     final accent = ref.watch(appStateProvider.select((s) => s.accent));
     final l10n = context.l10n;
     final ai = voice.aiFor(expression.id);

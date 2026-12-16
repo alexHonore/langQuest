@@ -240,6 +240,11 @@ class _LessonSheetState extends ConsumerState<_LessonSheet> {
     Widget row(LineCheck check, Expression line) {
       final entry = report?.lineOf(line.id);
       final file = BeginnerLesson.assetOf(line);
+      if (file != null) {
+        prepareClip(_player, bundledClipUrl(file));
+      } else {
+        voice?.prepareRecording(line.id);
+      }
       final audible = file != null ? _player != null : !line.id.startsWith('visit/') && (voice?.canSay(expressionId: line.id) ?? false);
       final missing = spokenWords(line.text).split(' ');
       final focus = [for (final index in check.focus) ?missing.elementAtOrNull(index)];

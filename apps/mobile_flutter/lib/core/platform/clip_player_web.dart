@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:web/web.dart' as web;
 
 import '../audio/clip_player.dart';
+import '../audio/speech_start.dart';
 
 bool get canPlayClips => true;
 
@@ -12,7 +13,7 @@ ClipPlayer createClipPlayer() => _WebClipPlayer();
 
 /// An audio element, metered through Web Audio when it can be (a `data:` clip is same-origin; a cross-origin URL
 /// without CORS would play silent through an analyser, so it is played unmetered and the level is simulated).
-class _WebClipPlayer implements CheckedClipPlayer {
+class _WebClipPlayer implements CheckedClipPlayer, ClipPreloader {
   final _levels = StreamController<double>.broadcast();
   final _progress = StreamController<double>.broadcast();
   web.AudioContext? _context;
@@ -26,6 +27,44 @@ class _WebClipPlayer implements CheckedClipPlayer {
 
   @override
   Stream<double> get progress => _progress.stream;
+
+  // Keep only visible choices and a little look-ahead. Reuse a player for
+  // replay after a natural end, never after a cancellation or error.
+  final _prepared = <String, web.HTMLAudioElement>{};
+  final _window = PreloadWindow();
+
+  void _discard(web.HTMLAudioElement audio) {
+    audio.removeAttribute('src');
+    audio.load();
+  }
+
+  @override
+  void preload(String url) {
+    if (_disposed || _prepared.containsKey(url) || _audio?.src == url || web.document.hidden) return;
+    if (url.startsWith('data:') || url.startsWith('blob:') || !_window.admit(url)) return;
+    final audio = web.HTMLAudioElement()
+      ..preload = 'auto'
+      ..src = url;
+    _skipLeadIn(audio, url);
+    _keep(url, audio);
+  }
+
+  void _keep(String url, web.HTMLAudioElement audio) {
+    if (_prepared.length >= 6) _discard(_prepared.remove(_prepared.keys.first)!);
+    _prepared[url] = audio;
+  }
+
+  void _skipLeadIn(web.HTMLAudioElement audio, String url) {
+    final start = SpeechStarts.forUrl(url);
+    if (start == 0) return;
+    try {
+      // Before metadata this sets the default playback position. Set it
+      // during preparation too so a tap doesn't need a second range request.
+      if ((audio.currentTime - start / 1000).abs() > .005) audio.currentTime = start / 1000;
+    } catch (_) {
+      // Browsers without seeking still play the complete file.
+    }
+  }
 
   @override
   void prime() {
@@ -48,11 +87,13 @@ class _WebClipPlayer implements CheckedClipPlayer {
     stop();
     final done = Completer<bool>();
     // A slower rate keeps the voice's pitch (browsers preserve it by default; set for those that do not).
-    final audio = web.HTMLAudioElement()
-      ..src = url
-      ..playbackRate = rate
+    final ready = _prepared.remove(url);
+    final audio = ready != null && ready.error == null ? ready : (web.HTMLAudioElement()..src = url);
+    audio
       ..defaultPlaybackRate = rate
+      ..playbackRate = rate
       ..preservesPitch = true;
+    _skipLeadIn(audio, url);
     _audio = audio;
     _done = done;
     // Counted until it ends or is stopped (`done` completes exactly once).
@@ -67,8 +108,26 @@ class _WebClipPlayer implements CheckedClipPlayer {
       done.complete(success);
     }
 
-    audio.addEventListener('ended', ((web.Event _) => finish()).toJS);
-    audio.addEventListener('error', ((web.Event _) => finish(false)).toJS);
+    audio.onended = ((web.Event _) {
+      if (done.isCompleted) return;
+      finish();
+      _audio = null;
+      audio.onended = null;
+      audio.onerror = null;
+      if (ready != null && !_disposed) {
+        _keep(url, audio);
+        // Let all end listeners observe the full duration before rewinding.
+        Timer.run(() {
+          if (_prepared[url] != audio) return;
+          try {
+            audio.currentTime = SpeechStarts.forUrl(url) / 1000;
+          } catch (_) {
+            _prepared.remove(url);
+          }
+        });
+      }
+    }).toJS;
+    audio.onerror = ((web.Event _) => finish(false)).toJS;
     final analyser = url.startsWith('data:') ? _analyserFor(audio) : null;
     final samples = analyser == null ? null : JSFloat32Array.withLength(analyser.fftSize);
     var tick = 0;
@@ -139,6 +198,8 @@ class _WebClipPlayer implements CheckedClipPlayer {
     if (_disposed) return;
     _disposed = true;
     stop();
+    _prepared.values.forEach(_discard);
+    _prepared.clear();
     _levels.close();
     _progress.close();
     final context = _context;

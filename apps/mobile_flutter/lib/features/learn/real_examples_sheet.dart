@@ -90,7 +90,6 @@ class _RealExamplesSheetState extends ConsumerState<RealExamplesSheet> {
       ..prime()
       ..stop();
     setState(() => _playing = recording.id);
-    // Fetched from the content bucket when played (the browser keeps it).
     await player.play(ref.read(contentLocationProvider).clip(recording.asset).toString());
     if (mounted && _playing == recording.id) setState(() => _playing = null);
   }
@@ -105,6 +104,12 @@ class _RealExamplesSheetState extends ConsumerState<RealExamplesSheet> {
     final canPlay = ref.watch(clipPlayerFactoryProvider) != null;
     final examples = widget.found.readableIn(widget.source);
     final attested = widget.found.attested;
+    if (canPlay) {
+      final location = ref.watch(contentLocationProvider);
+      for (final recording in [?attested?.recording, for (final e in examples) ?e.recording].take(4)) {
+        prepareClip(_player ??= ref.read(clipPlayerFactoryProvider)?.call(), location.clip(recording.asset).toString());
+      }
+    }
     final textStyle = TextStyle(
       fontSize: 18,
       fontWeight: FontWeight.w700,

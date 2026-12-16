@@ -208,7 +208,11 @@ class _SceneLessonScreenState extends ConsumerState<SceneLessonScreen> {
     final l10n = context.l10n;
     final index = _index.clamp(0, plan.sceneLines.length - 1);
     final line = plan.sceneLines[index];
-    final hasVoice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value.canSay(expressionId: line.expression.id) ?? false;
+    final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
+    final hasVoice = voice?.canSay(expressionId: line.expression.id) ?? false;
+    for (final upcoming in plan.sceneLines.skip(index).take(2)) {
+      voice?.prepareRecording(upcoming.expression.id);
+    }
     final learnerTurn = line.byLearner;
     final meloState = _speaking ? MeloState.curious : (learnerTurn ? MeloState.welcome : MeloState.companion);
     final sceneId = sceneIdForMission(plan.mission);

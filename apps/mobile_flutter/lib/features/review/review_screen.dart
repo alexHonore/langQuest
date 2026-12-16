@@ -143,6 +143,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final content = ref.watch(appStateProvider.select((s) => s.content));
     final remaining = _queue.length - _position;
     final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position]) : null;
+    if (current != null) ref.watch(lineVoiceNowProvider(course?.track.voiceLocale))?.prepareRecording(current.expression.id);
     final checkable = ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
 
     final verdict = _verdict;

@@ -283,6 +283,7 @@ class ListenButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final voice = ref.watch(lineVoiceProvider(locale)).asData?.value;
     if (voice == null || !voice.canSay(expressionId: expressionId)) return const SizedBox.shrink();
+    voice.prepareRecording(expressionId);
     final l10n = context.l10n;
     // The server's voice is said to be an AI voice (screen readers hear it; the course page says so too).
     final ai = voice.aiFor(expressionId);

@@ -90,6 +90,7 @@ flutter:
     - assets/content/chapters/arabic-egyptian.json
     - assets/content/voices/arabic-egyptian.json
     - assets/audio/repairs.json
+    - assets/audio/starts.json
     - assets/audio/lines/clean/
     - assets/audio/narration/clean/
     - assets/audio/tatoeba/clean/

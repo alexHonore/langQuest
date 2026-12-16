@@ -88,6 +88,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
     // Capture from the first syllable. Only decide on release whether the
     // user meant to hold. A quick tap never creates a review or sends audio.
     _pressedAt = timeStamp;
+    if (pointer >= 0) HapticFeedback.selectionClick();
     // Some keyboard and synthetic pointer events lack hardware timestamps.
     _tapWindow = Timer(HoldButton.minHold, () => _tapWindow = null);
     widget.start();
@@ -222,7 +223,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TweenAnimationBuilder<double>(
-                      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 110),
+                      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 55),
                       tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
                       builder: (context, power, child) {
                         final size = widget.compact
@@ -232,13 +233,14 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                             : 82.0;
                         final active = widget.active && !widget.opening;
                         final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
+                        final diameter = widget.opening && !context.reduceMotion ? size * .92 : size;
                         return SizedBox.square(
                           dimension: size + (widget.compact ? 16 : 32),
                           child: Center(
                             child: Container(
                               key: const ValueKey('round-microphone'),
-                              width: size,
-                              height: size,
+                              width: diameter,
+                              height: diameter,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 border: _focused ? Border.all(color: theme.onSurface, width: 2) : null,

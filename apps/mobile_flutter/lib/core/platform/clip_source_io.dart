@@ -74,6 +74,13 @@ class CourseClips {
 
 final _clips = CourseClips(ContentLocation.parse(const String.fromEnvironment('LQ_CONTENT_BASE_URL')).base);
 
+/// Join an in-flight public download if a learner taps while this runs.
+/// Installed assets already live on the phone and need no network work.
+void prepareNativeClip(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri != null && _clips.accepts(uri)) _clips.load(uri).ignore();
+}
+
 Future<AudioSource> nativeSource(String url) async {
   final uri = Uri.parse(url);
   if (uri.scheme == 'asset' && uri.path.startsWith('/assets/')) return AudioSource.asset(uri.path.substring(1));

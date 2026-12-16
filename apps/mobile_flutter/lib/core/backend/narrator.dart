@@ -166,9 +166,16 @@ class BundledNarrator implements Narrator {
     await player.play(location.clip(clip).toString());
   }
 
+  void prepareRecording(String text) {
+    final clip = narration.clipOf(text);
+    if (clip != null) prepareClip(player, location.clip(clip).toString());
+  }
+
   @override
   void prepare(String text) {
-    if (narration.clipOf(text) == null) server?.prepare(text);
+    final clip = narration.clipOf(text);
+    if (clip == null) return server?.prepare(text);
+    prepareClip(player, location.clip(clip).toString());
   }
 
   @override

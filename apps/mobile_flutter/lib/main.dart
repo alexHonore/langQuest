@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/audio/audio_session.dart';
 import 'core/audio/clip_player.dart';
+import 'core/audio/speech_start.dart';
 import 'core/backend/narrator.dart';
 import 'core/backend/account.dart';
 import 'core/backend/auth_gateway.dart';
@@ -35,6 +38,7 @@ import 'navigation/app_router.dart';
 Future<void> main() async {
   final adventure = configureAdventureUrl();
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SpeechStarts.load());
   // Outfit and Inter ship in assets/fonts: text never waits on, or reports to, a font CDN.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(() async* {

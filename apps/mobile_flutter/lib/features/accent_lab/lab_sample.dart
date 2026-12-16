@@ -121,6 +121,7 @@ class _LabAudioState extends ConsumerState<LabAudio> {
     final id = voice == null ? null : course.missions.expand((m) => m.expressions).where((e) => e.text == widget.sound.line && voice.has(e.id)).firstOrNull?.id;
     final device = (!accent.courseAudio || id == null) && accent.locale != 'ary-MA' && ref.watch(voiceAvailableProvider(accent.locale)).asData?.value == true;
     final regionalExample = !device && !accent.courseAudio;
+    if (!device && id != null) voice?.prepare(id);
     final courseModel = accentsFor(course.track.id, course.source).first;
     final label = device
         ? l.labDevice

@@ -202,6 +202,11 @@ class _PracticeWordsState extends ConsumerState<_PracticeWords> {
     final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
     final recorded = _player != null;
     final line = file == null && model != null && voice?.canSay(expressionId: model.id) == true;
+    if (line) {
+      voice?.prepareRecording(model.id);
+    } else if (recorded) {
+      prepareClip(_player, bundledClipUrl(file ?? wordClip(plan.track.id, deck.words[i].text)));
+    }
     final locale = plan.voiceLocale;
     if (!recorded && !line && (locale == null || ref.watch(voiceAvailableProvider(locale)).asData?.value != true)) return null;
     return () async {

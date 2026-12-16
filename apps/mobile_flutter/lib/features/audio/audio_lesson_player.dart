@@ -9,11 +9,12 @@ import 'audio_lesson.dart';
 /// lines. Lines are said by the course's [voice] (the device's, or the server's AI voice); narration in the
 /// learner's language by [narrate] when the device has a voice for it, else it is shown for its reading time.
 class AudioLessonPlayer extends ChangeNotifier {
-  AudioLessonPlayer({required this.lesson, required this.voice, this.narrate, this.onFinished});
+  AudioLessonPlayer({required this.lesson, required this.voice, this.narrate, this.prepareNarration, this.onFinished});
 
   final AudioLesson lesson;
   final LineVoice voice;
   final Future<void> Function(String text)? narrate;
+  final void Function(String text)? prepareNarration;
   final VoidCallback? onFinished;
 
   int index = 0;
@@ -67,6 +68,11 @@ class AudioLessonPlayer extends ChangeNotifier {
     if (first != null) voice.prepare(lesson.steps[first].expression!.id, slow: lesson.steps[first].slow || slow);
     final run = ++_run;
     while (run == _run) {
+      if (prepareNarration != null) {
+        for (final next in lesson.steps.skip(index).take(3)) {
+          if (next.kind == AudioStepKind.narrate) prepareNarration!(next.text);
+        }
+      }
       await _perform(lesson.steps[index], run);
       if (run != _run) return;
       if (index >= lesson.steps.length - 1) {

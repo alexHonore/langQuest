@@ -39,6 +39,32 @@ abstract class ClipPlayer {
   void dispose();
 }
 
+/// Optional, silent preparation of known public speech. Never synthesize a
+/// server reply, activate the microphone or play anything speculatively.
+abstract interface class ClipPreloader implements ClipPlayer {
+  void preload(String url);
+}
+
+void prepareClip(ClipPlayer? player, String url) {
+  if (player is ClipPreloader) player.preload(url);
+}
+
+/// Rebuilds (including animation frames) can present the same row many
+/// times. Limit speculative requests even on a long recap or rapid paging.
+/// An actual tap bypasses this window and is never delayed.
+class PreloadWindow {
+  final _clock = Stopwatch()..start();
+  final _seen = <String, int>{};
+
+  bool admit(String url) {
+    final now = _clock.elapsedMilliseconds;
+    _seen.removeWhere((_, at) => now - at >= 2000);
+    if (_seen.containsKey(url) || _seen.values.where((at) => now - at < 400).length >= 6) return false;
+    _seen[url] = now;
+    return true;
+  }
+}
+
 /// An explicit stop is handled, so a cancelled tap never starts a fallback.
 abstract interface class CheckedClipPlayer implements ClipPlayer {
   Future<bool> playChecked(String url, {double rate = 1});

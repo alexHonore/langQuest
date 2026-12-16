@@ -129,6 +129,11 @@ class BundledVoice {
 
   bool has(String? expressionId) => voices.clipOf(expressionId) != null;
 
+  void prepare(String? expressionId) {
+    final clip = voices.clipOf(expressionId);
+    if (clip != null) prepareClip(player, location.clip(clip).toString());
+  }
+
   /// Says [expressionId]; false when no clip is recorded for it.
   Future<bool> speak(String expressionId, {bool slow = false}) async {
     final clip = voices.clipOf(expressionId);
@@ -194,10 +199,14 @@ class LineVoice {
   bool aiFor(String? expressionId) =>
       (bundled?.has(_reference(expressionId)) ?? false) || (source == LineVoiceSource.server && _reference(expressionId) != null);
 
-  /// Fetches the server's clip of a line ahead of time (nothing to do for the device voice).
+  /// Safe while rendering visible choices. Respect speaker overrides, and
+  /// never make paid synthesis requests from a build method.
+  void prepareRecording(String? expressionId) => bundled?.prepare(_reference(expressionId));
+
+  /// Audio lessons can also prepare an approved server clip.
   void prepare(String? expressionId, {bool slow = false}) {
     expressionId = _reference(expressionId);
-    if (bundled?.has(expressionId) ?? false) return;
+    if (bundled?.has(expressionId) ?? false) return bundled!.prepare(expressionId);
     if (source == LineVoiceSource.server && expressionId != null) unawaited(server!.clip(expressionId));
   }
 

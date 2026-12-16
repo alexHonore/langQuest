@@ -454,6 +454,7 @@ class _AudioLessonScreenState extends ConsumerState<AudioLessonScreen> {
             lesson: lesson,
             voice: voice,
             narrate: narrates ? narrator.say : null,
+            prepareNarration: narrator is BundledNarrator ? narrator.prepareRecording : null,
             onFinished: () {
               ref.read(audioListenedProvider.notifier).markListened(course.id, lesson.id);
             },
