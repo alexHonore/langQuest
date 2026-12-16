@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
+import 'package:langquest_mobile/features/accent_lab/accent_choice.dart';
 import 'package:langquest_mobile/features/games/abc_round.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
@@ -91,6 +92,37 @@ void main() {
     expect(container.read(appStateProvider).useLessonIcons, isFalse);
     restored.clear();
     expect(restored.abcLearned(course, AbcTopic.numbers), 0);
+  });
+
+  testWidgets('Play pairs ABC and Accent Lab with course progress and resumes the next ABC set', (t) async {
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    final learner = c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr')
+      ..setJourney(_path);
+    final router = c.read(appRouterProvider)..go('/play');
+    await frames(t);
+    expect(t.getCenter(find.text('Les ABC')).dy, t.getCenter(find.text('Accent Lab')).dy);
+    expect(find.text('0 / 30'), findsOneWidget);
+    expect(find.text('0 / 12'), findsOneWidget);
+    final stats = c.read(gameStatsProvider.notifier);
+    for (final group in AbcTopic.numbers.groups.indexed) {
+      stats.finishAbc('russian|fr', AbcTopic.numbers, group.$1, 5);
+    }
+    final lab = c.read(appStateProvider).lab!;
+    learner.updateAccentLab('russian|fr', lab.locale, practised: lab.keyFor(lab.sounds.first));
+    await frames(t);
+    expect(find.text('11 / 30'), findsOneWidget);
+    expect(find.text('1 / 12'), findsOneWidget);
+    await t.tap(find.text('Les ABC'));
+    await frames(t);
+    expect(router.state.matchedLocation, '/play/abc/days');
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
+    await t.tap(find.text('Accent Lab'));
+    await frames(t);
+    expect(router.state.matchedLocation, '/play/accents');
   });
 
   testWidgets('day one Play has ABCs, left/right is playable and finishing it unlocks no mission', (t) async {

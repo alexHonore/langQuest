@@ -82,6 +82,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/games/moscow.webp
     # Use the same launch artwork as web/index.html.
     - path: web/icons/Icon-192.png
       platforms: [android, ios]

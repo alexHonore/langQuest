@@ -60,19 +60,12 @@ class AccentChoice extends ConsumerWidget {
 }
 
 class LabEntry extends StatelessWidget {
-  const LabEntry({super.key, this.fromPlay = false});
-  final bool fromPlay;
+  const LabEntry({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final colors = LangQuestColors.of(context);
-    return ActionRow(
-      icon: LucideIcons.audioLines,
-      tint: colors.accentText,
-      title: l.labTitle,
-      subtitle: l.labPitch,
-      onTap: () => context.push(fromPlay ? '/play/accents' : '/accent-lab'),
-    );
+    return ActionRow(icon: LucideIcons.audioLines, tint: colors.accentText, title: l.labTitle, subtitle: l.labPitch, onTap: () => context.push('/accent-lab'));
   }
 }

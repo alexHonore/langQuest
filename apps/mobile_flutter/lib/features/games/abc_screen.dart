@@ -16,6 +16,7 @@ import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../accent_lab/accent_catalog.dart';
 import '../adventure/story_widgets.dart';
 import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
@@ -32,9 +33,13 @@ String _title(AppLocalizations l, AbcTopic t) => switch (t) {
   AbcTopic.directions => l.abcArrows,
 };
 
-class AbcThemes extends ConsumerWidget {
-  const AbcThemes(this.course, {super.key});
+/// The ABC card continues the first unfinished set. Each picture below it
+/// remains a direct shortcut, including after all sets have been completed.
+class PracticeCards extends ConsumerWidget {
+  const PracticeCards(this.course, {required this.showAbc, required this.accent, super.key});
   final Course course;
+  final bool showAbc;
+  final LabAccent? accent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,110 +47,164 @@ class AbcThemes extends ConsumerWidget {
     final stats = ref.watch(gameStatsProvider.notifier);
     ref.watch(gameStatsProvider);
     final small = MediaQuery.sizeOf(context).height < 750;
-    Widget card(AbcTopic topic) {
-      final count = stats.abcLearned(course.id, topic);
-      final label = _title(l, topic);
-      final tint = topic.tint;
-      final dark = nightOf(context);
-      return Expanded(
-        child: Semantics(
-          button: true,
-          excludeSemantics: true,
-          onTap: () => context.push('/play/abc/${topic.name}'),
-          label: '$label. ${l.abcLearned(count, topic.count)}',
-          child: Material(
-            color: Color.alphaBlend(tint.withValues(alpha: dark ? .17 : .09), dark ? paperOf(context) : Colors.white),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(21),
-              side: BorderSide(color: tint.withValues(alpha: .16)),
-            ),
-            child: InkWell(
-              onTap: () => context.push('/play/abc/${topic.name}'),
-              borderRadius: BorderRadius.circular(21),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: small ? 6 : 10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: small ? 35 : 54,
-                      child: AbcArt(topic),
-                    ).withMotion(context, (a) => a.scale(begin: const Offset(.90, .90), end: const Offset(1, 1), curve: Curves.easeOutBack, duration: 340.ms)),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: displayStyle(size: small ? 15 : 17, color: inkOf(context)),
-                    ),
-                    SizedBox(height: small ? 4 : 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: LinearProgressIndicator(
-                            value: count / topic.count,
-                            color: tint,
-                            backgroundColor: tint.withValues(alpha: .15),
-                            borderRadius: BorderRadius.circular(8),
-                            minHeight: 6,
-                          ),
-                        ),
-                        const SizedBox(width: 9),
-                        if (count == topic.count)
-                          Icon(LucideIcons.circleCheck, size: 17, color: dark ? Colors.white : tint)
-                        else
-                          Text(
-                            '$count / ${topic.count}',
-                            style: TextStyle(color: mutedOf(context), fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+    final cards = <Widget>[];
+    final progress = {
+      if (showAbc)
+        for (final topic in AbcTopic.values) topic: stats.abcLearned(course.id, topic),
+    };
+    if (showAbc) {
+      final next = AbcTopic.values.where((topic) => progress[topic]! < topic.count).firstOrNull ?? AbcTopic.numbers;
+      final total = AbcTopic.values.fold(0, (n, topic) => n + topic.count);
+      final learned = progress.values.reduce((a, b) => a + b);
+      cards.add(
+        _PracticeCard(
+          label: l.abcTitle,
+          description: '${l.abcLearned(learned, total)}. ${_title(l, next)}',
+          count: learned,
+          total: total,
+          tint: const Color(0xff9650d8),
+          art: const AbcArt(null),
+          route: '/play/abc/${next.name}',
         ),
       );
     }
+    if (accent case final lab?) {
+      final tried = ref.watch(appStateProvider.select((s) => s.learner.activeEnrollment?.labPractice));
+      final sounds = lab.rounds(course.track.id).expand((round) => round);
+      final count = sounds.where((sound) => tried?.contains(lab.keyFor(sound)) ?? false).length;
+      cards.add(
+        _PracticeCard(
+          label: l.labTitle,
+          description: '${l.labPitch}. $count / ${sounds.length}',
+          count: count,
+          total: sounds.length,
+          tint: const Color(0xff1188ce),
+          art: const AccentArt(),
+          route: '/play/accents',
+        ),
+      );
+    }
+    final rows = <Widget>[];
+    void addRow(Widget first, [Widget? second]) {
+      if (rows.isNotEmpty) rows.add(SizedBox(height: small ? 6 : 10));
+      rows.add(
+        second == null
+            ? first
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: first),
+                    const SizedBox(width: 12),
+                    Expanded(child: second),
+                  ],
+                ),
+              ),
+      );
+    }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (small)
-          Text(l.abcTitle, style: displayStyle(size: 18, color: inkOf(context)))
-        else
-          Container(
-            padding: EdgeInsets.fromLTRB(16, small ? 9 : 14, 10, small ? 9 : 14),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xff513ccc), Color(0xff7761ef)]),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
+    if (cards.isEmpty) return const SizedBox.shrink();
+    addRow(cards.first, cards.length == 2 ? cards.last : null);
+    if (showAbc) {
+      Widget topicCard(AbcTopic topic) {
+        final count = progress[topic]!;
+        return _PracticeCard(
+          label: _title(l, topic),
+          description: l.abcLearned(count, topic.count),
+          count: count,
+          total: topic.count,
+          tint: topic.tint,
+          art: AbcArt(topic),
+          route: '/play/abc/${topic.name}',
+        );
+      }
+
+      addRow(topicCard(AbcTopic.numbers), topicCard(AbcTopic.days));
+      addRow(topicCard(AbcTopic.colors), topicCard(AbcTopic.directions));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+class _PracticeCard extends StatelessWidget {
+  const _PracticeCard({
+    required this.label,
+    required this.description,
+    required this.count,
+    required this.total,
+    required this.tint,
+    required this.art,
+    required this.route,
+  });
+  final String label, description, route;
+  final int count, total;
+  final Color tint;
+  final Widget art;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = nightOf(context);
+    final small = MediaQuery.sizeOf(context).height < 750;
+    final radius = BorderRadius.circular(21);
+    void open() => context.push(route);
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      onTap: open,
+      label: '$label. $description',
+      child: Material(
+        color: Color.alphaBlend(tint.withValues(alpha: dark ? .17 : .09), dark ? paperOf(context) : Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: tint.withValues(alpha: .16)),
+        ),
+        child: InkWell(
+          onTap: open,
+          borderRadius: radius,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: small ? 10 : 12, vertical: small ? 6 : 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(l.abcTitle, style: displayStyle(size: 24, color: Colors.white)),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(l.abcAbout, style: const TextStyle(color: Colors.white, fontSize: 14)),
-                    ],
+                SizedBox(
+                  height: small ? 34 : 52,
+                  child: art,
+                ).withMotion(context, (a) => a.scale(begin: const Offset(.90, .90), end: const Offset(1, 1), curve: Curves.easeOutBack, duration: 340.ms)),
+                Padding(
+                  padding: EdgeInsets.only(top: small ? 3 : 6, bottom: small ? 3 : 7),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: displayStyle(size: small ? 15 : 17, color: inkOf(context)),
                   ),
                 ),
-                SizedBox(width: small ? 90 : 112, child: const AbcArt(null)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        value: count / total,
+                        color: tint,
+                        backgroundColor: tint.withValues(alpha: .15),
+                        borderRadius: BorderRadius.circular(8),
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    if (count == total)
+                      Icon(LucideIcons.circleCheck, size: 17, color: dark ? Colors.white : tint)
+                    else
+                      Text(
+                        '$count / $total',
+                        style: TextStyle(color: mutedOf(context), fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
-        for (final pair in const [(AbcTopic.numbers, AbcTopic.days), (AbcTopic.colors, AbcTopic.directions)]) ...[
-          SizedBox(height: small ? 6 : 10),
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [card(pair.$1), const SizedBox(width: 12), card(pair.$2)]),
-          ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }

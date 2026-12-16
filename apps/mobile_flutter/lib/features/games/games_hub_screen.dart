@@ -17,6 +17,7 @@ import 'game_logic.dart';
 import 'game_pool.dart';
 import 'game_widgets.dart';
 import 'moscow/neighborhood.dart';
+import 'moscow/game_card.dart';
 
 /// The phrases of the pool that can be said here (their bundled clip, or a voice for the course).
 final audiblePoolProvider = Provider.autoDispose<List<GamePhrase>>((ref) => ref.watch(audibleRoundPoolProvider(null)));
@@ -87,30 +88,8 @@ class GamesHubScreen extends ConsumerWidget {
                         header: true,
                         child: Text(l10n.gamesTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
                       ),
-                      if (moscow) ...[
-                        SizedBox(height: compact ? 5 : 10),
-                        Material(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(22),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(22),
-                              side: BorderSide(color: colors.border),
-                            ),
-                            contentPadding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: compact ? 0 : 6),
-                            leading: IconBadge(icon: LucideIcons.mapPinned, color: appState.accent.primaryText, size: compact ? 36 : 48),
-                            title: Text(
-                              'Balade à Moscou',
-                              style: displayStyle(size: compact ? 17 : 19, color: colors.textPrimary),
-                            ),
-                            subtitle: compact ? null : const Text('Explorez la ville en 3D et parlez russe avec les passants.'),
-                            trailing: const Icon(LucideIcons.play, size: 20),
-                            onTap: () => context.push('/play/moscow'),
-                          ),
-                        ),
-                      ],
-                      if (lab) ...[const SizedBox(height: 10), const LabEntry(fromPlay: true)],
-                      if (abc) ...[const SizedBox(height: 10), AbcThemes(course)],
+                      if (moscow) ...[SizedBox(height: compact ? 6 : 12), const MoscowGameCard()],
+                      if (abc || lab) ...[SizedBox(height: compact ? 6 : 10), PracticeCards(course, showAbc: abc, accent: appState.lab)],
                       if ((abc || lab || moscow) && !(moscow && compact && games.isEmpty)) ...[
                         SizedBox(height: compact ? 8 : 14),
                         Semantics(

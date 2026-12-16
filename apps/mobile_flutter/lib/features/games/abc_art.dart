@@ -3,7 +3,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'abc_words.dart';
 
-const _paints = [Color(0xffe33443), Color(0xff2279ed), Color(0xffffd118), Color(0xff19ad60), Color(0xfffc841d), Color(0xff9548dd), Color(0xff232334), Colors.white];
+const _paints = [
+  Color(0xffe33443),
+  Color(0xff2279ed),
+  Color(0xffffd118),
+  Color(0xff19ad60),
+  Color(0xfffc841d),
+  Color(0xff9548dd),
+  Color(0xff232334),
+  Colors.white,
+];
 
 extension AbcPalette on AbcTopic {
   Color get tint => const [Color(0xff6554e8), Color(0xffeb6c34), Color(0xffdc4582), Color(0xff078e87)][index];
@@ -173,4 +182,33 @@ class AbcPicture extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Match the enamel blocks used by the other topic illustrations.
+class AccentArt extends StatelessWidget {
+  const AccentArt({super.key});
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    child: SizedBox(
+      width: 120,
+      height: 68,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final h in [12.0, 30.0, 21.0]) _bar(h),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: _Block(Icon(LucideIcons.mic, color: Colors.white, size: 32), Color(0xff287eec), angle: .14),
+          ),
+          for (final h in [21.0, 30.0, 12.0]) _bar(h),
+        ],
+      ),
+    ),
+  );
+  Widget _bar(double height) => Container(
+    margin: const EdgeInsets.symmetric(horizontal: 2),
+    height: height,
+    width: 5,
+    decoration: BoxDecoration(color: height == 30 ? const Color(0xff7954ec) : const Color(0xff13bcb0), borderRadius: BorderRadius.circular(4)),
+  );
 }
