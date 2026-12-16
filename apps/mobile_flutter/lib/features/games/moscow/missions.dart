@@ -1,0 +1,486 @@
+part of 'journal.dart';
+
+extension _Adventures on _Journal {
+  Widget missionCard(Adventure a) {
+    final state = b.active == a
+        ? 'En cours · Étape ${b.step + 1}/4'
+        : b.done.contains(a.id)
+        ? 'Terminée'
+        : b.paused.containsKey(a.id)
+        ? 'En pause'
+        : a.who.label;
+    return line(
+      a.title,
+      a.arc >= 0 ? Icons.movie_filter_outlined : Icons.explore_outlined,
+      () {
+        selected = a;
+        open(Panel.detail);
+      },
+      sub: '$state · ${zones[a.zone]}\n${a.subtitle}',
+      color: b.done.contains(a.id) ? _teal : _main,
+    );
+  }
+
+  List<Widget> browse() {
+    final source = switch (filter) {
+      1 => b.paused.keys.map((i) => adventures[i - 1]),
+      2 => b.done.toList().reversed.map((i) => adventures[i - 1]),
+      3 => b.available.where((a) => a.arc >= 0),
+      _ => b.suggestions,
+    };
+    final list = source
+        .where(
+          (a) =>
+              (area < 0 || area == a.zone) &&
+              (category.isEmpty || category == a.kind) &&
+              '${a.title} ${a.who.label} ${a.ru} ${a.fr} ${zones[a.zone]} ${a.subtitle}'.toLowerCase().contains(query.toLowerCase()),
+        )
+        .toList();
+    if (filter == 3) list.sort((a, b) => a.arc == b.arc ? a.episode - b.episode : a.arc - b.arc);
+    return [
+      chips(['À découvrir', 'En pause', 'Terminées', 'Séries'], filter, (i) {
+        filter = i;
+        query = category = '';
+        area = -1;
+        input.clear();
+        refresh();
+      }),
+      if (filter == 0) ...[
+        cap('Niveau des histoires · indépendant des aides de parole'),
+        chips(bands, b.band, (i) {
+          b.band = i;
+          b.save();
+          refresh();
+        }),
+      ],
+      if (b.active case final a?)
+        if (filter == 0) missionCard(a),
+      if (filter == 0 || filter == 3) ...[
+        field(
+          'Titre, personnage, russe ou français…',
+          onChanged: (s) {
+            query = s;
+            refresh();
+          },
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 5,
+          children: [
+            PopupMenuButton<int>(
+              initialValue: area,
+              onSelected: (i) {
+                area = i;
+                refresh();
+              },
+              itemBuilder: (_) => [
+                for (final (i, n) in ['Tous les quartiers', ...zones].indexed) PopupMenuItem(value: i - 1, child: Text(n)),
+              ],
+              child: Chip(label: Text(area < 0 ? 'Quartier' : zones[area]), avatar: const Icon(Icons.map_outlined)),
+            ),
+            PopupMenuButton<String>(
+              initialValue: category,
+              onSelected: (i) {
+                category = i;
+                refresh();
+              },
+              itemBuilder: (_) => [
+                for (final k in ['', ...modes.keys]) PopupMenuItem(value: k, child: Text(modes[k] ?? 'Tout')),
+              ],
+              child: Chip(label: Text(modes[category] ?? 'Activité'), avatar: const Icon(Icons.tune)),
+            ),
+          ],
+        ),
+      ],
+      cap('${list.length} histoire(s)'),
+      if (list.isEmpty)
+        desc(
+          [
+            'Essayez une autre sélection ou un autre niveau.',
+            'Vous pouvez interrompre une histoire à tout moment.',
+            'Votre première histoire terminée apparaîtra ici.',
+            'Aucune série à proposer dans cette sélection.',
+          ][filter],
+        ),
+      for (final a in list.take(limit)) missionCard(a),
+      if (list.length > limit)
+        action('Voir plus · ${list.length - limit}', () {
+          limit += 16;
+          refresh();
+        }, soft: true),
+    ];
+  }
+
+  bool at(Neighbor n) => world.people[n] != null && world.reachable(n);
+  List<Widget> detail() {
+    final a = selected!, active = b.active == a, done = b.done.contains(a.id);
+    final here = world.zone == a.zone && !world.inside;
+    final near = here && at(a.who);
+    final chapters = adventures.where((m) => m.arc == a.arc && m.episode == a.episode - 1);
+    final prev = chapters.firstOrNull;
+    final step = active ? b.step : b.paused[a.id] ?? 0;
+    return [
+      hero(
+        a.subtitle,
+        a.title,
+        '${a.who.label} · ${zones[a.zone]}\n${done ? 'Rejouer pour le plaisir · solde et choix conservés' : '+${a.reward} ₽  ·  +${30 + a.band * 10} XP'}',
+      ),
+      if (a.arc >= 0 && prev != null && !active) box([cap('Auparavant · ${prev.title}'), desc(prev.fr)]),
+      if (!active) ...[
+        desc(
+          'Écoutez ${a.who.label} et décidez comment réagir. ${a.collect
+              ? 'Retrouvez l’objet et rapportez-le.'
+              : a.follow
+              ? 'Suivez votre guide sur place.'
+              : 'Relevez le défi du quartier.'}',
+        ),
+        if (b.active != null) desc('L’histoire en cours sera mise en pause.'),
+        action(
+          done
+              ? 'Rejouer'
+              : b.paused.containsKey(a.id)
+              ? 'Reprendre'
+              : 'Accepter',
+          () {
+            b.start(a, replaying: done);
+            if (!here || !world.people.containsKey(a.who)) {
+              go(a.zone);
+              return;
+            }
+            open(Panel.detail);
+          },
+          icon: Icons.play_arrow_rounded,
+        ),
+      ] else ...[
+        cap('Étape ${step + 1} sur 4'),
+        if (!here || !world.people.containsKey(a.who))
+          action('Aller à ${zones[a.zone]}', () => go(a.zone), icon: Icons.tram_rounded)
+        else if (step == 0 && near)
+          action('Écouter ${a.who.label}', () => open(Panel.clue), icon: Icons.hearing)
+        else if (step == 1) ...[
+          desc(a.follow ? 'Suivez ${a.who.label}. Votre guide vous attend si vous prenez du retard.' : a.action),
+          action('Retour au quartier', back),
+        ] else if (step == 2 && near)
+          action('Relever le défi', () => open(Panel.play))
+        else if (step == 3)
+          action('Terminer', () => complete())
+        else
+          action('Retrouver ${a.who.label}', () => go(a.zone, to: a.who), icon: Icons.near_me),
+        action(
+          b.marker ? 'Masquer le repère' : 'Afficher un repère',
+          () {
+            b.marker = !b.marker;
+            back();
+          },
+          soft: true,
+          icon: Icons.explore_rounded,
+        ),
+        action(
+          'Mettre en pause',
+          () {
+            b.pause();
+            back();
+          },
+          soft: true,
+          icon: Icons.pause_rounded,
+        ),
+      ],
+      if (a.arc >= 0) ...[
+        title(arcs[a.arc], size: 16),
+        for (final x in (adventures.where((m) => m.arc == a.arc).toList()..sort((a, b) => a.episode - b.episode)))
+          if (x != a && !b.done.contains(x.id))
+            line('${x.episode}. ${x.title}', Icons.play_circle_outline, () {
+              selected = x;
+              open(Panel.detail);
+            }, sub: '${bands[x.band]} · ${x.who.label}'),
+      ],
+    ];
+  }
+
+  List<Widget> clue() {
+    final a = selected!;
+    void decide(String answer) {
+      if (answer != a.correct) {
+        b.assisted = true;
+        gloss = true;
+        refresh('Écoutez à nouveau et vérifiez le sens de la phrase.');
+        return;
+      }
+      b.advance();
+      back();
+    }
+
+    return [
+      cap('${a.who.label}  ·  ${a.title}'),
+      prompt(a.ru, a.fr),
+      title('Que faire ?', size: 18),
+      for (final v in swap ? [a.correct, a.wrong] : [a.wrong, a.correct]) action(v, () => decide(v), soft: true, icon: Icons.touch_app_outlined),
+    ];
+  }
+
+  void setupWords(Adventure a) {
+    final words = a.ru.split(' ');
+    final int length = (words.length / 7).ceil().clamp(1, 20);
+    pieces = [for (int i = 0; i < words.length; i += length) words.sublist(i, math.min(words.length, i + length)).join(' ')];
+    shuffled = List.generate(pieces.length, (i) => i)..shuffle(rng);
+    if (shuffled.length > 1 && shuffled.indexed.every((p) => p.$1 == p.$2)) shuffled.add(shuffled.removeAt(0));
+  }
+
+  Widget sentence(Adventure a, VoidCallback ok) {
+    void verify(String answer) {
+      if (spokenWords(answer) == spokenWords(a.ru) || spokenWords(answer) == spokenWords(romanize(a.ru))) {
+        ok();
+        return;
+      }
+      b.assisted = true;
+      gloss = true;
+      picks.clear();
+      refresh('Presque ! Comparez avec le modèle et réessayez.');
+    }
+
+    return stack([
+      title(a.fr, size: 17),
+      if (gloss) prompt(a.ru, a.fr, reveal: true),
+      if (variant == 0) ...[
+        box([
+          Text(picks.isEmpty ? 'Replacez les mots dans l’ordre.' : picks.map((i) => pieces[i]).join(' '), style: const TextStyle(color: ink, fontSize: 17)),
+        ]),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final i in shuffled)
+              OutlinedButton(
+                onPressed: picks.contains(i)
+                    ? null
+                    : () {
+                        picks.add(i);
+                        refresh();
+                      },
+                child: Text(pieces[i], style: const TextStyle(fontSize: 16)),
+              ),
+          ],
+        ),
+        if (picks.isNotEmpty)
+          TextButton(
+            onPressed: () {
+              picks.removeLast();
+              refresh();
+            },
+            child: const Text('Annuler le dernier mot'),
+          ),
+      ] else
+        field('En russe ou en lettres latines', done: () => verify(input.text)),
+      action(
+        'Valider',
+        variant == 0 && picks.length != pieces.length ? null : () => verify(variant == 0 ? picks.map((i) => pieces[i]).join(' ') : input.text),
+        icon: Icons.check,
+      ),
+      Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          TextButton(
+            onPressed: () {
+              b.assisted = true;
+              gloss = true;
+              read(a.ru);
+            },
+            child: const Text('Indice'),
+          ),
+          TextButton(
+            onPressed: () {
+              variant = 1 - variant;
+              refresh();
+            },
+            child: Text(variant == 0 ? 'Écrire' : 'Mots'),
+          ),
+          if (page == Panel.play)
+            TextButton.icon(
+              onPressed: () => go(a.zone, to: a.who, practice: cityPhrase(a.ru, a.fr)),
+              icon: const Icon(Icons.mic),
+              label: const Text('Parler'),
+            ),
+        ],
+      ),
+    ]);
+  }
+
+  List<Widget> play() {
+    final a = selected!;
+    void next() {
+      if (scroll.hasClients) scroll.jumpTo(0);
+      input.clear();
+      part = 1;
+      picks.clear();
+      variant = 0;
+      gloss = false;
+      refresh();
+    }
+
+    if (part == 1) {
+      return [
+        cap('${a.who.label} · Dernier échange'),
+        sentence(a, () {
+          b.assisted |= variant == 0;
+          b.advance();
+          complete();
+        }),
+      ];
+    }
+    final scene = encounter(a, next);
+    if (scene != null) return scene;
+    if (a.kind == 'P' || a.kind == 'S' || a.kind == 'T' || a.kind == 'M') {
+      final options = switch (a.kind) {
+        'P' => ['тихо', 'громко', 'пауза'],
+        'S' => ['влево', 'вправо', 'прыжок'],
+        'T' => ['налево', 'прямо', 'направо'],
+        _ => ['синий', 'жёлтый', 'красный'],
+      };
+      final targets = switch (a.kind) {
+        'P' => ['Doucement', 'Fort', 'Silence'],
+        'S' => ['Gauche', 'Droite', 'Saut'],
+        'T' => ['←', '↑', '→'],
+        _ => ['🔵', '🟡', '🔴'],
+      };
+      final seq = a.id == 170 ? [1, 0] : List.generate(3 + a.band, (i) => (a.id * 13 + i * i + a.id * i + i ~/ 2) % 3);
+      return [
+        cap(a.title),
+        title(switch (a.kind) {
+          'P' => 'Répétez le rythme',
+          'T' => 'Programmez le trajet',
+          'S' => 'Imitez les mouvements',
+          _ => 'Composez la frise',
+        }, size: 18),
+        box([
+          Text(
+            seq.map((i) => options[i]).join('  ·  '),
+            style: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          if (gloss) desc(seq.map((i) => targets[i]).join('  ·  ')),
+          LinearProgressIndicator(value: picks.length / seq.length),
+        ]),
+        for (final (i, v) in targets.indexed)
+          action(
+            v,
+            () {
+              if (i != seq[picks.length]) {
+                picks.clear();
+                gloss = true;
+                refresh('Recommencez la suite.');
+                return;
+              }
+              picks.add(i);
+              if (picks.length == seq.length) {
+                next();
+              } else {
+                refresh();
+              }
+            },
+            soft: true,
+            icon: Icons.touch_app_outlined,
+          ),
+      ];
+    }
+    if (a.kind == 'B') {
+      final price = 20 + (a.id % 9) * 5, qty = 1 + a.id % 4;
+      return [
+        cap(a.title),
+        title('À la caisse', size: 18),
+        desc('Exercice de vente · votre portefeuille reste intact.'),
+        prompt('${['Одна штука', 'Две штуки', 'Три штуки', 'Четыре штуки'][qty - 1]} · $price ₽', 'Quantité $qty au prix unitaire de $price ₽'),
+        for (final v in [0, 1, 2])
+          action('${price * qty + ((v + a.id) % 3 - 1) * 5} ₽', () {
+            if ((v + a.id) % 3 == 1) {
+              next();
+            } else {
+              gloss = true;
+              refresh('Vérifiez la quantité.');
+            }
+          }, soft: true),
+      ];
+    }
+    if (a.kind == 'H') {
+      return [
+        title('Remettre l’indice', size: 19),
+        desc('À qui remettre cet objet ?'),
+        for (final n in Neighbor.values.where((n) => n.district == a.zone || n == a.who))
+          line(n.label, Icons.person_outline, () {
+            if (n == a.who) {
+              next();
+            } else {
+              refresh('Cet indice intéresse ${a.who.label}.');
+            }
+          }, sub: n.profile.job),
+      ];
+    }
+    if (a.kind == 'L') {
+      final variants = [a, adventures[(a.id - 1 + 1) % 360], adventures[(a.id - 1 + 2) % 360]]..sort((x, y) => (x.id * 67 % 137).compareTo(y.id * 67 % 137));
+      return [
+        cap('Écoute · ${a.title}'),
+        action('Écouter l’indice', () => read(a.ru), icon: Icons.volume_up),
+        if (gloss) desc(a.ru),
+        for (final v in variants)
+          line(v.fr, Icons.hearing, () {
+            if (v == a) {
+              next();
+            } else {
+              gloss = true;
+              refresh('Écoutez la différence.');
+            }
+          }),
+        TextButton(
+          onPressed: () {
+            gloss = true;
+            refresh();
+          },
+          child: const Text('Afficher le texte'),
+        ),
+      ];
+    }
+    return [
+      cap(a.title),
+      prompt(a.ru, a.fr),
+      desc('Comment poursuivrez-vous cette rencontre ?'),
+      line('Расскажите ещё.', Icons.forum, () {
+        if (!b.replay) b.memo['talk${a.id}'] = 'Curiosité';
+        next();
+      }, sub: 'Inviter ${a.who.label} à raconter la suite.'),
+      line('Спасибо за помощь!', Icons.handshake, () {
+        if (!b.replay) b.memo['talk${a.id}'] = 'Gratitude';
+        next();
+      }, sub: 'Remercier et conclure.'),
+    ];
+  }
+
+  void complete([String? ending]) {
+    final a = selected!;
+    if (a.id == 129 && ending == null && !b.replay) {
+      open(Panel.ending);
+      return;
+    }
+    final reward = b.finish(ending: ending);
+    final follow = adventures.where((m) => m.arc == a.arc && a.arc >= 0 && m.episode == a.episode + 1 && !b.done.contains(m.id)).firstOrNull;
+    open(
+      Panel.journal,
+      feedback: reward == 0
+          ? 'Relecture terminée · progression préservée'
+          : '${a.title} · +$reward ₽${follow == null ? '' : ' · Suite disponible · ${follow.title}'}',
+    );
+  }
+
+  List<Widget> ending() => [
+    title('Comment se termine le film ?'),
+    for (final s in ['Témoignages des voisins', 'Nouvelle scène avec les habitants', 'Séance privée'])
+      action(s, () => complete(s), soft: true, icon: Icons.movie),
+  ];
+  List<Widget> review() {
+    final a = selected!;
+    return [
+      cap('Nouvelle rencontre · ${a.who.label}'),
+      sentence(a, () {
+        b.learn(a, independent: variant == 1 && !gloss);
+        open(Panel.album, feedback: 'Bien joué ! Cette phrase reviendra dans quelques jours.');
+      }),
+    ];
+  }
+}

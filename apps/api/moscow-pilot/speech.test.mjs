@@ -166,3 +166,15 @@ test('a disconnect after saving does not bill for a second recording', async () 
   assert.equal(result.headers.get('X-Voice-Source'), 'stored');
   assert.equal(f.calls(), 1);
 });
+
+test('Moscow only renders published dialogue, mission and project lines with server-selected voices', async () => {
+  for (const text of ['Кого нарисуем?', 'Чей это зонт?', 'Чай с мятой', 'Две штуки · 30 ₽']) {
+    const clip = await approvedClip({ kind: 'moscow', text, voice: 'UserSelected' });
+    assert.equal(clip.group, 'moscow/ru');
+    assert.notEqual(clip.voice, 'UserSelected');
+  }
+  assert.equal(
+    await approvedClip({ kind: 'moscow', text: 'Чей это зонт? Extra text.' }),
+    undefined,
+  );
+});

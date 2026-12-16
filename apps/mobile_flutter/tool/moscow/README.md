@@ -6,6 +6,18 @@ A touch sets the center of the invisible joystick until release. The first six l
 
 Movement stays relative to the current view. Hold right or left to circle, then slide above the original touch to continue straight. Running lengthens the avatar’s stride and leaves the camera turn rate unchanged. The camera eases back on a downward drag to show more ground. It keeps its bearing for straight reverse and turns more gently on reverse diagonals. Reduced motion skips the pullback, switches to the conversation view immediately and keeps passers-by still.
 
+## Quartiers and the Carnet
+
+With French as the source and Russian as the target, open **Mini-jeux → Balade à Moscou** or **#/play/moscow**. Each session opens in free roam. The numbered map in **Carnet → Plan de Moscou** links nine neighborhoods and their indoor hosts. Cross the street boundary to walk to a neighboring district, or use the map to travel directly. Talk to a resident and choose **Activités** to find free activities and stories.
+
+**Carnet → Missions** holds 40 stories per district, eight per language level from A1 through C1. The level filter is independent of **Réglages → Liberté de parole**. An accepted story has a listening decision, a walking objective, an interaction and a final Russian response. The header points to the next task. Tap its three dots to pause. Incomplete stories save their step locally. To repeat a finished story, select it under **Terminées**. A replay preserves the original rewards and ending. Vocabulary practice resurfaces in **Souvenirs et amitiés**.
+
+**Mes projets** supports a café, a pottery workshop and a radio station. Earn the initial investment by meeting people, practicing at a festival or completing a mission. Negotiate stock, choose a name, fill customer orders and reinvest at three construction stages. Construction changes the street, and the journal shows what is needed for the next stage. No simulated debt or maintenance charges accrue between sessions.
+
+The city ledger uses the device preference key `langquest.moscow.fr-ru.city.v1` with the app's usual course-mode suffix. A single small game-rendered portrait is stored separately. No microphone recordings or conversation transcripts go into the city ledger. Activities use a mixture of authored text, tap gestures and the existing conversation practice controls. The local portrait and detailed environmental reactions require WebGL.
+
+When editing the catalogue, keep numeric mission IDs and resident slots stable across saves. Keep the Russian audio allowlist and resident names in `apps/api/moscow-pilot/city.json` aligned with the Flutter catalogue. The expansion test checks coverage, navigation, save and replay behavior, project orders, and the constellation story. Run it from the mobile app with the API directory available.
+
 ## Phone controls
 
 Open **Réglages → Déplacements** while walking or talking. The three percentages apply on returning to the street. **Réinitialiser** restores only these values.
@@ -52,7 +64,7 @@ The isolated [Cloudflare Worker](../../../api/moscow-pilot/worker.mjs) accepts f
 - `/chat` takes a resident, the learner's words and up to five previous lines for free conversation. It returns a Russian answer, a Latin reading, a French translation and a suggested follow-up.
 
 - `/turn-audio` accepts a signed Russian reply or suggestion from `/chat` for up to one hour. Gemini 3.8 Flash TTS via OpenRouter reads the generated text. Audio stays in memory for the current turn only. Scripted dialogue uses published course lines and local recordings, including six additional Russian clips for branching dialogue.
-- `/course-audio` accepts exact published vocabulary and hashes of approved narration prompts. English-source vocabulary is generated only on play. The server saves public audio into the private `COURSE_AUDIO` bucket under `natural/v1/`. Concurrent listeners share the same generation and subsequent requests read the saved file. Storage failures never authorize new synthesis. This endpoint also accepts the native client header without a browser origin.
+- `/course-audio` accepts exact published vocabulary, approved Moscow dialogue and hashes of narration prompts. English-source vocabulary is generated only on play. The server saves public audio into the private `COURSE_AUDIO` bucket under `natural/v1/`. Concurrent listeners share the same generation and subsequent requests read the saved file. Storage failures never authorize new synthesis. This endpoint also accepts the native client header without a browser origin.
 
 Deploy from `apps/api` with `pnpm exec wrangler deploy --keep-vars --config moscow-pilot/wrangler.toml` after setting the Worker secrets `OPENROUTER_API_KEY` and `SPEECH_SIGNING_KEY`. The checked-in configuration defines the origin, AI, R2 and Durable Object bindings. The existing v1 migration covers both limits and coordination. Changing the preview hostname requires updating the origin. Override `COURSE_AUDIO_ORIGIN` at Flutter build time to use another deployment. Run `node --test moscow-pilot/*.test.mjs` before deployment.
 
@@ -69,7 +81,7 @@ node tool/moscow/prepare-pilot.mjs build/web /tmp/moscow-preview/dist
 ## Checks
 
 ```sh
-flutter test test/moscow_test.dart
+flutter test test/moscow_test.dart test/moscow_expansion_test.dart
 node tool/moscow/cast.test.js
 dart analyze lib test/moscow_test.dart
 node ../api/moscow-pilot/worker.test.mjs

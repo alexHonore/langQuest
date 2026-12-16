@@ -82,6 +82,11 @@ flutter:
 
   assets:
     - assets/games/moscow.webp
+    - assets/games/moscow-map.webp
+    - assets/games/riverfox.webp
+    - assets/games/riverwhale.webp
+    - assets/games/fox.webp
+    - assets/games/whale.webp
     # Use the same launch artwork as web/index.html.
     - path: web/icons/Icon-192.png
       platforms: [android, ios]

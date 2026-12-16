@@ -133,3 +133,8 @@ test('malformed hints get a single budgeted retry before signing', async () => {
   assert.deepEqual(await result.json(), sample);
   assert.equal(storage.get('/chat').count, 2);
 });
+
+test('all district residents are registered on the guest service', async () => {
+  const response = await worker.fetch(new Request('https://api.test/health'), fixture().env);
+  assert.equal((await response.json()).residents, 45);
+});

@@ -849,10 +849,14 @@ export function dog(parent, mat, shadeMat) {
     }
   }
   b.create(frame, false);
+  const ballShape = new Shapes(mat);
+  ballShape.oval(0xdf2b26, 0, 0.287, 0.414, 0.099, 0.099, 0.099);
+  ballShape.ring(0xffdd69, 0, 0.287, 0.414, 0.1, 0.1, 0.006, 1.39);
+  const ball = ballShape.create(frame, false);
   shade(frame, shadeMat, 0, 0, 0.59, 0.72);
   return {
     frame,
-    pose(olga) {
+    pose(olga, trick, elapsed = 0) {
       frame.position.set(
         olga[0] - 0.65 * Math.cos(olga[2]) + 0.23 * Math.sin(olga[2]),
         0.02,
@@ -860,6 +864,15 @@ export function dog(parent, mat, shadeMat) {
       );
       frame.rotation.y = Math.PI - olga[2];
       for (const [leg, d] of legs) leg.rotation.x = d * 0.63 * olga[3];
+      ball.visible = trick === 'fetch' && elapsed < 3;
+      if (ball.visible) {
+        const reach = Math.sin(Math.PI * Math.min(1, elapsed / 2.1));
+        frame.position.x += Math.cos(olga[2]) * 0.85 * reach;
+        frame.position.z += Math.sin(olga[2]) * 0.85 * reach;
+      }
+      if (trick === 'jump' && elapsed < 1.57)
+        frame.position.y += 0.37 * Math.abs(Math.sin(elapsed * 4));
+      if (trick === 'paw' && elapsed < 2) legs[1][0].rotation.x = -1.94;
     },
   };
 }

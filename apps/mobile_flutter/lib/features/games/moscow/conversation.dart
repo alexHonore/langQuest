@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/audio/clip_player.dart';
+import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/clip_player_provider.dart';
 import '../../../core/audio/take_recorder.dart';
 import '../../../core/backend/account.dart';
@@ -42,18 +43,33 @@ enum _VoiceUse {
 }
 
 class StreetConversation extends ConsumerStatefulWidget {
-  const StreetConversation({super.key, required this.person, required this.course, required this.prefs, required this.world, required this.level});
+  const StreetConversation({
+    super.key,
+    required this.person,
+    required this.course,
+    required this.prefs,
+    required this.world,
+    required this.level,
+    this.familiar = false,
+    this.usual,
+    this.practice,
+    this.onTurn,
+  });
   final Neighbor person;
   final Course course;
   final CitySettings prefs;
   final Neighborhood world;
   final int level;
+  final bool familiar;
+  final String? usual;
+  final Phrase? practice;
+  final void Function(String? drink, bool assisted)? onTurn;
   @override
   ConsumerState<StreetConversation> createState() => StreetConversationState();
 }
 
 class StreetConversationState extends ConsumerState<StreetConversation> {
-  late StreetDialogue dialogue = StreetDialogue(widget.person, widget.course);
+  late StreetDialogue dialogue = StreetDialogue(widget.person, widget.course, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
   late final SpeechService speech;
   late final ClipPlayer? player = ref.read(clipPlayerFactoryProvider)?.call();
   final history = <Map<String, String>>[];
@@ -167,7 +183,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             : asset != null
             ? bundled!.location.clip(asset).toString()
             : null);
-    final audio = url != null || phrase.audio != null ? player : voice?.server?.player;
+    final cityVoice = url == null && phrase.audio == null && phrase.id == null ? ref.read(courseSpeechProvider) : null;
+    final audio = url != null || phrase.audio != null || cityVoice != null ? player : voice?.server?.player;
     progress.value = 0;
     setState(() {
       talking = npc;
@@ -188,9 +205,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       });
     }
     try {
-      if (player != null && phrase.audio != null) {
+      if (player != null && (phrase.audio != null || cityVoice != null)) {
         player!.prime();
-        url = await phrase.audio!();
+        url = await (phrase.audio?.call() ?? cityVoice!.moscow(phrase.ru));
         if (!mounted || id != playId) return;
       }
       if (player != null && url != null) {
@@ -225,7 +242,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _endSession();
     setState(() {
       _resetTools();
-      dialogue = StreetDialogue(widget.person, widget.course);
+      dialogue = StreetDialogue(widget.person, widget.course, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
       typing = false;
     });
     _autoplay();
@@ -233,7 +250,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   void _localAnswer(String text, {bool spoken = false}) {
     if (text.trim().isEmpty) return;
+    final wasOrder = widget.practice == null && widget.person == Neighbor.dima && dialogue.stage == 'start';
     final ok = dialogue.respond(text, level: level, choice: choice);
+    if (ok) widget.onTurn?.call(wasOrder ? (dialogue.tea ? 'tea' : 'coffee') : null, level <= 3 || hint || translated);
     setState(() {
       if (ok) {
         _resetTools();
@@ -261,7 +280,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _stop();
     final guest = ref.read(moscowGuestProvider);
     final checker = guest == null ? ref.read(speechCheckerProvider) : null;
-    final live = guest == null && level == 5 && ref.read(liveCallCourseProvider) != null;
+    final live = widget.practice == null && widget.person.lesson.isNotEmpty && guest == null && level == 5 && ref.read(liveCallCourseProvider) != null;
     setState(() {
       busy = true;
       message = null;
@@ -275,7 +294,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         if (!mounted) return;
         if (words.isEmpty) {
           _error('Aucune parole détectée. Réessayez.');
-        } else if (level == 5) {
+        } else if (level == 5 && widget.practice == null) {
           await _guestTurn(guest, words, take != null);
         } else {
           _localAnswer(words, spoken: true);
@@ -318,6 +337,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     if (history.isEmpty) history.add({'actor': 'npc', 'text': prompt.ru});
     final next = await client.chat(widget.person, words, history);
     if (!mounted) return;
+    widget.onTurn?.call(null, hint || translated);
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _resetTools();
@@ -431,6 +451,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _stop();
     setState(() {
       dialogue.choose(model);
+      widget.onTurn?.call(null, true);
       _resetTools();
     });
     _autoplay();
@@ -516,7 +537,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   Widget _model(Phrase line, {bool showFrench = true}) {
     final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
-    final available = ((line.clip != null || line.audio != null) && player != null) || voice?.canSay(expressionId: line.id) == true;
+    final available =
+        ((line.clip != null || line.audio != null || (line.id == null && ref.watch(courseSpeechProvider) != null)) && player != null) ||
+        voice?.canSay(expressionId: line.id) == true;
     return Row(
       children: [
         if (available) ...[
@@ -692,8 +715,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     // LangQuest is connected to a tester account.
     final guest = ref.watch(moscowGuestProvider);
     final checker = guest == null ? ref.watch(speechCheckerProvider) : null;
-    final server = guest == null ? ref.watch(liveCallCourseProvider) : null;
-    final online = level == 5 && (server != null || guest != null);
+    final server = guest == null && widget.person.lesson.isNotEmpty ? ref.watch(liveCallCourseProvider) : null;
+    final online = widget.practice == null && level == 5 && (server != null || guest != null);
     final create = ref.watch(takeRecorderFactoryProvider);
     final mic = online && server != null && !server.voiceConversation ? null : create;
     final local = !online && checker == null && guest == null;

@@ -1,7 +1,14 @@
 // Isolated guest pilot. No Supabase access, user identifiers or transcript store.
 // Only public authored course clips and aggregate limits persist.
 import { ClipWriter, serveSpeech, ticket } from './speech.mjs';
+import city from './city.json' with { type: 'json' };
 const roles = {
+  ...Object.fromEntries(
+    Object.entries(city.roles).map(([id, [name, bio]]) => [
+      id,
+      'Ты ' + name + '. Твоя история (отвечай по-русски): ' + bio,
+    ]),
+  ),
   olga: 'Ты Ольга, гуляешь на Чистых прудах с двухлетним корги Рыжиком. Он любит яблоки. Ты живёшь рядом.',
   dima: 'Ты Дима, официант на террасе кафе. В меню капучино, чай, пирожки и торты. Обычный заказ стоит триста рублей.',
   valentina:
@@ -45,7 +52,7 @@ const tidy = (s) => (typeof s === 'string' ? s.trim().slice(0, 300) : '');
 async function speak(ai, body) {
   const instructions =
     roles[body.person] +
-    ' Сейчас осень, Москва, Чистые пруды. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
+    ' Ты в Москве. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
   const history = Array.isArray(body.history) ? body.history.slice(-5) : [];
   const messages = [{ role: 'system', content: instructions }];
   for (const row of history) {
@@ -89,7 +96,11 @@ export default {
     const json = (o, status = 200) => Response.json(o, { headers, status });
     const path = new URL(request.url).pathname;
     if (request.method === 'GET' && path === '/health')
-      return json({ service: 'moscow', available: !!env.AI && !!env.QUOTA });
+      return json({
+        service: 'moscow',
+        residents: Object.keys(roles).length,
+        available: !!env.AI && !!env.QUOTA,
+      });
     const speech = path === '/course-audio' || path === '/turn-audio';
     const native = speech && !origin && request.headers.get('x-langquest-client') === 'native';
     if (!native && (!origin || !allowed)) return new Response(null, { status: 403 });

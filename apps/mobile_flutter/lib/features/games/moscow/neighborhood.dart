@@ -5,17 +5,63 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/content/content_bundle.dart';
 import 'preferences.dart';
+part 'catalogue.dart';
+part 'city.dart';
 
 bool canVisitMoscow(Course? course) => course?.track.id == 'russian' && course?.source == 'fr';
 
 enum Neighbor {
-  olga('Olga', 'Au parc', 'greet_and_introduce'),
-  dima('Dima', 'Au café', 'cafe_order_drink'),
-  valentina('Valentina', 'Au marché', 'market_ask_price'),
-  dmitri('Dmitri', 'Dans la rue', 'ask_directions');
+  olga("Olga", 5, "Au parc", "greet_and_introduce"),
+  dima("Dima", 6, "Au café", "cafe_order_drink"),
+  valentina("Valentina", 10, "Au marché", "market_ask_price"),
+  dmitri("Dmitri", 2, "Dans la rue", "ask_directions"),
+  lev("Lev", 0),
+  timur("Timur", 1),
+  vera("Vera", 3),
+  misha("Misha", 4),
+  alina("Alina", 7),
+  boris("Boris", 8),
+  sonya("Sonya", 9),
+  rita("Rita", 11),
+  karim("Karim", 12),
+  nina("Nina", 13),
+  oleg("Oleg", 14),
+  zoya("Zoya", 15),
+  anya("Anya", 16),
+  sasha("Sasha", 17),
+  lidia("Lidia", 18),
+  pavel("Pavel", 19),
+  inga("Inga", 20),
+  ruslan("Ruslan", 21),
+  lena("Lena", 22),
+  felix("Felix", 23),
+  maya("Maya", 24),
+  katya("Katya", 25),
+  artem("Artem", 26),
+  bella("Bella", 27),
+  farid("Farid", 28),
+  viktor("Viktor", 29),
+  lada("Lada", 30),
+  yuri("Yuri", 31),
+  aida("Aida", 32),
+  kolya("Kolya", 33),
+  dina("Dina", 34),
+  polina("Polina", 35),
+  denis("Denis", 36),
+  nadia("Nadia", 37),
+  arsen("Arsen", 38),
+  eva("Eva", 39),
+  marina("Marina", 40),
+  ilya("Ilya", 41),
+  roza("Roza", 42),
+  grisha("Grisha", 43),
+  tanya("Tanya", 44);
 
-  const Neighbor(this.label, this.place, this.lesson);
+  const Neighbor(this.label, this.slot, [this.place = '', this.lesson = '']);
   final String label, place, lesson;
+  final int slot;
+  int get district => slot ~/ 5;
+  Resident get profile => residents[slot];
 }
 
 /// World positions use metres, with Offset.dy along the promenade (Z).
@@ -78,7 +124,187 @@ class Neighborhood extends ChangeNotifier {
   Neighborhood({MovementSettings? movement}) : movement = movement ?? MovementSettings();
   final MovementSettings movement;
   final player = Walker(Offset.zero, 0);
-  final people = <Neighbor, Walker>{
+  final people = _pondCrew();
+  int zone = 1;
+  bool inside = false;
+  int lighting = 0, weather = 0;
+  String sky = '', poster = '';
+  String? Function(int setting)? portrait;
+  String patch = '', trick = '';
+  double trickStart = 0;
+  List<int> shops = const [0, 0, 0];
+  List<String> signs = const ['', '', ''];
+  int festival = 0;
+  int decoration = 0;
+  Offset? treasure;
+  String object = '';
+  Neighbor? leader;
+  Offset? destination;
+  bool get guiding => leader != null && destination != null;
+  double get north => zone == 1
+      ? 21.6
+      : zone == 8
+      ? 5.15
+      : zone == 2
+      ? 10.5
+      : 6.9;
+  double get west => zone == 1 ? -7.5 : -6.32;
+  double get east => zone == 1 ? 10 : 6.32;
+  double get south => -5.5;
+  int? get edge {
+    if (inside) return null;
+    final p = player.pos;
+    if (p.dy > north - .94) return 0;
+    if (p.dx > east - .94) return 1;
+    if (p.dy < south + .94) return 2;
+    if (p.dx < west + .94) return 3;
+    return null;
+  }
+
+  Offset get door => zone == 1 ? const Offset(-2.38, 4.74) : Offset(0, north - 1.56);
+  bool get entering => !inside && (player.pos - door).distance < 2.2;
+  late final List<Rect> limits = [];
+  final residentsHere = <Neighbor>[];
+  void visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom}) {
+    _neutral();
+    _reverseView = _blend = 0;
+    framing.value = 0;
+    engaged = talking = false;
+    focus = leader = null;
+    destination = treasure = null;
+    trick = '';
+    zone = next;
+    inside = interior;
+    people.clear();
+    limits.clear();
+    yaw = player.yaw = 0;
+    player.pos = Offset.zero;
+    if (interior) {
+      player.pos = const Offset(0, -3);
+      people[hosts[zone]] = Walker(const Offset(-.31, .2), math.pi);
+    } else if (zone == 1) {
+      people.addAll(_pondCrew());
+      people.remove(Neighbor.valentina);
+      people.remove(Neighbor.dmitri);
+      people[Neighbor.alina] = Walker(const Offset(2, 7.57), 3.42);
+      people[Neighbor.boris] = Walker(const Offset(2, 14), 3.4);
+      people[Neighbor.sonya] = Walker(const Offset(-3.8, -2), 1.84, const [Offset(.45, -3), Offset(1.13, 1.06), Offset(-3.8, -2)]);
+      limits.addAll(obstacles);
+    } else {
+      final crew = Neighbor.values.where((n) => n.district == zone).toList()..sort((a, b) => a.slot - b.slot);
+      const layout = [Offset(.85, 2.94), Offset(-1.45, 4.38), Offset(2.55, 4.34), Offset(-3.63, .84), Offset(3.98, -1.73)];
+      for (final (j, n) in crew.indexed) {
+        final home = layout[j];
+        people[n] = Walker(
+          home,
+          [3.49, 2.74, 3.59, 2.0, -1.4][j],
+          j == 3
+              ? [const Offset(-2, -2.85), const Offset(1, -3), home]
+              : j == 4
+              ? [const Offset(3.6, 1), const Offset(2.35, -1), home]
+              : const [],
+        );
+      }
+      for (final d in [-1.0, 1.0]) {
+        final old = zone == 0 || zone == 2;
+        final orbit = zone == 4;
+        limits.add(
+          Rect.fromCircle(
+            center: Offset(
+              (old
+                      ? 1.95
+                      : orbit
+                      ? 2.43
+                      : zone == 8
+                      ? 2.09
+                      : 5.3) *
+                  d,
+              old
+                  ? 3.85
+                  : orbit
+                  ? 3.32
+                  : zone == 8
+                  ? 3.47
+                  : 3.55,
+            ),
+            radius: .38,
+          ),
+        );
+        limits.add(
+          Rect.fromCircle(
+            center: Offset(
+              (old
+                      ? 3.86
+                      : orbit
+                      ? 4.72
+                      : zone == 8
+                      ? 4.08
+                      : 5.5) *
+                  d,
+              old
+                  ? 4.24
+                  : orbit
+                  ? 4.67
+                  : zone == 8
+                  ? 3.28
+                  : 5.6,
+            ),
+            radius: .48,
+          ),
+        );
+        if (zone == 2) limits.add(Rect.fromCenter(center: Offset(d * 2.8, 8.5), width: 2.36, height: 7.15));
+        if (zone == 8 || zone == 4) limits.add(Rect.fromCenter(center: Offset((orbit ? 2.89 : 3.09) * d, orbit ? 5.54 : 2.13), width: 1.12, height: 2.28));
+      }
+      if (zone == 4) limits.add(const Rect.fromLTRB(.85, 5.56, 3.45, 8));
+    }
+    if (!inside && visitor != null && !people.containsKey(visitor)) {
+      people[visitor] = Walker(const Offset(-1.22, 1.73), 2.7);
+    }
+    residentsHere
+      ..clear()
+      ..addAll(people.keys);
+    if (edgeFrom != null && !inside) {
+      player.pos = [Offset(0, south + 1.56), Offset(west + 1.65, -.5), Offset(0, north - 1.54), Offset(east - 1.65, -.5)][edgeFrom];
+      if (!_clear(player.pos)) player.pos = Offset.zero;
+      yaw = player.yaw = edgeFrom * math.pi / 2;
+    }
+    notifyListeners();
+  }
+
+  bool _clear(Offset p) {
+    if (inside) return p.dx.abs() < 2.95 && p.dy >= -4.9 && p.dy <= -.95;
+    if (zone == 1 && limits.isEmpty) return clear(p);
+    return p.dx >= west && p.dx <= east && p.dy >= south && p.dy <= north && !limits.any((r) => r.contains(p));
+  }
+
+  // Leave a little space between the two actors when travelling via the map.
+  void approach(Neighbor person) {
+    final target = people[person]?.pos;
+    if (target == null) return;
+    for (int i = 0; i < 12; i++) {
+      final angle = math.pi * i / 6;
+      final p = target - Offset(math.sin(angle), math.cos(angle)) * 1.9;
+      if (!_clear(p) || people.values.any((w) => (w.pos - p).distance < .75)) continue;
+      player.pos = p;
+      yaw = player.yaw = angle;
+      if (reachable(person)) break;
+    }
+    notifyListeners();
+  }
+
+  void _follow(double dt) {
+    final guide = people[leader];
+    if (guide == null || destination == null || engaged) return;
+    final v = destination! - guide.pos;
+    guide.stride = 0;
+    if (v.distance < .09 || (guide.pos - player.pos).distance > 4.8) return;
+    guide.yaw = math.atan2(v.dx, v.dy);
+    guide.pos += v * (math.min(dt * 1.44, v.distance) / v.distance);
+    guide.step += dt * 7;
+    if (!reduced) guide.stride = math.sin(guide.step) * .86;
+  }
+
+  static Map<Neighbor, Walker> _pondCrew() => {
     Neighbor.olga: Walker(const Offset(1.0, 3.3), math.pi, const [
       Offset(.66, -2.5),
       Offset(5, -2),
@@ -119,7 +345,11 @@ class Neighborhood extends ChangeNotifier {
   Offset _stick = Offset.zero;
   double _tilt = 0, _run = 0, _turnRate = 0, _reverseView = 0;
   bool get walking => _tilt > 0;
-  bool get moving => walking || _reverseView > 0 || transitioning;
+  bool get moving =>
+      walking ||
+      (guiding && (people[leader]!.pos - destination!).distance > .09 && (player.pos - people[leader]!.pos).distance <= 4.8) ||
+      _reverseView > 0 ||
+      transitioning;
 
   void _neutral() {
     _stick = Offset.zero;
@@ -197,7 +427,7 @@ class Neighborhood extends ChangeNotifier {
   }
 
   static bool clear(Offset point) => point.dx >= -7.5 && point.dx <= 10 && point.dy >= -5.5 && point.dy <= 21.6 && !obstacles.any((r) => r.contains(point));
-  bool _free(Offset p) => clear(p) && people.values.every((w) => (w.pos - p).distance > .62 || (w.pos - p).distance > (w.pos - player.pos).distance);
+  bool _free(Offset p) => _clear(p) && people.values.every((w) => (w.pos - p).distance > .62 || (w.pos - p).distance > (w.pos - player.pos).distance);
 
   void _moveAxis(Offset delta) {
     if (delta == Offset.zero) return;
@@ -273,17 +503,20 @@ class Neighborhood extends ChangeNotifier {
       final facing = angleDelta(heading, player.yaw) * (1 - math.exp(-dt * 20));
       player.yaw += facing.clamp(-16 * dt, 16 * dt);
     }
+    _follow(dt);
     if (!reduced) {
       for (final e in people.entries) {
-        if (e.key != focus) e.value.patrol(dt, player.pos);
+        if (e.key != focus && e.key != leader) e.value.patrol(dt, player.pos);
       }
     }
   }
 
   bool reachable(Neighbor person) {
-    final target = people[person]!.pos;
+    final target = people[person]?.pos;
+    if (target == null) return false;
     final v = target - player.pos;
     if (v.distance > 5.12) return false;
+    if (zone != 1 || inside) return true;
     // No reaching through the café or across the pond.
     for (int i = 1; i < 16; i++) {
       final p = player.pos + v * (i / 16);

@@ -31,13 +31,17 @@ class Exchange {
 /// a course recording. No fuzzy substring matching ("не хочу чай" is not
 /// an order for tea). The same branch drives typed and transcribed answers.
 class StreetDialogue {
-  StreetDialogue(this.person, Course course) {
+  StreetDialogue(this.person, Course course, {this.familiar = false, this.usual, this.practice}) {
+    if (person.lesson.isEmpty || practice != null) return;
     final mission = course.missions.firstWhere((m) => m.key == 'russian_${person.lesson}');
     for (final e in mission.expressions) {
       lines[e.key] = Phrase(e.text, e.romanization ?? '', e.meaningIn('fr')!.meaning, id: e.id);
     }
   }
   final Neighbor person;
+  final bool familiar;
+  final String? usual;
+  final Phrase? practice;
   final lines = <String, Phrase>{};
   String stage = 'start';
   bool retry = false, tea = false;
@@ -78,6 +82,18 @@ class StreetDialogue {
     Reply say(String key, String to, [String alt = '']) => Reply(line(key), to, alt);
     Exchange at(String key, String goal, List<Reply> replies) => Exchange(line(key), goal, replies);
     final bye = Reply(thanks, 'end', 'большое спасибо|спасибо большое|до свидания|spasibo bolshoe');
+    if (practice case final target?) {
+      return stage == 'start'
+          ? Exchange(cityPhrase('Послушайте и повторите.', 'Écoutez et répétez.'), target.fr, [Reply(target, 'end')])
+          : Exchange(cityPhrase('До скорой встречи!', 'À très vite !'), '', []);
+    }
+    if (person == Neighbor.dima && stage == 'start' && usual != null) {
+      final order = usual == 'tea' ? chai : coffee;
+      return Exchange(cityPhrase('Как обычно?', 'Comme d’habitude ?'), 'Confirmez votre commande ou changez de boisson.', [
+        Reply(order, 'size', order == chai ? 'чай' : 'капучино'),
+        Reply(order == chai ? coffee : chai, 'size', order == chai ? 'капучино' : 'чай'),
+      ]);
+    }
     return switch (person) {
       Neighbor.dima => switch (stage) {
         'start' => at('dima_hello', 'Commandez une boisson.', const [
@@ -154,6 +170,26 @@ class StreetDialogue {
         'near' => at('near', 'Remerciez Dmitri.', [say('thanks', 'end', 'спасибо за помощь'), bye]),
         _ => at('dmitry_bye', '', []),
       },
+      _ => switch (stage) {
+        'start' => Exchange(
+          familiar ? cityPhrase('Снова вы! Как дела?', 'Vous revoilà ! Comment ça va ?') : cityPhrase('Чем могу помочь?', 'Comment puis-je vous aider ?'),
+          person.profile.play,
+          [
+            Reply(cityPhrase(person.profile.ru, person.profile.fr), 'activity'),
+            Reply(cityPhrase('Расскажите о себе.', 'Parlez-moi de vous.'), 'about'),
+            if (familiar) Reply(cityPhrase('Всё хорошо, спасибо!', 'Tout va bien, merci !'), 'activity'),
+          ],
+        ),
+        'about' => Exchange(cityPhrase(introductions[person.slot], person.profile.bio), person.profile.play, [
+          Reply(cityPhrase(person.profile.ru, person.profile.fr), 'activity'),
+          bye,
+        ]),
+        'activity' => Exchange(cityPhrase(person.profile.answer, person.profile.translation), 'Réagissez à la proposition.', [
+          Reply(cityPhrase('Хорошая идея!', 'Bonne idée !'), 'end'),
+          bye,
+        ]),
+        _ => Exchange(cityPhrase('До скорой встречи!', 'À bientôt !'), '', []),
+      },
     };
   }
 
@@ -194,4 +230,48 @@ class StreetDialogue {
     choose(reply);
     return true;
   }
+}
+
+Phrase cityPhrase(String ru, String fr) => Phrase(ru, romanize(ru), fr);
+String romanize(String text) {
+  const from = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+  const to = [
+    'a',
+    'b',
+    'v',
+    'g',
+    'd',
+    'e',
+    'yo',
+    'zh',
+    'z',
+    'i',
+    'y',
+    'k',
+    'l',
+    'm',
+    'n',
+    'o',
+    'p',
+    'r',
+    's',
+    't',
+    'u',
+    'f',
+    'kh',
+    'ts',
+    'ch',
+    'sh',
+    'shch',
+    '',
+    'y',
+    '',
+    'e',
+    'yu',
+    'ya',
+  ];
+  return text.toLowerCase().split('').map((c) {
+    final i = from.indexOf(c);
+    return i < 0 ? c : to[i];
+  }).join();
 }

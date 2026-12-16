@@ -58,7 +58,7 @@ class Cast {
         ? tones[0]
         : val
         ? const Color(0xfff2b182)
-        : tones[2];
+        : tones[npc.slot % tones.length];
     final coat = me
         ? jackets[look.jacket]
         : olga
@@ -67,14 +67,18 @@ class Cast {
         ? const Color(0xff8c286a)
         : dima
         ? cream
-        : const Color(0xff253667);
+        : npc == Neighbor.dmitri
+        ? const Color(0xff253667)
+        : jackets[(npc.slot * 7) % jackets.length];
     final hair = me
         ? hairColors[look.color]
         : olga
         ? const Color(0xffac411b)
         : val
         ? const Color(0xffbcb5b8)
-        : const Color(0xff51261a);
+        : npc == Neighbor.dmitri
+        ? const Color(0xff51261a)
+        : hairColors[npc.slot % 6];
     final glasses = val || me && look.glasses;
     final female = me && look.sex == AvatarSex.female;
     final male = me && look.sex == AvatarSex.male;

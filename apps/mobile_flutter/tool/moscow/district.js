@@ -35,7 +35,7 @@ const lamps = [
   [-5.5, 20.5],
 ];
 
-export function district(scene, mat, shadow) {
+export function district(scene, mat, shadow, zone = 1) {
   let seed = 331;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const obstacles = [],
@@ -244,19 +244,22 @@ export function district(scene, mat, shadow) {
     facades.push(base);
     return base;
   }
-  const walls = [
-    wall(-5.05, 6, 0, 3, 0xffbd57, 2, true),
-    wall(-2, 10, pi / 2, 4, 0xffbd57, 2, true),
-    wall(-5.05, 14, pi, 3, 0xffbd57, 2, false),
-  ];
-  for (const x of [-7.5, 0.72, 8.94]) {
-    wall(x, 24, 0, 4, x < 0 ? 0xd88773 : 0xe4ad87, x === 0.72 ? 0 : 1);
-    wall(x, -7, pi, 4, x > 0 ? 0xa5beb9 : 0xf6bc8c, 1);
-  }
-  for (let j = 0; j < 4; j++) {
-    const z = -2.95 + j * 8.22;
-    wall(11.32, z, -pi / 2, 4, [0xecaf93, 0xffcf84, 0x94bac2, 0xffcca3][j], 1 + (j % 2));
-    wall(-8.7, z, pi / 2, 4, [0xfddb99, 0xf9b384, 0xd47b69, 0xeac18e][j], 1);
+  let walls = [];
+  if (zone === 1) {
+    walls = [
+      wall(-5.05, 6, 0, 3, 0xffbd57, 2, true),
+      wall(-2, 10, pi / 2, 4, 0xffbd57, 2, true),
+      wall(-5.05, 14, pi, 3, 0xffbd57, 2, false),
+    ];
+    for (const x of [-7.5, 0.72, 8.94]) {
+      wall(x, 24, 0, 4, x < 0 ? 0xd88773 : 0xe4ad87, x === 0.72 ? 0 : 1);
+      wall(x, -7, pi, 4, x > 0 ? 0xa5beb9 : 0xf6bc8c, 1);
+    }
+    for (let j = 0; j < 4; j++) {
+      const z = -2.95 + j * 8.22;
+      wall(11.32, z, -pi / 2, 4, [0xecaf93, 0xffcf84, 0x94bac2, 0xffcca3][j], 1 + (j % 2));
+      wall(-8.7, z, pi / 2, 4, [0xfddb99, 0xf9b384, 0xd47b69, 0xeac18e][j], 1);
+    }
   }
   function tree(x, n) {
     const trunk = prop(x, n, 0.66),
@@ -304,10 +307,11 @@ export function district(scene, mat, shadow) {
     s.create(trunk);
     shade(trunk, shadow, 0, 0, 1.31, 1);
   }
-  birches.forEach((row) => tree(...row));
-  for (let j = -3; j < 4; j++) tree(2.1 * j, 22.9);
-  for (let j = 0; j < 4; j++) tree(9.56, 8.2 + j * 2.69);
-
+  if (zone === 1) {
+    birches.forEach((row) => tree(...row));
+    for (let j = -3; j < 4; j++) tree(2.1 * j, 22.9);
+    for (let j = 0; j < 4; j++) tree(9.56, 8.2 + j * 2.69);
+  }
   function lamp(x, n) {
     const g = prop(x, n, 0.51),
       s = new Shapes(mat);
@@ -333,8 +337,9 @@ export function district(scene, mat, shadow) {
     s.create(g);
     shade(g, shadow, 0, 0, 0.88, 0.71);
   }
-  lamps.forEach((row) => lamp(...row));
-
+  if (zone === 1) {
+    lamps.forEach((row) => lamp(...row));
+  }
   function bench(x, n, r) {
     const g = prop(x, n, 0, r),
       s = new Shapes(mat);
@@ -352,10 +357,12 @@ export function district(scene, mat, shadow) {
     s.create(g);
     shade(g, shadow, 0, 0, 2.4, 1.291);
   }
-  bench(3.1, 1.9, -1.54);
-  bench(2.85, 12, -1.58);
-  bench(-4.7, 16.9, 0.237);
-  bench(-5.4, -2, 1.57);
+  if (zone === 1) {
+    bench(3.1, 1.9, -1.54);
+    bench(2.85, 12, -1.58);
+    bench(-4.7, 16.9, 0.237);
+    bench(-5.4, -2, 1.57);
+  }
   function terrace(x, n) {
     const g = prop(x, n, 0),
       s = new Shapes(mat);
@@ -381,28 +388,29 @@ export function district(scene, mat, shadow) {
     s.create(g);
     shade(g, shadow, 0, 0, 2.343, 1.159);
   }
-  terrace(-3.7, 3.7);
-  terrace(-5.8, 2.35);
-  for (const [x, n] of [
-    [-2.243, 5.313],
-    [-4.94, 5.23],
-    [-2.5, 2.63],
-    [-1.68, 8.61],
-  ]) {
-    const g = prop(x, n, 0),
-      s = new Shapes(mat);
-    s.tube(0xa46434, 0, 0.22, 0, 0.271, 0.192, 0.425, 8);
-    s.tube(0xe7984e, 0, 0.407, 0, 0.292, 0.285, 0.117, 8);
-    for (let i = 0; i < 14; i++) {
-      const dx = Math.sin(i * 2.4) * 0.207,
-        dz = Math.cos(i * 2.4) * 0.207;
-      s.facet(i % 2 ? 0x5d851c : 0x679c2b, dx, 0.553, dz, 0.14, 0.14, 0.14);
-      if (i % 2)
-        s.facet(i % 3 ? 0xfd6485 : 0xffe49e, dx, 0.694 + rand() * 0.086, dz, 0.132, 0.126, 0.15);
+  if (zone === 1) {
+    terrace(-3.7, 3.7);
+    terrace(-5.8, 2.35);
+    for (const [x, n] of [
+      [-2.243, 5.313],
+      [-4.94, 5.23],
+      [-2.5, 2.63],
+      [-1.68, 8.61],
+    ]) {
+      const g = prop(x, n, 0),
+        s = new Shapes(mat);
+      s.tube(0xa46434, 0, 0.22, 0, 0.271, 0.192, 0.425, 8);
+      s.tube(0xe7984e, 0, 0.407, 0, 0.292, 0.285, 0.117, 8);
+      for (let i = 0; i < 14; i++) {
+        const dx = Math.sin(i * 2.4) * 0.207,
+          dz = Math.cos(i * 2.4) * 0.207;
+        s.facet(i % 2 ? 0x5d851c : 0x679c2b, dx, 0.553, dz, 0.14, 0.14, 0.14);
+        if (i % 2)
+          s.facet(i % 3 ? 0xfd6485 : 0xffe49e, dx, 0.694 + rand() * 0.086, dz, 0.132, 0.126, 0.15);
+      }
+      s.create(g);
     }
-    s.create(g);
   }
-
   const market = prop(4, 5.8, 1.43),
     stall = new Shapes(mat);
   const posts = [];
@@ -441,64 +449,70 @@ export function district(scene, mat, shadow) {
   }
   stall.create(market);
   shade(market, shadow, 0, 0.46, 3.776, 1.49);
-  const water = new Shapes(mat);
-  water.box(0xf1c49c, 5.9, 0.032, -12.5, 4.882, 0.064, 9.352);
-  water.box(0x54c1d8, 5.9, 0.074, -12.5, 4.65, 0.048, 9.08);
-  for (let j = 0; j < 74; j++)
-    water.box(
-      j % 2 ? 0x8ad9de : 0x68c9e3,
-      4 + rand() * 3.9,
-      0.105,
-      -8.3 - rand() * 8.4,
-      rand() * 0.51 + 0.09,
-      0.012,
-      0.036,
-    );
-  function railing(x, z, dir, count) {
-    const pole = group(scene, x, 0, z),
-      p = new Shapes(mat);
-    pole.rotation.y = dir;
-    for (let j = 0; j <= count; j++) {
-      if (j % 2 === 0) {
-        p.box(stone, j * 1.15, 0.53, 0, 0.21, 1.06, 0.21);
-        p.box(cream, j * 1.15, 1.092, 0, 0.263, 0.084, 0.263);
-      } else p.box(iron, j * 1.15, 0.53, 0, 0.081, 0.961, 0.081);
-      if (j < count) {
-        for (let k = 0; k < 2; k++) {
-          p.rod(
-            iron,
-            [j * 1.15, 0.3 + 0.596 * k, 0],
-            [1.15 + j * 1.15, 0.3 + 0.596 * (1 - k), 0],
-            0.035,
-            5,
-          );
+  if (zone === 1) {
+    const water = new Shapes(mat);
+    water.box(0xf1c49c, 5.9, 0.032, -12.5, 4.882, 0.064, 9.352);
+    water.box(0x54c1d8, 5.9, 0.074, -12.5, 4.65, 0.048, 9.08);
+    for (let j = 0; j < 74; j++)
+      water.box(
+        j % 2 ? 0x8ad9de : 0x68c9e3,
+        4 + rand() * 3.9,
+        0.105,
+        -8.3 - rand() * 8.4,
+        rand() * 0.51 + 0.09,
+        0.012,
+        0.036,
+      );
+    function railing(x, z, dir, count) {
+      const pole = group(scene, x, 0, z),
+        p = new Shapes(mat);
+      pole.rotation.y = dir;
+      for (let j = 0; j <= count; j++) {
+        if (j % 2 === 0) {
+          p.box(stone, j * 1.15, 0.53, 0, 0.21, 1.06, 0.21);
+          p.box(cream, j * 1.15, 1.092, 0, 0.263, 0.084, 0.263);
+        } else p.box(iron, j * 1.15, 0.53, 0, 0.081, 0.961, 0.081);
+        if (j < count) {
+          for (let k = 0; k < 2; k++) {
+            p.rod(
+              iron,
+              [j * 1.15, 0.3 + 0.596 * k, 0],
+              [1.15 + j * 1.15, 0.3 + 0.596 * (1 - k), 0],
+              0.035,
+              5,
+            );
+          }
         }
       }
+      for (const y of [0.299, 0.904, 1.019])
+        p.box(iron, count * 0.575, y, 0, count * 1.15, 0.061, 0.081);
+      p.create(pole);
     }
-    for (const y of [0.299, 0.904, 1.019])
-      p.box(iron, count * 0.575, y, 0, count * 1.15, 0.061, 0.081);
-    p.create(pole);
-  }
-  for (const x of [3.6, 8.2]) railing(x, -8, pi / 2, 8);
-  for (const z of [-8, -17]) railing(3.6, z, 0, 4);
-  water.create(scene, false);
-  const metro = prop(-0.2, 20.5, 1.86),
-    m = new Shapes(mat);
-  m.box(0x51423d, 0, 0.161, 0, 3.56, 0.318, 2.87);
-  for (const d of [-1, 1]) {
-    m.box(stone, d * 1.732, 0.55, 0, 0.317, 1.095, 3.067);
-    m.box(cream, d * 1.732, 1.149, 0, 0.36, 0.125, 3.133);
-    m.tube(green, d * 1.732, 2.134, 1.331, 0.074, 0.076, 2.81, 12);
-    m.oval(brass, d * 1.732, 3.56, 1.331, 0.12, 0.156, 0.12);
-    for (const side of [-1, 1]) {
-      m.rod(red, [d * 0.798, 3.04, 1.331], [d * 0.479, 4.08, 1.331], 0.139);
-      m.rod(red, [d * 0.479, 4.08, 1.331], [0, 3.286, 1.331], 0.137);
+    for (const x of [3.6, 8.2]) railing(x, -8, pi / 2, 8);
+    for (const z of [-8, -17]) railing(3.6, z, 0, 4);
+    water.create(scene, false);
+    const metro = prop(-0.2, 20.5, 1.86),
+      m = new Shapes(mat);
+    m.box(0x51423d, 0, 0.161, 0, 3.56, 0.318, 2.87);
+    for (const d of [-1, 1]) {
+      m.box(stone, d * 1.732, 0.55, 0, 0.317, 1.095, 3.067);
+      m.box(cream, d * 1.732, 1.149, 0, 0.36, 0.125, 3.133);
+      m.tube(green, d * 1.732, 2.134, 1.331, 0.074, 0.076, 2.81, 12);
+      m.oval(brass, d * 1.732, 3.56, 1.331, 0.12, 0.156, 0.12);
+      for (const side of [-1, 1]) {
+        m.rod(red, [d * 0.798, 3.04, 1.331], [d * 0.479, 4.08, 1.331], 0.139);
+        m.rod(red, [d * 0.479, 4.08, 1.331], [0, 3.286, 1.331], 0.137);
+      }
     }
+    m.box(green, 0, 2.933, 1.331, 3.715, 0.191, 0.182);
+    m.create(metro);
   }
-  m.box(green, 0, 2.933, 1.331, 3.715, 0.191, 0.182);
-  m.create(metro);
-  return (px, pz, cx, cz, blocks, player, partner, atMarket) => {
+  const update = (px, pz, cx, cz, blocks, player, partner, atMarket) => {
     for (const { base, radius } of obstacles) {
+      if (base === market && zone !== 1 && zone !== 2) {
+        base.visible = false;
+        continue;
+      }
       if (atMarket && base === market) {
         base.visible = true;
         continue;
@@ -521,8 +535,11 @@ export function district(scene, mat, shadow) {
       base.visible =
         (cx - base.position.x) * Math.sin(rot) - (cz + base.position.z) * Math.cos(rot) > 0.1;
     }
+    if (zone !== 1) return;
     walls[0].visible &&= pz < 6;
     walls[1].visible &&= px > -2;
     walls[2].visible &&= pz > 14;
   };
+  market.visible = zone === 1 || zone === 2;
+  return { tree, bench, lamp, wall, pavement, market, tower, rand, zone, update };
 }

@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { canvasMap, makeShadow, disposeGeometry } from './shapes.js';
 import { person, dog } from './cast.js';
-import { district } from './district.js';
+import { buildCity, badgeOn, clearCity } from './city.js';
+import { resident } from './residents.js';
 
 // One WebGL surface behind Flutter's gesture, navigation and accessibility layers.
 // All simulation runs in Dart: no requestAnimationFrame or timer on hidden pages.
@@ -26,7 +27,7 @@ window.langQuestStage = function (canvas, editor) {
   const cam = editor
     ? new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 32)
     : new T.PerspectiveCamera(50, 1, 0.08, 95);
-  let update, player, back, puppy, indicator, leash;
+  let districtKey, city, names, player, back, puppy, indicator, leash;
   const actors = [];
   if (editor) {
     cam.position.set(0, 1.86, 6);
@@ -46,7 +47,7 @@ window.langQuestStage = function (canvas, editor) {
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, {
       left: -19,
       right: 19,
@@ -57,8 +58,6 @@ window.langQuestStage = function (canvas, editor) {
     });
     sun.shadow.bias = -0.00029;
     sun.shadow.normalBias = 0.023;
-    update = district(scene, mat, shadow);
-    for (let i = 1; i <= 4; i++) actors.push(person(scene, mat, shadow, i));
     puppy = dog(scene, mat, shadow);
     leash = new T.Mesh(
       new T.CylinderGeometry(0.009, 0.009, 1, 6),
@@ -107,7 +106,7 @@ window.langQuestStage = function (canvas, editor) {
       opacity: 0.36,
       depthWrite: false,
     });
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       const plane = new T.Mesh(new T.PlaneGeometry(1.18, 2.18), material);
       plane.rotation.order = 'YXZ';
       plane.rotation.x = -Math.PI / 2;
@@ -132,12 +131,41 @@ window.langQuestStage = function (canvas, editor) {
     if (!alive) return;
     const state = JSON.parse(raw),
       { w, h, look, saver } = state;
-    const style = JSON.stringify(look);
+    if (!editor) {
+      names = state.names ?? ['olga', 'dima', 'valentina', 'dmitri'];
+      const nextKey = [
+        state.zone,
+        state.inside,
+        state.light,
+        state.weather,
+        state.festival,
+        state.decor,
+        state.sky,
+        state.poster,
+        state.saver,
+        ...names,
+        ...(state.shops || []),
+        ...(state.signs || []),
+      ].join('|');
+      if (districtKey !== nextKey) {
+        if (city) clearCity(city, mat, shadow);
+        for (const a of actors) clearActor(a);
+        actors.length = 0;
+        city = buildCity(scene, mat, shadow, sun, white, rim, state);
+        for (const name of names) actors.push(resident(scene, mat, shadow, name));
+        districtKey = nextKey;
+        renderer.shadowMap.needsUpdate = true;
+      }
+    }
+    const style = JSON.stringify(look) + (state.patch || '');
     if (style !== lastStyle) {
       lastStyle = style;
+      player?.badge?.map.dispose();
+      player?.badge?.dispose();
       clearActor(player);
       clearActor(back);
       player = person(scene, mat, shadow, 0, look);
+      if (state.patch && look.backpack !== false) player.badge = badgeOn(player, state.patch);
       if (editor) back = person(scene, mat, shadow, 0, look);
     }
     // Let low-end devices settle at a lower resolution if they repeatedly
@@ -198,7 +226,7 @@ window.langQuestStage = function (canvas, editor) {
           Math.hypot(ax - cx - dx * fraction, az - cz - dz * fraction) < radius
         );
       }
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < actors.length; i++) {
         const pose = state.cast[i + 1],
           actor = actors[i];
         const active = state.partner === i;
@@ -213,25 +241,34 @@ window.langQuestStage = function (canvas, editor) {
       for (let i = 0; i < footprints.length; i++) {
         const plane = footprints[i],
           p = state.cast[i];
+        if (!p) {
+          plane.visible = false;
+          continue;
+        }
         plane.visible = !saver && (i === 0 || actors[i - 1].frame.visible);
         plane.position.set(p[0] - 0.61, 0.008, -p[1] - 0.504);
       }
-      puppy.pose(state.cast[1]);
-      puppy.frame.visible = leash.visible = actors[0].frame.visible;
-      anchor.set(0.297, 0.655, 0.072);
-      actors[0].frame.localToWorld(anchor);
-      tip.copy(puppy.frame.position);
-      tip.y += 0.28;
-      leash.position.lerpVectors(anchor, tip, 0.5);
-      leash.scale.y = tip.distanceTo(anchor);
-      leash.quaternion.setFromUnitVectors(up, tip.sub(anchor).normalize());
+      const olga = names.indexOf('olga');
+      if (olga >= 0) {
+        puppy.pose(state.cast[olga + 1], state.trick, state.elapsed);
+        puppy.frame.visible = leash.visible = actors[olga].frame.visible;
+        anchor.set(0.297, 0.655, 0.072);
+        actors[olga].frame.localToWorld(anchor);
+        tip.copy(puppy.frame.position);
+        tip.y += 0.28;
+        leash.position.lerpVectors(anchor, tip, 0.5);
+        leash.scale.y = tip.distanceTo(anchor);
+        leash.quaternion.setFromUnitVectors(up, tip.sub(anchor).normalize());
+      } else {
+        puppy.frame.visible = leash.visible = false;
+      }
       indicator.visible = state.near != null && actors[state.near].frame.visible;
       if (indicator.visible) {
         const pose = state.cast[state.near + 1];
         indicator.position.set(pose[0], 2.181 + 0.033 * Math.sin(time * 2.7), -pose[1]);
         indicator.scale.set(39 / f, 34 / f, 1);
       }
-      update(x, z, cx, cz, blocks, state.cast[0], partner, state.partner === 2);
+      city.animate(state, x, z, cx, cz, blocks, state.cast[0], partner);
     }
     renderer.render(scene, cam);
   }
@@ -247,10 +284,39 @@ window.langQuestStage = function (canvas, editor) {
       m.map?.dispose();
       m.dispose();
     }
-    scene.background.dispose();
+    scene.background?.dispose();
     sun.shadow.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { render, dispose };
+  // Frame a souvenir entirely in the WebGL scene. No device-camera input.
+  // Flutter immediately repaints the street with the original actor poses.
+  function portrait(setting) {
+    const a = names.indexOf('alina');
+    if (!alive || a < 0) return '';
+    const photo = new T.PerspectiveCamera(37, 1, 0.15, 64);
+    const dx = setting === 1 ? -0.6 : setting === 3 ? 0.88 : 0;
+    photo.position.set(0, 1.52, setting === 2 ? 2.25 : 3.06);
+    photo.lookAt(0, setting === 2 ? 1.28 : 1.13, -1);
+    for (const actor of actors) actor.frame.visible = false;
+    actors[a].frame.visible = true;
+    actors[a].pose([dx * 0.4 + 0.56, 1.15, Math.PI + 0.25, 0], 1.1);
+    player.pose([dx * 0.4 - 0.56, 1.08, Math.PI - 0.27, 0], 1.3);
+    indicator.visible = puppy.frame.visible = leash.visible = false;
+    for (const plane of footprints) plane.visible = false;
+    const side = Math.min(canvas.width, canvas.height);
+    renderer.setViewport(0, 0, side / renderer.getPixelRatio(), side / renderer.getPixelRatio());
+    renderer.render(scene, photo);
+    renderer.setViewport(
+      0,
+      0,
+      canvas.width / renderer.getPixelRatio(),
+      canvas.height / renderer.getPixelRatio(),
+    );
+    const card = document.createElement('canvas');
+    card.width = card.height = 360;
+    card.getContext('2d').drawImage(canvas, 0, canvas.height - side, side, side, 0, 0, 360, 360);
+    return card.toDataURL('image/jpeg', 0.81).split(',')[1];
+  }
+  return { render, dispose, portrait };
 };

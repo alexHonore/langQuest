@@ -14,11 +14,12 @@ external _Stage _create(web.HTMLCanvasElement canvas, JSBoolean editor);
 extension type _Stage(JSObject _) implements JSObject {
   external void render(JSString state);
   external void dispose();
+  external JSString portrait(JSNumber setting);
 }
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=city1').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
   script.onerror = ((web.Event e) => ready.complete(false)).toJS;
@@ -73,6 +74,16 @@ class _StreetStageState extends State<StreetStage> {
     if (!mounted) return;
     try {
       stage = _create(canvas, (widget.world == null).toJS);
+      widget.world?.portrait = (setting) {
+        if (!mounted || stage == null) return null;
+        try {
+          return stage!.portrait(setting.toJS).toDart;
+        } catch (_) {
+          return null;
+        } finally {
+          _paint();
+        }
+      };
       _paint();
       setState(() {});
     } catch (_) {
@@ -103,8 +114,24 @@ class _StreetStageState extends State<StreetStage> {
             'camera': [camera.heading, camera.focal, camera.horizon, camera.distance, camera.eye, camera.target.dx, camera.target.dy],
             'cast': [pose(world.player), ...world.people.values.map(pose)],
             'time': world.time,
-            'near': world.focus == null ? world.nearest?.index : null,
-            'partner': world.focus?.index,
+            'zone': world.zone,
+            'names': world.people.keys.map((n) => n.name).toList(),
+            'inside': world.inside,
+            'light': world.lighting,
+            'weather': world.weather,
+            'patch': world.patch,
+            'sky': world.sky,
+            'poster': world.poster,
+            'trick': world.trick,
+            'elapsed': world.time - world.trickStart,
+            'festival': world.festival,
+            'shops': world.shops,
+            'signs': world.signs,
+            'decor': world.decoration,
+            'item': world.object,
+            if (world.treasure case final p?) 'goal': [p.dx, p.dy],
+            'near': world.focus == null && world.nearest != null ? world.people.keys.toList().indexOf(world.nearest!) : null,
+            'partner': world.focus == null ? null : world.people.keys.toList().indexOf(world.focus!),
             'focus': world.focusAmount,
             'voice': world.talking && !world.reduced ? world.voiceEnergy : 0,
           },
@@ -117,6 +144,7 @@ class _StreetStageState extends State<StreetStage> {
 
   @override
   void dispose() {
+    widget.world?.portrait = null;
     widget.world?.removeListener(_paint);
     stage?.dispose();
     stage = null;

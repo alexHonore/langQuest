@@ -17,6 +17,7 @@ class CourseSpeech {
   static const _limit = 8 * 1024 * 1024;
   int _size = 0;
 
+  Future<String?> moscow(String text) => _get({'kind': 'moscow', 'text': text});
   Future<String?> word(String track, String text) => _get({'kind': 'word', 'track': track, 'text': text});
   Future<String?> narrate(String language, String text) => _get({'kind': 'narration', 'language': language, 'text': text});
 

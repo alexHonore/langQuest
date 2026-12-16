@@ -3,7 +3,15 @@ import words from './words.json' with { type: 'json' };
 import profiles from './profiles.json' with { type: 'json' };
 
 const model = 'google/gemini-3.8-flash-tts';
-const roles = { olga: 'Aoede', dima: 'Orus', valentina: 'Aoede', dmitri: 'Orus', hint: 'Puck' };
+import city from './city.json' with { type: 'json' };
+const roles = {
+  ...Object.fromEntries(Object.entries(city.roles).map(([id, row]) => [id, row[2]])),
+  olga: 'Aoede',
+  dima: 'Orus',
+  valentina: 'Aoede',
+  dmitri: 'Orus',
+  hint: 'Puck',
+};
 const utf8 = new TextEncoder();
 const hex = (buffer) =>
   Array.from(new Uint8Array(buffer), (v) => v.toString(16).padStart(2, '0')).join('');
@@ -15,6 +23,15 @@ export async function approvedClip(body) {
   if (typeof body?.text !== 'string' || body.text.length > 1200) return;
   const text = body.text.trim();
   if (!text) return;
+  if (body.kind === 'moscow' && Object.hasOwn(city.audio, text)) {
+    return {
+      text,
+      voice: city.audio[text],
+      group: 'moscow/ru',
+      instructions:
+        'Speak naturally in standard Moscow Russian. Say the sentence exactly once without explanation.',
+    };
+  }
   if (body.kind === 'word' && typeof body.track === 'string') {
     const track = body.track === 'chinese-mandarin' ? 'chinese-simplified' : body.track;
     if (!Object.hasOwn(words, track) || !words[track].includes(text)) return;

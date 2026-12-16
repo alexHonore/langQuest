@@ -545,7 +545,7 @@ void main() {
   });
 
   test('all four encounters ease into a two-person view and return to the same spot', () {
-    for (final visitor in Neighbor.values) {
+    for (final visitor in [Neighbor.olga, Neighbor.dima, Neighbor.valentina, Neighbor.dmitri]) {
       final world = Neighborhood();
       final npc = world.people[visitor]!;
       if (visitor == Neighbor.valentina) world.player.pos = const Offset(1.5, 3.4);
@@ -582,7 +582,7 @@ void main() {
     }
   });
 
-  test('all four encounters have complete, reachable French and Russian branches', () {
+  test('all district residents have complete, reachable French and Russian branches', () {
     for (final who in Neighbor.values) {
       final dialogue = StreetDialogue(who, russian);
       void visit(String stage, bool tea) {
