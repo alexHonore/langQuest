@@ -4,6 +4,12 @@ These clips were synthesized from the vocabulary in LangQuest. The
 recordings were trimmed, normalized, padded and encoded as mono MP3.
 They contain no learner recordings. No voice model is redistributed.
 
+English, Lingala, Swahili, Moroccan Darija, Russian, Latin American
+Spanish and Kinyarwanda use Gemini 3.8 Flash TTS. Each MP3 is 24 kHz,
+96 kb/s. See ../accents/NOTICE.txt for the voice selections and limits.
+
+Local generation tools for other tracks and earlier releases
+
 Piper voices from https://huggingface.co/rhasspy/piper-voices
 The following credits and licenses refer to the source voice datasets.
 CC BY 4.0 is https://creativecommons.org/licenses/by/4.0/
@@ -92,9 +98,9 @@ License:  CC0
 https://huggingface.co/rhasspy/piper-voices/blob/main/zh/zh_CN/chaowen/medium/MODEL_CARD
 
 
-Other clips were synthesized locally with eSpeak NG 1.52
+Local eSpeak NG 1.52 fallback
 https://github.com/espeak-ng/espeak-ng
-Lingala and Kinyarwanda use adapted orthography and the Swahili voice.
+Earlier Lingala and Kinyarwanda files used a Swahili approximation.
 Arabic and Hebrew use phonetic inputs derived from the course readings.
 Japanese uses kana derived from course readings. These are synthetic
 guides and may differ from local pronunciations.

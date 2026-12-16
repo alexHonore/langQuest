@@ -12,6 +12,8 @@ import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/services/speech_service.dart';
+import 'package:langquest_mobile/features/accent_lab/accent_catalog.dart';
+import 'package:langquest_mobile/features/accent_lab/lab_clips.dart';
 import 'package:langquest_mobile/features/adventure/scene_words.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
 
@@ -44,7 +46,7 @@ class _Device extends SpeechService {
 
 final _starts = SpeechStarts(File('assets/audio/starts.json').readAsStringSync());
 
-void checkEnding(String asset) {
+double checkEnding(String asset) {
   final pcm = decodeAudio(File(asset).readAsBytesSync());
   final samples = pcm.samples;
   final perSecond = pcm.sampleRate * pcm.channels;
@@ -61,6 +63,7 @@ void checkEnding(String asset) {
   expect(first, isNonNegative, reason: 'Silent clip $asset');
   expect(last - first, greaterThan(perSecond ~/ 20), reason: 'Speech too short in $asset');
   expect(samples.length - last - 1, greaterThanOrEqualTo(tail), reason: 'Abrupt ending in $asset');
+  return (last - first) / perSecond;
 }
 
 void main() {
@@ -129,6 +132,24 @@ void main() {
       checkEnding(asset);
     }
     expect(wordClip('chinese-simplified', '一'), wordClip('chinese-mandarin', '一'));
+  });
+
+  test('every Lab model has two complete recordings and slower speech in the slow take', () {
+    final files = <String>{};
+    for (final track in testBundle.tracks) {
+      for (final accent in accentsFor(track.id, 'fr')) {
+        for (final sound in accent.rounds(track.id).expand((round) => round)) {
+          final normal = labClip(accent.locale, sound.line, slow: false);
+          final slow = labClip(accent.locale, sound.line, slow: true);
+          expect(files.add(normal) && files.add(slow), isTrue, reason: normal);
+          // Compare the spoken interval, excluding leading and trailing silence.
+          final duration = checkEnding(normal);
+          expect(checkEnding(slow), greaterThan(duration * 1.1), reason: slow);
+        }
+      }
+    }
+    final bundled = Directory('assets/sounds/accents').listSync().where((f) => f.path.endsWith('.mp3')).map((f) => f.path);
+    expect(bundled.toSet(), files);
   });
 
   test('lesson lines, narration, story intros and real examples leave room after speech', () {

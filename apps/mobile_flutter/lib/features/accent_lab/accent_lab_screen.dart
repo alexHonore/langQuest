@@ -135,7 +135,7 @@ class _PracticeState extends ConsumerState<_Practice> {
         feedback.words.every((w) => w.sound == WordSound.good);
   }
 
-  late final ClipPlayer? _preview;
+  late final ClipPlayer? _player;
   late final SpeechService _speech;
   _Phase _phase = _Phase.practice;
   bool _failed = false;
@@ -149,19 +149,19 @@ class _PracticeState extends ConsumerState<_Practice> {
     _rounds = accent.rounds(app.activeCourse!.track.id);
     _sound = sounds.first;
     _speech = ref.read(speechServiceProvider);
-    _preview = ref.read(clipPlayerFactoryProvider)?.call();
+    _player = ref.read(clipPlayerFactoryProvider)?.call();
     _speech.addStopListener(_stopPreview);
   }
 
   void _stopPreview() {
-    _preview?.stop();
+    _player?.stop();
     if (_playing && mounted) setState(() => _playing = false);
   }
 
   @override
   void dispose() {
     _speech.removeStopListener(_stopPreview);
-    _preview?.dispose();
+    _player?.dispose();
     super.dispose();
   }
 
@@ -206,11 +206,11 @@ class _PracticeState extends ConsumerState<_Practice> {
   Future<void> _playTake() async {
     final stop = _playing;
     _speech.stop();
-    if (stop || _preview == null) return;
+    if (stop || _player == null) return;
     final token = _speech.generation;
     setState(() => _playing = true);
     final url = Uri.dataFromBytes(_takes[_sound]!.wav, mimeType: 'audio/wav').toString();
-    final ok = await playClip(_preview, url);
+    final ok = await playClip(_player, url);
     if (!mounted || token != _speech.generation) return;
     setState(() => _playing = false);
     if (!ok) _speech.unavailable();
@@ -302,7 +302,7 @@ class _PracticeState extends ConsumerState<_Practice> {
     }
 
     Widget playMine() => TextButton.icon(
-      onPressed: _preview == null ? null : _playTake,
+      onPressed: _player == null ? null : _playTake,
       icon: Icon(_playing ? LucideIcons.square : LucideIcons.play, size: 18),
       label: Text(_playing ? l.recordStop : l.recordMyVoice),
     );
@@ -387,7 +387,7 @@ class _PracticeState extends ConsumerState<_Practice> {
             gap,
             LabSample(_sound),
             gap,
-            LabAudio(accent, _sound),
+            LabAudio(accent, _sound, player: _player),
             gap,
             if (!small) Text(l.labTry.toUpperCase(), style: eyebrowStyle(c.accentText)),
             Text(
@@ -498,7 +498,7 @@ class _PracticeState extends ConsumerState<_Practice> {
             gap,
             LabSample(_sound, compact: true),
             gap,
-            LabAudio(accent, _sound),
+            LabAudio(accent, _sound, player: _player),
             Center(child: playMine()),
             if (feedback != null) ...[
               note(l.labAi),

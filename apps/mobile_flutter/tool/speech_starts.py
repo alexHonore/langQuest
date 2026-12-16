@@ -32,7 +32,7 @@ def offset(path):
 
 def main():
     starts = {}
-    for directory in ("audio/lines", "audio/narration", "sounds/words", "sounds/beginner", "sounds/story"):
+    for directory in ("audio/lines", "audio/narration", "sounds/words", "sounds/accents", "sounds/beginner", "sounds/story"):
         for path in (Path("assets") / directory).rglob("*.mp3"):
             start = offset(path)
             if start < 20:

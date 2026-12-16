@@ -7,10 +7,12 @@ See assets/sounds/words/NOTICE.txt for the exact model names and licenses.
 The models are local build tools and must not be added to the app.
 
     LQ_WORD_LIST=/tmp/words.json flutter test test/word_clips_test.dart
-    python3 tool/word_audio.py /tmp/words.json russian
+    python3 tool/word_audio.py /tmp/words.json german
     flutter test test/word_clips_test.dart
 
-Omit the track to render all missing files. Listen to new clips before release.
+Omit the track to render all missing files. This is a local fallback. Restore
+missing Gemini pilot recordings from version control to keep their voices.
+Listen to new clips and refresh tool/speech_starts.py before release.
 The fallback pronunciations need review from speakers of each variety.
 """
 

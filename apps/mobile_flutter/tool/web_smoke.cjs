@@ -35,8 +35,8 @@ async function checkAccentLab(browser) {
     });
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (this.src.includes('/audio/lines/en-us-')) {
-        this.addEventListener('playing', () => window.speechPlays.push({ rate: this.playbackRate, at: this.currentTime }), { once: true });
+      if (this.src.includes('/sounds/accents/')) {
+        this.addEventListener('playing', () => window.speechPlays.push({ rate: this.playbackRate, url: this.src }), { once: true });
       }
       if (this.src.includes('/sounds/words/')) {
         window.wordStarted = true;
@@ -64,8 +64,13 @@ async function checkAccentLab(browser) {
   await button('Changer d’accent · Sud de l’Angleterre').click();
   await page.getByRole('checkbox', { name: 'États-Unis' }).click();
   await button('[ɹ]').waitFor();
-  await button('Lentement').click();
-  await page.waitForFunction(() => window.speechPlays.some(p => p.rate < 1 && p.at > .04));
+  for (const [label, pace] of [['Écouter', 'normal'], ['Lentement', 'slow']]) {
+    await button(label).click();
+    await page.waitForFunction((pace) => window.speechPlays.some(p => {
+      const url = new URL(p.url);
+      return p.rate === 1 && url.pathname.includes('/sounds/accents/en-us-') && url.pathname.endsWith('-' + pace + '.mp3') && /^[a-f0-9]{16}$/.test(url.searchParams.get('v'));
+    }), pace);
+  }
   await page.context().grantPermissions(['microphone'], { origin: new URL(BASE).origin });
   const mic = await button('Maintenir pour parler').boundingBox();
   if (!mic || mic.y + mic.height > 844) throw new Error('The mic must be on screen');

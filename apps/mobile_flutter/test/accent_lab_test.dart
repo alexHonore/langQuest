@@ -8,12 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:langquest_mobile/core/audio/clip_player.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/backend/pronunciation_report.dart';
 import 'package:langquest_mobile/core/backend/pronunciation_coach.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/features/accent_lab/mouth_diagram.dart';
+import 'package:langquest_mobile/features/accent_lab/lab_clips.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
@@ -35,6 +37,39 @@ import 'support.dart';
 
 const _tracks = {'english', 'lingala', 'swahili', 'arabic-moroccan', 'russian', 'spanish-latin-american', 'kinyarwanda'};
 const _journey = Journey(level: StartingLevel.beginner, goal: Goal.everyday);
+
+// Each screen owns and disposes its player. Share only the observations.
+class _Playback {
+  final played = <String>[];
+  final rates = <double>[];
+  FakeClipPlayer make() => _Player(this);
+}
+
+class _Player extends FakeClipPlayer {
+  _Player(this.log) : super(instant: true);
+  final _Playback log;
+
+  @override
+  Future<void> play(String url, {double rate = 1}) {
+    log.played.add(url);
+    log.rates.add(rate);
+    return super.play(url, rate: rate);
+  }
+}
+
+class _FailOnce extends FakeClipPlayer implements CheckedClipPlayer, ClipPreloader {
+  final prepared = <String>[];
+
+  @override
+  void preload(String url) => prepared.add(url);
+
+  @override
+  Future<bool> playChecked(String url, {double rate = 1}) async {
+    played.add(url);
+    rates.add(rate);
+    return played.length > 1;
+  }
+}
 
 class _Device extends SpeechService {
   final calls = <(String, String, bool)>[];
@@ -58,7 +93,7 @@ Future<void> _tap(WidgetTester t, Finder target) async {
 
 Future<ProviderContainer> _open(
   WidgetTester t, {
-  FakeClipPlayer? player,
+  _Playback? player,
   FakeTake? take,
   _Device? device,
   FakeChecker? checker,
@@ -70,7 +105,7 @@ Future<ProviderContainer> _open(
       overrides: [
         ...await testOverrides(adventure: adventure),
         speechServiceProvider.overrideWithValue(device ?? _Device()),
-        clipPlayerFactoryProvider.overrideWithValue(player == null ? null : () => player),
+        clipPlayerFactoryProvider.overrideWithValue(player?.make),
         takeRecorderFactoryProvider.overrideWithValue(take == null ? null : () => FakeRecorder(take: take)),
         if (reporter != null) pronunciationReporterProvider.overrideWithValue(reporter),
         if (checker != null) speechCheckerProvider.overrideWithValue(checker),
@@ -86,6 +121,26 @@ Future<ProviderContainer> _open(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  test('prepare both recordings, recover with the same regional voice and respect cancellation', () async {
+    final accent = accentsFor('english', 'fr').last;
+    final clips = LabClips(accent, accent.sounds.first);
+    final player = _FailOnce();
+    final speech = SpeechService();
+    clips.prepare(player);
+    expect(player.prepared, [clips.normal, clips.slow]);
+    expect(player.played, isEmpty);
+    expect(await clips.play(player, speech, slowly: true), isTrue);
+    expect(player.played, [clips.slow, clips.normal]);
+    expect(player.rates, [1, 0.72]);
+    final cancelled = _FailOnce();
+    final attempt = clips.play(cancelled, speech, slowly: false);
+    await speech.stop();
+    expect(await attempt, isTrue);
+    expect(cancelled.played, [clips.normal]);
+    player.dispose();
+    cancelled.dispose();
+  });
 
   test('only seven French pairs, unique choices, valid highlights and matching default recordings', () {
     expect(testBundle.tracks.where((t) => accentsFor(t.id, 'fr').isNotEmpty).map((t) => t.id).toSet(), _tracks);
@@ -176,7 +231,7 @@ void main() {
   });
 
   testWidgets('Home lab plays matching clips, compares locally and changes the model without changing lesson audio', (t) async {
-    final player = FakeClipPlayer(instant: true);
+    final player = _Playback();
     final device = _Device();
     final take = FakeTake();
     final checker = FakeChecker([]);
@@ -192,7 +247,8 @@ void main() {
     expect(find.text('[ɹ]'), findsOneWidget);
     await _tap(t, find.text('Lentement'));
     expect(player.played.single, contains('en-us'));
-    expect(player.rates.single, lessThan(1));
+    expect(player.played.single, endsWith('-slow.mp3'));
+    expect(player.rates.single, 1);
     await t.ensureVisible(find.byType(HoldButton));
     await t.pumpAndSettle();
     await t.longPress(find.byType(HoldButton));
@@ -209,8 +265,9 @@ void main() {
     expect(find.text('0 / 4'), findsOneWidget);
     expect(find.text('[ɑː]'), findsOneWidget);
     await _tap(t, find.text('Écouter'));
-    expect(device.calls, [('Is it far?', 'en-GB', false)]);
-    expect(player.played, hasLength(1));
+    expect(device.calls, isEmpty);
+    expect(player.played, hasLength(2));
+    expect(player.played.last, endsWith(labClip('en-GB', 'Is it far?', slow: false)));
     expect(c.read(appStateProvider).activeCourse!.track.voiceLocale, original);
     expect(c.read(appStateProvider).learner.courses, isEmpty);
     expect(c.read(appStateProvider).learner.xpTotal, 0);
@@ -239,7 +296,7 @@ void main() {
       ],
     );
     final reporter = FakeReporter([report, report]);
-    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake(), reporter: reporter);
+    final c = await _open(t, player: _Playback(), take: FakeTake(), reporter: reporter);
     c.read(appStateProvider.notifier)
       ..enroll('russian', 'fr')
       ..setJourney(_journey);
@@ -283,7 +340,7 @@ void main() {
   });
 
   testWidgets('an unavailable check keeps all four recordings for local comparison and never guesses a result', (t) async {
-    final player = FakeClipPlayer(instant: true);
+    final player = _Playback();
     final reporter = FakeReporter([(key, takes, redo) => null]);
     final c = await _open(t, player: player, take: FakeTake(), reporter: reporter);
     c.read(appStateProvider.notifier)
@@ -310,7 +367,7 @@ void main() {
   });
 
   testWidgets('phone layouts and speaker controls work with no installed Russian voice', (t) async {
-    final player = FakeClipPlayer(instant: true);
+    final player = _Playback();
     final c = await _open(t, player: player, take: FakeTake());
     c.read(appStateProvider.notifier)
       ..enroll('russian', 'fr')
@@ -346,7 +403,7 @@ void main() {
     addTearDown(t.view.reset);
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(360, 640);
-    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake());
+    final c = await _open(t, player: _Playback(), take: FakeTake());
     final overflow = <String>[];
     for (final track in _tracks) {
       c.read(appStateProvider.notifier)
@@ -375,7 +432,7 @@ void main() {
 
   testWidgets('a silent recording cannot advance or be submitted', (t) async {
     final reporter = FakeReporter([]);
-    final c = await _open(t, player: FakeClipPlayer(instant: true), take: FakeTake(peakLevelDb: -60), reporter: reporter);
+    final c = await _open(t, player: _Playback(), take: FakeTake(peakLevelDb: -60), reporter: reporter);
     c.read(appStateProvider.notifier)
       ..enroll('english', 'fr')
       ..setJourney(_journey);
@@ -404,8 +461,8 @@ void main() {
     }
   });
 
-  testWidgets('Classic can practise every model with labelled course audio when a regional voice is missing', (t) async {
-    final player = FakeClipPlayer(instant: true);
+  testWidgets('Classic plays both local takes at full speed for each accent, even with matching device voices', (t) async {
+    final player = _Playback();
     final device = _Device();
     final c = await _open(t, adventure: false, player: player, device: device);
     final state = c.read(appStateProvider.notifier)
@@ -419,7 +476,6 @@ void main() {
       await t.pumpAndSettle();
       await t.scrollUntilVisible(find.text('Accent Lab'), 240, scrollable: find.byType(Scrollable).first);
       await _tap(t, find.text('Accent Lab'));
-      final course = testBundle.course(track, 'fr')!;
       for (final accent in accentsFor(track, 'fr')) {
         if (!accent.courseAudio) {
           await _tap(t, find.text(c.read(appStateProvider).lab!.fr));
@@ -429,26 +485,18 @@ void main() {
         for (final sound in accent.sounds) {
           await _tap(t, find.byKey(ValueKey('drill-${sound.ipa}')));
           expect(find.text('[${sound.ipa}]'), findsOneWidget);
-          if (accent.courseAudio) {
-            final lines = course.missions.expand((m) => m.expressions).where((e) => e.text == sound.line);
-            final clip = lines.map((e) => testBundle.voices.clipOf(e.id)).nonNulls.first;
-            expect(find.text('Écouter'), findsOneWidget, reason: sound.line);
-            await _tap(t, find.text('Écouter'));
-            expect(player.played.last, endsWith(clip.split('/').last), reason: sound.line);
-          } else if (await device.supports(accent.locale)) {
-            await _tap(t, find.text('Lentement'));
-            expect(device.calls.last, (sound.line, accent.locale, true));
-          } else {
-            expect(find.textContaining('Voix du cours'), findsOneWidget);
-            await _tap(t, find.text('Écouter'));
+          for (final slow in [false, true]) {
+            await _tap(t, find.text(slow ? 'Lentement' : 'Écouter'));
+            expect(player.played.last, endsWith(labClip(accent.locale, sound.line, slow: slow)));
+            expect(player.rates.last, 1);
           }
         }
         expect(find.text('0 / 4'), findsOneWidget);
         expect(c.read(learnerStoreProvider).load().activeEnrollment!.labPractice, isEmpty);
       }
     }
-    expect(player.played, hasLength(52));
-    expect(device.calls, hasLength(4));
+    expect(player.played.toSet(), hasLength(112));
+    expect(device.calls, isEmpty);
     expect(c.read(appStateProvider).learner.courses, isEmpty);
     expect(c.read(appStateProvider).learner.xpTotal, 0);
   });
@@ -457,7 +505,7 @@ void main() {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    final c = await _open(t, player: FakeClipPlayer(instant: true));
+    final c = await _open(t, player: _Playback());
     final state = c.read(appStateProvider.notifier)..setTextScale(2);
     for (final track in _tracks) {
       state.enroll(track, 'fr');

@@ -1,0 +1,36 @@
+LangQuest pilot pronunciation recordings
+
+Gemini 3.8 Flash TTS generated these examples from the French pilot
+scripts. Each locale has separate normal and slow takes. Recordings were
+split, levelled, padded and encoded as 24 kHz mono MP3 at 96 kb/s. Some
+slow takes also received a pitch-preserving tempo adjustment before
+encoding. These files contain no learner audio.
+
+Vocabulary uses the first regional voice listed for each track except
+for the Lingala word mitano, which uses Aoede.
+
+English
+  en-US   Achird
+  en-GB   en-gb-assistant-4
+Lingala
+  ln-CD   Kore
+  ln-CG   Charon
+Swahili
+  sw-KE   sw-ke-assistant-2
+  sw-TZ   Sulafat
+Moroccan Darija
+  ary-MA  Kore
+Russian
+  ru-RU   ru-ru-concierge-1
+Latin American Spanish
+  es-MX   es-419-tutor-4
+  es-AR   es-419-assistant-5
+  es-CO   es-419-techagent-13
+  es-PE   es-419-podcaster-14
+  es-CL   Achernar
+Kinyarwanda
+  rw-RW   Aoede
+
+Some varieties rely on delivery instructions with a multilingual voice.
+Regional targets are approximate. Automated listening checks can miss
+pronunciation errors. Native-speaker review is still pending.

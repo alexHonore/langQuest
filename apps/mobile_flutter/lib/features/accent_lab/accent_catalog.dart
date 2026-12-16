@@ -22,8 +22,8 @@ class LabAccent {
   final String locale, fr, en;
   final List<SoundDrill> sounds;
 
-  // Only these models match the direction given to the course's synthetic
-  // voices. A comparison with another region must name the course voice.
+  // Only these models may fall back to course recordings. All regions
+  // have their own normal and slow examples in Accent Lab.
   final bool courseAudio;
   String name(String ui) => ui == 'fr' ? fr : en;
   List<List<SoundDrill>> rounds(String track) {

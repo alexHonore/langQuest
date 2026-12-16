@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/services/app_state.dart';
-import '../../core/services/speech_service.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
@@ -33,7 +32,6 @@ class AccentChoice extends ConsumerWidget {
     final c = LangQuestColors.of(context);
     final l = context.l10n;
     final ui = ref.watch(appStateProvider.select((s) => s.uiLanguage));
-    final deviceVoice = !selected.courseAudio && ref.watch(voiceAvailableProvider(selected.locale)).asData?.value == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -55,11 +53,7 @@ class AccentChoice extends ConsumerWidget {
               ),
           ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          [if (onboarding) l.labOptional, if (!selected.courseAudio) deviceVoice ? l.labDevice : '${l.labCourseVoice} · ${options.first.name(ui)}'].join(' '),
-          style: TextStyle(fontSize: 13, color: c.textSecondary, height: 1.35),
-        ),
+        if (onboarding) ...[const SizedBox(height: 6), Text(l.labOptional, style: TextStyle(fontSize: 13, color: c.textSecondary, height: 1.35))],
       ],
     );
   }

@@ -37,7 +37,7 @@ COPY apps/mobile_flutter/ ./
 # The CDN lets browsers keep MP3s for four hours. Re-recording a word keeps its
 # asset name, so version the web URLs by the contents of the spoken clips.
 RUN export LC_ALL=C \
- && sha256sum assets/sounds/words/*.mp3 assets/sounds/beginner/*.mp3 assets/sounds/story/*.mp3 > /tmp/spoken.sha256 \
+ && sha256sum assets/sounds/words/*.mp3 assets/sounds/accents/*.mp3 assets/sounds/beginner/*.mp3 assets/sounds/story/*.mp3 > /tmp/spoken.sha256 \
  && version=$(sha256sum /tmp/spoken.sha256 | cut -c1-16) \
  && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=LQ_AUDIO_VERSION="$version" \
     --dart-define=MOSCOW_GUEST_ORIGIN=https://langquest-moscow-pilot.langquest-nsh.workers.dev
