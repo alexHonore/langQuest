@@ -173,6 +173,8 @@ export type ConversationEndResponse = z.infer<typeof ConversationEndResponseSche
 
 // --- transcribe -------------------------------------------------------------
 
+export const TranscribeQuerySchema = z.object({ game: z.literal('moscow').optional() });
+
 export const TranscribeRequestSchema = z.object({
   enrollmentId: UuidSchema,
   targetVarietyId: VarietyIdSchema,

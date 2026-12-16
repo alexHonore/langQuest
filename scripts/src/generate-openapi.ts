@@ -92,7 +92,7 @@ export const ROUTE_SCHEMAS: Partial<Record<RouteKey, RouteSchemas>> = {
   },
   conversationTurn: { body: 'ConversationTurnRequestSchema', response: 'ConversationTurnResponseSchema', note: 'Idempotent on `clientTurnId`; while the first request runs the API answers 409 `turn_in_progress` with `Retry-After`.' },
   conversationEnd: { body: 'ConversationEndRequestSchema', response: 'ConversationEndResponseSchema' },
-  speechTranscribe: { body: 'TranscribeRequestSchema', response: 'TranscribeResponseSchema' },
+  speechTranscribe: { query: 'TranscribeQuerySchema', body: 'TranscribeRequestSchema', response: 'TranscribeResponseSchema' },
   speechPronunciationAssess: { body: 'PronunciationAssessRequestSchema', response: 'PronunciationAssessResponseSchema', note: 'ADR-006: `numericScore` is null unless the assessment mode is an acoustic assessor.' },
   speechPronunciationFeedback: { body: 'PronunciationFeedbackRequestSchema', response: 'PronunciationFeedbackResponseSchema', note: 'AI pronunciation feedback: a listening model\'s estimate (`method: ai_listening`), never an acoustic score and never mastery evidence. The take is WAV or MP3.' },
   speechPronunciationReport: { body: 'PronunciationReportRequestSchema', response: 'PronunciationReportResponseSchema', note: 'A mission\'s AI pronunciation report: all its takes (WAV or MP3, at most 12) listened to in one model call at the end of the mission; per phrase estimate and tip, strengths, what to rework. A listening model\'s estimate (`method: ai_listening`), never an acoustic score and never mastery evidence. Silent takes are not sent.' },
