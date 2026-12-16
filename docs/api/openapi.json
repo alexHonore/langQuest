@@ -5669,6 +5669,36 @@
               "kind"
             ],
             "type": "object"
+          },
+          {
+            "properties": {
+              "cue": {
+                "pattern": "^[a-z]{1,12}$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "moscow",
+                "type": "string"
+              },
+              "person": {
+                "enum": [
+                  "olga",
+                  "dima",
+                  "valentina",
+                  "dmitri"
+                ],
+                "type": "string"
+              },
+              "tea": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "person",
+              "cue"
+            ],
+            "type": "object"
           }
         ]
       },
