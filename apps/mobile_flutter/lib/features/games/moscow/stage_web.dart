@@ -19,7 +19,7 @@ extension type _Stage(JSObject _) implements JSObject {
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=home3').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=motion4').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
   script.onerror = ((web.Event e) => ready.complete(false)).toJS;
@@ -41,24 +41,39 @@ class StreetStage extends StatefulWidget {
 
 class _StreetStageState extends State<StreetStage> {
   _Stage? stage;
-  bool failed = false;
+  bool failed = false, scheduled = false;
+  int? sentRevision;
+
+  // A turn can stop the stick, change poses and rebuild the HUD together.
+  // Draw their final state once, even when the simulation ticker is idle.
+  void _schedulePaint() {
+    if (scheduled || !mounted || failed) return;
+    scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      scheduled = false;
+      if (mounted) _paint();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   Size? size;
   @override
   void initState() {
     super.initState();
-    widget.world?.addListener(_paint);
+    widget.world?.addListener(_schedulePaint);
   }
 
   @override
   void didUpdateWidget(StreetStage old) {
     super.didUpdateWidget(old);
     if (old.world != widget.world) {
-      old.world?.removeListener(_paint);
-      widget.world?.addListener(_paint);
+      old.world?.removeListener(_schedulePaint);
+      widget.world?.addListener(_schedulePaint);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _paint();
-    });
+    if (widget.world == null || old.world != widget.world || old.look != widget.look || old.saver != widget.saver) {
+      sentRevision = null;
+      _schedulePaint();
+    }
   }
 
   Future<void> _attach(Object element) async {
@@ -84,7 +99,7 @@ class _StreetStageState extends State<StreetStage> {
           _paint();
         }
       };
-      _paint();
+      _schedulePaint();
       setState(() {});
     } catch (_) {
       _fallback();
@@ -102,6 +117,8 @@ class _StreetStageState extends State<StreetStage> {
     final world = widget.world;
     List<double> pose(Walker w) => [w.pos.dx, w.pos.dy, world!.poseYaw(w), w.stride];
     final camera = world == null ? null : StreetCamera(size!, world);
+    final changed = world == null || sentRevision != world.sceneRevision;
+    final near = world?.focus == null ? world?.nearest : null;
     try {
       stage!.render(
         jsonEncode({
@@ -109,39 +126,46 @@ class _StreetStageState extends State<StreetStage> {
           'h': size!.height,
           'saver': widget.saver,
           'turn': widget.turn,
-          'look': widget.look.toJson(),
+          if (changed)
+            'scene': {
+              'look': widget.look.toJson(),
+              if (world != null) ...{
+                'zone': world.zone,
+                'names': world.residentsHere.map((n) => n.name).toList(),
+                'inside': world.inside,
+                'room': world.roomScene,
+                'light': world.lighting,
+                'weather': world.weather,
+                'patch': world.patch,
+                'sky': world.sky,
+                'poster': world.poster,
+                'festival': world.festival,
+                'shops': world.shops,
+                'services': [
+                  for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side, shop.name],
+                ],
+                'signs': world.signs,
+                'decor': world.decoration,
+              },
+            },
           if (world != null && camera != null) ...{
             'camera': [camera.heading, camera.focal, camera.horizon, camera.distance, camera.eye, camera.target.dx, camera.target.dy],
             'cast': [pose(world.player), ...world.people.values.map(pose)],
             'time': world.time,
-            'zone': world.zone,
-            'names': world.people.keys.map((n) => n.name).toList(),
-            'inside': world.inside,
-            if (world.roomScene != null) 'room': world.roomScene,
+            'moving': world.moving,
             if (world.resting case final f?) 'resting': f.name,
-            'light': world.lighting,
-            'weather': world.weather,
-            'patch': world.patch,
-            'sky': world.sky,
-            'poster': world.poster,
             'trick': world.trick,
             'elapsed': world.time - world.trickStart,
-            'festival': world.festival,
-            'shops': world.shops,
-            'services': [
-              for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side, shop.name],
-            ],
-            'signs': world.signs,
-            'decor': world.decoration,
             'item': world.object,
             if (world.treasure case final p?) 'goal': [p.dx, p.dy],
-            'near': world.focus == null && world.nearest != null ? world.people.keys.toList().indexOf(world.nearest!) : null,
-            'partner': world.focus == null ? null : world.people.keys.toList().indexOf(world.focus!),
+            'near': near == null ? null : world.residentsHere.indexOf(near),
+            'partner': world.focus == null ? null : world.residentsHere.indexOf(world.focus!),
             'focus': world.focusAmount,
             'voice': world.talking && !world.reduced ? world.voiceEnergy : 0,
           },
         }).toJS,
       );
+      sentRevision = world?.sceneRevision;
     } catch (_) {
       _fallback();
     }
@@ -150,7 +174,7 @@ class _StreetStageState extends State<StreetStage> {
   @override
   void dispose() {
     widget.world?.portrait = null;
-    widget.world?.removeListener(_paint);
+    widget.world?.removeListener(_schedulePaint);
     stage?.dispose();
     stage = null;
     super.dispose();
@@ -163,9 +187,7 @@ class _StreetStageState extends State<StreetStage> {
       builder: (context, box) {
         if (size != box.biggest) {
           size = box.biggest;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _paint();
-          });
+          _schedulePaint();
         }
         return Stack(
           fit: StackFit.expand,

@@ -2,10 +2,12 @@ import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
 import 'neighborhood.dart';
 
+part 'first_words.dart';
+
 class Phrase {
-  const Phrase(this.ru, this.latin, this.fr, {this.id, this.clip, this.audio});
+  const Phrase(this.ru, this.latin, this.fr, {this.id, this.clip, this.word, this.audio});
   final String ru, latin, fr;
-  final String? id, clip;
+  final String? id, clip, word;
   final Future<String?> Function()? audio;
 }
 
@@ -27,11 +29,10 @@ class Exchange {
   bool get finished => replies.isEmpty;
 }
 
-/// Four small branching conversations. The first choice of every prompt is
-/// a course recording. No fuzzy substring matching ("не хочу чай" is not
-/// an order for tea). The same branch drives typed and transcribed answers.
+/// Typed and transcribed answers use the same branches. Check full words:
+/// "не хочу чай" should never count as a successful order for tea.
 class StreetDialogue {
-  StreetDialogue(this.person, Course course, {this.familiar = false, this.usual, this.practice}) {
+  StreetDialogue(this.person, Course course, {this.familiar = false, this.usual, this.practice, this.level = 3}) {
     if (person.lesson.isEmpty || practice != null) return;
     final mission = course.missions.firstWhere((m) => m.key == 'russian_${person.lesson}');
     for (final e in mission.expressions) {
@@ -39,6 +40,33 @@ class StreetDialogue {
     }
   }
   final Neighbor person;
+  int level;
+  int part = 0;
+
+  // In an explicit mission, every word still has to be produced. Keep the
+  // complete recording as the listening prompt, and never synthesize fragments.
+  late final List<String> _words = practice?.ru.split(RegExp(r'\s+')).where((s) => spokenWords(s).isNotEmpty).toList() ?? const [];
+  int get chunk => level == 1 ? 1 : 2;
+  bool get segmented => level <= 2 && _words.length > chunk;
+  int get parts => (_words.length / chunk).ceil();
+  bool get shortTalk => level <= 2 && practice == null;
+  String get stepLabel => segmented
+      ? '${part + 1}/$parts'
+      : stage == 'start'
+      ? '1/2'
+      : '2/2';
+
+  void setLevel(int value) {
+    if (level == value) return;
+    if (stage != 'end' && (practice != null || value <= 2 || level <= 2)) {
+      // Only preserve stages which have the same meaning on both paths.
+      if (!(stage == 'meet' && person == Neighbor.olga || stage == 'size' && person == Neighbor.dima)) stage = 'start';
+    }
+    part = 0;
+    retry = false;
+    level = value;
+  }
+
   final bool familiar;
   final String? usual;
   final Phrase? practice;
@@ -73,7 +101,7 @@ class StreetDialogue {
     clip: 'russian-repeat-m',
   );
   Phrase get prompt {
-    if (!retry) return exchange.line;
+    if (!retry || level <= 2) return exchange.line;
     return person == Neighbor.dima || person == Neighbor.dmitri ? repeatMale : repeat;
   }
 
@@ -82,7 +110,15 @@ class StreetDialogue {
     Reply say(String key, String to, [String alt = '']) => Reply(line(key), to, alt);
     Exchange at(String key, String goal, List<Reply> replies) => Exchange(line(key), goal, replies);
     final bye = Reply(thanks, 'end', 'большое спасибо|спасибо большое|до свидания|spasibo bolshoe');
+    if (shortTalk) return _shortTalk();
     if (practice case final target?) {
+      if (level <= 2 && stage == 'end') return const Exchange(thanks, '', []);
+      if (level <= 2 && !segmented) return Exchange(target, target.fr, [Reply(target, 'end')]);
+      if (segmented) {
+        final segment = _words.skip(part * chunk).take(chunk).join(' ');
+        final model = Phrase(segment, romanize(segment), '', word: _recorded.contains(segment) ? segment : null);
+        return Exchange(target, target.fr, [Reply(model, part + 1 == parts ? 'end' : 'segment')]);
+      }
       return stage == 'start'
           ? Exchange(cityPhrase('Послушайте и повторите.', 'Écoutez et répétez.'), target.fr, [Reply(target, 'end')])
           : Exchange(cityPhrase('До скорой встречи!', 'À très vite !'), '', []);
@@ -194,7 +230,8 @@ class StreetDialogue {
   }
 
   void choose(Reply r) {
-    if (person == Neighbor.dima && stage == 'start') tea = r.phrase == chai;
+    if (r.next == 'segment') part++;
+    if (person == Neighbor.dima && stage == 'start') tea = r.phrase == chai || r.phrase.word == 'Чай';
     stage = r.next;
     retry = false;
   }
@@ -203,14 +240,14 @@ class StreetDialogue {
     final words = spokenWords(text);
     final answers = exchange.replies;
     if (words.isEmpty || answers.isEmpty) return false;
+    if (segmented && part == 0 && Reply(practice!, 'end').accepts(words)) {
+      choose(Reply(practice!, 'end'));
+      return true;
+    }
     Reply? reply;
     if (level <= 2) {
       final selected = answers[level == 1 ? 0 : choice];
-      if (level == 1) {
-        if ([selected.phrase.ru, selected.phrase.latin].any((s) => spokenWords(s) == words)) reply = selected;
-      } else if (selected.accepts(words)) {
-        reply = selected;
-      }
+      if (selected.accepts(words)) reply = selected;
     } else {
       reply = answers.where((r) => r.accepts(words)).firstOrNull;
       if (level == 5 && reply == null) {

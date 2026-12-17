@@ -100,7 +100,8 @@ extension Apartment on CityBook {
 }
 
 class FurnitureStore extends StatefulWidget {
-  const FurnitureStore(this.book, this.look, {super.key});
+  const FurnitureStore(this.book, this.look, {required this.level, super.key});
+  final int level;
   final CityBook book;
   final Look look;
   @override
@@ -114,7 +115,12 @@ class _StoreState extends State<FurnitureStore> {
   int display = 0;
   Future<void> order(int id) async {
     final f = slot;
-    final paid = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _Checkout(f, id));
+    final paid = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _Checkout(f, id, widget.level),
+    );
     if (!mounted || paid != true || book.owns(f, id)) return;
     if (!book.furnish(f, id)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Achat annulé. Vérifiez la place disponible et votre solde.')));

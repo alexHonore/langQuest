@@ -11,11 +11,20 @@ import 'city_controls.dart';
 /// One hold, one recorder. Only an intentional release can send a take.
 /// Permission delays, interruptions and the time limit never submit one.
 class StreetMicrophone extends StatefulWidget {
-  const StreetMicrophone({super.key, required this.create, required this.local, required this.recording, required this.submit, required this.error});
+  const StreetMicrophone({
+    super.key,
+    required this.create,
+    required this.local,
+    required this.recording,
+    required this.submit,
+    required this.onRelease,
+    required this.error,
+  });
   final TakeRecorder Function() create;
   final bool local;
   final ValueChanged<bool> recording;
   final ValueChanged<RecordedTake> submit;
+  final VoidCallback onRelease;
   final ValueChanged<String> error;
   @override
   State<StreetMicrophone> createState() => _StreetMicrophoneState();
@@ -70,6 +79,7 @@ class _StreetMicrophoneState extends State<StreetMicrophone> {
     }
     final mic = _detach();
     if (mic == null) return;
+    widget.onRelease();
     setState(() => finishing = true);
     RecordedTake? take;
     try {

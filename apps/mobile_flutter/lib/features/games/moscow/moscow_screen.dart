@@ -9,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/audio/ambience.dart';
+import '../../../core/audio/clip_player.dart';
+import '../../../core/audio/clip_player_provider.dart';
 import '../../../core/backend/moscow_usage.dart';
 import '../../../core/layout/motion.dart';
 import '../../../core/services/app_state.dart';
@@ -95,10 +97,14 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   bool door = false, counter = false;
   late final Ticker ticker;
   late final AmbienceController sounds;
+  late final ClipPlayer? replies;
+  bool get autoVoice => prefs.autoVoice ?? ref.read(appStateProvider).learner.readAloud;
   final conversation = GlobalKey<StreetConversationState>();
   Neighbor? speaking;
   late Neighbor? nearby = world.nearest;
   Duration last = Duration.zero;
+  double nextFrame = 0;
+  int frameRate = 0;
   bool paused = false, menu = false;
   int? pointer;
   Offset? tap;
@@ -110,6 +116,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     WidgetsBinding.instance.addObserver(this);
     prefs = CitySettings.load(ref.read(learnerStoreProvider));
     book = CityBook(ref.read(learnerStoreProvider));
+    replies = ref.read(clipPlayerFactoryProvider)?.call();
     world.visit(book.zone);
     clock = Timer.periodic(const Duration(minutes: 1), (_) => _updateClock());
     _sync();
@@ -140,6 +147,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     if (active == ticker.isActive) return;
     if (active) {
       last = Duration.zero;
+      frameRate = 0;
       ticker.start();
     } else {
       ticker.stop();
@@ -148,8 +156,15 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
 
   void _step(Duration elapsed) {
     final delta = (elapsed - last).inMicroseconds * 1e-6;
-    final fps = prefs.saver || !world.moving ? 30 : 60;
-    if (delta < 1 / fps - .0003) return;
+    final fps = world.moving ? (prefs.saver ? 30 : 60) : (prefs.saver ? 20 : 30);
+    final now = elapsed.inMicroseconds * 1e-6;
+    // Carry fractional frame time across 90/120 Hz display ticks. Rebase
+    // immediately on movement, release or a stall instead of catching up.
+    if (delta <= 0 || frameRate == fps && now + .0003 < nextFrame) return;
+    final interval = 1 / fps;
+    if (frameRate != fps || now - nextFrame + .0003 >= interval) nextFrame = now;
+    frameRate = fps;
+    nextFrame += interval;
     last = elapsed;
     world.tick(delta);
     _updateTicker();
@@ -206,6 +221,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     sounds.stop();
+    replies?.dispose();
     usage.removeListener(_showBudget);
     captionTimer?.cancel();
     clock.cancel();
@@ -215,6 +231,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   }
 
   void _talk(Neighbor? who, {Phrase? line}) {
+    if (who != null && autoVoice) prepareReplies(replies);
     practice = line;
     pointer = null;
     tap = null;
@@ -266,6 +283,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ..leader = target && a.follow ? a.who : null
       ..destination = target && a.follow ? a.target : null;
     _refreshHud();
+    world.sceneRevision++;
     world.stop();
   }
 
@@ -397,6 +415,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   }
 
   void _save() {
+    if (speaking != null && autoVoice) prepareReplies(replies);
     unawaited(prefs.save(ref.read(learnerStoreProvider)));
     setState(() {});
   }
@@ -404,6 +423,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   Future<void> _settings() async {
     _stop();
     final canChange = conversation.currentState?.openSettings() ?? true;
+    final previousLevel = prefs.level;
+    final wasAutomatic = autoVoice;
     menu = true;
     _updateTicker();
     const origin = String.fromEnvironment('MOSCOW_GUEST_ORIGIN');
@@ -414,12 +435,14 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       useSafeArea: true,
       showDragHandle: true,
       constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .94),
-      builder: (c) => CitySettingsSheet(prefs, allowance: allowance, allowLevel: canChange, changed: _save),
+      builder: (c) =>
+          CitySettingsSheet(prefs, readAloud: ref.read(appStateProvider).learner.readAloud, allowance: allowance, allowLevel: canChange, changed: _save),
     );
     if (!mounted) return;
     menu = false;
     _updateTicker();
     _ambience();
+    if (previousLevel != prefs.level || !wasAutomatic && autoVoice) conversation.currentState?.resumePrompt();
   }
 
   void _exit() {
@@ -774,6 +797,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
             if (who != null)
               StreetConversation(
                 key: conversation,
+                player: replies,
                 person: who,
                 course: course!,
                 prefs: prefs,

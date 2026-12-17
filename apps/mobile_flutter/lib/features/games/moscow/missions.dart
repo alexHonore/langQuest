@@ -245,21 +245,80 @@ extension _Adventures on _Journal {
 
     return [
       cap('${a.who.label}  ·  ${a.title}'),
-      prompt(a.ru, a.fr),
+      prompt(a.ru, a.fr, reveal: widget.prefs.level == 1),
       title('Que faire ?', size: 18),
       for (final v in swap ? [a.correct, a.wrong] : [a.wrong, a.correct]) action(v, () => decide(v), soft: true, icon: Icons.touch_app_outlined),
     ];
   }
 
   void setupWords(Adventure a) {
-    final words = a.ru.split(' ');
-    final int length = (words.length / 7).ceil().clamp(1, 20);
+    final words = a.ru.split(' ').where((w) => spokenWords(w).isNotEmpty).toList();
+    final int length = widget.prefs.level == 1 ? 1 : (words.length / 7).ceil().clamp(1, 20);
     pieces = [for (int i = 0; i < words.length; i += length) words.sublist(i, math.min(words.length, i + length)).join(' ')];
     shuffled = List.generate(pieces.length, (i) => i)..shuffle(rng);
     if (shuffled.length > 1 && shuffled.indexed.every((p) => p.$1 == p.$2)) shuffled.add(shuffled.removeAt(0));
   }
 
+  // Preserve the complete mission goal, but introduce just one word at a
+  // time. An error only retries the current word, including in typing mode.
+  Widget firstSentence(Adventure a, VoidCallback ok) {
+    final index = picks.length;
+    final done = index == pieces.length;
+    final word = done ? '' : pieces[index];
+    final other = shuffled.where((i) => spokenWords(pieces[i]) != spokenWords(word)).firstOrNull;
+    final options = [word, if (other != null) pieces[other]];
+    void attempt(String value) {
+      if (index != picks.length || done) return;
+      final text = spokenWords(value);
+      if (text != spokenWords(word) && text != spokenWords(romanize(word))) {
+        if (page == Panel.play) b.assisted = true;
+        refresh('Encore une fois !');
+        return;
+      }
+      if (page == Panel.play) b.assisted = true;
+      picks.add(index);
+      input.clear();
+      if (picks.length == pieces.length) FocusScope.of(context).unfocus();
+      refresh();
+    }
+
+    return stack([
+      title(a.fr, size: 17),
+      if (done) ...[
+        prompt(a.ru, a.fr, reveal: true),
+        action('Valider', ok, icon: Icons.check),
+      ] else ...[
+        cap('Mot ${index + 1} sur ${pieces.length}'),
+        LinearProgressIndicator(value: index / pieces.length),
+        box([title(word, size: 22), if (widget.prefs.latin) desc(romanize(word))]),
+        if (variant == 0)
+          for (final s in index.isEven == swap ? options : options.reversed) action(s, () => attempt(s), soft: true, icon: Icons.touch_app_outlined)
+        else ...[field('Un mot en russe ou en latin', done: () => attempt(input.text)), action('Valider ce mot', () => attempt(input.text), icon: Icons.check)],
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () {
+                variant = 1 - variant;
+                input.clear();
+                refresh();
+              },
+              child: Text(variant == 0 ? 'Écrire' : 'Mots'),
+            ),
+            if (page == Panel.play)
+              TextButton.icon(
+                onPressed: () => go(a.zone, to: a.who, practice: cityPhrase(a.ru, a.fr)),
+                icon: const Icon(Icons.mic),
+                label: const Text('Parler'),
+              ),
+          ],
+        ),
+      ],
+    ]);
+  }
+
   Widget sentence(Adventure a, VoidCallback ok) {
+    if (widget.prefs.level == 1) return firstSentence(a, ok);
     void verify(String answer) {
       if (spokenWords(answer) == spokenWords(a.ru) || spokenWords(answer) == spokenWords(romanize(a.ru))) {
         ok();
@@ -472,13 +531,13 @@ extension _Adventures on _Journal {
     }
     return [
       cap(a.title),
-      prompt(a.ru, a.fr),
+      prompt(a.ru, a.fr, reveal: widget.prefs.level == 1),
       desc('Comment poursuivrez-vous cette rencontre ?'),
-      line('Расскажите ещё.', Icons.forum, () {
+      line(widget.prefs.level == 1 ? 'Ещё!' : 'Расскажите ещё.', Icons.forum, () {
         if (!b.replay) b.memo['talk${a.id}'] = 'Curiosité';
         next();
       }, sub: 'Inviter ${a.who.label} à raconter la suite.'),
-      line('Спасибо за помощь!', Icons.handshake, () {
+      line(widget.prefs.level == 1 ? 'Спасибо!' : 'Спасибо за помощь!', Icons.handshake, () {
         if (!b.replay) b.memo['talk${a.id}'] = 'Gratitude';
         next();
       }, sub: 'Remercier et conclure.'),
@@ -514,7 +573,7 @@ extension _Adventures on _Journal {
     return [
       cap('Nouvelle rencontre · ${a.who.label}'),
       sentence(a, () {
-        b.learn(a, independent: variant == 1 && !gloss);
+        b.learn(a, independent: widget.prefs.level != 1 && variant == 1 && !gloss);
         open(Panel.album, feedback: 'Bien joué ! Cette phrase reviendra dans quelques jours.');
       }),
     ];

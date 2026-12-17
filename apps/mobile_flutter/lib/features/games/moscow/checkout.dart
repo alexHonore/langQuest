@@ -26,7 +26,8 @@ String _roubles(int n) {
 }
 
 class _Checkout extends StatefulWidget {
-  const _Checkout(this.f, this.id);
+  const _Checkout(this.f, this.id, this.level);
+  final int level;
   final Fixture f;
   final int id;
   @override
@@ -78,9 +79,17 @@ class _CheckoutState extends State<_Checkout> {
   @override
   Widget build(BuildContext context) {
     final f = widget.f, id = widget.id, finish = f.options[id], price = finish.price;
-    final phrases = [for (int i = 1; i <= 3; i++) paying ? 'Вот ${_roubles(f.options[i].price)}.' : 'Мне, пожалуйста, ${_orders[f]![i - 1]}.'];
-    final expected = phrases[id - 1];
-    final choices = [...phrases];
+    final simple = widget.level <= 2;
+    String noun(Fixture item) => item == Fixture.books ? 'Шкаф' : item.ru;
+    String phrase(int i) {
+      if (!simple) return paying ? 'Вот ${_roubles(f.options[i].price)}.' : 'Мне, пожалуйста, ${_orders[f]![i - 1]}.';
+      if (paying) return '${f.options[i].price} ₽';
+      if (widget.level == 1) return noun(i == id ? f : Fixture.values[(f.index + 1) % Fixture.values.length]);
+      return _orders[f]![i - 1];
+    }
+
+    final expected = phrase(id);
+    final choices = simple ? [expected, phrase(id % 3 + 1)] : [for (int i = 1; i <= 3; i++) phrase(i)];
     if ((f.index + id).isOdd != paying) choices.insert(0, choices.removeLast());
     return SafeArea(
       child: SingleChildScrollView(
@@ -107,34 +116,45 @@ class _CheckoutState extends State<_Checkout> {
               decoration: BoxDecoration(color: const Color(0xff302560), borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.all(16),
               child: Text(
-                paying ? 'С вас ${_roubles(price)}.' : 'Здравствуйте! Что вы хотите купить?',
+                simple
+                    ? (paying ? '$price ₽' : expected)
+                    : paying
+                    ? 'С вас ${_roubles(price)}.'
+                    : 'Здравствуйте! Что вы хотите купить?',
                 style: const TextStyle(fontSize: 19, color: Colors.white, fontWeight: FontWeight.w600),
               ),
             ),
-            if (translation)
+            if (!simple && translation)
               Padding(padding: const EdgeInsets.only(top: 8), child: Text(paying ? 'Ça vous fera $price roubles.' : 'Bonjour ! Que souhaitez-vous acheter ?')),
             Wrap(
               children: [
-                TextButton(onPressed: () => setState(() => translation = !translation), child: const Text('Traduire')),
-                TextButton(onPressed: () => setState(() => hint = !hint), child: const Text('Indice')),
+                if (!simple) ...[
+                  TextButton(onPressed: () => setState(() => translation = !translation), child: const Text('Traduire')),
+                  TextButton(onPressed: () => setState(() => hint = !hint), child: const Text('Indice')),
+                ],
                 TextButton(onPressed: () => setState(() => writing = !writing), child: Text(writing ? 'Choisir' : 'Écrire')),
               ],
             ),
-            if (wrong) const Text('Не совсем… Vérifiez le modèle ou le montant et réessayez.', style: TextStyle(color: Color(0xffae3b22))),
+            if (wrong) Text(simple ? 'Réessayez !' : 'Не совсем… Vérifiez le modèle ou le montant et réessayez.', style: TextStyle(color: Color(0xffae3b22))),
             if (hint)
               Text(
                 'Modèle de réponse · $expected',
                 style: const TextStyle(fontWeight: FontWeight.bold, color: purple),
               ),
             Text(
-              paying ? 'Réglez le montant exact pour confirmer l’achat.' : 'Commandez le modèle choisi en russe.',
+              simple
+                  ? (paying ? 'Confirmez le prix pour acheter.' : 'Retrouvez le mot pour « ${f.fr.toLowerCase()} ».')
+                  : paying
+                  ? 'Réglez le montant exact pour confirmer l’achat.'
+                  : 'Commandez le modèle choisi en russe.',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             if (writing) ...[
               TextField(
                 controller: input,
                 autofocus: true,
-                decoration: const InputDecoration(hintText: 'Ответьте по-русски'),
+                keyboardType: simple && paying ? TextInputType.number : TextInputType.text,
+                decoration: InputDecoration(hintText: simple ? (paying ? 'Prix en roubles' : 'En russe') : 'Ответьте по-русски'),
                 onSubmitted: (s) => answer(s, expected),
               ),
               FilledButton(onPressed: () => answer(input.text, expected), child: Text(paying ? 'Confirmer · $price ₽' : 'Répondre')),

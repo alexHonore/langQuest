@@ -6,6 +6,16 @@ A touch sets the center of the invisible joystick until release. The first six l
 
 Movement stays relative to the current view. Hold right or left to circle, then slide above the original touch to continue straight. Running lengthens the avatar’s stride and leaves the camera turn rate unchanged. The camera eases back on a downward drag to show more ground. It keeps its bearing for straight reverse and turns more gently on reverse diagonals. Reduced motion skips the pullback, switches to the conversation view immediately and keeps passers-by still.
 
+The web renderer sends poses, camera position and speech on motion frames. It sends the district, wardrobe and furnishings when the scene changes. Multiple changes in a frame share one render. Movement targets 60 fps and idle scenes target 30 fps. **Graphismes allégés** uses 30 and 20 respectively. If movement stays slow at normal quality, the renderer lowers the pixel budget for that session.
+
+## First conversations
+
+In **Réglages → Liberté de parole**, level 1 teaches one word at a time. Each of the 45 resident slots has two short cues in `first_words.dart`. For example, greet Olga with **Привет!** or ask Dima for **Чай**. The French meaning is visible and Latin readings follow the display preference. Level 2 offers two short choices. Levels 3 through 5 keep guided, assisted and free conversation.
+
+Mission listening keeps the authored recording. At level 1, learners build the reply one word at a time and retry only the current word. Spoken practice also accepts the entire answer in one take. At level 2 the speaking guide groups up to two words. In the furniture store, start with a single noun, then the chosen model at level 2. Confirm the displayed amount in digits at both levels. Longer orders and prices in words start at level 3.
+
+**Voix automatiques des personnages** follows the app’s read-aloud preference until explicitly changed. **Sons du quartier** controls ambience separately. On the web, the first gesture prepares a reusable audio element for delayed responses. A failed playback can retry the same clip once before sound starts. Leaving the conversation cancels pending playback. In a phone browser, mute the ambience, speak twice at level 5 and verify that both replies start without touching the speaker. Test the reverse setting with automatic voice disabled and replay enabled.
+
 ## Quartiers and the Carnet
 
 With French as the source and Russian as the target, open **Mini-jeux → Balade à Moscou** or **#/play/moscow**. Each session opens in free roam. Use the street’s **Plan de Moscou** icon to visit the nine neighborhoods. Tap a locked pin to see its requirement. Travel arrives outdoors. Walk up to a door to enter. Crossing a district boundary checks the same unlock conditions. **Retrouver quelqu’un** appears only for residents whose first mission you have finished. An invitation to a new resident takes you to the neighborhood and leaves the search to you. Talk to a resident and choose **Activités** to find free activities and stories.
@@ -22,7 +32,7 @@ Walk to **БАНК** on the right of Place Iskra to transfer roubles to or from 
 
 In **Aménager**, drag items or select one and tap an empty spot. Rotate in quarter turns. The door stays clear and wall art snaps to a wall. A rug can go under furniture. **Enregistrer** saves positions, finishes and rotations on this device. Back discards changes. Earlier purchases and both legacy layouts carry over.
 
-At Marché de l’Horloge, walk left to the sofa under **МЕБЕЛЬ**. Tap **Magasin de meubles** to browse ten categories. Select a model and choose **Commander en russe**. Pick or type the request and then confirm the price in Russian. The checkout uses local phrases, optional translations and model answers. Cancelling or getting an answer wrong costs nothing. The final correct payment spends game roubles and delivers the item to your apartment. Reuse owned designs at no cost.
+At Marché de l’Horloge, walk left to the sofa under **МЕБЕЛЬ**. Tap **Magasin de meubles** to browse ten categories. Select a model and choose **Commander en russe**. Pick or type the request and then confirm the price. The checkout uses local phrases, optional translations and model answers. Cancelling or getting an answer wrong costs nothing. The final correct payment spends game roubles and delivers the item to your apartment. Reuse owned designs at no cost.
 
 **Réglages** reads `/usage` once on opening. It displays the percentage used against the closest applicable monthly ceiling and the days until the UTC reset. Neither a failed read nor an uncapped policy is interpreted as a zero balance.
 

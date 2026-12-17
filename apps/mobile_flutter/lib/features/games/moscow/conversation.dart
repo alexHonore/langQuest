@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/audio/clip_player.dart';
-import '../../../core/audio/clip_player_provider.dart';
+import '../../../core/audio/word_clips.dart';
 import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/take_recorder.dart';
 import '../../../core/backend/account.dart';
@@ -51,6 +51,7 @@ class StreetConversation extends ConsumerStatefulWidget {
     required this.prefs,
     required this.world,
     required this.level,
+    required this.player,
     this.familiar = false,
     this.usual,
     this.practice,
@@ -61,6 +62,7 @@ class StreetConversation extends ConsumerStatefulWidget {
   final CitySettings prefs;
   final Neighborhood world;
   final int level;
+  final ClipPlayer? player;
   final bool familiar;
   final String? usual;
   final Phrase? practice;
@@ -70,13 +72,20 @@ class StreetConversation extends ConsumerStatefulWidget {
 }
 
 class StreetConversationState extends ConsumerState<StreetConversation> {
-  late StreetDialogue dialogue = StreetDialogue(widget.person, widget.course, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
+  late StreetDialogue dialogue = _newDialogue();
+  StreetDialogue _newDialogue() =>
+      StreetDialogue(widget.person, widget.course, level: level, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
   late final SpeechService speech;
-  late final ClipPlayer? player = ref.read(clipPlayerFactoryProvider)?.call();
+  ClipPlayer? get player => widget.player;
+  bool get autoVoice => widget.prefs.autoVoice ?? ref.read(appStateProvider).learner.readAloud;
+  void _arm() {
+    if (autoVoice) prepareReplies(player);
+  }
+
   final history = <Map<String, String>>[];
   Phrase? guestSuggestion, guestReply;
   final input = TextEditingController();
-  bool slowVoice = false;
+  bool slowVoice = false, waitingForVoice = false;
   CallSession? session;
   CallLine? liveLine;
   RecordedTake? preview;
@@ -96,7 +105,6 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   @override
   void initState() {
     super.initState();
-    player?.prime();
     // Initialize the shared speech service while the ref is still active.
     speech = ref.read(speechServiceProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -123,7 +131,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     widget.world
       ..talking = false
       ..voiceEnergy = 0;
-    talking = false;
+    talking = waitingForVoice = false;
     slowVoice = false;
   }
 
@@ -135,18 +143,32 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     unawaited(speech.stop());
   }
 
+  void resumePrompt() {
+    if (!locked && !finished) _autoplay();
+  }
+
   bool openSettings() {
-    if (!recording) setState(_stop);
+    if (!locked) setState(_stop);
     return !locked;
   }
 
   @override
   void didUpdateWidget(StreetConversation oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.level != level) {
+    if (oldWidget.person != widget.person || oldWidget.practice != widget.practice) {
+      // A journal activity can replace a conversation with the same resident.
+      _stop();
+      _endSession();
+      _resetTools();
+      dialogue = _newDialogue();
+      typing = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _autoplay();
+      });
+    } else if (oldWidget.level != level) {
       _stop();
       if (oldWidget.level == 5) _endSession();
-      dialogue.retry = false;
+      dialogue.setLevel(level);
       _resetTools();
     }
   }
@@ -156,14 +178,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _stop();
     _endSession();
     preview?.dispose();
-    player?.dispose();
     input.dispose();
     progress.dispose();
     super.dispose();
   }
 
   void _autoplay() {
-    if (ref.read(appStateProvider).learner.readAloud && widget.prefs.sound && !recording && ModalRoute.isCurrentOf(context) != false) {
+    if (autoVoice && !recording && ModalRoute.isCurrentOf(context) != false) {
       unawaited(_say(prompt, npc: true, automatic: true));
     }
   }
@@ -172,6 +193,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     if (recording) return;
     _stop();
     final id = playId;
+    if (!automatic) prepareReplies(player);
     final voice = ref.read(lineVoiceNowProvider('ru-RU'));
     final clip = phrase.clip;
     final bundled = voice?.bundled;
@@ -179,24 +201,31 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final asset = bundled?.voices.clipOf(key);
     var url =
         (npc ? liveLine?.audioUrl : null) ??
-        (clip != null
+        (phrase.word != null
+            ? bundledClipUrl(wordClip('russian', phrase.word!))
+            : clip != null
             ? bundledClipUrl('assets/sounds/beginner/$clip.mp3')
             : asset != null
             ? bundled!.location.clip(asset).toString()
             : null);
-    final cityVoice = url == null && phrase.audio == null && phrase.id == null ? ref.read(courseSpeechProvider) : null;
+    final publicLine = phrase != guestReply && phrase != guestSuggestion && !(dialogue.segmented && !npc);
+    final cityVoice = url == null && phrase.audio == null && phrase.id == null && publicLine ? ref.read(courseSpeechProvider) : null;
     final audio = url != null || phrase.audio != null || cityVoice != null ? player : voice?.server?.player;
     progress.value = 0;
     setState(() {
-      talking = npc;
+      waitingForVoice = npc;
       slowVoice = npc && slow;
-      if (npc) {
-        message = null;
-        widget.world.talking = true;
-      }
+      if (npc) message = null;
     });
     void follow(double fraction) {
-      if (mounted && id == playId && npc) progress.value = fraction.clamp(0, 1);
+      if (!mounted || id != playId || !npc) return;
+      if (!talking) {
+        setState(() {
+          waitingForVoice = false;
+          widget.world.talking = talking = true;
+        });
+      }
+      progress.value = fraction.clamp(0, 1);
     }
 
     if (npc && audio != null) {
@@ -207,13 +236,20 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     }
     try {
       if (player != null && (phrase.audio != null || cityVoice != null)) {
-        player!.prime();
         url = await (phrase.audio?.call() ?? cityVoice!.moscow(phrase.ru));
         if (!mounted || id != playId) return;
       }
       if (player != null && url != null) {
-        player!.prime();
-        if (await playClip(player!, url, rate: slow ? slowPlaybackRate : 1) || !mounted || id != playId) return;
+        final rate = slow ? slowPlaybackRate : 1.0;
+        if (await playClip(player!, url, rate: rate) || !mounted || id != playId) return;
+        // A mobile audio route may still be switching from capture to output.
+        // Only retry the existing clip before any sound, never re-bill a turn.
+        if (automatic && !talking) {
+          await Future<void>.delayed(const Duration(milliseconds: 180));
+          if (!mounted || id != playId) return;
+          final played = await playClip(player!, url, rate: rate);
+          if (played || !mounted || id != playId) return;
+        }
       }
       if (voice?.canSay(expressionId: phrase.id) == true) {
         await voice!.say(text: phrase.ru, expressionId: phrase.id, slow: slow);
@@ -243,7 +279,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _endSession();
     setState(() {
       _resetTools();
-      dialogue = StreetDialogue(widget.person, widget.course, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
+      dialogue = _newDialogue();
       typing = false;
     });
     _autoplay();
@@ -253,19 +289,19 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     if (text.trim().isEmpty) return;
     final wasOrder = widget.practice == null && widget.person == Neighbor.dima && dialogue.stage == 'start';
     final ok = dialogue.respond(text, level: level, choice: choice);
-    if (ok) widget.onTurn?.call(wasOrder ? (dialogue.tea ? 'tea' : 'coffee') : null, level <= 3 || hint || translated);
+    if (ok && (!dialogue.segmented || finished)) widget.onTurn?.call(wasOrder ? (dialogue.tea ? 'tea' : 'coffee') : null, level <= 3 || hint || translated);
     setState(() {
       if (ok) {
         _resetTools();
       } else {
-        hint = true;
+        hint = level != 1;
         translated = false;
         message = null;
       }
-      if (spoken) heard = text;
+      if (spoken && (level > 1 || !ok)) heard = text;
     });
-    if (ok) FocusManager.instance.primaryFocus?.unfocus();
-    _autoplay();
+    if (ok && (!dialogue.segmented || finished)) FocusManager.instance.primaryFocus?.unfocus();
+    if (!dialogue.segmented || finished || !ok) _autoplay();
   }
 
   void _error(String value) {
@@ -279,6 +315,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       return;
     }
     _stop();
+    _arm();
     final guest = ref.read(moscowGuestProvider);
     final checker = guest == null ? ref.read(speechCheckerProvider) : null;
     final live = widget.practice == null && widget.person.lesson.isNotEmpty && guest == null && level == 5 && ref.read(liveCallCourseProvider) != null;
@@ -469,10 +506,10 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _stop();
     setState(() {
       dialogue.choose(model);
-      widget.onTurn?.call(null, true);
+      if (!dialogue.segmented || finished) widget.onTurn?.call(null, true);
       _resetTools();
     });
-    _autoplay();
+    if (!dialogue.segmented || finished) _autoplay();
   }
 
   Future<void> _askForVoice(_VoiceUse use) async {
@@ -528,7 +565,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
           filled: true,
           fillColor: Colors.white,
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(19), borderSide: BorderSide.none),
-          hintText: 'Répondre en russe…',
+          hintText: level == 1 ? 'Un mot en russe ou en latin…' : 'Répondre en russe…',
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(19)),
           suffixIcon: IconButton.filled(tooltip: 'Envoyer', onPressed: () => _send(), icon: const Icon(LucideIcons.arrowUp)),
         ),
@@ -549,6 +586,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
           message = null;
         });
       },
+      onRelease: _arm,
       submit: (take) => _send(take: take),
     );
   }
@@ -556,7 +594,11 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   Widget _model(Phrase line, {bool showFrench = true}) {
     final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
     final available =
-        ((line.clip != null || line.audio != null || (line.id == null && ref.watch(courseSpeechProvider) != null)) && player != null) ||
+        ((line.word != null ||
+                line.clip != null ||
+                line.audio != null ||
+                (!dialogue.segmented && line != guestSuggestion && line.id == null && ref.watch(courseSpeechProvider) != null)) &&
+            player != null) ||
         voice?.canSay(expressionId: line.id) == true;
     return Row(
       children: [
@@ -577,7 +619,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                 line.ru,
                 style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700, height: 1.25),
               ),
-              if (widget.prefs.latin && line.latin.isNotEmpty) Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
+              if (widget.prefs.latin && line.latin.isNotEmpty && (level != 1 || line.ru != prompt.ru || preview != null))
+                Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
               if (showFrench && line.fr.isNotEmpty)
                 Text(
                   line.fr,
@@ -599,8 +642,20 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final title = compare
         ? 'Comparez votre voix au modèle'
         : switch (level) {
-            1 => hint ? exchange.goal : 'À vous de répéter',
-            2 => hint ? exchange.goal : 'Choisissez votre réponse',
+            1 =>
+              dialogue.retry
+                  ? 'Encore une fois · ${dialogue.stepLabel}'
+                  : dialogue.shortTalk && answer.ru != prompt.ru
+                  ? '${exchange.goal} · ${dialogue.stepLabel}'
+                  : dialogue.shortTalk || dialogue.segmented
+                  ? 'Répétez un mot · ${dialogue.stepLabel}'
+                  : 'À vous de répéter',
+            2 =>
+              dialogue.segmented
+                  ? 'Répétez · ${dialogue.stepLabel}'
+                  : hint
+                  ? exchange.goal
+                  : 'Choisissez votre réponse',
             3 || 4 => exchange.goal,
             _ => online ? 'Une idée de réponse' : 'Dialogue local limité',
           };
@@ -662,7 +717,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                                       r.phrase.ru,
                                       style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w600),
                                     ),
-                                    if (choice == i && (hint || translated)) Text(r.phrase.fr, style: const TextStyle(color: ink, fontSize: 14)),
+                                    if (level == 2 || choice == i && (hint || translated)) Text(r.phrase.fr, style: const TextStyle(color: ink, fontSize: 14)),
                                   ],
                                 ),
                               ),
@@ -698,6 +753,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     );
   }
 
+  bool get _showTranslation => level != 1 || finished || prompt.ru != model.phrase.ru || model.phrase.fr.isEmpty;
+
   Widget _tools(bool mic, double width) {
     Widget tool(IconData icon, String text, VoidCallback press) => TextButton.icon(
       style: TextButton.styleFrom(
@@ -716,8 +773,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       alignment: WrapAlignment.center,
       spacing: 6,
       children: [
-        tool(LucideIcons.languages, translated ? 'Masquer' : 'Traduire', () => _help(true)),
-        if (!finished) tool(LucideIcons.lightbulb, hint ? 'Fermer' : 'Indice', () => _help(false)),
+        if (_showTranslation) tool(LucideIcons.languages, translated ? 'Masquer' : 'Traduire', () => _help(true)),
+        if (!finished && level > 1) tool(LucideIcons.lightbulb, hint ? 'Fermer' : 'Indice', () => _help(false)),
         if (!finished && mic && preview == null)
           tool(typing ? LucideIcons.mic : LucideIcons.keyboard, typing ? 'Parler' : 'Écrire', () {
             if (typing) FocusManager.instance.primaryFocus?.unfocus();
@@ -741,7 +798,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final keeps = guest == null && (online ? ref.watch(accountProvider).lastReport?.keepsRecordings ?? false : checker?.keepsRecordings ?? false);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final pad = MediaQuery.paddingOf(context);
-    final guide = !finished && !busy && !recording && (hint || preview != null || (!online && !keyboard));
+    final guide = !finished && (level <= 2 || !busy && !recording && (hint || preview != null || (!online && !keyboard)));
     final voiceUse = guest != null
         ? _VoiceUse.cloudflare
         : local
@@ -758,11 +815,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         final bottom = math.max(pad.bottom, keyboard ? 7.0 : 16.0);
         final width = math.min(430.0, wide ? math.max(310.0, w * .46) : w - 28);
         final maxHeight = math.max(80.0, h * (wide ? .49 : .41) - bottom);
-        final icons = !recording && !busy && h > 325;
+        final icons = h > 325 && (_showTranslation || mic != null && preview == null) && (level == 1 || !locked);
         final caption =
             message ??
             (recording || busy
                 ? null
+                : finished && level == 1
+                ? 'Bravo !'
                 : heard == null
                 ? null
                 : 'Entendu  « $heard »');
@@ -777,6 +836,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                 translated: translated,
                 latin: widget.prefs.latin,
                 speaking: talking,
+                pending: waitingForVoice,
                 slow: slowVoice,
                 progress: progress,
                 replay: locked ? null : () => _say(prompt, npc: true),

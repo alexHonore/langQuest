@@ -225,6 +225,7 @@ class CitySettings {
   Look look = Look();
   MovementSettings movement = MovementSettings();
   int level = 1;
+  bool? autoVoice;
   bool latin = true, sound = true, saver = false;
   CitySettings();
   CitySettings.load(LearnerStore store) {
@@ -236,11 +237,22 @@ class CitySettings {
       movement = MovementSettings.from(m['movement'] is Map ? m['movement'] : const {}, quick: m['quick'] != false);
       latin = m['latin'] != false;
       sound = m['sound'] != false;
+      if (m['autoVoice'] is bool) autoVoice = m['autoVoice'] as bool;
       saver = m['saver'] == true;
     } on FormatException {
       /* Unreadable preferences use the initial look. */
     }
   }
-  Future<void> save(LearnerStore store) =>
-      store.writeHistory(key, jsonEncode({'avatar': look, 'level': level, 'movement': movement, 'latin': latin, 'sound': sound, 'saver': saver}));
+  Future<void> save(LearnerStore store) => store.writeHistory(
+    key,
+    jsonEncode({
+      'avatar': look,
+      'level': level,
+      'movement': movement,
+      'latin': latin,
+      'sound': sound,
+      if (autoVoice != null) 'autoVoice': autoVoice,
+      'saver': saver,
+    }),
+  );
 }

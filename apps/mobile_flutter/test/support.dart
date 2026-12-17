@@ -44,6 +44,7 @@ class TestClock {
 /// [content]: the bundle the app starts with (every course loaded by default); other courses are read with [read]
 /// (the package's assets by default).
 Future<List<Override>> testOverrides({
+  CourseSpeech? speech,
   Map<String, Object> prefs = const {},
   TestClock? clock,
   String device = 'en',
@@ -55,7 +56,7 @@ Future<List<Override>> testOverrides({
   final sp = await SharedPreferences.getInstance();
   final c = clock ?? TestClock();
   return [
-    courseSpeechProvider.overrideWithValue(null),
+    courseSpeechProvider.overrideWithValue(speech),
     contentBundleProvider.overrideWith(() => ContentNotifier(content ?? testBundle, read: read)),
     learnerStoreProvider.overrideWithValue(LearnerStore(sp, adventure: adventure)),
     clockProvider.overrideWithValue(c.call),

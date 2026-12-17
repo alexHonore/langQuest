@@ -22,7 +22,7 @@ extension _HomeActions on _MoscowScreenState {
     menu = true;
     _updateTicker();
     final result = await Navigator.of(context)
-        .push<HomeLayout>(MaterialPageRoute(builder: (_) => store ? FurnitureStore(book, prefs.look) : HomeEditor(book, world.flat!)));
+        .push<HomeLayout>(MaterialPageRoute(builder: (_) => store ? FurnitureStore(book, prefs.look, level: prefs.level) : HomeEditor(book, world.flat!)));
     if (!mounted) return;
     if (result != null && !store) {
       book.saveRoom(result);

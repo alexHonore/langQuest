@@ -1,7 +1,9 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,7 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:langquest_mobile/core/audio/clip_player.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
+import 'package:langquest_mobile/core/audio/course_speech.dart';
+import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/backend/account.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
@@ -34,6 +39,22 @@ import 'support.dart';
 
 final russian = testBundle.course('russian', 'fr')!;
 
+http.Response _sound() => http.Response.bytes(List.filled(4800, 1), 200, headers: {'content-type': 'audio/pcm;rate=24000'});
+
+class _RouteSwitch extends FakeClipPlayer implements CheckedClipPlayer {
+  _RouteSwitch() : super(instant: true);
+  final attempts = <String>[];
+  @override
+  Future<bool> playChecked(String url, {double rate = 1}) async {
+    if (url.startsWith('data:')) {
+      attempts.add(url);
+      if (attempts.length == 1) return false;
+    }
+    await play(url, rate: rate);
+    return true;
+  }
+}
+
 Future<void> frames(WidgetTester t) async {
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 100));
@@ -52,11 +73,21 @@ Future<ProviderContainer> enter(
   t.view.devicePixelRatio = 2;
   t.view.physicalSize = const Size(780, 1688);
   addTearDown(t.view.reset);
+  // Each screen owns and disposes its player. Hand the spy only to the game.
+  FakeClipPlayer? nextPlayer;
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        ...await testOverrides(device: from, adventure: true),
-        clipPlayerFactoryProvider.overrideWithValue(() => player ?? FakeClipPlayer()),
+        ...await testOverrides(
+          device: from,
+          adventure: true,
+          speech: CourseSpeech(Uri.https('course.test'), MockClient((r) async => jsonDecode(r.body)['kind'] == 'moscow' ? _sound() : http.Response('', 404))),
+        ),
+        clipPlayerFactoryProvider.overrideWithValue(() {
+          final next = nextPlayer;
+          nextPlayer = null;
+          return next ?? FakeClipPlayer();
+        }),
         takeRecorderFactoryProvider.overrideWithValue(factory),
         if (check != null) speechCheckerProvider.overrideWithValue(check),
         if (guest != null) moscowGuestProvider.overrideWithValue(guest),
@@ -74,6 +105,7 @@ Future<ProviderContainer> enter(
     ..enroll('russian', from);
   container.read(appRouterProvider).go('/play');
   await frames(t);
+  nextPlayer = player;
   if (from == 'fr') await press(t, 'Balade à Moscou');
   return container;
 }
@@ -582,6 +614,61 @@ void main() {
     }
   });
 
+  test('every resident offers one-word practice, then short choices with playable Russian prompts', () {
+    final public = jsonDecode(File('../api/moscow-pilot/city.json').readAsStringSync())['audio'] as Map;
+    for (final level in [1, 2]) {
+      void check(Phrase p) {
+        expect(p.ru.trim().split(RegExp(r'\s+')).length, lessThanOrEqualTo(level), reason: p.ru);
+        expect(p.fr, isNotEmpty);
+        expect(p.latin, isNotEmpty, reason: p.ru);
+        if (p.word != null) {
+          expect(File(wordClip('russian', p.word!)).existsSync(), isTrue, reason: p.ru);
+        } else if (p.clip != null) {
+          expect(File('assets/sounds/beginner/${p.clip}.mp3').existsSync(), isTrue);
+        } else if (p.id == null) {
+          expect(public.containsKey(p.ru), isTrue, reason: p.ru);
+        }
+      }
+
+      for (final who in Neighbor.values) {
+        final d = StreetDialogue(who, russian, level: level);
+        for (var step = 0; step < 4; step++) {
+          check(d.prompt);
+          if (d.exchange.finished) break;
+          final replies = d.exchange.replies;
+          expect(replies.length, level, reason: '$who level $level ${d.stage}');
+          for (final r in replies) {
+            check(r.phrase);
+          }
+          final cue = d.prompt.ru;
+          expect(d.respond('нет нет', level: level), isFalse);
+          expect(d.prompt.ru, cue);
+          expect(
+            d.respond(replies.last.phrase.latin, level: level, choice: replies.length - 1),
+            isTrue,
+            reason: '$who $step',
+          );
+        }
+        expect(d.exchange.finished, isTrue);
+      }
+    }
+  });
+
+  test('every mission can be spoken one word at a time without skipping or losing a step', () {
+    for (final a in adventures) {
+      final d = StreetDialogue(a.who, russian, practice: cityPhrase(a.ru, a.fr), level: 1);
+      final words = a.ru.split(' ').where((s) => spokenWords(s).isNotEmpty);
+      for (final s in words) {
+        expect(d.exchange.finished, isFalse);
+        expect(d.exchange.replies.single.phrase.ru, s);
+        expect(d.respond('wrong answer', level: 1), isFalse);
+        expect(d.exchange.replies.single.phrase.ru, s);
+        expect(d.respond(s, level: 1), isTrue, reason: a.ru);
+      }
+      expect(d.exchange.finished, isTrue);
+    }
+  });
+
   test('all district residents have complete, reachable French and Russian branches', () {
     for (final who in Neighbor.values) {
       final dialogue = StreetDialogue(who, russian);
@@ -692,6 +779,26 @@ void main() {
     expect(find.text('Parler à Dima'), findsOneWidget);
   });
 
+  testWidgets('90 Hz motion keeps fractional time and stops drawing a still reduced-motion scene', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    var ticks = 0;
+    world.addListener(() => ticks++);
+    final drag = await t.startGesture(const Offset(115, 600));
+    await drag.moveBy(const Offset(10, -30));
+    await t.pump();
+    ticks = 0;
+    for (var i = 0; i < 90; i++) {
+      await t.pump(const Duration(microseconds: 11111));
+    }
+    expect(ticks, inInclusiveRange(59, 61));
+    await drag.up();
+    await frames(t);
+    ticks = 0;
+    await frames(t);
+    expect(ticks, 0);
+  });
+
   testWidgets('the live street survives a turn, replay and slower playback stay inside the bubble', (t) async {
     final player = FakeClipPlayer(instant: true);
     await enter(t, player: player);
@@ -757,15 +864,23 @@ void main() {
     final app = await enter(t);
     await press(t, 'Parler à Olga');
     await send(t, 'Je ne sais pas');
+    expect(find.textContaining('Encore une fois'), findsOneWidget);
+    expect(find.text(StreetDialogue.repeat.ru), findsNothing);
+    expect(find.text('Salut !'), findsOneWidget);
+    expect(find.text('Indice'), findsNothing);
+    await send(t, 'Privet!');
+    expect(find.textContaining('2/2'), findsOneWidget);
+    await freedom(t, 2);
+    expect(find.textContaining('Choisissez'), findsOneWidget);
+    expect(find.text(StreetDialogue.pet.ru), findsNothing);
+    await freedom(t, 3);
+    await send(t, 'Je ne sais pas');
     expect(find.text(StreetDialogue.repeat.ru), findsOneWidget);
     await press(t, 'Traduire');
     expect(find.text(StreetDialogue.repeat.fr), findsOneWidget);
-    await send(t, 'Zdravstvuyte!');
-    await freedom(t, 2);
     await press(t, StreetDialogue.pet.ru);
     await send(t, StreetDialogue.pet.ru);
     expect(find.text(StreetDialogue.dog.ru), findsOneWidget);
-    await freedom(t, 3);
     expect(CitySettings.load(app.read(learnerStoreProvider)).level, 3);
     await freedom(t, 4);
     expect(CitySettings.load(app.read(learnerStoreProvider)).level, 4);
@@ -778,6 +893,78 @@ void main() {
     await send(t, 'До свидания!');
     expect(find.text('Recommencer'), findsOneWidget);
     expect(find.text('Quitter'), findsNothing);
+  });
+
+  testWidgets('a delayed private reply autoplays, recovers a dropped audio route and never outlives its conversation', (t) async {
+    final player = _RouteSwitch();
+    final clips = <Completer<http.Response>>[];
+    final guest = GuestPractice(
+      Uri.https('pilot.test'),
+      MockClient((r) async {
+        if (r.url.path == '/chat') {
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'ru': 'Пример ${clips.length}.',
+                'fr': 'Exemple',
+                'speech': {'role': 'olga'},
+              }),
+            ),
+            200,
+          );
+        }
+        expect(r.url.path, '/turn-audio');
+        final c = Completer<http.Response>();
+        clips.add(c);
+        return c.future;
+      }),
+    );
+    await enter(t, player: player, guest: guest);
+    await freedom(t, 5);
+    await press(t, 'Parler à Olga');
+    await send(t, 'Привет');
+    expect(t.widget<SpeechBubble>(find.byType(SpeechBubble)).pending, isTrue);
+    expect(player.attempts, isEmpty);
+    clips.single.complete(_sound());
+    await frames(t);
+    expect(player.attempts, hasLength(2));
+    expect(player.attempts.first, player.attempts.last);
+    expect(player.played.last, startsWith('data:audio/wav'));
+    expect(t.widget<SpeechBubble>(find.byType(SpeechBubble)).pending, isFalse);
+    await press(t, 'Lent');
+    expect(player.rates.last, .72);
+    expect(clips.length, 1);
+    await send(t, 'Ещё');
+    expect(clips.length, 2);
+    await press(t, 'Repartir');
+    final before = player.played.length;
+    clips.last.complete(_sound());
+    await frames(t);
+    expect(player.played, hasLength(before));
+    expect(find.byType(SpeechBubble), findsNothing);
+  });
+
+  testWidgets('automatic voice is independent of ambient sound and can be muted without losing replay', (t) async {
+    final player = FakeClipPlayer(instant: true);
+    final app = await enter(t, player: player);
+    await settings(t);
+    await press(t, 'Sons du quartier');
+    await closeSettings(t);
+    expect(CitySettings.load(app.read(learnerStoreProvider)).sound, isFalse);
+    await press(t, 'Parler à Olga');
+    expect(player.played, hasLength(1));
+    await settings(t);
+    await press(t, 'Voix automatiques des personnages');
+    await closeSettings(t);
+    expect(CitySettings.load(app.read(learnerStoreProvider)).autoVoice, isFalse);
+    await send(t, 'привет');
+    expect(player.played, hasLength(1));
+    await press(t, 'Lent');
+    expect(player.played, hasLength(2));
+    await settings(t);
+    await press(t, 'Voix automatiques des personnages');
+    await closeSettings(t);
+    expect(player.played, hasLength(3));
   });
 
   testWidgets('guest checks a WAV and practices freely without a LangQuest account', (t) async {
@@ -898,7 +1085,7 @@ void main() {
       await gesture.up();
       await frames(t);
       expect(check.checked.length, i + 1);
-      expect(find.text(StreetDialogue.repeat.ru), i == 0 ? findsOneWidget : findsNothing);
+      expect(find.textContaining('Encore une fois'), i == 0 ? findsOneWidget : findsNothing);
     }
   });
 
@@ -920,7 +1107,7 @@ void main() {
     await press(t, 'Parler à Dima');
     await t.tap(find.byTooltip('Écouter le modèle'));
     await frames(t);
-    expect(clips.played.last, endsWith('russian-order.mp3'));
+    expect(clips.played.last, bundledClipUrl(wordClip('russian', 'Чай')));
     await press(t, 'Activer le micro');
     expect(find.textContaining('Aucun enregistrement'), findsOneWidget);
     await press(t, 'J’accepte');
@@ -933,7 +1120,8 @@ void main() {
     expect(take.plays, 1);
     await press(t, 'Valider moi-même');
     expect(take.disposed, isTrue);
-    expect(find.text('Вам маленький или большой?'), findsOneWidget);
+    expect(find.text('Спасибо!'), findsOneWidget);
+    expect(find.textContaining('Dites merci'), findsOneWidget);
   });
 
   testWidgets('at 320 px the learner can change levels by dragging and leave with the keyboard up', (t) async {

@@ -15,7 +15,7 @@ class Freedom extends StatelessWidget {
   const Freedom(this.level, this.change, {super.key});
   final int level;
   final ValueChanged<int>? change;
-  static const titles = ['Répéter', 'Choisir', 'Guidé', 'Avec aide', 'Libre'];
+  static const titles = ['Un mot', 'Choix courts', 'Guidé', 'Avec aide', 'Libre'];
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +153,8 @@ class PrimaryAction extends StatelessWidget {
 
 class CitySettingsSheet extends StatefulWidget {
   final Future<MoscowAllowance?>? allowance;
-  const CitySettingsSheet(this.prefs, {required this.changed, this.allowance, this.allowLevel = true, super.key});
+  final bool readAloud;
+  const CitySettingsSheet(this.prefs, {required this.changed, this.allowance, this.allowLevel = true, this.readAloud = true, super.key});
   final CitySettings prefs;
   final VoidCallback changed;
   final bool allowLevel;
@@ -287,6 +288,7 @@ class _CitySettingsSheetState extends State<CitySettingsSheet> {
                   _slider('camera', LucideIcons.camera, 'Vitesse de la caméra', movement.camera, (v) => movement.camera = v),
                   for (final (icon, label, on, toggle) in <(IconData, String, bool, ValueChanged<bool>)>[
                     (LucideIcons.languages, 'Lecture en alphabet latin', p.latin, (v) => p.latin = v),
+                    (LucideIcons.messageCircle, 'Voix automatiques des personnages', p.autoVoice ?? widget.readAloud, (v) => p.autoVoice = v),
                     (LucideIcons.volume2, 'Sons du quartier', p.sound, (v) => p.sound = v),
                     (LucideIcons.gauge, 'Graphismes allégés', p.saver, (v) => p.saver = v),
                   ]) ...[

@@ -20,7 +20,7 @@ import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'moscow_test.dart' show enter, frames, press;
+import 'moscow_test.dart' show enter, frames, freedom, press;
 
 void main() {
   setUpAll(() {
@@ -164,8 +164,36 @@ void main() {
     expect(world.inside, false);
   });
 
+  testWidgets('the first shop order teaches one noun then verifies the amount', (t) async {
+    final app = await enter(t);
+    final store = app.read(learnerStoreProvider);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    await press(t, 'Carnet');
+    await press(t, 'Mon appartement');
+    await press(t, 'Me guider au magasin');
+    await approach(t, world, StreetShop.furniture.pos + const Offset(1.25, 0));
+    await press(t, StreetShop.furniture.label);
+    await press(t, 'Velours bleu');
+    await press(t, 'Commander en russe · 95 ₽');
+    expect(find.textContaining('Что вы хотите'), findsNothing);
+    Future<void> pick(String s) async {
+      await t.tap(find.widgetWithText(OutlinedButton, s).last);
+      await frames(t);
+    }
+
+    await pick('Ковёр');
+    expect(find.text('Réessayez !'), findsOneWidget);
+    await pick('Диван');
+    await pick('135 ₽');
+    expect(CityBook(store).balance, 300);
+    await pick('95 ₽');
+    expect(CityBook(store).balance, 205);
+    expect(CityBook(store).installed(Fixture.sofa), 1);
+  });
+
   testWidgets('A Russian order requires the model and price before one charge and delivery', (t) async {
     final app = await enter(t);
+    await freedom(t, 3);
     t.view.physicalSize = const Size(640, 1136);
     await frames(t);
     final store = app.read(learnerStoreProvider);
@@ -350,8 +378,15 @@ void main() {
     await t.tap(find.text('Relever le défi').hitTestable().last);
     await frames(t);
     await choose('Olga');
+    expect(find.text('Mot 1 sur 3'), findsOneWidget);
+    await choose('Écrire');
+    await t.enterText(find.byType(TextField), 'wrong');
+    await choose('Valider ce mot');
+    expect(find.text('Mot 1 sur 3'), findsOneWidget);
+    await choose('Mots');
     for (final s in a.ru.split(' ')) {
-      await choose(s);
+      await t.tap(find.widgetWithText(FilledButton, s).last);
+      await frames(t);
     }
     await choose('Valider');
     expect(CityBook(store).done, {10});

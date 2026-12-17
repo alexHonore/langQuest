@@ -127,10 +127,11 @@ window.langQuestStage = function (canvas, editor) {
   const clearActor = (actor) => {
     if (actor) disposeGeometry(actor.frame);
   };
-  function render(raw) {
-    if (!alive) return;
-    const state = JSON.parse(raw),
-      { w, h, look, saver } = state;
+  // Keep district, avatar, furniture and shop data between motion frames.
+  // Dart invalidates the scene on travel, appearance changes and sky updates.
+  let layout;
+  function configure(state) {
+    const { look } = state;
     if (!editor) {
       names = state.names ?? ['olga', 'dima', 'valentina', 'dmitri'];
       const nextKey = [
@@ -169,13 +170,27 @@ window.langQuestStage = function (canvas, editor) {
       if (state.patch && look.backpack !== false) player.badge = badgeOn(player, state.patch);
       if (editor) back = person(scene, mat, shadow, 0, look);
     }
-    // Let low-end devices settle at a lower resolution if they repeatedly
-    // miss the 30 Hz idle rate. Ignore one-off stalls during navigation.
+  }
+  function render(raw) {
+    if (!alive) return;
+    const state = JSON.parse(raw);
+    const { w, h, saver } = state;
+    if (state.scene) {
+      layout = state.scene;
+      layout.saver = saver;
+      configure(layout);
+    }
+    state.room = layout.room;
+    state.weather = layout.weather;
+    state.shops = layout.shops;
+    // Consider only sustained slow motion frames. A still screen, a pause
+    // for speech, or a district load should not lower rendering quality.
     if (!editor && !saver && !reduced) {
       const now = performance.now(),
         elapsed = now - lastFrame;
       lastFrame = now;
-      if (elapsed < 350) slow = Math.max(0, slow + (elapsed > 46 ? 1 : -1));
+      if (state.moving && !state.scene && elapsed < 350)
+        slow = Math.max(0, slow + (elapsed > 35 ? 1 : -1));
       if (slow >= 16) reduced = true;
     }
     const nextSize = [w, h, saver, reduced].join('-');
@@ -217,8 +232,10 @@ window.langQuestStage = function (canvas, editor) {
         ];
       }
       const [x, z] = state.cast[0];
-      const cx = targetX - d * Math.sin(heading),
-        cz = targetZ - d * Math.cos(heading);
+      const sin = Math.sin(heading),
+        cos = Math.cos(heading),
+        cx = targetX - d * sin,
+        cz = targetZ - d * cos;
       cam.position.set(cx, eye, -cz);
       cam.rotation.set(state.room ? -Math.atan2(eye - 1.04, d) : 0, -heading, 0, 'YXZ');
       const projection = cam.projectionMatrix.elements;
@@ -241,17 +258,27 @@ window.langQuestStage = function (canvas, editor) {
           Math.hypot(ax - cx - dx * fraction, az - cz - dz * fraction) < radius
         );
       }
+      // Skip the whole rig before posing individual meshes. Pad both
+      // sides for arm swing, shadows, and Olga's dog. The simulation still
+      // moves offscreen residents, so re-entry always uses the latest pose.
+      const halfWidth = w / (2 * f);
       for (let i = 0; i < actors.length; i++) {
         const pose = state.cast[i + 1],
           actor = actors[i];
         const active = state.partner === i;
+        const dx = pose[0] - cx,
+          dz = pose[1] - cz;
+        const depth = dx * sin + dz * cos;
+        const side = Math.abs(dx * cos - dz * sin);
+        const pad = names[i] === 'olga' ? 3 : 1.6;
         actor.frame.visible =
           active ||
-          !(
-            blocks(pose[0], pose[1], state.cast[0], 0.8) ||
-            (partner && blocks(pose[0], pose[1], partner, 0.79))
-          );
-        actor.pose(pose, time, active ? state.voice : 0, active ? state.focus : 0);
+          (depth > -pad &&
+            side < pad + (depth + pad) * halfWidth &&
+            !blocks(pose[0], pose[1], state.cast[0], 0.8) &&
+            !(partner && blocks(pose[0], pose[1], partner, 0.79)));
+        if (actor.frame.visible)
+          actor.pose(pose, time, active ? state.voice : 0, active ? state.focus : 0);
       }
       for (let i = 0; i < footprints.length; i++) {
         const plane = footprints[i],
@@ -264,7 +291,7 @@ window.langQuestStage = function (canvas, editor) {
         plane.position.set(p[0] - 0.61, 0.008, -p[1] - 0.504);
       }
       const olga = names.indexOf('olga');
-      if (olga >= 0) {
+      if (olga >= 0 && actors[olga].frame.visible) {
         puppy.pose(state.cast[olga + 1], state.trick, state.elapsed);
         puppy.frame.visible = leash.visible = actors[olga].frame.visible;
         anchor.set(0.297, 0.655, 0.072);

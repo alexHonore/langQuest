@@ -19,6 +19,7 @@ class SpeechBubble extends StatelessWidget {
     required this.translated,
     required this.latin,
     required this.speaking,
+    required this.pending,
     required this.slow,
     required this.progress,
     required this.replay,
@@ -27,7 +28,7 @@ class SpeechBubble extends StatelessWidget {
   final Neighborhood world;
   final Neighbor person;
   final Phrase line;
-  final bool translated, latin, speaking, slow;
+  final bool translated, latin, speaking, pending, slow;
   final ValueNotifier<double> progress;
   final VoidCallback? replay, slower;
 
@@ -91,7 +92,9 @@ class SpeechBubble extends StatelessWidget {
                     IconButton(
                       onPressed: replay,
                       tooltip: 'Réécouter',
-                      icon: Icon(speaking && !slow ? LucideIcons.audioLines : LucideIcons.volume2, size: 21),
+                      icon: pending
+                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'Préparation de la voix'))
+                          : Icon(speaking && !slow ? LucideIcons.audioLines : LucideIcons.volume2, size: 21),
                       style: IconButton.styleFrom(foregroundColor: purple, backgroundColor: speaking && !slow ? const Color(0xffebe6ff) : null),
                     ),
                     Tooltip(

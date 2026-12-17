@@ -39,6 +39,20 @@ abstract class ClipPlayer {
   void dispose();
 }
 
+/// Some browsers grant playback per element. Arm the output from the
+/// original gesture, before a recording, network call or route transition.
+abstract interface class ReplyPlayer implements ClipPlayer {
+  void prepareReplies();
+}
+
+void prepareReplies(ClipPlayer? player) {
+  if (player is ReplyPlayer) {
+    player.prepareReplies();
+  } else {
+    player?.prime();
+  }
+}
+
 /// Optional, silent preparation of known public speech. Never synthesize a
 /// server reply, activate the microphone or play anything speculatively.
 abstract interface class ClipPreloader implements ClipPlayer {

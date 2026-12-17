@@ -135,6 +135,7 @@ class Neighborhood extends ChangeNotifier {
     resting = null;
     flat = layout;
     roomScene = layout.scene;
+    sceneRevision++;
     if (!layout.canStand(player.pos)) player.pos = HomeLayout.entry;
     notifyListeners();
   }
@@ -194,7 +195,13 @@ class Neighborhood extends ChangeNotifier {
   bool get entering => !inside && (player.pos - door).distance < 2.2;
   late final List<Rect> limits = [];
   final residentsHere = <Neighbor>[];
-  void refreshSky() => notifyListeners();
+  // Layout/appearance changes are rare compared with walking frames.
+  int sceneRevision = 0;
+  void refreshSky() {
+    sceneRevision++;
+    notifyListeners();
+  }
+
   List<StreetShop> shopsHere = [];
   StreetShop? get nearbyShop {
     for (final shop in shopsHere) {
@@ -218,6 +225,7 @@ class Neighborhood extends ChangeNotifier {
     trick = '';
     zone = next;
     inside = interior;
+    sceneRevision++;
     flat = room;
     roomScene = room?.scene;
     resting = null;
@@ -568,15 +576,18 @@ class Neighborhood extends ChangeNotifier {
     final target = people[person]?.pos;
     if (target == null) return false;
     final v = target - player.pos;
-    if (v.distance > 5.12) return false;
+    if (v.distanceSquared > 5.12 * 5.12) return false;
     if (zone != 1 || inside) return true;
     // No reaching through the café or across the pond.
     for (int i = 1; i < 16; i++) {
-      final p = player.pos + v * (i / 16);
-      if (cafe.contains(p) || metro.contains(p) || pond.contains(p) || (person != Neighbor.valentina && stall.contains(p))) return false;
+      final x = player.pos.dx + v.dx * (i / 16);
+      final y = player.pos.dy + v.dy * (i / 16);
+      if (_inside(cafe, x, y) || _inside(metro, x, y) || _inside(pond, x, y) || (person != Neighbor.valentina && _inside(stall, x, y))) return false;
     }
     return true;
   }
+
+  static bool _inside(Rect r, double x, double y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
   Neighbor? get nearest {
     Neighbor? result;

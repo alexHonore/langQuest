@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/clip_player.dart';
 import '../../../core/audio/clip_player_provider.dart';
 import '../../../core/audio/course_speech.dart';
+import '../../../core/services/app_state.dart';
 import '../../../core/audio/wav.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/theme/typography.dart';
@@ -124,7 +125,8 @@ class _Journal extends ConsumerState<CityJournal> {
   }
 
   void cue(Adventure a) {
-    if (widget.prefs.sound) {
+    if (widget.prefs.autoVoice ?? ref.read(appStateProvider).learner.readAloud) {
+      prepareReplies(audio);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && page == Panel.clue) unawaited(read(a.ru));
       });
@@ -133,7 +135,7 @@ class _Journal extends ConsumerState<CityJournal> {
 
   Future<void> read(String ru, {bool slow = false}) async {
     audio?.stop();
-    audio?.prime();
+    prepareReplies(audio);
     final id = ++request;
     pending = true;
     playing = false;
