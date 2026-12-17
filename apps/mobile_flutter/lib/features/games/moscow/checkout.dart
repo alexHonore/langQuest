@@ -1,0 +1,156 @@
+part of 'apartment.dart';
+
+// Nominative nouns are used in the showroom. A customer orders in the accusative.
+const _orders = {
+  Fixture.sofa: ['синий диван', 'зелёный диван', 'малиновый диван'],
+  Fixture.carpet: ['ковёр с узором', 'синий ковёр', 'зелёный ковёр'],
+  Fixture.walls: ['зелёную краску', 'сиреневую краску', 'тёмно-синюю краску'],
+  Fixture.floor: ['берёзовый паркет', 'ореховый паркет', 'плитку в клетку'],
+  Fixture.plants: ['фикус', 'тюльпаны', 'лимонное дерево'],
+  Fixture.bed: ['оранжевую кровать', 'фиолетовую кровать', 'розовую кровать'],
+  Fixture.table: ['дубовый стол', 'белый стол', 'чёрный стол'],
+  Fixture.books: ['сосновый шкаф', 'белый шкаф', 'книжный шкаф «Академия»'],
+  Fixture.art: ['картину с парком', 'картину с закатом', 'картину с северным сиянием'],
+  Fixture.lamp: ['зелёную лампу', 'коралловую лампу', 'фиолетовую лампу'],
+};
+
+String _roubles(int n) {
+  const ones = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+  const tens = ['', 'десять', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+  // Store prices are multiples of five below three hundred.
+  return [
+    if (n >= 200) 'двести' else if (n >= 100) 'сто',
+    if (n % 100 == 15) 'пятнадцать' else ...[if (n % 100 >= 10) tens[n ~/ 10 % 10], if (n % 10 != 0) ones[n % 10]],
+    'рублей',
+  ].join(' ');
+}
+
+class _Checkout extends StatefulWidget {
+  const _Checkout(this.f, this.id);
+  final Fixture f;
+  final int id;
+  @override
+  State<_Checkout> createState() => _CheckoutState();
+}
+
+class _CheckoutState extends State<_Checkout> {
+  bool paying = false, translation = false, hint = false, wrong = false, writing = false;
+  final input = TextEditingController();
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  void answer(String value, String expected) {
+    String normalize(String s) => s.toLowerCase().replaceAll('ё', 'е').replaceAll(RegExp('[^а-я0-9]+'), ' ').trim();
+    final model = _orders[widget.f]![widget.id - 1];
+    final amount = _roubles(widget.f.options[widget.id].price);
+    final answers = [
+      expected,
+      if (paying) ...[
+        amount,
+        'Вот, пожалуйста, $amount',
+        '$amount, пожалуйста',
+      ] else ...[
+        'Я хочу купить $model',
+        'Дайте мне $model, пожалуйста',
+        'Мне $model, пожалуйста',
+        'Можно $model',
+        '$model, пожалуйста',
+      ],
+    ];
+    if (!answers.map(normalize).contains(normalize(value))) {
+      setState(() => wrong = true);
+      return;
+    }
+    if (paying) {
+      Navigator.pop(context, true);
+      return;
+    }
+    input.clear();
+    setState(() {
+      paying = true;
+      wrong = hint = translation = writing = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.f, id = widget.id, finish = f.options[id], price = finish.price;
+    final phrases = [for (int i = 1; i <= 3; i++) paying ? 'Вот ${_roubles(f.options[i].price)}.' : 'Мне, пожалуйста, ${_orders[f]![i - 1]}.'];
+    final expected = phrases[id - 1];
+    final choices = [...phrases];
+    if ((f.index + id).isOdd != paying) choices.insert(0, choices.removeLast());
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.viewInsetsOf(context).bottom + 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const CircleAvatar(
+                  backgroundColor: Color(0xffe8e1ff),
+                  child: Icon(Icons.storefront, color: purple),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('Мебель · ${paying ? 2 : 1}/2', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
+                ),
+                IconButton(tooltip: 'Annuler', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+              ],
+            ),
+            Text('${f.fr} · ${finish.label} · $price ₽', style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(color: const Color(0xff302560), borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                paying ? 'С вас ${_roubles(price)}.' : 'Здравствуйте! Что вы хотите купить?',
+                style: const TextStyle(fontSize: 19, color: Colors.white, fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (translation)
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(paying ? 'Ça vous fera $price roubles.' : 'Bonjour ! Que souhaitez-vous acheter ?')),
+            Wrap(
+              children: [
+                TextButton(onPressed: () => setState(() => translation = !translation), child: const Text('Traduire')),
+                TextButton(onPressed: () => setState(() => hint = !hint), child: const Text('Indice')),
+                TextButton(onPressed: () => setState(() => writing = !writing), child: Text(writing ? 'Choisir' : 'Écrire')),
+              ],
+            ),
+            if (wrong) const Text('Не совсем… Vérifiez le modèle ou le montant et réessayez.', style: TextStyle(color: Color(0xffae3b22))),
+            if (hint)
+              Text(
+                'Modèle de réponse · $expected',
+                style: const TextStyle(fontWeight: FontWeight.bold, color: purple),
+              ),
+            Text(
+              paying ? 'Réglez le montant exact pour confirmer l’achat.' : 'Commandez le modèle choisi en russe.',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (writing) ...[
+              TextField(
+                controller: input,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'Ответьте по-русски'),
+                onSubmitted: (s) => answer(s, expected),
+              ),
+              FilledButton(onPressed: () => answer(input.text, expected), child: Text(paying ? 'Confirmer · $price ₽' : 'Répondre')),
+            ] else
+              for (final choice in choices)
+                Padding(
+                  padding: const EdgeInsets.only(top: 7),
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), padding: const EdgeInsets.all(10)),
+                    onPressed: () => answer(choice, expected),
+                    child: Text(choice, textAlign: TextAlign.center),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}

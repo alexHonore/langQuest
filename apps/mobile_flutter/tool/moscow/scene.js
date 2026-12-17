@@ -136,6 +136,7 @@ window.langQuestStage = function (canvas, editor) {
       const nextKey = [
         state.zone,
         state.inside,
+        state.room ? JSON.stringify(state.room) : null,
         state.light,
         state.weather,
         state.festival,
@@ -200,19 +201,33 @@ window.langQuestStage = function (canvas, editor) {
       player.pose([-gap, 0, (state.turn ? 0 : Math.PI) - 0.235, 0], 0);
       back.pose([gap, 0, (state.turn ? Math.PI : 0) + 0.235, 0], 0);
     } else {
-      const [heading, f, horizon, d, eye, targetX, targetZ] = state.camera;
+      const rest = state.resting && state.room?.items.find((it) => it[0] === state.resting);
+      let [heading, f, horizon, d, eye, targetX, targetZ] = state.camera;
+      if (rest) {
+        const [, x, z, q] = rest;
+        heading = (-q * Math.PI) / 2;
+        targetX = x;
+        targetZ = -z;
+        const offset = rest[0] === 'sofa' ? 0.38 : 0.92;
+        state.cast[0] = [
+          x + Math.sin(-heading) * offset,
+          -z - Math.cos(heading) * offset,
+          Math.PI + heading,
+          0,
+        ];
+      }
       const [x, z] = state.cast[0];
       const cx = targetX - d * Math.sin(heading),
         cz = targetZ - d * Math.cos(heading);
       cam.position.set(cx, eye, -cz);
-      cam.rotation.y = -heading;
+      cam.rotation.set(state.room ? -Math.atan2(eye - 1.04, d) : 0, -heading, 0, 'YXZ');
       const projection = cam.projectionMatrix.elements;
       projection[0] = (2 * f) / w;
       projection[5] = (2 * f) / h;
       projection[9] = (2 * horizon) / h - 1;
       cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
       const time = state.time;
-      player.pose(state.cast[0], time);
+      player.pose(state.cast[0], time, 0, 0, state.resting);
       const partner = state.partner == null ? null : state.cast[state.partner + 1];
       // A passer-by can walk through the shot. Cull it only while it is
       // between the camera and one of the two people in conversation.
@@ -245,7 +260,7 @@ window.langQuestStage = function (canvas, editor) {
           plane.visible = false;
           continue;
         }
-        plane.visible = !saver && (i === 0 || actors[i - 1].frame.visible);
+        plane.visible = !rest && !saver && (i === 0 || actors[i - 1].frame.visible);
         plane.position.set(p[0] - 0.61, 0.008, -p[1] - 0.504);
       }
       const olga = names.indexOf('olga');

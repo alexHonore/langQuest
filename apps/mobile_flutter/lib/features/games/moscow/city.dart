@@ -137,7 +137,9 @@ enum StreetShop {
   work(5, 'Agence pour l’emploi', 'РАБОТА', Offset(-5.88, .42)),
   clothes(2, 'Vêtements', 'ОДЕЖДА', Offset(-2.8, 5.14)),
   hats(2, 'Chapellerie', 'ШЛЯПЫ', Offset(2.8, 5.14)),
-  bags(2, 'Maroquinerie', 'СУМКИ', Offset(5.88, .42));
+  bags(2, 'Maroquinerie', 'СУМКИ', Offset(5.88, .42)),
+  furniture(2, 'Magasin de meubles', 'МЕБЕЛЬ', Offset(-5.88, .42)),
+  home(1, 'Mon appartement', 'МОЙ ДОМ', Offset(10.23, 3.16));
 
   const StreetShop(this.zone, this.label, this.sign, this.pos);
   final String label, sign;

@@ -48,7 +48,16 @@ class Cast {
     _ink.shader = null;
   }
 
-  void human(Neighbor? npc, {double angle = math.pi, double stride = 0, double time = 0, bool confused = false, bool talking = false, double tilt = 0}) {
+  void human(
+    Neighbor? npc, {
+    double angle = math.pi,
+    double stride = 0,
+    double time = 0,
+    bool seated = false,
+    bool confused = false,
+    bool talking = false,
+    double tilt = 0,
+  }) {
     final me = npc == null, dima = npc == Neighbor.dima, olga = npc == Neighbor.olga, val = npc == Neighbor.valentina;
     final skin = me
         ? tones[look.skin]
@@ -108,8 +117,8 @@ class Cast {
     for (final side in [-near, near]) {
       final swing = side * stride;
       final hip = at(.119 * side, .68 + bob, 0);
-      final knee = at(.124 * side, .406 + .058 * swing.abs(), swing * .135 + .037);
-      final foot = at(.129 * side, .116 + .104 * math.max(0, -swing), swing * .255);
+      final knee = seated ? at(.124 * side, .65, .33) : at(.124 * side, .406 + .058 * swing.abs(), swing * .135 + .037);
+      final foot = seated ? at(.129 * side, .29, .36) : at(.129 * side, .116 + .104 * math.max(0, -swing), swing * .255);
       final pants = me
           ? (skirt ? const Color(0xff262437) : fabric)
           : dima

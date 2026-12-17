@@ -40,11 +40,14 @@ void main() {
     expect(b.furnish(Fixture.sofa, 99), isFalse);
     expect(b.furnish(Fixture.sofa, 0), isTrue);
     expect(b.furnish(Fixture.sofa, 1), isTrue);
-    b.rearrange();
+    // Simulate a pre-editor save using the alternate preset.
+    b.memo.removeWhere((key, _) => key.startsWith('flat.pos.'));
+    b.memo['flat.layout'] = '1';
     await b.checkpoint();
     final restored = CityBook(b.store);
     expect(restored.installed(Fixture.sofa), 1);
     expect(restored.roomPlan, 1);
+    expect(restored.loadRoom().pieces[Fixture.sofa]!.center, const Offset(-3.46, 1.3));
     expect(restored.balance, 205);
     expect(restored.installed(Fixture.books), 0);
     restored.memo['flat.carpet'] = '3';
@@ -55,26 +58,149 @@ void main() {
     }
   });
 
-  testWidgets('Inspect and buy furniture on a narrow phone without leaving the district', (t) async {
+  test('Room coordinates, collision, delivery and old furniture saves use the same floor plan', () async {
+    final b = await fresh();
+    b.balance = 5000;
+    for (final f in Fixture.values) {
+      expect(b.furnish(f, 1), true);
+    }
+    final room = b.loadRoom();
+    expect(room.pieces.length, 8);
+    for (final e in room.pieces.entries) {
+      expect(room.fits(e.key, e.value), true, reason: e.key.name);
+      if (HomeLayout.solid(e.key)) expect(room.canStand(e.value.center), false);
+    }
+    expect(room.fits(Fixture.sofa, const Piece(HomeLayout.entry)), false);
+    expect(room.fits(Fixture.bed, room.pieces[Fixture.sofa]!), false);
+    final moved = const Piece(Offset(1.81, -1.71), 1);
+    expect(room.fits(Fixture.table, moved), true);
+    room.pieces[Fixture.table] = moved;
+    b.saveRoom(room);
+    await b.checkpoint();
+    final restored = CityBook(b.store).loadRoom();
+    expect(restored.pieces[Fixture.table]!.encode(), moved.encode());
+    expect(restored.canStand(HomeLayout.entry), true);
+    expect(restored.canStand(moved.center), false);
+    expect(restored.canStand(const Offset(-.97, .1)), true);
+    final world = Neighborhood()..enterRoom(restored);
+    expect(world.inside, true);
+    expect(world.people, isEmpty);
+    expect(world.residentsHere, isEmpty);
+    world.grab(Offset.zero);
+    world.drag(const Offset(0, -50));
+    for (int i = 0; i < 80; i++) {
+      world.tick(.05);
+    }
+    expect(world.player.pos.dy, greaterThan(2));
+    expect(world.player.pos.dy, lessThan(4));
+    world.stop();
+    world.leaveRoom();
+    expect(world.nearbyShop, StreetShop.home);
+    expect(world.flat, isNull);
+    world.dispose();
+  });
+
+  // The reduced-motion test harness only ticks while the stick is held.
+  Future<void> approach(WidgetTester t, Neighborhood world, Offset pos) async {
+    world.player.pos = pos;
+    final gesture = await t.startGesture(t.getCenter(find.byType(StreetStage).first));
+    await gesture.moveBy(const Offset(0, -15));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 65));
+    await gesture.up();
+    await frames(t);
+  }
+
+  testWidgets('Walk home, interact with a lamp, drag furniture, save and return to the door', (t) async {
     final app = await enter(t);
+    final store = app.read(learnerStoreProvider);
     t.view.physicalSize = const Size(640, 1136);
     await frames(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
     await press(t, 'Carnet');
     await t.ensureVisible(find.text('Mon appartement'));
     await press(t, 'Mon appartement');
-    await press(t, 'Velours bleu');
-    final store = app.read(learnerStoreProvider);
-    expect(CityBook(store).balance, 300);
-    await press(t, 'Acheter et installer · 95 ₽');
-    expect(CityBook(store).balance, 205);
-    await press(t, 'Réagencer');
-    expect(CityBook(store).roomPlan, 1);
-    await press(t, 'Tapis');
-    await press(t, 'Kilim');
+    await press(t, 'Me guider chez moi');
+    expect(world.inside, false);
+    expect(world.nearbyShop, isNull);
+    await approach(t, world, StreetShop.home.pos - const Offset(1.3, 0));
+    await press(t, 'Mon appartement');
+    expect(world.flat, isNotNull);
+    await approach(t, world, const Offset(-2.3, 2.31));
+    await press(t, 'Выключить · Éteindre');
+    expect(find.textContaining('Я выключаю свет.'), findsOneWidget);
+    expect(CityBook(store).loadRoom().lit, false);
+    await t.pump(const Duration(seconds: 5));
+    await frames(t);
+    await press(t, 'Aménager');
+    final plan = find.byKey(const ValueKey('home-plan'));
+    final start = world.flat!.pieces[Fixture.sofa]!;
+    final k = HomePlan.scale(t.getSize(plan));
+    await t.dragFrom(t.getCenter(plan) + Offset(start.center.dx * k, -start.center.dy * k), Offset(1.89 * k, 0));
+    await frames(t);
+    await t.tap(find.byTooltip('Tourner'));
+    await frames(t);
+    await press(t, 'Enregistrer');
+    final saved = CityBook(store).loadRoom().pieces[Fixture.sofa]!;
+    expect(saved.center.dx, greaterThan(start.center.dx + 1));
+    expect(saved.turns, 2);
+    expect(world.flat!.pieces[Fixture.sofa]!.encode(), saved.encode());
+    await press(t, 'Aménager');
+    await t.tap(find.byTooltip('Tourner'));
+    await frames(t);
     await t.tap(find.byType(BackButton).last);
     await frames(t);
-    expect(CityBook(store).installed(Fixture.carpet), 0);
-    expect(find.text('205 ₽'), findsOneWidget);
+    expect(world.flat!.pieces[Fixture.sofa]!.encode(), saved.encode());
+    await approach(t, world, const Offset(0, 3.18));
+    await press(t, 'Закрыть · Fermer les rideaux');
+    expect(CityBook(store).loadRoom().curtains, true);
+    await approach(t, world, const Offset(2, .35));
+    await press(t, 'Лечь · S’allonger');
+    expect(world.resting, Fixture.bed);
+    await press(t, 'Встать · Se lever');
+    expect(world.resting, isNull);
+    await press(t, 'Sortir');
+    expect(world.nearbyShop, StreetShop.home);
+    expect(world.inside, false);
+  });
+
+  testWidgets('A Russian order requires the model and price before one charge and delivery', (t) async {
+    final app = await enter(t);
+    t.view.physicalSize = const Size(640, 1136);
+    await frames(t);
+    final store = app.read(learnerStoreProvider);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    await press(t, 'Carnet');
+    await t.ensureVisible(find.text('Mon appartement'));
+    await press(t, 'Mon appartement');
+    await press(t, 'Me guider au magasin');
+    expect(world.zone, 2);
+    expect(world.nearbyShop, isNull);
+    await approach(t, world, StreetShop.furniture.pos + const Offset(1.25, 0));
+    await press(t, StreetShop.furniture.label);
+    await press(t, 'Velours bleu');
+    await press(t, 'Commander en russe · 95 ₽');
+    await press(t, 'Écrire');
+    await t.enterText(find.byType(TextField), 'Я хочу купить синий диван!');
+    await press(t, 'Répondre');
+    expect(find.textContaining('С вас девяносто пять рублей.'), findsOneWidget);
+    await t.tap(find.byTooltip('Annuler'));
+    await frames(t);
+    expect(CityBook(store).balance, 300);
+    await press(t, 'Commander en russe · 95 ₽');
+    await press(t, 'Мне, пожалуйста, зелёный диван.');
+    expect(find.textContaining('Не совсем'), findsOneWidget);
+    expect(CityBook(store).balance, 300);
+    await press(t, 'Мне, пожалуйста, синий диван.');
+    await press(t, 'Вот сто тридцать пять рублей.');
+    expect(CityBook(store).balance, 300);
+    await press(t, 'Вот девяносто пять рублей.');
+    expect(CityBook(store).balance, 205);
+    expect(CityBook(store).installed(Fixture.sofa), 1);
+    expect(find.text('En place · Velours bleu'), findsOneWidget);
+    await t.tap(find.byType(BackButton).last);
+    await frames(t);
+    expect(world.nearbyShop, StreetShop.furniture);
   });
 
   testWidgets('Monthly usage strip shows a real percentage and distinguishes unavailable from uncapped', (t) async {

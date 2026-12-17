@@ -3,9 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'characters.dart';
+import 'furnishings.dart';
 import 'neighborhood.dart';
 import 'preferences.dart';
 import 'projection.dart';
+
+part 'home_painter.dart';
 
 class MoscowStreet extends CustomPainter {
   MoscowStreet(this.world, this.settings, this.buffer) : super(repaint: world);
@@ -15,6 +18,10 @@ class MoscowStreet extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    if (world.flat case final room?) {
+      _Frame(canvas, StreetCamera.roomView(size, world), buffer, settings, world).paintHome(room);
+      return;
+    }
     _Frame(canvas, StreetCamera(size, world), buffer, settings, world).paint();
   }
 
@@ -76,6 +83,10 @@ class _Frame extends Projection {
       final dir = side ? Offset(0, -p.dx.sign) : const Offset(1, 0);
       final center = p + Offset(dir.dy, -dir.dx) * .43;
       item(p, 1.6, () {
+        if (shop == StreetShop.home || shop == StreetShop.furniture) {
+          entrance(shop, dir, center);
+          return;
+        }
         box(
           Rect.fromCenter(center: p, width: side ? .78 : 2.12, height: side ? 2.12 : .78),
           0,

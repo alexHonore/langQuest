@@ -12,7 +12,7 @@ import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/wav.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/theme/typography.dart';
-import 'apartment.dart';
+
 import 'city_book.dart';
 import 'city_controls.dart';
 import 'dialogue.dart';
@@ -25,10 +25,11 @@ part 'projects.dart';
 part 'studio.dart';
 part 'scenes.dart';
 
-enum Panel { inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
+enum Panel { address, inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
 
 class Trip {
-  const Trip(this.zone, {this.inside = false, this.to, this.practice, this.edge, this.open, this.storefront = false});
+  const Trip(this.zone, {this.guide, this.inside = false, this.to, this.practice, this.edge, this.open, this.storefront = false});
+  final StreetShop? guide;
   final bool storefront;
   final int zone;
   final Neighbor? to;
@@ -318,6 +319,7 @@ class _Journal extends ConsumerState<CityJournal> {
     ),
   );
   String get heading => switch (page) {
+    Panel.address => 'Mon appartement',
     Panel.inbox => 'Courrier',
     Panel.service => world.nearbyShop!.label,
     Panel.journal => 'Carnet',
@@ -336,6 +338,14 @@ class _Journal extends ConsumerState<CityJournal> {
   @override
   Widget build(BuildContext context) {
     final body = switch (page) {
+      Panel.address => [
+        hero('Мой дом', 'Étangs propres', 'Votre appartement est à droite du parc. Rejoignez la porte verte МОЙ ДОМ pour entrer.'),
+        desc('À l’intérieur, approchez-vous des objets pour les utiliser. Dans Aménager, déplacez et tournez vos meubles.'),
+        action('Me guider chez moi', () => Navigator.pop(context, const Trip(1, guide: StreetShop.home)), icon: Icons.home_outlined),
+        title('Magasin de meubles'),
+        desc('À gauche du Marché de l’Horloge, cherchez МЕБЕЛЬ. Commandez en russe pour recevoir vos achats chez vous.'),
+        action('Me guider au magasin', () => Navigator.pop(context, const Trip(2, guide: StreetShop.furniture)), icon: Icons.storefront, soft: true),
+      ],
       Panel.inbox => inbox(),
       Panel.service => service(world.nearbyShop!),
       Panel.journal => home(),
@@ -449,16 +459,7 @@ class _Journal extends ConsumerState<CityJournal> {
         ),
       ],
       line('Missions', Icons.auto_stories_rounded, () => open(Panel.missions), sub: '${b.progress}   /   ${b.paused.length} en pause'),
-      line(
-        'Mon appartement',
-        Icons.chair_outlined,
-        () async {
-          await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => ApartmentScreen(b, widget.prefs.look)));
-          if (mounted) refresh();
-        },
-        sub: 'Моя квартира · Aménager et décorer',
-        color: _teal,
-      ),
+      line('Mon appartement', Icons.chair_outlined, () => open(Panel.address), sub: 'Мой дом · Adresse et magasin de meubles', color: _teal),
       line('Mes projets', Icons.storefront_rounded, () => open(Panel.projects), sub: 'Créer et faire grandir une activité'),
       line(
         'Messages et invitations',

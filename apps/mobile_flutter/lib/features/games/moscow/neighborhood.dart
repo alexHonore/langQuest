@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/content/content_bundle.dart';
 import 'preferences.dart';
+import 'furnishings.dart';
 part 'catalogue.dart';
 part 'city.dart';
 
@@ -83,7 +84,7 @@ const trees = [
   Offset(-6, 15.2),
   Offset(-6, -4),
   Offset(6, -3),
-  Offset(9, 1),
+  Offset(9, -.7),
   Offset(-.25, -5),
 ];
 const lamps = [Offset(-1.14, 3.5), Offset(3.14, 7), Offset(3.1, 16.7), Offset(-1.5, 13), Offset(-6.4, -1), Offset(5, -3), Offset(9, 11.3), Offset(-5.5, 20.5)];
@@ -127,6 +128,34 @@ class Neighborhood extends ChangeNotifier {
   final people = _pondCrew();
   int zone = 1;
   bool inside = false;
+  HomeLayout? flat;
+  Map<String, Object>? roomScene;
+  Fixture? resting;
+  void updateRoom(HomeLayout layout) {
+    resting = null;
+    flat = layout;
+    roomScene = layout.scene;
+    if (!layout.canStand(player.pos)) player.pos = HomeLayout.entry;
+    notifyListeners();
+  }
+
+  void enterRoom(HomeLayout layout) {
+    // Set the room before the first paint to avoid building a café and
+    // its residents for a single frame on the way through the door.
+    _visit(StreetShop.home.zone, interior: true, room: layout);
+    notifyListeners();
+  }
+
+  void leaveRoom({Neighbor? visitor}) {
+    _visit(StreetShop.home.zone, visitor: visitor);
+    player.pos = StreetShop.home.pos - const Offset(1.45, 0);
+    yaw = player.yaw = -math.pi / 2;
+    notifyListeners();
+  }
+
+  Fixture? get furniture => resting ?? flat?.nearest(player.pos);
+  bool get atWindow => flat != null && (player.pos - HomeLayout.window).distance < 1.4;
+
   int lighting = 0, weather = 0;
   String sky = '', poster = '';
   String? Function(int setting)? portrait;
@@ -175,6 +204,11 @@ class Neighborhood extends ChangeNotifier {
   }
 
   void visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom}) {
+    _visit(next, interior: interior, visitor: visitor, edgeFrom: edgeFrom);
+    notifyListeners();
+  }
+
+  void _visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom, HomeLayout? room}) {
     _neutral();
     _reverseView = _blend = 0;
     framing.value = 0;
@@ -184,6 +218,9 @@ class Neighborhood extends ChangeNotifier {
     trick = '';
     zone = next;
     inside = interior;
+    flat = room;
+    roomScene = room?.scene;
+    resting = null;
     people.clear();
     limits.clear();
     shopsHere = interior ? [] : StreetShop.values.where((s) => s.zone == next).toList();
@@ -192,7 +229,9 @@ class Neighborhood extends ChangeNotifier {
     }
     yaw = player.yaw = 0;
     player.pos = Offset.zero;
-    if (interior) {
+    if (room != null) {
+      player.pos = HomeLayout.entry;
+    } else if (interior) {
       player.pos = const Offset(0, -3);
       people[hosts[zone]] = Walker(const Offset(-.31, .2), math.pi);
     } else if (zone == 1) {
@@ -281,10 +320,10 @@ class Neighborhood extends ChangeNotifier {
       if (!_clear(player.pos)) player.pos = Offset.zero;
       yaw = player.yaw = edgeFrom * math.pi / 2;
     }
-    notifyListeners();
   }
 
   bool _clear(Offset p) {
+    if (flat case final home?) return home.canStand(p);
     if (inside) return p.dx.abs() < 2.95 && p.dy >= -4.9 && p.dy <= -.95;
     if (zone == 1 && limits.isEmpty) return clear(p);
     return p.dx >= west && p.dx <= east && p.dy >= south && p.dy <= north && !limits.any((r) => r.contains(p));
@@ -490,6 +529,7 @@ class Neighborhood extends ChangeNotifier {
     if (_reverseView < .001 && retreat == 0) _reverseView = 0;
 
     if (walking && !engaged) {
+      resting = null;
       // Side input steers continuously. Soften small thumb errors near
       // vertical without changing the direction or speed of the walk.
       final side = _stick.dx;
@@ -504,7 +544,7 @@ class Neighborhood extends ChangeNotifier {
       final heading = yaw + turn * .5 + math.atan2(side, -_stick.dy);
       yaw += turn;
       final start = player.pos;
-      final ds = dt * 3.05 * (movement.speed / 100) * _tilt * (1 + .6 * _run);
+      final ds = dt * (flat == null ? 3.05 : 2.32) * (movement.speed / 100) * _tilt * (1 + .6 * _run);
       _moveAxis(Offset(math.sin(heading) * ds, 0));
       _moveAxis(Offset(0, math.cos(heading) * ds));
       // Cover some of the extra distance with longer strides, so the
@@ -566,6 +606,9 @@ class StreetCamera {
     final normalHorizon = h * (.419 - .04 * reverse);
     final normalEye = 2.94 + .2 * reverse;
     final player = world.player.pos;
+    if (world.flat != null) {
+      return StreetCamera._(size, world.yaw, player, math.max(w * .57, h * .525), h * (w < h ? .61 : .50), math.max(4.35, 3 * w / h), 4.08);
+    }
     final npc = world.people[world.focus];
     if (npc == null || world.focusAmount == 0) {
       return StreetCamera._(size, world.yaw, player, normalFocal, normalHorizon, normalDistance, normalEye);
@@ -596,6 +639,19 @@ class StreetCamera {
       lerpDouble(normalEye, 1.54, t)!,
     );
   }
+
+  /// The software renderer uses a level projection, with a lower horizon
+  /// than the tilted WebGL camera so the avatar stays in the same place.
+  factory StreetCamera.roomView(Size size, Neighborhood world) {
+    final seat = world.flat?.pieces[world.resting];
+    final heading = seat == null ? world.yaw : -seat.turns * math.pi / 2;
+    final focus = seat?.center ?? world.player.pos;
+    final h = size.height;
+    final k = math.max(size.width * .52, h * .62);
+    final d = math.max(5.1, 4 * size.width / h);
+    return StreetCamera._(size, heading, focus, k, h * .58 - 2.7 * k / d, d, 3.7);
+  }
+
   StreetCamera._(this.size, this.heading, this.target, this.focal, this.horizon, this.distance, this.eye) : sin = math.sin(heading), cos = math.cos(heading);
   final Size size;
   final Offset target;

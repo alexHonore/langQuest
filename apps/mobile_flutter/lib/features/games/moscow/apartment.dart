@@ -8,79 +8,12 @@ import 'characters.dart';
 import 'city_book.dart';
 import 'city_controls.dart';
 import 'preferences.dart';
+import 'furnishings.dart';
+export 'furnishings.dart';
 
 part 'room.dart';
-
-typedef Finish = ({String label, int price, Color color});
-
-/// Slot names and option positions are part of the existing local save.
-enum Fixture {
-  sofa('Canapé', 'Диван', Icons.weekend_outlined, [
-    (label: 'Lin', price: 0, color: Color(0xffd88b63)),
-    (label: 'Velours bleu', price: 95, color: Color(0xff427ace)),
-    (label: 'Forêt', price: 135, color: Color(0xff159482)),
-    (label: 'Framboise', price: 185, color: Color(0xffbe3e70)),
-  ]),
-  carpet('Tapis', 'Ковёр', Icons.grid_on_rounded, [
-    (label: 'Sans tapis', price: 0, color: Colors.transparent),
-    (label: 'Kilim', price: 65, color: Color(0xffce5048)),
-    (label: 'Vagues', price: 90, color: Color(0xff2759a2)),
-    (label: 'Prairie', price: 120, color: Color(0xff367e68)),
-  ]),
-  walls('Murs', 'Стены', Icons.format_paint_outlined, [
-    (label: 'Vanille', price: 0, color: Color(0xffffe1ac)),
-    (label: 'Sauge', price: 70, color: Color(0xff99d3ba)),
-    (label: 'Lavande', price: 85, color: Color(0xffc5b6ed)),
-    (label: 'Minuit', price: 125, color: Color(0xff405388)),
-  ]),
-  floor('Sol', 'Пол', Icons.view_week_outlined, [
-    (label: 'Chêne', price: 0, color: Color(0xffe2a067)),
-    (label: 'Bouleau', price: 90, color: Color(0xfff6d9ab)),
-    (label: 'Noyer', price: 135, color: Color(0xff98553e)),
-    (label: 'Damier', price: 170, color: Color(0xff469788)),
-  ]),
-  plants('Plante', 'Растение', Icons.park_outlined, [
-    (label: 'Sans plante', price: 0, color: Colors.transparent),
-    (label: 'Ficus', price: 40, color: Color(0xff189469)),
-    (label: 'Tulipes', price: 55, color: Color(0xffed5c73)),
-    (label: 'Citronnier', price: 100, color: Color(0xffeba918)),
-  ]),
-  bed('Lit', 'Кровать', Icons.bed_outlined, [
-    (label: 'Lagon', price: 0, color: Color(0xff309daf)),
-    (label: 'Abricot', price: 80, color: Color(0xffff9653)),
-    (label: 'Myrtille', price: 125, color: Color(0xff6857bf)),
-    (label: 'Cerisier', price: 150, color: Color(0xffda6781)),
-  ]),
-  table('Table', 'Стол', Icons.table_restaurant_outlined, [
-    (label: 'Sans table', price: 0, color: Colors.transparent),
-    (label: 'Chêne', price: 85, color: Color(0xffb36139)),
-    (label: 'Porcelaine', price: 130, color: Color(0xfff5ebd4)),
-    (label: 'Ébène', price: 195, color: Color(0xff493348)),
-  ]),
-  books('Bibliothèque', 'Книжный шкаф', Icons.shelves, [
-    (label: 'Sans étagère', price: 0, color: Colors.transparent),
-    (label: 'Pin', price: 115, color: Color(0xffce8b4c)),
-    (label: 'Ivoire', price: 180, color: Color(0xfff3e4cb)),
-    (label: 'Académie', price: 260, color: Color(0xff7c4135)),
-  ]),
-  art('Tableau', 'Картина', Icons.landscape_outlined, [
-    (label: 'Sans cadre', price: 0, color: Colors.transparent),
-    (label: 'Le parc', price: 60, color: Color(0xff68bcad)),
-    (label: 'Soleil rose', price: 110, color: Color(0xfff48689)),
-    (label: 'Nuit polaire', price: 155, color: Color(0xff574c9b)),
-  ]),
-  lamp('Lampe', 'Лампа', Icons.light_outlined, [
-    (label: 'Ambre', price: 0, color: Color(0xffffb730)),
-    (label: 'Jade', price: 45, color: Color(0xff008473)),
-    (label: 'Corail', price: 75, color: Color(0xffee6357)),
-    (label: 'Prune', price: 105, color: Color(0xff793c85)),
-  ]);
-
-  const Fixture(this.fr, this.ru, this.icon, this.options);
-  final String fr, ru;
-  final IconData icon;
-  final List<Finish> options;
-}
+part 'home_editor.dart';
+part 'checkout.dart';
 
 extension Apartment on CityBook {
   bool owns(Fixture slot, int id) => id == 0 || memo['flat.${slot.name}.$id'] == '1';
@@ -89,36 +22,108 @@ extension Apartment on CityBook {
     return id >= 0 && id < slot.options.length && owns(slot, id) ? id : 0;
   }
 
+  HomeLayout loadRoom() {
+    final layout = HomeLayout(
+      {for (final f in Fixture.values) f: installed(f)},
+      {},
+      lit: memo['flat.dark'] != '1',
+      watered: memo['flat.watered'] == '1',
+      tea: memo['flat.tea'] == '1',
+      openBook: memo['flat.reading'] == '1',
+      curtains: memo['flat.curtains'] == '1',
+    );
+    final positions = {
+      for (final f in HomeLayout.defaults.keys)
+        if (layout.color(f) != Colors.transparent) f: Piece.decode(memo['flat.pos.${f.name}']),
+    };
+    // Restore all custom positions before finding space for new deliveries.
+    for (final e in positions.entries) {
+      if (e.value != null && layout.fits(e.key, e.value!)) layout.pieces[e.key] = e.value!;
+    }
+    for (final f in positions.keys.where((f) => !layout.pieces.containsKey(f))) {
+      final old = roomPlan == 0
+          ? null
+          : switch (f) {
+              Fixture.sofa => const Piece(Offset(-3.46, 1.3), 1),
+              Fixture.books => const Piece(Offset(-3.9, -2.47), 1),
+              Fixture.plants => const Piece(Offset(-2.08, -2.64)),
+              _ => null,
+            };
+      final p = layout.space(f, old);
+      if (p != null) {
+        layout.pieces[f] = p;
+      } else {
+        layout.ids[f] = 0;
+      }
+    }
+    return layout;
+  }
+
+  void saveRoom(HomeLayout layout) {
+    for (final e in layout.ids.entries) {
+      if (owns(e.key, e.value)) memo['flat.${e.key.name}'] = '${e.value}';
+    }
+    for (final e in layout.pieces.entries) {
+      memo['flat.pos.${e.key.name}'] = e.value.encode();
+    }
+    memo['flat.dark'] = layout.lit ? '0' : '1';
+    memo['flat.watered'] = layout.watered ? '1' : '0';
+    memo['flat.tea'] = layout.tea ? '1' : '0';
+    memo['flat.reading'] = layout.openBook ? '1' : '0';
+    memo['flat.curtains'] = layout.curtains ? '1' : '0';
+    save();
+  }
+
   bool furnish(Fixture slot, int id) {
     if (id < 0 || id >= slot.options.length || installed(slot) == id) return false;
+    // Resolve delivery against all current positions before committing a charge.
+    final room = loadRoom();
+    if (HomeLayout.defaults.containsKey(slot)) {
+      if (slot.options[id].color == Colors.transparent) {
+        room.pieces.remove(slot);
+      } else if (!room.pieces.containsKey(slot)) {
+        final spot = room.space(slot, Piece.decode(memo['flat.pos.${slot.name}']));
+        if (spot == null) return false;
+        room.pieces[slot] = spot;
+      }
+    }
     if (!owns(slot, id)) {
       if (!buy(slot.options[id].price)) return false;
       memo['flat.${slot.name}.$id'] = '1';
     }
-    memo['flat.${slot.name}'] = '$id';
-    save();
+    room.ids[slot] = id;
+    saveRoom(room);
     return true;
   }
 
   int get roomPlan => memo['flat.layout'] == '1' ? 1 : 0;
-  void rearrange() {
-    memo['flat.layout'] = '${1 - roomPlan}';
-    save();
-  }
 }
 
-class ApartmentScreen extends StatefulWidget {
-  const ApartmentScreen(this.book, this.look, {super.key});
+class FurnitureStore extends StatefulWidget {
+  const FurnitureStore(this.book, this.look, {super.key});
   final CityBook book;
   final Look look;
   @override
-  State<ApartmentScreen> createState() => _ApartmentState();
+  State<FurnitureStore> createState() => _StoreState();
 }
 
-class _ApartmentState extends State<ApartmentScreen> {
+class _StoreState extends State<FurnitureStore> {
   Fixture slot = Fixture.sofa;
   int? preview;
   double angle = .77;
+  int display = 0;
+  Future<void> order(int id) async {
+    final f = slot;
+    final paid = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => _Checkout(f, id));
+    if (!mounted || paid != true || book.owns(f, id)) return;
+    if (!book.furnish(f, id)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Achat annulé. Vérifiez la place disponible et votre solde.')));
+      return;
+    }
+    setState(() => preview = null);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Спасибо! Achat livré à votre appartement.')));
+  }
+
   CityBook get book => widget.book;
 
   Widget room() {
@@ -130,8 +135,8 @@ class _ApartmentState extends State<ApartmentScreen> {
           onHorizontalDragUpdate: (e) => setState(() => angle = (angle + e.delta.dx * .006).clamp(.32, 1.24)),
           onDoubleTap: () => setState(() => angle = .77),
           child: Semantics(
-            label: 'Mon appartement à Moscou. Faites glisser pour tourner la pièce.',
-            child: RepaintBoundary(child: CustomPaint(painter: _Room(ids, widget.look, angle, book.roomPlan, book.light))),
+            label: 'Modèle d’exposition. Faites glisser pour tourner la pièce.',
+            child: RepaintBoundary(child: CustomPaint(painter: _Room(ids, widget.look, angle, display, book.light))),
           ),
         ),
         Positioned(
@@ -140,8 +145,8 @@ class _ApartmentState extends State<ApartmentScreen> {
           child: TextButton.icon(
             style: TextButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink),
             icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: const Text('Réagencer'),
-            onPressed: () => setState(book.rearrange),
+            label: const Text('Exposition'),
+            onPressed: () => setState(() => display = 1 - display),
           ),
         ),
         if (ids[slot.index] != book.installed(slot))
@@ -166,7 +171,7 @@ class _ApartmentState extends State<ApartmentScreen> {
     final owned = book.owns(slot, id);
     final short = item.price - book.balance;
     final equipped = id == current;
-    final enabled = !equipped && (owned || short <= 0);
+    final enabled = !owned && short <= 0;
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(26),
@@ -283,20 +288,15 @@ class _ApartmentState extends State<ApartmentScreen> {
                     disabledBackgroundColor: const Color(0xffefedf7),
                     disabledForegroundColor: const Color(0xff50466e),
                   ),
-                  onPressed: enabled
-                      ? () => setState(() {
-                          book.furnish(slot, id);
-                          preview = null;
-                        })
-                      : null,
+                  onPressed: enabled ? () => order(id) : null,
                   child: Text(
                     equipped
                         ? 'En place · ${item.label}'
                         : owned
-                        ? 'Installer · ${item.label}'
+                        ? 'Acquis · ${item.label}'
                         : short > 0
                         ? 'Il manque $short ₽'
-                        : 'Acheter et installer · ${item.price} ₽',
+                        : 'Commander en russe · ${item.price} ₽',
                   ),
                 ),
               ),
@@ -316,7 +316,7 @@ class _ApartmentState extends State<ApartmentScreen> {
       leading: BackButton(onPressed: () => Navigator.pop(context)),
       titleSpacing: 0,
       title: const FittedBox(
-        child: Text('Mon appartement', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+        child: Text('Мебель · Meubles', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ),
       actions: [
         Container(

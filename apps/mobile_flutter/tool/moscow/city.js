@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { buildApartment, entrance } from './apartment.js';
 import { district } from './district.js';
 import { group, canvasMap, Shapes, disposeGeometry } from './shapes.js';
 import { historic, riverside, panel, fitting } from './landmarks.js';
@@ -249,10 +250,12 @@ export function clearCity(city, mat, shadow) {
   city.root.removeFromParent();
 }
 export function buildCity(scene, mat, shadow, sun, white, rim, state) {
+  if (state.room) return buildApartment(scene, mat, sun, white, state);
   const z = state.zone ?? 1,
     root = new T.Scene(),
     night = state.light === 2;
   const sunset = state.light === 1;
+  const entrances = [];
   let e;
   if (state.inside) interior(root, mat, shadow, z);
   else {
@@ -281,10 +284,15 @@ export function buildCity(scene, mat, shadow, sun, white, rim, state) {
         e.tree(6.95 * d, -4.68);
       }
     }
-    for (const [i, sign, x, depth, side] of state.services ?? []) {
+    for (const [i, sign, x, depth, side, kind] of state.services ?? []) {
       const booth = group(root, x, 0, depth),
         stand = new Shapes(mat);
       if (side) booth.rotation.y = (-Math.sign(x) * Math.PI) / 2;
+      if (kind === 'home' || kind === 'furniture') {
+        entrance(booth, mat, kind === 'home');
+        entrances.push(booth);
+        continue;
+      }
       const shade = [0x066b61, 0x244598, 0xaa3254, 0x3a7284, 0x814737][i];
       stand.box(shade, 0, 0.52, 0, 2.07, 1.04, 0.78);
       stand.round(cream, 0, 1.06, 0, 2.18, 0.12, 0.88);
@@ -447,6 +455,15 @@ export function buildCity(scene, mat, shadow, sun, white, rim, state) {
     root,
     animate(state, x, y, cx, cz, blocks, player, partner) {
       e?.update(x, y, cx, cz, blocks, player, partner, false);
+      // Cut away street entrances along with their facade when the camera
+      // swings behind the building, especially on the first frame outside.
+      for (const booth of entrances) {
+        const { x: bx, z: bz } = booth.position;
+        booth.visible =
+          (cx - bx) * Math.sin(booth.rotation.y) > 0.36 &&
+          !blocks(bx, -bz, player, 1.65) &&
+          !(partner && blocks(bx, -bz, partner, 1.65));
+      }
       if (e && z === 1 && state.shops?.[0]) e.market.visible = false;
       if (state.goal && (!treasure || lastItem !== state.item)) {
         if (treasure) disposeGeometry(treasure);

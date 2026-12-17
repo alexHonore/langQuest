@@ -799,22 +799,22 @@ export function person(parent, mat, shadeMat, id, p = {}) {
   shade(frame, shadeMat, 0, 0.016, 1.02, 0.61);
   return {
     frame,
-    pose(w, t, voice = 0, focus = 0) {
+    pose(w, t, voice = 0, focus = 0, rest = null) {
       // Clips emit meter samples. A device synthesizer supplies only word
       // boundaries, so use a gentle speaking motion for that source.
       const energy = voice < 0 ? 0.48 + 0.42 * Math.sin(t * 22) : voice;
       openness += (energy - openness) * 0.57;
       mouth.scale.y = 1 - focus * 0.45 + openness * 1.32;
       mouth.scale.x = 1 - openness * 0.17;
-      frame.position.set(w[0], 0.022, -w[1]);
-      frame.rotation.y = Math.PI - w[2];
+      frame.position.set(w[0], rest === 'bed' ? 1.081 : rest === 'sofa' ? 0.031 : 0.022, -w[1]);
+      frame.rotation.set(rest === 'bed' ? -Math.PI / 2 : 0, Math.PI - w[2], 0, 'YXZ');
       head.rotation.y = (0.083 - 0.059 * focus) * Math.sin(t * 1.38 + id);
       head.rotation.x = -0.057 * openness + 0.016 * focus * Math.sin(t * 2.1 + id);
       head.rotation.z = 0.016 * Math.sin(t * 2.1);
       pivot.rotation.y = 0.073 * w[3];
       pivot.position.y = 0.022 * Math.abs(w[3]) + 0.005 * Math.sin(t * 2.5);
       for (const { arm, leg, d, bend } of limbs) {
-        leg.rotation.x = -0.51 * d * w[3];
+        leg.rotation.x = rest === 'sofa' ? -1.42 : -0.51 * d * w[3];
         arm.rotation.x = (bend ? 0.11 : 0.48) * d * w[3] - (bend ? 0.07 : 0.19) * openness;
         arm.rotation.z = d * (0.084 + Math.abs(w[3]) * 0.04);
       }

@@ -19,7 +19,7 @@ extension type _Stage(JSObject _) implements JSObject {
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=city2').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=home3').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
   script.onerror = ((web.Event e) => ready.complete(false)).toJS;
@@ -117,6 +117,8 @@ class _StreetStageState extends State<StreetStage> {
             'zone': world.zone,
             'names': world.people.keys.map((n) => n.name).toList(),
             'inside': world.inside,
+            if (world.roomScene != null) 'room': world.roomScene,
+            if (world.resting case final f?) 'resting': f.name,
             'light': world.lighting,
             'weather': world.weather,
             'patch': world.patch,
@@ -127,7 +129,7 @@ class _StreetStageState extends State<StreetStage> {
             'festival': world.festival,
             'shops': world.shops,
             'services': [
-              for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side],
+              for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side, shop.name],
             ],
             'signs': world.signs,
             'decor': world.decoration,

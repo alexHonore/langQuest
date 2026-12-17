@@ -18,7 +18,11 @@ Walk to **БАНК** on the right of Place Iskra to transfer roubles to or from 
 
 **Mes projets** supports a café, a pottery workshop and a radio station. Earn the initial investment by meeting people, practicing at a festival or completing a mission. Negotiate stock, choose a name, fill customer orders and reinvest at three construction stages. Construction changes the street, and the journal shows what is needed for the next stage. No simulated debt or maintenance charges accrue between sessions.
 
-**Carnet → Mon appartement** opens the player’s furnished room without changing their street position or mission. Drag the room to rotate, double-tap to centre it or use **Réagencer** to change the floor plan. Scroll the item categories sideways. Selecting an option previews it. Only **Acheter et installer** spends roubles. Purchased choices remain available to install at no charge. The apartment draws on demand with the street ticker paused.
+**Carnet → Mon appartement** gives walking directions to two street locations. A district change brings you to its arrival point and keeps your active mission. Follow the compass to the green **МОЙ ДОМ** door on the right at Étangs propres. Tap **Mon appartement** to go inside. Walk with the usual stick and approach a piece of furniture or the window for a Russian action with a French translation. **Sortir** returns to the street outside the door. Indoor rendering pauses when the avatar stops.
+
+In **Aménager**, drag items or select one and tap an empty spot. Rotate in quarter turns. The door stays clear and wall art snaps to a wall. A rug can go under furniture. **Enregistrer** saves positions, finishes and rotations on this device. Back discards changes. Earlier purchases and both legacy layouts carry over.
+
+At Marché de l’Horloge, walk left to the sofa under **МЕБЕЛЬ**. Tap **Magasin de meubles** to browse ten categories. Select a model and choose **Commander en russe**. Pick or type the request and then confirm the price in Russian. The checkout uses local phrases, optional translations and model answers. Cancelling or getting an answer wrong costs nothing. The final correct payment spends game roubles and delivers the item to your apartment. Reuse owned designs at no cost.
 
 **Réglages** reads `/usage` once on opening. It displays the percentage used against the closest applicable monthly ceiling and the days until the UTC reset. Neither a failed read nor an uncapped policy is interpreted as a zero balance.
 
