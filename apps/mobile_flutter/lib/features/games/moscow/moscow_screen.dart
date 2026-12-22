@@ -108,7 +108,15 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   bool paused = false, menu = false;
   int? pointer;
   Offset? tap;
-  LogicalKeyboardKey? key;
+  // Every direction key still held, oldest first. Two keys walk diagonally,
+  // and releasing one keeps the other going.
+  final held = <LogicalKeyboardKey>[];
+  final streetFocus = FocusNode(debugLabel: 'moscow-street');
+  String? toast;
+  bool toastInbox = false;
+  // The mission offered in free roam. Refreshed with the rest of the HUD.
+  Adventure? idea;
+  Timer? toastTimer;
 
   @override
   void initState() {
@@ -124,8 +132,69 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     sounds = AmbienceController(ref.read(ambienceLoopFactoryProvider), gain: .14);
     _ambience();
     usage = ref.read(moscowUsageProvider)..addListener(_showBudget);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _showBudget();
+      if (mounted) await _welcome();
+    });
+  }
+
+  bool get _mouse => WidgetsBinding.instance.mouseTracker.mouseIsConnected;
+
+  // Say once what the game is for and how to move. Nothing on the street
+  // explained either before the first drag.
+  Future<void> _welcome() async {
+    if (book.memo['intro'] != null || menu || !canVisitMoscow(ref.read(appStateProvider).activeCourse)) return;
+    _stop();
+    menu = true;
+    _updateTicker();
+    Widget row(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 21, color: purple),
+          const SizedBox(width: 11),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.32))),
+        ],
+      ),
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Bienvenue à Moscou'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Promenez-vous, parlez russe avec les habitants et aidez-les. Chaque mission terminée fait avancer votre histoire.'),
+                row(LucideIcons.footprints, _mouse ? '$movementHint $keyboardHint' : movementHint),
+                row(LucideIcons.messageCircleMore, 'Approchez-vous d’un habitant, puis touchez «\u00A0Parler à…\u00A0».'),
+                row(Icons.lightbulb_outline_rounded, 'L’encadré en haut de l’écran indique toujours quoi faire ensuite.'),
+                row(LucideIcons.settings, 'Dans Réglages, «\u00A0Liberté de parole\u00A0» règle l’aide\u00A0: de «\u00A0Un mot\u00A0» à «\u00A0Libre\u00A0».'),
+              ],
+            ),
+          ),
+        ),
+        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Commencer'))],
+      ),
+    );
+    book.memo['intro'] = '1';
+    book.save();
+    if (!mounted) return;
+    menu = false;
+    _updateTicker();
+    _refocus();
+  }
+
+  // A sheet, a dialog or a typed reply takes the keyboard focus. Hand it
+  // back to the street, or the arrow keys stop walking.
+  void _refocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showBudget();
+      if (mounted && speaking == null && !menu) streetFocus.requestFocus();
     });
   }
 
@@ -199,9 +268,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   void _stop() {
     pointer = null;
     tap = null;
-    key = null;
+    held.clear();
     world.stop();
-    if (book.active != null && speaking == null && mounted) setState(_refreshHud);
+    if ((book.active != null || guide != null) && speaking == null && mounted) setState(_refreshHud);
   }
 
   @override
@@ -224,6 +293,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     replies?.dispose();
     usage.removeListener(_showBudget);
     captionTimer?.cancel();
+    toastTimer?.cancel();
+    streetFocus.dispose();
     clock.cancel();
     ticker.dispose();
     world.dispose();
@@ -235,7 +306,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     practice = line;
     pointer = null;
     tap = null;
-    key = null;
+    held.clear();
     world.converse(who);
     setState(() {
       speaking = who;
@@ -243,6 +314,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     });
     _updateTicker();
     _ambience();
+    if (who == null) _refocus();
   }
 
   bool get _atCounter {
@@ -282,22 +354,83 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ..treasure = target ? a.target : null
       ..leader = target && a.follow ? a.who : null
       ..destination = target && a.follow ? a.target : null;
+    // A paused story comes first: it is the one the player already chose.
+    idea = book.paused.keys.map((id) => adventures[id - 1]).firstOrNull ?? book.suggestions.firstOrNull;
     _refreshHud();
     world.sceneRevision++;
     world.stop();
   }
 
+  // A snack bar with an action never times out in this Flutter version, and
+  // it sat on the talk button and followed the player into the shops. Keep
+  // notices in the street layer, under the next-step card.
   void _notice(String text, {bool inbox = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-          behavior: SnackBarBehavior.floating,
-          action: inbox ? SnackBarAction(label: 'Courrier', onPressed: () => _journal(Panel.inbox)) : null,
-        ),
-      );
+    toastTimer?.cancel();
+    toastTimer = Timer(Duration(seconds: inbox ? 9 : 6), () {
+      if (mounted) setState(() => toast = null);
+    });
+    if (!mounted) return;
+    setState(() {
+      toast = text;
+      toastInbox = inbox;
+    });
   }
+
+  void _dismissToast() {
+    toastTimer?.cancel();
+    if (toast != null) setState(() => toast = null);
+  }
+
+  Widget _toast(String text) => Positioned(
+    top: 158,
+    left: 16,
+    right: 16,
+    child: SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 410),
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: Material(
+              key: const ValueKey('moscow-notice'),
+              color: const Color(0xed251d50),
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+                      child: Text(
+                        text,
+                        style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.3),
+                      ),
+                    ),
+                  ),
+                  if (toastInbox)
+                    TextButton(
+                      style: TextButton.styleFrom(foregroundColor: const Color(0xffffdc84)),
+                      onPressed: () {
+                        _dismissToast();
+                        _journal(Panel.inbox);
+                      },
+                      child: const Text('Courrier', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  IconButton(
+                    tooltip: 'Fermer le message',
+                    onPressed: _dismissToast,
+                    icon: const Icon(Icons.close, color: Colors.white, size: 19),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   void _travel(Trip trip) {
     final lock = book.placeLock(trip.zone) ?? (trip.inside ? book.doorLock(trip.zone) : null);
@@ -355,30 +488,40 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     });
   }
 
-  Future<void> _journal(Panel page, {String? spoken, bool helped = false}) async {
+  Future<void> _journal(Panel page, {String? spoken, bool helped = false, Adventure? story}) async {
     if (menu || paused) return;
     if (!(conversation.currentState?.openSettings() ?? true)) return;
     _stop();
     final active = book.active, step = book.step;
     menu = true;
     _updateTicker();
+    // What the sheet wants said on the street once it has closed, such as a
+    // reward. A message set just before closing was never seen.
+    String? said;
     final trip = await showModalBottomSheet<Trip>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: const Color(0xfff5f4fc),
       constraints: const BoxConstraints(maxWidth: 560),
-      builder: (_) => CityJournal(book, world, prefs, page, who: speaking, spoken: spoken, withHelp: helped),
+      builder: (_) => CityJournal(book, world, prefs, page, who: speaking, spoken: spoken, withHelp: helped, story: story, announce: (text) => said = text),
     );
     if (!mounted) return;
     menu = false;
+    if (said case final text?) {
+      // Step back from the close-up so the street, and Ryzhik, are in view.
+      if (speaking != null && trip == null) _talk(null);
+      _notice(text);
+    }
     if (trip != null) {
       _travel(trip);
+      _refocus();
       return;
     }
     if (speaking != null && (book.active != active || step != book.step)) _talk(null);
     setState(_sync);
     _updateTicker();
+    _refocus();
   }
 
   void _turn(String? drink, bool assisted) {
@@ -442,6 +585,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     menu = false;
     _updateTicker();
     _ambience();
+    _refocus();
     if (previousLevel != prefs.level || !wasAutomatic && autoVoice) conversation.currentState?.resumePrompt();
   }
 
@@ -454,14 +598,41 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     }
   }
 
+  static Offset? _direction(LogicalKeyboardKey k) => switch (k) {
+    LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.keyW => const Offset(0, -1),
+    LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.keyS => const Offset(0, 1),
+    LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.keyA => const Offset(-1, 0),
+    LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.keyD => const Offset(1, 0),
+    _ => null,
+  };
+
+  // Walk along the sum of the held keys. Opposite keys cancel out.
+  void _steer() {
+    var v = Offset.zero;
+    for (final k in held) {
+      v += _direction(k)!;
+    }
+    if (v.distance < .5) {
+      world.stop();
+      if (mounted) setState(_refreshHud);
+    } else {
+      world.grab(Offset.zero);
+      world.drag(v / v.distance * 50, digital: true);
+    }
+    _updateTicker();
+  }
+
   KeyEventResult _keys(FocusNode focus, KeyEvent event) {
     if (speaking != null || menu) return KeyEventResult.ignored;
     final k = event.logicalKey;
-    if (event is KeyUpEvent && k == key) {
-      _stop();
+    if (event is KeyUpEvent) {
+      if (!held.remove(k)) return KeyEventResult.ignored;
+      _steer();
       return KeyEventResult.handled;
     }
-    if (event is! KeyDownEvent || pointer != null) return KeyEventResult.ignored;
+    // A held key repeats. It is already walking.
+    if (event is! KeyDownEvent) return held.contains(k) ? KeyEventResult.handled : KeyEventResult.ignored;
+    if (pointer != null) return KeyEventResult.ignored;
     if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.keyE) {
       if (shop == StreetShop.home) {
         _threshold();
@@ -480,18 +651,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       _talk(nearby);
       return KeyEventResult.handled;
     }
-    final v = switch (k) {
-      LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.keyW => const Offset(0, -50),
-      LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.keyS => const Offset(0, 50),
-      LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.keyA => const Offset(-50, 0),
-      LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.keyD => const Offset(50, 0),
-      _ => null,
-    };
-    if (v == null) return KeyEventResult.ignored;
-    key = k;
-    world.grab(Offset.zero);
-    world.drag(v, digital: true);
-    _updateTicker();
+    if (_direction(k) == null) return KeyEventResult.ignored;
+    if (!held.contains(k)) held.add(k);
+    _steer();
     return KeyEventResult.handled;
   }
 
@@ -501,6 +663,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     behavior: HitTestBehavior.opaque,
     onPointerDown: (e) {
       if (pointer != null || menu || speaking != null) return;
+      streetFocus.requestFocus();
+      held.clear();
       pointer = e.pointer;
       tap = e.localPosition;
       world.grab(e.position);
@@ -524,10 +688,11 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   );
 
   Widget _walk() => Focus(
+    focusNode: streetFocus,
     autofocus: true,
     onKeyEvent: _keys,
     onFocusChange: (active) {
-      if (!active && key != null) _stop();
+      if (!active && held.isNotEmpty) _stop();
     },
     child: LayoutBuilder(
       builder: (context, box) => _stick(
@@ -639,7 +804,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                     if (arrow)
                       Transform.rotate(
                         angle: math.atan2(delta.dx, delta.dy) - world.yaw,
-                        child: const Icon(Icons.navigation_rounded, color: Color(0xffffdc84)),
+                        child: const Icon(Icons.arrow_upward_rounded, color: Color(0xffffdc84)),
                       )
                     else
                       const Icon(Icons.play_circle_fill_rounded, color: Color(0xff74e9ca)),
@@ -672,6 +837,78 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
             tooltip: 'Détails de la mission',
             icon: const Icon(Icons.more_horiz_rounded, color: Colors.white),
             onPressed: () => _journal(Panel.detail),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Free roam showed nothing at all, so a new player had no idea what to do.
+  // Keep one next step in view, in the place and style of a running mission.
+  Widget _nextStep() {
+    final person = nearby;
+    final newcomer = book.done.isEmpty && book.friends.isEmpty && book.paused.isEmpty;
+    final story = newcomer ? null : idea;
+    final String over, main;
+    final VoidCallback run;
+    if (newcomer) {
+      over = 'Pour commencer';
+      main = person != null ? 'Parlez à ${person.label}' : 'Approchez-vous d’un habitant pour lui parler';
+      run = () => person != null ? _talk(person) : _notice(_mouse ? '$movementHint $keyboardHint' : movementHint);
+    } else if (story != null) {
+      over = '${book.paused.containsKey(story.id) ? 'Mission en pause' : 'Idée de mission'}  ·  ${story.who.label}';
+      main = story.title;
+      run = () => _journal(Panel.detail, story: story);
+    } else {
+      over = 'Balade libre';
+      main = 'Choisir une mission dans le Carnet';
+      run = () => _journal(Panel.missions);
+    }
+    return Material(
+      key: const ValueKey('moscow-next-step'),
+      color: const Color(0xf3272250),
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      elevation: 4,
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: run,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 9, 0, 9),
+                child: Row(
+                  children: [
+                    Icon(newcomer ? LucideIcons.messageCircleMore : Icons.lightbulb_rounded, color: const Color(0xffffdc84)),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            over,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, color: Color(0xffded8ff)),
+                          ),
+                          Text(
+                            main,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Toutes les missions',
+            icon: const Icon(Icons.more_horiz_rounded, color: Colors.white),
+            onPressed: () => _journal(Panel.missions),
           ),
         ],
       ),
@@ -782,7 +1019,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
             if (home) _homeControls() else if (who == null) _cross(),
             if (home && caption != null) _homeCaption(caption!),
             if (!home && who == null && guide != null) _guide(guide!),
-            if (!home && guide == null && who == null && book.active != null)
+            if (!home && guide == null && who == null)
               Positioned(
                 top: 73,
                 left: 16,
@@ -790,10 +1027,14 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 child: SafeArea(
                   bottom: false,
                   child: Center(
-                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 410), child: _objective(book.active!)),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 410),
+                      child: book.active == null ? _nextStep() : _objective(book.active!),
+                    ),
                   ),
                 ),
               ),
+            if (who == null && toast != null) _toast(toast!),
             if (who != null)
               StreetConversation(
                 key: conversation,
@@ -807,6 +1048,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 usual: book.memo['drink'],
                 practice: practice,
                 onTurn: _turn,
+                onLeave: () => _talk(null),
               ),
             Positioned(
               left: 10,

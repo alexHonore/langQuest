@@ -258,12 +258,21 @@ extension _Life on _Journal {
           ? 50
           : 25,
     );
-    if (who == Neighbor.timur) go(i == 0 ? 1 : 5);
-    if (who == Neighbor.katya) go(i == 0 ? 0 : 8);
-    if (who == Neighbor.dmitri) go(i == 0 ? 2 : 7);
-    if (who == Neighbor.karim) go(i == 0 ? 5 : 1);
-    if (who == Neighbor.bella) go(5);
-    if (who == Neighbor.boris) go(8);
+    final ride = switch (who) {
+      Neighbor.timur => i == 0 ? 1 : 5,
+      Neighbor.katya => i == 0 ? 0 : 8,
+      Neighbor.dmitri => i == 0 ? 2 : 7,
+      Neighbor.karim => i == 0 ? 5 : 1,
+      Neighbor.bella => 5,
+      Neighbor.boris => 8,
+      _ => null,
+    };
+    if (ride == null) return;
+    // These choices travel straight away. Carry the outcome to the street
+    // unless the destination is locked and the sheet stays open.
+    final outcome = message;
+    if (b.placeLock(ride) == null) widget.announce?.call(outcome);
+    go(ride);
   }
 
   List<Widget> activity() {
@@ -283,6 +292,8 @@ extension _Life on _Journal {
               world.trick = k;
               world.trickStart = world.time;
               reward(['Une patte amicale', 'Un saut de joie', 'La balle rouge'][j]);
+              // The sheet closes at once: say the reward on the street.
+              widget.announce?.call(message);
               back();
             },
             sub: ['Donne la patte !', 'Saute !', 'Va chercher !'][j],
@@ -330,7 +341,7 @@ extension _Life on _Journal {
       if (who == Neighbor.rita) desc('Une brioche · 30 ₽'),
       if (who == Neighbor.rita && b.memo['visit11'] != null) desc('Comme la dernière fois ? ${b.memo['visit11']}'),
       for (final j in [0, 1]) line(options[2 * j], Icons.chat_bubble_outline, () => chooseLeisure(j), sub: gloss || guided ? options[2 * j + 1] : null),
-      if (who == Neighbor.yuri) desc('${b.decor} créations exposées à la foire.'),
+      if (who == Neighbor.yuri) desc('${count(b.decor, 'création')} ${b.decor > 1 ? 'exposées' : 'exposée'} à la foire.'),
       if (who == Neighbor.rita && b.memo['credit'] != null) desc(b.memo['credit']!),
       if (who == Neighbor.lev && b.memo['ending'] != null) desc('Séance du soir · ${b.memo['ending']}'),
       if (partners.contains(who))

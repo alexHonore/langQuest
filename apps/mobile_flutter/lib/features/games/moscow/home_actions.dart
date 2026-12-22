@@ -30,6 +30,7 @@ extension _HomeActions on _MoscowScreenState {
     }
     menu = false;
     _repaintHome();
+    _refocus();
   }
 
   void _interact(Fixture f) {
@@ -168,7 +169,7 @@ extension _HomeActions on _MoscowScreenState {
                 const SizedBox(width: 14),
                 Transform.rotate(
                   angle: heading,
-                  child: const Icon(Icons.navigation_rounded, color: Color(0xffffde8e)),
+                  child: const Icon(Icons.arrow_upward_rounded, color: Color(0xffffde8e)),
                 ),
                 const SizedBox(width: 7),
                 Text(

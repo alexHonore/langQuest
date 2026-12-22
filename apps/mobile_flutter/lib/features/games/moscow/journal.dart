@@ -41,8 +41,12 @@ class Trip {
 }
 
 class CityJournal extends ConsumerStatefulWidget {
-  const CityJournal(this.book, this.world, this.prefs, this.initial, {super.key, this.who, this.spoken, this.withHelp = false});
+  const CityJournal(this.book, this.world, this.prefs, this.initial, {super.key, this.who, this.spoken, this.withHelp = false, this.story, this.announce});
   final String? spoken;
+  // The mission to show when the sheet opens on a story that is not running.
+  final Adventure? story;
+  // Hands the street a message to show once the sheet has closed.
+  final ValueChanged<String>? announce;
   final bool withHelp;
   final CityBook book;
   final Neighborhood world;
@@ -52,6 +56,9 @@ class CityJournal extends ConsumerStatefulWidget {
   @override
   ConsumerState<CityJournal> createState() => _Journal();
 }
+
+/// A French count: « 1 rencontre », « 2 rencontres ». Zero stays singular.
+String count(int n, String noun) => '$n $noun${n > 1 ? 's' : ''}';
 
 const _main = Color(0xff5240c0), _night = Color(0xff251d50), _teal = Color(0xff087267), _text = Color(0xff544e6b);
 
@@ -85,6 +92,7 @@ class _Journal extends ConsumerState<CityJournal> {
     super.initState();
     audio = ref.read(clipPlayerFactoryProvider)?.call();
     if (page == Panel.play || page == Panel.clue || page == Panel.detail) selected = b.active;
+    if (page == Panel.detail && widget.story != null) selected = widget.story;
     if (page == Panel.play && b.active != null) setupWords(b.active!);
     if (page == Panel.clue) cue(b.active!);
     if (page == Panel.person) who = widget.who!;
@@ -444,11 +452,12 @@ class _Journal extends ConsumerState<CityJournal> {
       hero(
         '${b.rank}  ·  ${b.xp} XP     /     ${b.done.length} sur 360',
         zones[b.zone],
-        '${b.weekdays.length} jour(s) de pratique cette semaine. ${b.weekdays.length >= 3 ? 'Rendez-vous du quartier réussi !' : 'À votre rythme, sans perdre vos souvenirs.'}',
+        '${count(b.weekdays.length, 'jour')} de pratique cette semaine. ${b.weekdays.length >= 3 ? 'Rendez-vous du quartier réussi !' : 'À votre rythme, sans perdre vos souvenirs.'}',
       ),
-      if (a == null)
-        line('Balade libre', Icons.directions_walk_rounded, back, sub: 'Aucune mission en cours. Parlez aux passants, jouez ou explorez.', color: _teal)
-      else ...[
+      if (a == null) ...[
+        line('Balade libre', Icons.directions_walk_rounded, back, sub: 'Aucune mission en cours. Parlez aux passants, jouez ou explorez.', color: _teal),
+        if (b.suggestions.firstOrNull case final idea?) ...[cap('Mission conseillée'), missionCard(idea)],
+      ] else ...[
         missionCard(a),
         action(
           'Mettre en pause',
@@ -473,9 +482,9 @@ class _Journal extends ConsumerState<CityJournal> {
         'Souvenirs et amitiés',
         Icons.photo_library_outlined,
         () => open(Panel.album),
-        sub: '${b.friends.length} rencontres · ${b.reviews.length} phrases à retrouver',
+        sub: '${count(b.friends.length, 'rencontre')} · ${count(b.reviews.length, 'phrase')} à retrouver',
       ),
-      line('Collection', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${b.collection.length} objets · Modifier ma tenue'),
+      line('Collection', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${count(b.collection.length, 'objet')} · Modifier ma tenue'),
       if (b.atEvent) eventCard(),
       if (b.animal.isEmpty)
         line(

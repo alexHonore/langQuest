@@ -120,7 +120,7 @@ extension _Adventures on _Journal {
           ],
         ),
       ],
-      cap('${list.length} histoire(s)'),
+      cap(count(list.length, 'histoire')),
       if (list.isEmpty)
         desc(
           [
@@ -212,6 +212,7 @@ extension _Adventures on _Journal {
           'Mettre en pause',
           () {
             b.pause();
+            widget.announce?.call('« ${a.title} » est en pause. Reprenez-la dans Carnet, Missions.');
             back();
           },
           soft: true,

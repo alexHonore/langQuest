@@ -56,6 +56,7 @@ class StreetConversation extends ConsumerStatefulWidget {
     this.usual,
     this.practice,
     this.onTurn,
+    this.onLeave,
   });
   final Neighbor person;
   final Course course;
@@ -67,6 +68,8 @@ class StreetConversation extends ConsumerStatefulWidget {
   final String? usual;
   final Phrase? practice;
   final void Function(String? drink, bool assisted)? onTurn;
+  // Ends the encounter and returns to the walk.
+  final VoidCallback? onLeave;
   @override
   ConsumerState<StreetConversation> createState() => StreetConversationState();
 }
@@ -544,7 +547,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   }
 
   Widget _action(TakeRecorder Function()? create, _VoiceUse use) {
-    if (finished) return PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again);
+    // The exchange is over. Lead back to the walk: starting again was the
+    // only button, and it read as the way on.
+    if (finished) {
+      return widget.onLeave == null
+          ? PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again)
+          : PrimaryAction(LucideIcons.footprints, 'Continuer la balade', press: widget.onLeave);
+    }
     if (busy) {
       return const Center(
         child: Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator()),
@@ -774,6 +783,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       spacing: 6,
       children: [
         if (_showTranslation) tool(LucideIcons.languages, translated ? 'Masquer' : 'Traduire', () => _help(true)),
+        if (finished && widget.onLeave != null) tool(LucideIcons.rotateCcw, 'Recommencer', _again),
         if (!finished && level > 1) tool(LucideIcons.lightbulb, hint ? 'Fermer' : 'Indice', () => _help(false)),
         if (!finished && mic && preview == null)
           tool(typing ? LucideIcons.mic : LucideIcons.keyboard, typing ? 'Parler' : 'Écrire', () {
@@ -821,7 +831,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             (recording || busy
                 ? null
                 : finished && level == 1
-                ? 'Bravo !'
+                ? 'Bravo ! Vous avez terminé cet échange.'
                 : heard == null
                 ? null
                 : 'Entendu  « $heard »');

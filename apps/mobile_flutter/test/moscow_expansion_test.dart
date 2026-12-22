@@ -249,7 +249,7 @@ void main() {
     await show((percent: null, reset: reset));
     expect(find.text('Sans plafond'), findsOneWidget);
     await show(null);
-    expect(find.text('Indisponible'), findsOneWidget);
+    expect(find.text('Suivi indisponible'), findsOneWidget);
   });
   test('Each district has 40 distinct stories, 5 residents, an indoor host and bidirectional pedestrian exits', () {
     final world = Neighborhood();
@@ -476,7 +476,12 @@ void main() {
       await choose(t1);
     }
     expect(world.trick, 'jump');
-    await choose('Repartir');
+    // A trick steps back from the close-up so Ryzhik is in view, and the
+    // outcome is said on the street instead of in the sheet that just closed.
+    expect(find.text('Repartir'), findsNothing);
+    expect(find.byKey(const ValueKey('moscow-notice')), findsOneWidget);
+    expect(find.textContaining('Un saut de joie'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await choose('Carnet');
     await choose('Mes projets');
     await choose('Café des étangs');
@@ -646,7 +651,7 @@ void main() {
     await press(t, 'Carnet');
     final book = t.widget<CityJournal>(find.byType(CityJournal)).book;
     await press(t, 'Missions');
-    expect(find.text('360 histoire(s)'), findsOneWidget);
+    expect(find.text('360 histoires'), findsOneWidget);
     await press(t, 'C1');
     expect(book.band, 0);
     await t.enterText(find.byType(TextField).last, adventures[128].ru);

@@ -69,6 +69,7 @@ Future<ProviderContainer> enter(
   FakeChecker? check,
   FakeRecorder Function()? factory,
   FakeClipPlayer? player,
+  bool welcome = false,
 }) async {
   t.view.devicePixelRatio = 2;
   t.view.physicalSize = const Size(780, 1688);
@@ -106,7 +107,11 @@ Future<ProviderContainer> enter(
   container.read(appRouterProvider).go('/play');
   await frames(t);
   nextPlayer = player;
-  if (from == 'fr') await press(t, 'Balade à Moscou');
+  if (from == 'fr') {
+    await press(t, 'Balade à Moscou');
+    // A first visit opens on the welcome. Most tests start once it is read.
+    if (!welcome && find.text('Bienvenue à Moscou').evaluate().isNotEmpty) await press(t, 'Commencer');
+  }
   return container;
 }
 

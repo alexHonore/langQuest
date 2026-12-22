@@ -10,6 +10,7 @@ import 'stage.dart';
 const purple = Color(0xff6654e8);
 const ink = Color(0xff19172a);
 const movementHint = 'Glissez le doigt pour marcher. Glissez plus loin pour courir.';
+const keyboardHint = 'Au clavier : flèches ou W A S D pour marcher, Entrée pour parler.';
 
 class Freedom extends StatelessWidget {
   const Freedom(this.level, this.change, {super.key});
@@ -272,9 +273,12 @@ class _CitySettingsSheetState extends State<CitySettingsSheet> {
                       ),
                     ],
                   ),
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
-                    child: Align(alignment: Alignment.centerLeft, child: Text(movementHint)),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(WidgetsBinding.instance.mouseTracker.mouseIsConnected ? '$movementHint $keyboardHint' : movementHint),
+                    ),
                   ),
                   _slider('speed', LucideIcons.footprints, 'Vitesse de marche', movement.speed, (v) => movement.speed = v),
                   _slider(
@@ -623,7 +627,9 @@ class UsageStrip extends StatelessWidget {
       final label = snapshot.connectionState == ConnectionState.waiting
           ? '…'
           : reading == null
-          ? 'Indisponible'
+          // Only the counter is missing. « Indisponible » alone read as if
+          // the game's AI were out of order.
+          ? 'Suivi indisponible'
           : percent == null
           ? 'Sans plafond'
           : '$percent % utilisés';
