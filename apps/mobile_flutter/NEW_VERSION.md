@@ -62,6 +62,23 @@ translations. Difficult lines restore help and can be replayed from Home.
 Quiet choices, self-checks and open prompts are separate from verified speech.
 These milestones are practice activities and do not certify a CEFR level.
 
+## What an episode earns
+
+Finishing the basics or an episode puts each phrase the learner answered
+into spaced review, unless it already has a schedule. A phrase said alone
+and understood by the speech check, or written without the model in view,
+starts as good. Anything else starts as hard and comes back sooner.
+Improvised lines of an encounter and picture words get no review card.
+
+The first finish of an episode earns 15 XP, the basics 5 XP and a replay
+5 XP once a day, so the day counts for the streak. A run where every reply
+was only read off the model earns no XP. A short episode never completes
+its mission: **Missions terminées** counts the full dialogue only, and
+**Progrès** shows **Épisodes joués** beside it. The phrase games and
+**Rappel de mémoire** open from practised phrases, four being enough.
+On the first start after this change, phrases already recorded as practised
+receive their review cards once, without XP.
+
 ## What each level practises
 
 - **Je débute** introduces the illustrated words before a scene, practising
@@ -88,6 +105,7 @@ against the Caddy image. The web smoke test needs the previous-content
 fixture and local course files, as mounted by the web-image CI job.
 `test/adventure_test.dart` covers priority tracks, audio compatibility,
 placement, independent responses and an offline self-check.
+`test/episode_credit_test.dart` covers what an episode earns.
 `test/scene_words_test.dart` checks vocabulary coverage, the small-screen
 flow and the Expert response prompts. When adding chapters, update the
 course entries in `lib/features/adventure/word_bank.dart` and check font
