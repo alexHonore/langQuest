@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/audio/clip_player.dart';
+import '../../core/audio/clip_player_provider.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
@@ -15,6 +17,7 @@ import '../../core/content/content_bundle.dart';
 import '../../core/content/content_models.dart';
 import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/accents.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,6 +25,8 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../adventure/beginner_lesson.dart';
+import '../adventure/practised_phrases.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
 import '../learn/record_take.dart';
@@ -51,6 +56,9 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   ReviewRating? _suggested;
   late final SpeechService _speech;
 
+  /// Plays the short beginner phrases, whose recordings live in the app bundle (the course's voice has none).
+  late final ClipPlayer? _clips;
+
   @override
   void initState() {
     super.initState();
@@ -58,26 +66,33 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final appState = ref.read(appStateProvider);
     final course = appState.activeCourse;
     final content = ref.read(appStateProvider).content;
+    final excerpts = ref.read(beginnerExcerptsProvider);
     // A card whose phrase is no longer in the course content (content update) is skipped, not shown blank.
     _queue = [
       if (course != null)
         for (final c in appState.dueCards(now))
-          if (_lookup(content, course, c.id) != null) c.id,
+          if (_lookup(content, course, c.id, excerpts) != null) c.id,
     ];
     _speech = ref.read(speechServiceProvider);
+    _clips = ref.read(clipPlayerFactoryProvider)?.call();
+    if (_clips case final clips?) _speech.addStopListener(clips.stop);
     WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
   }
 
   @override
   void dispose() {
     _speech.stop();
+    if (_clips case final clips?) {
+      _speech.removeStopListener(clips.stop);
+      clips.dispose();
+    }
     super.dispose();
   }
 
   _ReviewItem? get _current {
     final course = ref.read(appStateProvider).activeCourse;
     if (course == null || _position >= _queue.length) return null;
-    return _lookup(ref.read(appStateProvider).content, course, _queue[_position]);
+    return _lookup(ref.read(appStateProvider).content, course, _queue[_position], ref.read(beginnerExcerptsProvider));
   }
 
   /// The card's question read aloud ("How do you say “…”?"), when exercises are read aloud or the learner asks.
@@ -96,6 +111,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final course = ref.read(appStateProvider).activeCourse;
     if (current == null || course == null || !ref.read(appStateProvider).learner.readAloud) return;
     ref.read(narratorProvider)?.stop();
+    if (BeginnerLesson.assetOf(current.expression) case final file?) {
+      await _clips?.play(bundledClipUrl(file), rate: .88);
+      return;
+    }
     final voice = await ref.read(lineVoiceProvider(course.track.voiceLocale).future);
     if (!mounted || !_revealed || !voice.canSay(expressionId: current.expression.id)) return;
     await voice.say(text: current.expression.text, expressionId: current.expression.id);
@@ -142,8 +161,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final course = appState.activeCourse;
     final content = ref.watch(appStateProvider.select((s) => s.content));
     final remaining = _queue.length - _position;
-    final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position]) : null;
-    if (current != null) ref.watch(lineVoiceNowProvider(course?.track.voiceLocale))?.prepareRecording(current.expression.id);
+    final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position], ref.watch(beginnerExcerptsProvider)) : null;
+    final clip = current == null ? null : BeginnerLesson.assetOf(current.expression);
+    if (clip != null) {
+      prepareClip(_clips, bundledClipUrl(clip));
+    } else if (current != null) {
+      ref.watch(lineVoiceNowProvider(course?.track.voiceLocale))?.prepareRecording(current.expression.id);
+    }
     final checkable = ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
 
     final verdict = _verdict;
@@ -209,7 +233,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                                                 key: ValueKey('review-take-${_queue[_position]}'),
                                                 voiceLocale: course.track.voiceLocale,
                                                 centered: true,
-                                                check: _targetOf(current.expression.id),
+                                                // A short phrase is checked against itself, never the longer line it was cut from.
+                                                check: clip != null
+                                                    ? lessonTarget(current.expression, current.plan.mission, content)
+                                                    : _targetOf(current.expression.id),
                                                 onVerdict: _onVerdict,
                                                 // Review mixes missions: its takes belong to no mission's report.
                                                 report: TakeReport.none,
@@ -252,7 +279,31 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                                               ),
                                             TargetText(expression: current.expression, track: course.track, fontSize: 28),
                                             const SizedBox(height: 14),
-                                            ListenButtons(text: current.expression.text, expressionId: current.expression.id, locale: course.track.voiceLocale),
+                                            if (clip != null && _clips != null)
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  AudioChip(
+                                                    icon: LucideIcons.volume2,
+                                                    label: l10n.listen,
+                                                    onTap: () => _clips.play(bundledClipUrl(clip), rate: .88),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  AudioChip(
+                                                    icon: LucideIcons.turtle,
+                                                    label: l10n.listenSlowly,
+                                                    iconOnly: appState.useLessonIcons,
+                                                    semanticsLabel: l10n.listenSlowlySemantics,
+                                                    onTap: () => _clips.play(bundledClipUrl(clip), rate: .55),
+                                                  ),
+                                                ],
+                                              )
+                                            else
+                                              ListenButtons(
+                                                text: current.expression.text,
+                                                expressionId: current.expression.id,
+                                                locale: course.track.voiceLocale,
+                                              ),
                                             if (current.plan.noteOf(current.expression) case final note?) ...[
                                               const SizedBox(height: 14),
                                               Container(
@@ -425,8 +476,11 @@ class _ReviewItem {
   const _ReviewItem(this.expression, this.plan);
 }
 
-/// Find a card's expression (ids are `<chapter>:<mission>:<expression>`) with the plan that gives its meaning.
-_ReviewItem? _lookup(ContentBundle content, Course course, String expressionId) {
+/// Find a card's expression (ids are `<chapter>:<mission>:<expression>`) with the plan that gives its meaning. The
+/// short phrases of the beginner lessons ([excerpts], ids `beginner/…`) are lines of no mission: they come with the
+/// plan of the lesson that teaches them.
+_ReviewItem? _lookup(ContentBundle content, Course course, String expressionId, Map<String, LessonPhrase> excerpts) {
+  if (excerpts[expressionId] case final phrase?) return _ReviewItem(phrase.line, phrase.plan);
   final parts = expressionId.split(':');
   if (parts.length != 3) return null;
   final mission = content.mission(parts[1]);

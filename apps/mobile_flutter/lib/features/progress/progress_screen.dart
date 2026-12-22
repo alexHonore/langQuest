@@ -45,7 +45,11 @@ class ProgressScreen extends ConsumerWidget {
         if (progress.stopsDone(m.key).contains(PathStop.learn))
           for (final e in buildLearnPlan(mission: m, track: course.track, source: course.source, character: content.characterOf(m)).phrases) e.id,
     };
+    // Phrases practised in an Adventure episode have a review card from the moment their episode ends.
+    met.addAll(progress.cards.keys);
     final cards = progress.cards.values.toList();
+    final journey = appState.learner.journey;
+    final episodes = journey == null ? 0 : course.missions.where((m) => journey.visits.contains('episode/${m.key}')).length;
     int count(PhraseStrength s) => cards.where((c) => strengthOf(c) == s).length;
     // On a new device the server may already know what the learner can do: then Progress is not "empty".
     final measured = ref.watch(skillsEnrollmentProvider) != null && (ref.watch(serverSkillsProvider).value?.isNotEmpty ?? false);
@@ -121,6 +125,11 @@ class ProgressScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 10),
                       _Bar(fraction: course.missions.isEmpty ? 0 : missionsDone / course.missions.length, color: accent.primary),
+                      // An episode is a short visit to a mission's scene: it counts here, not as the mission completed.
+                      if (journey != null) ...[
+                        const SizedBox(height: 12),
+                        _TextRow(label: l10n.episodesPlayed, value: l10n.countOfTotal(episodes, course.missions.length)),
+                      ],
                     ],
                   ),
                 ),

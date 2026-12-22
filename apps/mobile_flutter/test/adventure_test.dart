@@ -12,6 +12,7 @@ import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/content/script_display.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
+import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
@@ -322,7 +323,14 @@ void main() {
     final learner = c.read(appStateProvider).learner;
     expect(learner.journey!.needsBasics, isFalse);
     expect(learner.journey!.episodesPractised, 0);
-    expect(learner.xpByDay, isEmpty);
+    // The basics count: a step's XP (so the day is active), and both phrases come back in review. Said with the
+    // model in view, they start as still being learned. No mission is completed by it.
+    expect(learner.xpByDay.values, [XpAmounts.stepCompleted]);
+    final basics = c.read(appStateProvider).progress;
+    expect(basics.cards.keys, hasLength(2));
+    expect(basics.cards.keys, contains('beginner/russian-thanks'));
+    expect(basics.cards.values.map((card) => card.state), everyElement(CardState.learning));
+    expect(basics.stops, isEmpty);
     await tap('Commander au café');
     await completeWords(t, 'cafe_order_drink');
     for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
@@ -451,7 +459,11 @@ void main() {
     expect(find.text('Votre boisson est prête !'), findsOneWidget);
     expect(find.textContaining('sur la soucoupe'), findsOneWidget);
     expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
-    expect(c.read(appStateProvider).learner.xpByDay, isEmpty);
+    // The guided café is a finished episode: its XP, and the word and the order in review. Not the mission.
+    final cafe = c.read(appStateProvider);
+    expect(cafe.learner.xpTotal, XpAmounts.episodeCompleted);
+    expect(cafe.progress.cards.keys, containsAll(['beginner/russian-tea-word', 'beginner/russian-tea-order']));
+    expect(cafe.progress.isMissionCompleted(key), isFalse);
     await t.tap(find.text('Essayer le dialogue complet'));
     await frames(t);
     expect(find.byType(BeginnerScreen), findsNothing);
@@ -527,7 +539,11 @@ void main() {
     expect(state.learner.journey!.independent, isEmpty);
     expect(state.learner.journey!.visits, contains('episode/$key'));
     expect(state.progress.isMissionCompleted(key), isFalse);
-    expect(state.learner.xpByDay, isEmpty);
+    // An episode earns its own XP and puts the order, a line of the course, in review. The cup size is improvised
+    // for this visit: it has no recording to come back to, so it gets no card.
+    expect(state.learner.xpByDay.values, [XpAmounts.episodeCompleted]);
+    expect(state.progress.cards.keys.single, 'russian_ch1:$key:request_drink_variant_7');
+    expect(state.progress.cards.values.single.state, CardState.learning);
     expect(find.textContaining('À suivre'), findsNothing);
     await t.tap(find.text('Continuer · Les présentations'));
     await frames(t);

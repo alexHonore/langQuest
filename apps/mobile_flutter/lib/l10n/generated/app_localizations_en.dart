@@ -3511,4 +3511,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labNote => 'These examples are just one way of speaking in each region. Synthetic voices may vary.';
+
+  @override
+  String get episodesPlayed => 'Episodes played';
+
+  @override
+  String get gamesAfterEpisodes => 'Phrase games open once you have practised four phrases in your episodes.';
 }

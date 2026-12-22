@@ -99,7 +99,7 @@ class GamesHubScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: 6),
                       if (games.isEmpty && !compact)
-                        Text(l10n.abcUnlock, style: TextStyle(color: colors.textSecondary, height: 1.4))
+                        Text(appState.learner.adventure ? l10n.gamesAfterEpisodes : l10n.abcUnlock, style: TextStyle(color: colors.textSecondary, height: 1.4))
                       else if (games.isNotEmpty && !abc)
                         Text(l10n.gamesBody(pool.length), style: TextStyle(fontSize: 14.5, height: 1.4, color: colors.textSecondary)),
                       SizedBox(height: compact ? 6 : 12),

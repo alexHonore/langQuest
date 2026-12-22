@@ -1934,5 +1934,7 @@
   "labTry": "Try it",
   "labReplay": "Retry missed sounds",
   "labIpa": "Target sound in the International Phonetic Alphabet",
-  "labNote": "These examples are just one way of speaking in each region. Synthetic voices may vary."
+  "labNote": "These examples are just one way of speaking in each region. Synthetic voices may vary.",
+  "episodesPlayed": "Episodes played",
+  "gamesAfterEpisodes": "Phrase games open once you have practised four phrases in your episodes."
 }

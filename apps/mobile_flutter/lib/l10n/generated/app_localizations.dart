@@ -6325,6 +6325,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These examples are just one way of speaking in each region. Synthetic voices may vary.'**
   String get labNote;
+
+  /// No description provided for @episodesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes played'**
+  String get episodesPlayed;
+
+  /// No description provided for @gamesAfterEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase games open once you have practised four phrases in your episodes.'**
+  String get gamesAfterEpisodes;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -8,6 +8,7 @@ import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/learner_state.dart';
 import '../../core/services/learner_store.dart';
+import '../adventure/practised_phrases.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
@@ -27,13 +28,19 @@ class GamePhrase {
 const minGamePhrases = 4;
 
 /// What the games need of [plan]'s phrases: one per meaning (the pairs' phrases), in teaching order.
-List<GamePhrase> gamePhrasesOf(MissionLearnPlan plan) => [
-  for (final e in plan.pairPhrases)
-    GamePhrase(
-      expression: e,
-      item: GameItem(id: e.id, text: e.text, meaning: plan.shortMeaningOf(e), intent: e.intentKey, tileSource: hasPlaceholder(e, plan.tileSourceOf(e)) ? '' : plan.tileSourceOf(e)),
-    ),
-];
+List<GamePhrase> gamePhrasesOf(MissionLearnPlan plan) => [for (final e in plan.pairPhrases) gamePhraseOf(plan, e)];
+
+/// What a game needs of one phrase [e], whose meaning [plan] gives.
+GamePhrase gamePhraseOf(MissionLearnPlan plan, Expression e) => GamePhrase(
+  expression: e,
+  item: GameItem(
+    id: e.id,
+    text: e.text,
+    meaning: plan.shortMeaningOf(e),
+    intent: e.intentKey,
+    tileSource: hasPlaceholder(e, plan.tileSourceOf(e)) ? '' : plan.tileSourceOf(e),
+  ),
+);
 
 /// Whether [plan]'s mission has a Play stop: enough phrases of its own for a board of Lantern pairs (the game every
 /// mission can fall back on).
@@ -72,26 +79,48 @@ final missionGameProvider = Provider.autoDispose.family<GameKind?, String>((ref,
   return missionGameFor(index, gamesPlayableWith([for (final p in pool) p.item], audible: ref.watch(audibleRoundPoolProvider(missionKey)).length));
 });
 
-/// The phrases the games play with: those of the missions whose Learn stop is done in the active course, in course
-/// order — nothing the learner has not been taught (teach before test). One phrase per text and per meaning, so a
-/// card or an answer never has a twin.
+/// The phrases the games play with, in course order: those of the missions whose Learn stop is done in the active
+/// course, and those the learner practised in an Adventure episode (each has a review card, the short beginner
+/// phrases included) — nothing the learner has not been taught (teach before test). One phrase per text and per
+/// meaning, so a card or an answer never has a twin.
 final gamePoolProvider = Provider<List<GamePhrase>>((ref) {
   final courseId = ref.watch(activeCourseIdProvider);
   if (courseId == null) return const [];
   final course = ref.watch(appStateProvider.select((s) => s.activeCourse));
   final stops = ref.watch(appStateProvider.select((s) => s.progress.stops));
+  final practised = ref.watch(practisedPhraseIdsProvider);
   if (course == null) return const [];
   final texts = <String>{};
   final meanings = <String>{};
   final pool = <GamePhrase>[];
+  void add(GamePhrase phrase) {
+    if (texts.add(normalizeForCompare(phrase.item.text)) && meanings.add(normalizeForCompare(phrase.item.meaning))) pool.add(phrase);
+  }
+
+  final excerpts = practised.isEmpty ? const <String, LessonPhrase>{} : ref.watch(beginnerExcerptsProvider);
   for (final mission in course.missions) {
-    if (!(stops[mission.key]?.contains(PathStop.learn) ?? false)) continue;
+    final learned = stops[mission.key]?.contains(PathStop.learn) ?? false;
+    final said = [
+      for (final e in mission.expressions)
+        if (practised.contains(e.id)) e.id,
+    ];
+    final short = [
+      for (final phrase in excerpts.values)
+        if (phrase.plan.mission.key == mission.key && practised.contains(phrase.line.id)) phrase,
+    ];
+    if (!learned && said.isEmpty && short.isEmpty) continue;
     final plan = ref.watch(learnPlanProvider(mission.key));
     if (plan == null) continue;
-    for (final phrase in gamePhrasesOf(plan)) {
-      if (!texts.add(normalizeForCompare(phrase.item.text)) || !meanings.add(normalizeForCompare(phrase.item.meaning))) continue;
-      pool.add(phrase);
+    for (final phrase in short) {
+      add(gamePhraseOf(phrase.plan, phrase.line));
     }
+    final own = learned
+        ? gamePhrasesOf(plan)
+        : [
+            for (final id in said)
+              if (plan.expressionOf(id) case final e?) gamePhraseOf(plan, e),
+          ];
+    own.forEach(add);
   }
   return pool;
 });

@@ -260,12 +260,19 @@ AudioLesson buildConversationsMix(List<MissionLearnPlan> plans, AudioNarration w
 }
 
 /// The phrases of [learned] (the missions whose Learn stop is done, in order) asked from memory, mixed: one phrase
-/// per meaning, at most [maxMixRecallPhrases], in an order that changes as more missions are learned.
-AudioLesson buildRecallMix(List<MissionLearnPlan> learned, AudioNarration words, {required String title}) {
+/// per meaning, at most [maxMixRecallPhrases], in an order that changes as more missions are learned. [phrasesOf]
+/// narrows a mission to the phrases the learner knows of it (those practised in an episode); every pair phrase
+/// otherwise.
+AudioLesson buildRecallMix(
+  List<MissionLearnPlan> learned,
+  AudioNarration words, {
+  required String title,
+  Iterable<Expression> Function(MissionLearnPlan plan)? phrasesOf,
+}) {
   final meanings = <String>{};
   final phrases = <(MissionLearnPlan, Expression)>[
     for (final plan in learned)
-      for (final e in plan.pairPhrases)
+      for (final e in phrasesOf?.call(plan) ?? plan.pairPhrases)
         if (meanings.add(normalizeForCompare(plan.shortMeaningOf(e)))) (plan, e),
   ];
   final asked = stableShuffle(phrases, 'audio/mix/recall/${learned.length}', (p) => p.$2.id).take(maxMixRecallPhrases).toList();

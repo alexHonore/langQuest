@@ -12,6 +12,7 @@ import '../../core/services/lesson_speech.dart';
 import '../../core/backend/server_voice.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
+import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -48,6 +49,8 @@ class BeginnerScreen extends ConsumerStatefulWidget {
 class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   late BeginnerLesson _lesson;
   final _checks = LessonSpeech();
+  // How each model of this lesson enters spaced review once the lesson ends.
+  final _ratings = <String, ReviewRating>{};
   bool _deferred = false;
   TakeOutcome? _outcome;
   bool get _verified => _outcome == TakeOutcome.understood;
@@ -138,10 +141,18 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
 
   String? get _reaction => _retry ? null : reactionTo(narrationWords(_plan.source) ?? context.l10n, _plan, _lesson, _step.task);
 
+  /// The lesson reached its end: its models enter spaced review and the visit earns its XP. A model stays in view
+  /// while it is practised, so it starts as hard unless it was just said from memory and understood.
+  void _credit() => ref.read(appStateProvider.notifier).completeEpisode(_lesson.missionKey, {
+    for (final step in _lesson.steps) step.model.id: _ratings[step.model.id] ?? ReviewRating.hard,
+  });
+
   void _finish() {
     if (_done) return;
     _stop();
     _checks.stage(ref, _plan.mission);
+    _ratings[_step.model.id] = _recall && _verified ? ReviewRating.good : ReviewRating.hard;
+    final ended = _last;
     setState(() {
       _done = true;
       _pending = false;
@@ -153,6 +164,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       final updated = _verified && path.support.contains(id) ? path.selfCheck(id, matched: true) : path;
       ref.read(appStateProvider.notifier).setJourney(_lesson.finishStep(updated, _index));
     }
+    if (ended) _credit();
     if (_step.reply case final line?) {
       _play(line);
     } else if (_sound) {
@@ -172,10 +184,12 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       index++;
     }
     _checks.stage(ref, _plan.mission);
+    _ratings[id] = ReviewRating.hard;
     ref.read(appStateProvider.notifier).setJourney(_lesson.finishStep(supported, index));
     if (index + 1 < _lesson.steps.length) {
       _start(index + 1);
     } else {
+      _credit();
       _stop();
       setState(() {
         _index = index;

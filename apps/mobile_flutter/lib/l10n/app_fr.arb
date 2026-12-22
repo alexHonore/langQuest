@@ -1040,5 +1040,7 @@
   "labTry": "À vous",
   "labReplay": "Reprendre les sons manqués",
   "labIpa": "Son visé en alphabet phonétique international",
-  "labNote": "Ces exemples illustrent une façon de parler dans chaque région. Les voix de synthèse peuvent varier."
+  "labNote": "Ces exemples illustrent une façon de parler dans chaque région. Les voix de synthèse peuvent varier.",
+  "episodesPlayed": "Épisodes joués",
+  "gamesAfterEpisodes": "Les jeux de phrases s’ouvrent dès que vous avez pratiqué quatre phrases dans vos épisodes."
 }

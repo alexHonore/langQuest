@@ -3556,4 +3556,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get labNote => 'Ces exemples illustrent une façon de parler dans chaque région. Les voix de synthèse peuvent varier.';
+
+  @override
+  String get episodesPlayed => 'Épisodes joués';
+
+  @override
+  String get gamesAfterEpisodes => 'Les jeux de phrases s’ouvrent dès que vous avez pratiqué quatre phrases dans vos épisodes.';
 }

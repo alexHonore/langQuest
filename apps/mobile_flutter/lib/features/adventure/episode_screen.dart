@@ -12,6 +12,7 @@ import '../../core/services/lesson_speech.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/learning/journey.dart';
+import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -121,6 +122,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   late final SpeechService _speech;
   late _Beat _beat;
   final _answers = <StoryReply>[];
+  // How each reply of this run enters spaced review once the episode ends.
+  final _ratings = <String, ReviewRating>{};
   final _checks = LessonSpeech();
   LessonReview? _report;
   ReplyMode? _verified;
@@ -215,6 +218,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _index = 0;
       if (retry) _selected = _answers.firstOrNull?.line ?? _selected;
       _answers.clear();
+      _ratings.clear();
       _report = null;
       _retry = retry;
       _cue = null;
@@ -229,6 +233,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _stop();
     final last = _index == episode.turns.length - 1;
     final deferred = mode == ReplyMode.deferred;
+    // Said alone and understood, or written without the model in view, starts as known; anything else comes back sooner.
+    _ratings[line.id] = mode == ReplyMode.independent || (mode == ReplyMode.typed && !_helped) ? ReviewRating.good : ReviewRating.hard;
     setState(() {
       _responding = true;
       _answers.add((line: line, mode: mode));
@@ -246,6 +252,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       };
       store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
     }
+    // Reading every reply off the model is a look at the scene, not practice: it earns no XP.
+    if (last) store.completeEpisode(plan.mission.key, {..._ratings}, silent: _answers.every((reply) => reply.mode == ReplyMode.model));
     if (last && !episode.excerpt && !_byEar) {
       _report = _checks.finish(ref, plan.mission);
     } else {

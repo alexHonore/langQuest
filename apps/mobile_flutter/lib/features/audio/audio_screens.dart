@@ -23,6 +23,7 @@ import '../../core/content/content_models.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
+import '../adventure/practised_phrases.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
@@ -99,16 +100,13 @@ final _audioPlanProvider = Provider.autoDispose.family<MissionLearnPlan?, String
   return buildLearnPlan(mission: plan.mission.withExpressions(expressions), track: plan.track, source: plan.source, character: plan.character);
 });
 
-/// The learn plans of [course]'s missions whose lesson can be heard here, in order ([learnedOnly]: those whose Learn
-/// stop is done).
-List<MissionLearnPlan> coursePlans(ProviderReader read, Course course, {bool learnedOnly = false}) {
-  final stops = read(appStateProvider.select((s) => s.progress.stops));
+/// The learn plans of [course]'s missions whose lesson can be heard here, in order.
+List<MissionLearnPlan> coursePlans(ProviderReader read, Course course) {
   final voice = read(lineVoiceNowProvider(course.track.voiceLocale));
   if (voice == null) return const [];
   return [
     for (final mission in course.missions)
-      if (!learnedOnly || (stops[mission.key]?.contains(PathStop.learn) ?? false))
-        if (read(_audioPlanProvider(mission.key)) case final plan? when planAudible(plan, (id) => voice.canSay(expressionId: id))) plan,
+      if (read(_audioPlanProvider(mission.key)) case final plan? when planAudible(plan, (id) => voice.canSay(expressionId: id))) plan,
   ];
 }
 
@@ -128,8 +126,22 @@ AudioLesson? buildMix(ProviderReader read, Course course, AudioMix mix, AppLocal
       final plans = coursePlans(read, course);
       return plans.length < 2 ? null : buildConversationsMix(plans, narrationOf(words), title: l10n.audioMixConversationsTitle);
     case AudioMix.recall:
-      final learned = coursePlans(read, course, learnedOnly: true);
-      return learned.isEmpty ? null : buildRecallMix(learned, narrationOf(words), title: l10n.audioMixRecallTitle);
+      // What the learner knows: the missions whose Learn stop is done, whole, and of the others the phrases practised
+      // in an episode.
+      final stops = read(appStateProvider.select((s) => s.progress.stops));
+      final practised = read(practisedPhraseIdsProvider);
+      bool learned(MissionLearnPlan plan) => stops[plan.mission.key]?.contains(PathStop.learn) ?? false;
+      List<Expression> known(MissionLearnPlan plan) => learned(plan)
+          ? plan.pairPhrases
+          : [
+              for (final e in plan.mission.expressions)
+                if (practised.contains(e.id)) ?plan.expressionOf(e.id),
+            ];
+      final plans = [
+        for (final plan in coursePlans(read, course))
+          if (known(plan).isNotEmpty) plan,
+      ];
+      return plans.isEmpty ? null : buildRecallMix(plans, narrationOf(words), title: l10n.audioMixRecallTitle, phrasesOf: known);
   }
 }
 
