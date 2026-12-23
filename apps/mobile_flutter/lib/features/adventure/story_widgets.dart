@@ -8,11 +8,20 @@ import '../../core/content/romanize.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/colors.dart';
+import '../../core/theme/typography.dart';
+import '../../core/theme/glass.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_face.dart';
+import '../characters/clay_look.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
+import '../mascot/melo_model.dart';
+import '../mascot/melo_widget.dart';
+import '../scenes/animated_scene.dart';
+import 'hold_button.dart';
 
 const storyPurple = Color(0xff6754ea);
+const storyGreen = Color(0xff35c98a);
 const storyNight = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xff29243f), Color(0xff322b4a), Color(0xff1a162c)], stops: [0, .33, 1]);
 bool nightOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
 Color inkOf(BuildContext context) => nightOf(context) ? Colors.white : const Color(0xff201d38);
@@ -70,60 +79,145 @@ IconData storyIcon(Mission mission) => switch (mission.blueprintKey) {
   _ => LucideIcons.messagesSquare,
 };
 
-class StoryHeader extends ConsumerWidget {
-  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, required this.ambience, this.step, this.total = 4});
+/// The top of every story screen: leave, how far along, and the sound. The title is shown where there are no steps
+/// to draw (the opening); with steps it is read out with them, and the scene itself says where the learner is.
+class StoryHeader extends StatelessWidget {
+  const StoryHeader({super.key, required this.title, required this.exit, required this.sound, required this.toggle, required this.ambience, this.step, this.total = 4, this.ended = false});
   final int total;
   final String title;
   final bool sound;
+
+  /// The episode is over: the way out is all that is left to show.
+  final bool ended;
   final VoidCallback exit, toggle, ambience;
+
+  /// The step being done, from 1: the ones before it are drawn as done.
   final int? step;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final background = ref.watch(appStateProvider.select((s) => s.learner.placeSounds));
-    return Column(
-      children: [
-        Row(
-          children: [
-            IconButton(tooltip: l.close, onPressed: exit, icon: const Icon(LucideIcons.x, size: 21)),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: inkOf(context), fontSize: 15, fontWeight: FontWeight.w600),
+
+  /// The voices and the place: one switch for all the sound of the episode, one for the background of the place.
+  void _options(BuildContext context) {
+    var on = sound;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => Consumer(
+          builder: (context, ref, _) {
+            final l = context.l10n;
+            final background = ref.watch(appStateProvider.select((s) => s.learner.placeSounds));
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                      child: Semantics(
+                        header: true,
+                        child: Text(l.storySoundAll, style: displayStyle(size: 20, color: inkOf(context))),
+                      ),
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('story-sound'),
+                      secondary: Icon(on ? LucideIcons.volume2 : LucideIcons.volumeX),
+                      title: Text(l.storySound),
+                      value: on,
+                      onChanged: (_) {
+                        set(() => on = !on);
+                        toggle();
+                      },
+                    ),
+                    // The place is heard under the voices: with the sound off there is nothing to choose.
+                    if (on)
+                      SwitchListTile(
+                        key: const ValueKey('story-ambience'),
+                        secondary: const Icon(LucideIcons.waves),
+                        title: Text(l.placeSoundsSetting),
+                        value: background,
+                        onChanged: (value) {
+                          ref.read(appStateProvider.notifier).setPlaceSounds(value);
+                          ambience();
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: background ? l.ambienceOff : l.ambienceOn,
-              onPressed: () {
-                ref.read(appStateProvider.notifier).setPlaceSounds(!background);
-                ambience();
-              },
-              icon: Icon(background ? LucideIcons.waves : LucideIcons.earOff, size: 20),
-            ),
-            IconButton(tooltip: sound ? l.storyMute : l.storyUnmute, onPressed: toggle, icon: Icon(sound ? LucideIcons.volume2 : LucideIcons.volumeX, size: 21)),
-          ],
+            );
+          },
         ),
-        if (step != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
-            child: Row(
-              children: [
-                for (int i = 0; i < total; i++)
-                  Expanded(
-                    child: AnimatedContainer(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      height: 6,
-                      duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: i < step! ? const Color(0xff13ae8c) : const Color(0xffdedbed)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final ink = inkOf(context);
+    final ahead = nightOf(context) ? const Color(0x29ffffff) : const Color(0xffe4e1f0);
+    return SizedBox(
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+        child: Row(
+          children: [
+            IconButton(tooltip: l.close, onPressed: exit, icon: Icon(LucideIcons.x, size: 22, color: ink)),
+            if (ended)
+              const Spacer()
+            else ...[
+              Expanded(
+                child: switch (step) {
+                  null => Text(
+                    title,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  final step => Semantics(
+                    container: true,
+                    label: '$title. ${l.storyStepOf(step.clamp(1, total), total)}',
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Row(
+                          children: [
+                            for (int i = 0; i < total; i++)
+                              Expanded(
+                                child: AnimatedContainer(
+                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  height: 6,
+                                  duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3),
+                                    color: i < step - 1
+                                        ? storyGreen
+                                        : i == step - 1
+                                        ? storyPurple
+                                        : ahead,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-              ],
-            ),
-          ),
-      ],
+                },
+              ),
+              // Muted, the button says so at a glance: the learner who forgot sees why nobody speaks.
+              IconButton(
+                tooltip: l.storySound,
+                onPressed: () => _options(context),
+                icon: Icon(sound ? LucideIcons.slidersHorizontal : LucideIcons.volumeX, size: 21, color: ink),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -152,25 +246,6 @@ class StoryCard extends StatelessWidget {
     ),
     child: child,
   );
-}
-
-class StoryKeyboard extends ConsumerWidget {
-  const StoryKeyboard(this.onPressed, {super.key});
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final label = context.l10n.callType;
-    final icon = Icon(LucideIcons.keyboard, size: 21, color: accentOf(context));
-    if (ref.watch(appStateProvider.select((s) => s.useLessonIcons))) {
-      return IconButton(tooltip: label, icon: icon, onPressed: onPressed);
-    }
-    return TextButton.icon(
-      style: TextButton.styleFrom(foregroundColor: accentOf(context)),
-      icon: icon,
-      label: Text(label),
-      onPressed: onPressed,
-    );
-  }
 }
 
 class StoryChip extends ConsumerWidget {
@@ -272,42 +347,55 @@ class StoryDialogue extends StatelessWidget {
   }
 }
 
-/// What finishing an episode has just earned, in one quiet line ("+15 XP · 2 phrases added to your reviews"). It
-/// takes no room when nothing was earned: a replay the same day, or a run read off the model with no new phrase.
+/// What finishing an episode has just earned, as chips: the XP, the phrases that joined the reviews and, where the
+/// screen gives it, the days in a row. It takes no room when nothing was earned: a replay the same day, or a run read
+/// off the model with no new phrase.
 class EarnedLine extends StatelessWidget {
-  const EarnedLine(this.earned, {super.key});
+  const EarnedLine(this.earned, {super.key, this.streak = 0});
   final EpisodeCredit earned;
+
+  /// Days in a row, this one included (0: not shown).
+  final int streak;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final xp = earned.xp > 0 ? l.episodeEarnedXp(earned.xp) : null;
-    final phrases = earned.newCards > 0 ? l.episodeEarnedPhrases(earned.newCards) : null;
-    if (xp == null && phrases == null) return const SizedBox.shrink();
-    final warm = nightOf(context) ? const Color(0xffffc978) : LangQuestColors.of(context).amberText;
+    if (earned.xp <= 0 && earned.newCards <= 0) return const SizedBox.shrink();
+    final night = nightOf(context);
+    final warm = (fill: night ? const Color(0x29ffac45) : const Color(0xfffff3e0), ink: night ? const Color(0xffffc277) : const Color(0xff9a5a00));
+    final cool = (fill: night ? const Color(0x2ea99dff) : const Color(0xffeeebff), ink: night ? const Color(0xffb9afff) : const Color(0xff5443d9));
+    // What is shown, and what a screen reader says for it.
+    final chips = [
+      if (earned.xp > 0) (icon: LucideIcons.sparkles, text: l.episodeEarnedXp(earned.xp), said: l.episodeEarnedXp(earned.xp), look: warm),
+      if (earned.newCards > 0) (icon: LucideIcons.layers, text: l.episodeEarnedShort(earned.newCards), said: l.episodeEarnedPhrases(earned.newCards), look: cool),
+      if (streak > 0) (icon: LucideIcons.flame, text: l.streakShort(streak), said: l.streakDays(streak), look: warm),
+    ];
+    // On a narrow phone the three sit closer, to stay on one line.
+    final tight = MediaQuery.sizeOf(context).width < 360;
     return Semantics(
       container: true,
-      label: [?xp, ?phrases].join(', '),
+      label: [for (final chip in chips) chip.said].join(', '),
       excludeSemantics: true,
-      child: Row(
+      child: Wrap(
         key: const ValueKey('episode-earned'),
-        mainAxisAlignment: MainAxisAlignment.center,
+        alignment: WrapAlignment.center,
+        spacing: tight ? 6 : 8,
+        runSpacing: 8,
         children: [
-          Icon(LucideIcons.sparkles, size: 16, color: warm),
-          const SizedBox(width: 7),
-          Flexible(
-            child: Text.rich(
-              TextSpan(
+          for (final chip in chips)
+            Container(
+              height: 36,
+              padding: EdgeInsets.symmetric(horizontal: tight ? 9 : 12),
+              decoration: BoxDecoration(color: chip.look.fill, borderRadius: BorderRadius.circular(18)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (xp != null) TextSpan(text: xp, style: TextStyle(color: warm, fontWeight: FontWeight.w700)),
-                  if (xp != null && phrases != null) const TextSpan(text: ' · '),
-                  if (phrases != null) TextSpan(text: phrases),
+                  Icon(chip.icon, size: 16, color: chip.look.ink),
+                  SizedBox(width: tight ? 5 : 6),
+                  Text(chip.text, style: displayStyle(size: 15, color: chip.look.ink, letterSpacing: 0)),
                 ],
               ),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14.5, height: 1.3, color: mutedOf(context)),
             ),
-          ),
         ],
       ),
     ).withMotion(context, (a) => a.fadeIn(delay: 250.ms, duration: 320.ms));
@@ -359,5 +447,512 @@ class StoryTip extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+/// How a step went, for [MeloSays]: a success, one more try, or a step done with nothing checked.
+enum StoryTone { good, again, plain }
+
+/// Melo says how the step went, in a few words. Green is for a success, coral for one more try, lilac for a step
+/// done with nothing checked: the colour never claims more than what was checked.
+class MeloSays extends StatelessWidget {
+  const MeloSays(this.text, {super.key, this.tone = StoryTone.good, this.trackId, this.small = false});
+  final String text;
+  final StoryTone tone;
+  final String? trackId;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = nightOf(context);
+    final (fill, ink, icon, mood) = switch (tone) {
+      StoryTone.good => (night ? const Color(0x2935c98a) : const Color(0xffe4f6ec), night ? const Color(0xff8be6bd) : const Color(0xff157a52), LucideIcons.check, MeloState.happy),
+      StoryTone.again => (night ? const Color(0x29ff8a73) : const Color(0xffffece7), night ? const Color(0xffffab99) : const Color(0xffb03a25), LucideIcons.rotateCcw, MeloState.thinking),
+      StoryTone.plain => (lilacOf(context), accentOf(context), LucideIcons.micOff, MeloState.companion),
+    };
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: text,
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          MeloWidget(state: mood, courseTrackId: trackId, size: small ? 58 : 84),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Container(
+              padding: EdgeInsets.fromLTRB(14, small ? 9 : 12, 18, small ? 9 : 12),
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(18),
+                  topRight: Radius.circular(18),
+                  bottomRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(6),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: small ? 19 : 22, color: ink),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(text, style: displayStyle(size: small ? 17 : 19, color: ink, bold: false, height: 1.2)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ).withMotion(context, (a) => a.fadeIn(duration: 220.ms).slideY(begin: .12, end: 0, duration: 280.ms));
+  }
+}
+
+/// A round control beside the microphone, with its name in a word under it ("Write", "No mic"). [hint] is its full
+/// name: what a screen reader says, and what a long press shows.
+class StorySideButton extends StatelessWidget {
+  const StorySideButton({super.key, required this.icon, required this.label, required this.hint, required this.onPressed, this.primary = false});
+  final IconData icon;
+  final String label, hint;
+  final VoidCallback onPressed;
+
+  /// The way forward, in purple: after a take nobody could check, going on is as good a choice as saying it again.
+  final bool primary;
+
+  static const width = 76.0;
+  static const disc = HoldButton.beside;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = nightOf(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: hint,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: hint,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(18),
+          child: SizedBox(
+            width: width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: disc,
+                  height: disc,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: primary
+                        ? storyPurple
+                        : night
+                        ? const Color(0xff34304e)
+                        : const Color(0xffeeebff),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: primary
+                        ? Colors.white
+                        : night
+                        ? const Color(0xfff4f2ff)
+                        : const Color(0xff5443d9),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.2,
+                    fontWeight: primary ? FontWeight.w700 : FontWeight.w500,
+                    color: primary
+                        ? inkOf(context)
+                        : night
+                        ? const Color(0xffc4c0da)
+                        : const Color(0xff4e4a66),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bottom of a story screen: the one purple button, always in the same place, and beside it a square one that
+/// goes back over the step (or the episode) where there is something to go back over.
+class StoryForward extends StatelessWidget {
+  const StoryForward({super.key, required this.label, required this.onPressed, this.icon = LucideIcons.arrowRight, this.back, this.backLabel, this.backIcon = LucideIcons.rotateCcw});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  /// The square button: what it does, and its name for a screen reader and a long press.
+  final VoidCallback? back;
+  final String? backLabel;
+  final IconData backIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = nightOf(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (back != null) ...[
+          IconButton(
+            key: const ValueKey('story-back'),
+            tooltip: backLabel,
+            onPressed: back,
+            icon: Icon(backIcon, size: 22),
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(56),
+              foregroundColor: night ? const Color(0xfff4f2ff) : const Color(0xff5443d9),
+              backgroundColor: night ? const Color(0xff221f37) : Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(width: 1.5, color: night ? const Color(0xff37334f) : const Color(0xffe4e1f0)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: TactileButton(key: const ValueKey('story-forward'), label: label, icon: icon, color: storyPurple, height: 60, onPressed: onPressed),
+        ),
+      ],
+    );
+  }
+}
+
+/// What the learner said, as their side of the exchange: on the right, in the course's purple.
+class SaidBubble extends StatelessWidget {
+  const SaidBubble(this.line, {super.key, required this.track, this.fontSize = 17});
+  final Expression line;
+  final CourseTrackInfo track;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 280),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: const BoxDecoration(
+          color: storyPurple,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
+            bottomLeft: Radius.circular(20),
+            bottomRight: Radius.circular(6),
+          ),
+        ),
+        child: TargetText(expression: line, track: track, fontSize: fontSize, color: Colors.white, underColor: Colors.white),
+      ),
+    ),
+  );
+}
+
+/// How a reply was said, in two or three words under its bubble: green for said alone and understood, orange for
+/// one to say again, plain for the rest (written, read off the model, not checked).
+class SaidNote extends StatelessWidget {
+  const SaidNote(this.text, {super.key, required this.icon, this.tone = StoryTone.plain});
+  final String text;
+  final IconData icon;
+  final StoryTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = nightOf(context);
+    final color = switch (tone) {
+      StoryTone.good => night ? const Color(0xff6fe0b4) : const Color(0xff157a52),
+      StoryTone.again => night ? const Color(0xffffc277) : const Color(0xff9a5a00),
+      StoryTone.plain => mutedOf(context),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, right: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w600, color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the other person said, as their side of the exchange: their face, the lines, what they mean, and a button
+/// to hear them again where there is a voice for them.
+class HeardBubble extends StatelessWidget {
+  const HeardBubble({super.key, required this.plan, required this.lines, this.say, this.slowly = false, this.face = true, this.fontSize = 16.5});
+  final MissionLearnPlan plan;
+  final List<Expression> lines;
+
+  /// Says the lines again (slowly when asked): null where there is no voice for them.
+  final void Function(bool slow)? say;
+
+  /// Offers the slow voice too: for a line the learner has to understand to answer it.
+  final bool slowly;
+
+  /// Shows who speaks: off under a scene where the person already stands.
+  final bool face;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final night = nightOf(context);
+    final look = face ? plan.characterLook : null;
+    final sound = IconButton.styleFrom(
+      fixedSize: const Size.square(44),
+      foregroundColor: night ? const Color(0xfff4f2ff) : const Color(0xff5443d9),
+      backgroundColor: night ? const Color(0xff34304e) : const Color(0xffeeebff),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (look != null) ...[ExcludeSemantics(child: ClayFace(look: look, size: 44, idle: false)), const SizedBox(width: 8)],
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+            decoration: BoxDecoration(
+              color: night ? const Color(0xff221f37) : Colors.white,
+              border: Border.all(color: night ? const Color(0xff37334f) : const Color(0xffe4e1f0)),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+                bottomLeft: Radius.circular(6),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final line in lines) ...[
+                        TargetText(expression: line, track: plan.track, fontSize: fontSize, color: inkOf(context)),
+                        Text(
+                          plan.shortMeaningOf(line).replaceAll(' ?', '\u00a0?'),
+                          style: TextStyle(fontSize: 13.5, height: 1.3, color: mutedOf(context)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (say case final say?) ...[
+                  IconButton(tooltip: context.l10n.storyAgain, onPressed: () => say(false), icon: const Icon(LucideIcons.volume2, size: 20), style: sound),
+                  if (slowly) IconButton(tooltip: context.l10n.listenSlowly, onPressed: () => say(true), icon: const Icon(LucideIcons.snail, size: 20), style: sound),
+                ] else
+                  const SizedBox(width: 6),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The episode that comes next, named on the end screen so that the purple button can just say "Continue".
+class NextCard extends StatelessWidget {
+  const NextCard({super.key, required this.mission, required this.title, this.number, this.look});
+  final Mission mission;
+  final String title;
+
+  /// Its place on the learner's route, from 1 (null: not said).
+  final int? number;
+  final ClayLook? look;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final night = nightOf(context);
+    final overline = number == null ? l.nextOnly : l.nextUp(number!);
+    return Semantics(
+      container: true,
+      label: '$overline. $title',
+      excludeSemantics: true,
+      child: Container(
+        key: const ValueKey('story-next'),
+        padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+        decoration: BoxDecoration(
+          color: night ? const Color(0xff221f37) : Colors.white,
+          border: Border.all(color: night ? const Color(0xff37334f) : const Color(0xffe4e1f0)),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            RepaintBoundary(
+              child: AnimatedSceneWidget(sceneId: sceneIdForMission(mission), height: 48, width: 48, radius: 12, animate: false, showTitle: false, showTimeToggle: false),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(overline.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: eyebrowStyle(mutedOf(context), size: 11.5)),
+                  const SizedBox(height: 2),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: inkOf(context)),
+                  ),
+                ],
+              ),
+            ),
+            if (look != null) ...[const SizedBox(width: 8), ClayFace(look: look!, size: 34, idle: false)],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One way to go on, as a large tile of a sheet.
+class StoryWay extends StatelessWidget {
+  const StoryWay({super.key, required this.icon, required this.label, required this.onTap, this.warm = false});
+
+  final IconData icon;
+  final String label;
+  final bool warm;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: warm ? colors.warning : colors.border, width: warm ? 1.5 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: warm ? colors.warningSoft : lilacOf(context)),
+                  child: Icon(icon, size: 22, color: warm ? colors.amberText : accentOf(context)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.5, height: 1.2, fontWeight: FontWeight.w600, color: inkOf(context)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What one tile of [storyWays] is: [onTap] runs once the sheet has closed.
+typedef StoryWayOf = ({Key? key, IconData icon, String label, bool warm, VoidCallback onTap});
+
+/// A few ways to go on, as large tiles in a sheet: how to replay a played scene, what to go back over at the end of
+/// an episode. [note] is a warm line under the title (a scene with a phrase to say again).
+void storyWays(BuildContext context, {required String title, String? note, required List<StoryWayOf> ways}) {
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheet) {
+      final colors = LangQuestColors.of(sheet);
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: displayStyle(size: 20, color: inkOf(sheet), letterSpacing: -.3)),
+              ),
+              if (note != null) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Icon(LucideIcons.history, size: 15, color: colors.amberText),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        note,
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.amberText),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, way) in ways.indexed) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(
+                        child: StoryWay(
+                          key: way.key,
+                          icon: way.icon,
+                          label: way.label,
+                          warm: way.warm,
+                          onTap: () {
+                            Navigator.pop(sheet);
+                            way.onTap();
+                          },
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

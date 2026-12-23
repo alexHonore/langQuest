@@ -84,81 +84,15 @@ class _PathwayScreenState extends ConsumerState<PathwayScreen> {
     final l = context.l10n;
     final ear = story.byEar(mission, plan);
     final weak = story.weak.contains(mission.key);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (sheet) {
-        final colors = LangQuestColors.of(sheet);
-        void open(String route) {
-          Navigator.pop(sheet);
-          context.push(route);
-        }
-
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: displayStyle(size: 20, color: inkOf(sheet), letterSpacing: -.3)),
-                ),
-                if (weak) ...[
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(LucideIcons.history, size: 15, color: colors.amberText),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          l.journeyFocus,
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: colors.amberText),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 16),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _Way(
-                          key: const ValueKey('again-scene'),
-                          icon: LucideIcons.rotateCcw,
-                          label: l.storyReplay,
-                          warm: weak && ear == null,
-                          onTap: () => open(story.routeOf(mission, plan)),
-                        ),
-                      ),
-                      if (ear != null) ...[
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _Way(key: const ValueKey('again-ear'), icon: LucideIcons.ear, label: l.pathByEar, warm: weak, onTap: () => open(ear)),
-                        ),
-                      ],
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _Way(
-                          key: const ValueKey('again-whole'),
-                          icon: LucideIcons.messagesSquare,
-                          label: l.storyLesson,
-                          onTap: () => open(story.whole(mission)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    storyWays(
+      context,
+      title: title,
+      note: weak ? l.journeyFocus : null,
+      ways: [
+        (key: const ValueKey('again-scene'), icon: LucideIcons.rotateCcw, label: l.storyReplay, warm: weak && ear == null, onTap: () => context.push(story.routeOf(mission, plan))),
+        if (ear != null) (key: const ValueKey('again-ear'), icon: LucideIcons.ear, label: l.pathByEar, warm: weak, onTap: () => context.push(ear)),
+        (key: const ValueKey('again-whole'), icon: LucideIcons.messagesSquare, label: l.storyLesson, warm: false, onTap: () => context.push(story.whole(mission))),
+      ],
     );
   }
 
@@ -281,62 +215,6 @@ class _PathwayScreenState extends ConsumerState<PathwayScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One way to say a played scene again: an icon in a tinted disc over two or three words. Orange marks the way that
-/// suits a phrase that needed help.
-class _Way extends StatelessWidget {
-  const _Way({super.key, required this.icon, required this.label, required this.onTap, this.warm = false});
-
-  final IconData icon;
-  final String label;
-  final bool warm;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = LangQuestColors.of(context);
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: warm ? colors.warning : colors.border, width: warm ? 1.5 : 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: warm ? colors.warningSoft : lilacOf(context)),
-                  child: Icon(icon, size: 22, color: warm ? colors.amberText : accentOf(context)),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, height: 1.2, fontWeight: FontWeight.w600, color: inkOf(context)),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

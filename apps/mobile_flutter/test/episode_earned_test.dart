@@ -1,5 +1,5 @@
-// What the learner sees once an episode counts: one line at its end saying what it earned, the streak beside the
-// settings gear on Home, and a review card there while phrases are due.
+// What the learner sees once an episode counts: chips at its end saying what it earned, the streak in Home's header,
+// and a review tile there while phrases are due.
 @TestOn('vm')
 library;
 
@@ -24,8 +24,8 @@ final _played = const Journey(level: StartingLevel.beginner, goal: Goal.everyday
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  /// The line as [locale] reads it, or null when it takes no room.
-  Future<String?> line(WidgetTester t, EpisodeCredit earned, String locale) async {
+  /// The chips as [locale] reads them, or null when they take no room.
+  Future<List<String>?> chips(WidgetTester t, EpisodeCredit earned, String locale, {int streak = 0}) async {
     await t.pumpWidget(
       MaterialApp(
         locale: Locale(locale),
@@ -33,33 +33,40 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: Scaffold(body: EarnedLine(earned)),
+          child: Scaffold(body: EarnedLine(earned, streak: streak)),
         ),
       ),
     );
     await t.pump();
     final found = find.byKey(const ValueKey('episode-earned'));
     if (found.evaluate().isEmpty) return null;
-    return t.widget<Text>(find.descendant(of: found, matching: find.byType(Text))).textSpan!.toPlainText();
+    return [for (final text in t.widgetList<Text>(find.descendant(of: found, matching: find.byType(Text)))) text.data!];
   }
 
   testWidgets('the end of an episode says what it earned, in French and in English', (t) async {
-    expect(await line(t, (xp: 15, newCards: 2), 'fr'), '+15 XP · 2 phrases ajoutées à vos révisions');
-    expect(await line(t, (xp: 5, newCards: 1), 'fr'), '+5 XP · 1 phrase ajoutée à vos révisions');
-    expect(await line(t, (xp: 15, newCards: 2), 'en'), '+15 XP · 2 phrases added to your reviews');
-    expect(await line(t, (xp: 5, newCards: 1), 'en'), '+5 XP · 1 phrase added to your reviews');
+    expect(await chips(t, (xp: 15, newCards: 2), 'fr'), ['+15 XP', '+2 phrases']);
+    expect(await chips(t, (xp: 5, newCards: 1), 'fr'), ['+5 XP', '+1 phrase']);
+    expect(await chips(t, (xp: 15, newCards: 2), 'en'), ['+15 XP', '+2 phrases']);
     // A replay the same day that still met a new phrase, and a first finish with nothing new to review.
-    expect(await line(t, (xp: 0, newCards: 1), 'fr'), '1 phrase ajoutée à vos révisions');
-    expect(await line(t, (xp: 15, newCards: 0), 'fr'), '+15 XP');
-    // One label for a screen reader, without the separator.
+    expect(await chips(t, (xp: 0, newCards: 1), 'fr'), ['+1 phrase']);
+    expect(await chips(t, (xp: 15, newCards: 0), 'fr'), ['+15 XP']);
+    // One label for a screen reader, which says in full what a chip shortens.
     expect(find.bySemanticsLabel('+15 XP'), findsOneWidget);
-    await line(t, (xp: 15, newCards: 2), 'fr');
+    await chips(t, (xp: 15, newCards: 2), 'fr');
     expect(find.bySemanticsLabel('+15 XP, 2 phrases ajoutées à vos révisions'), findsOneWidget);
+    await chips(t, (xp: 15, newCards: 2), 'en');
+    expect(find.bySemanticsLabel('+15 XP, 2 phrases added to your reviews'), findsOneWidget);
+    // The end of an episode gives the days in a row too.
+    expect(await chips(t, (xp: 15, newCards: 2), 'fr', streak: 3), ['+15 XP', '+2 phrases', '3 jours']);
+    expect(find.bySemanticsLabel('+15 XP, 2 phrases ajoutées à vos révisions, 3 jours d’affilée'), findsOneWidget);
+    expect(await chips(t, (xp: 15, newCards: 0), 'en', streak: 1), ['+15 XP', '1 day']);
   });
 
   testWidgets('nothing earned takes no room', (t) async {
-    expect(await line(t, (xp: 0, newCards: 0), 'fr'), isNull);
+    expect(await chips(t, (xp: 0, newCards: 0), 'fr'), isNull);
     expect(t.getSize(find.byType(EarnedLine)), Size.zero);
+    // A replay that earned nothing does not show the streak alone either.
+    expect(await chips(t, (xp: 0, newCards: 0), 'fr', streak: 4), isNull);
   });
 
   testWidgets('Home shows the streak, and a review tile only while phrases are due', (t) async {

@@ -215,7 +215,7 @@ void main() {
 
   testWidgets('an unrecognised paraphrase can be compared, never silently credited', (t) async {
     final c = await _run(t, StartingLevel.expert, '/episode/$_debate?continued=1');
-    await t.tap(find.text('Écrire plutôt'));
+    await t.tap(find.byTooltip('Écrire plutôt'));
     await _wait(t);
     await t.enterText(find.byType(TextField), 'I can see the appeal, though I still have reservations.');
     await t.testTextInput.receiveAction(TextInputAction.done);
@@ -329,7 +329,7 @@ void main() {
     expect(find.textContaining("I'm not so sure"), findsOneWidget);
     await t.tap(find.text('Indice'));
     await _wait(t);
-    await t.tap(find.text('Écrire plutôt'));
+    await t.tap(find.byTooltip('Écrire plutôt'));
     await _wait(t);
     expect(find.text(_doubt), findsWidgets);
     await t.enterText(find.byType(TextField), 'I am sure.');
@@ -595,7 +595,7 @@ void main() {
     await t.tap(find.text('Essayer le thé'));
     await _wait(t);
     expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
-    await t.tap(find.text('Je l’ai dit sans micro'));
+    await t.tap(find.text('Sans micro'));
     await _wait(t);
     expect(find.text('Votre boisson est prête !'), findsOneWidget);
     expect(c.read(appStateProvider).learner.journey!.episodesPractised, 1);

@@ -34,9 +34,26 @@ class HoldButton extends StatefulWidget {
     this.compact = false,
     this.local = false,
     this.showLabel = true,
+    this.quiet = false,
     this.face,
   });
   final bool active, opening, finishing, enabled, compact, showLabel, local;
+
+  /// Its name is set small: other controls stand beside it, each with a word under it.
+  final bool quiet;
+
+  /// A control standing beside the button is a disc this wide, with its name under it.
+  static const beside = 52.0;
+
+  /// The diameter of the round button on this screen.
+  static double sizeOf(BuildContext context, {bool compact = false}) => compact
+      ? 60
+      : MediaQuery.sizeOf(context).height < 690
+      ? 64
+      : 82;
+
+  /// The room the round button takes with its rings: a control beside it lines up with the middle of that.
+  static double roomOf(BuildContext context, {bool compact = false}) => sizeOf(context, compact: compact) + (compact ? 16 : 32);
   final double level;
   final VoidCallback start, release;
   final ValueChanged<HoldCancellation> cancel;
@@ -230,11 +247,7 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                           duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 55),
                           tween: Tween(end: widget.active && !widget.opening && !context.reduceMotion ? widget.level.clamp(0, 1).toDouble() : 0.0),
                           builder: (context, power, child) {
-                            final size = widget.compact
-                                ? 60.0
-                                : MediaQuery.sizeOf(context).height < 690
-                                ? 64.0
-                                : 82.0;
+                            final size = HoldButton.sizeOf(context, compact: widget.compact);
                             final active = widget.active && !widget.opening;
                             final tint = active ? const Color(0xFFFA617E) : const Color(0xFF8F7AFF);
                             final diameter = widget.opening && !context.reduceMotion ? size * .92 : size;
@@ -284,10 +297,15 @@ class _HoldButtonState extends State<HoldButton> with WidgetsBindingObserver {
                             child: Text(
                               label,
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
+                              style: widget.quiet
+                                  ? TextStyle(color: theme.onSurface, fontWeight: FontWeight.w600, fontSize: 13, height: 1.2)
+                                  : TextStyle(color: theme.onSurface, fontWeight: FontWeight.w700, fontSize: 15),
                             ),
                           ),
-                        if (widget.elapsed.isNotEmpty) Text(widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
+                        // Beside other controls the line of the clock is always there: the round button must not
+                        // move under the finger when a take starts.
+                        if (widget.elapsed.isNotEmpty || (widget.quiet && !widget.compact))
+                          Text(widget.elapsed.isEmpty ? ' ' : widget.elapsed, style: TextStyle(color: theme.onSurface, fontSize: 12)),
                       ],
                     ),
               ),

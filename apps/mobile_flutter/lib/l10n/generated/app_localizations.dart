@@ -6356,12 +6356,6 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get homeReviseTitle;
 
-  /// No description provided for @homeReviseDue.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 phrase · about {minutes} min} other{{count} phrases · about {minutes} min}}'**
-  String homeReviseDue(int count, int minutes);
-
   /// No description provided for @homeHello.
   ///
   /// In en, this message translates to:
@@ -6463,6 +6457,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By ear'**
   String get pathByEar;
+
+  /// No description provided for @storySound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get storySound;
+
+  /// No description provided for @storySoundAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode sound'**
+  String get storySoundAll;
+
+  /// No description provided for @storyStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String storyStepOf(int step, int total);
+
+  /// No description provided for @firstNoMicShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No mic'**
+  String get firstNoMicShort;
+
+  /// No description provided for @writeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get writeShort;
+
+  /// No description provided for @skipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipShort;
+
+  /// No description provided for @choicesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get choicesShort;
+
+  /// No description provided for @episodeEarnedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 phrase} other{+{count} phrases}}'**
+  String episodeEarnedShort(int count);
+
+  /// No description provided for @streakShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String streakShort(int count);
+
+  /// No description provided for @nextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next · Episode {number}'**
+  String nextUp(int number);
+
+  /// No description provided for @episodeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay this episode'**
+  String get episodeAgain;
+
+  /// No description provided for @storyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to replay'**
+  String get storyOptions;
+
+  /// No description provided for @nextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextOnly;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

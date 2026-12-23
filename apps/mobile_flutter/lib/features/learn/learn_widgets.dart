@@ -104,7 +104,10 @@ class TargetText extends ConsumerWidget {
   final TextAlign textAlign;
   final Color? color;
 
-  const TargetText({super.key, required this.expression, required this.track, this.fontSize = 22, this.textAlign = TextAlign.start, this.color});
+  /// The colour of the line under the leading one, where the surface is not the page (a coloured bubble).
+  final Color? underColor;
+
+  const TargetText({super.key, required this.expression, required this.track, this.fontSize = 22, this.textAlign = TextAlign.start, this.color, this.underColor});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,13 +137,13 @@ class TargetText extends ConsumerWidget {
         locale: contentLocaleOf(track),
         textAlign: textAlign,
         textDirection: track.rtl ? TextDirection.rtl : TextDirection.ltr,
-        style: leads ? lead : TextStyle(fontSize: under, height: 1.3, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
+        style: leads ? lead : TextStyle(fontSize: under, height: 1.3, color: underColor ?? colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
       ),
     );
     Widget latin({required bool leads}) => Text(
       romanization!,
       textAlign: textAlign,
-      style: leads ? lead : TextStyle(fontSize: under, fontStyle: FontStyle.italic, color: colors.textMuted),
+      style: leads ? lead : TextStyle(fontSize: under, fontStyle: FontStyle.italic, color: underColor ?? colors.textMuted),
     );
     final readingAid = reading == null
         ? null
@@ -150,7 +153,7 @@ class TargetText extends ConsumerWidget {
               reading,
               locale: contentLocaleOf(track),
               textAlign: textAlign,
-              style: TextStyle(fontSize: fontSize * 0.6, color: colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
+              style: TextStyle(fontSize: fontSize * 0.6, color: underColor ?? colors.textSecondary, fontFamilyFallback: fontFallbackFor(track)),
             ),
           );
     const gap = SizedBox(height: 2);

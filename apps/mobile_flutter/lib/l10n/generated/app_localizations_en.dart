@@ -3533,12 +3533,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeReviseTitle => 'Review';
 
   @override
-  String homeReviseDue(int count, int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases · about $minutes min', one: '1 phrase · about $minutes min');
-    return '$_temp0';
-  }
-
-  @override
   String get homeHello => 'Hello!';
 
   @override
@@ -3606,4 +3600,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pathByEar => 'By ear';
+
+  @override
+  String get storySound => 'Sound';
+
+  @override
+  String get storySoundAll => 'Episode sound';
+
+  @override
+  String storyStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get firstNoMicShort => 'No mic';
+
+  @override
+  String get writeShort => 'Write';
+
+  @override
+  String get skipShort => 'Skip';
+
+  @override
+  String get choicesShort => 'Answers';
+
+  @override
+  String episodeEarnedShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '+$count phrases', one: '+1 phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String streakShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String nextUp(int number) {
+    return 'Next · Episode $number';
+  }
+
+  @override
+  String get episodeAgain => 'Replay this episode';
+
+  @override
+  String get storyOptions => 'Ways to replay';
+
+  @override
+  String get nextOnly => 'Next';
 }

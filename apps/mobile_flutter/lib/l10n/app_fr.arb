@@ -1046,7 +1046,6 @@
   "episodeEarnedXp": "+{xp} XP",
   "episodeEarnedPhrases": "{count, plural, =1{1 phrase ajoutée à vos révisions} other{{count} phrases ajoutées à vos révisions}}",
   "homeReviseTitle": "Réviser",
-  "homeReviseDue": "{count, plural, =1{1 phrase · environ {minutes} min} other{{count} phrases · environ {minutes} min}}",
   "homeHello": "Bonjour !",
   "homeStartNudge": "On commence ?",
   "homeContinueNudge": "On continue ?",
@@ -1063,5 +1062,18 @@
   "pathDraftMore": "{notice} En savoir plus",
   "pathGotIt": "Compris",
   "homeWeak": "{count} à reprendre",
-  "pathByEar": "À l’oreille"
+  "pathByEar": "À l’oreille",
+  "storySound": "Son",
+  "storySoundAll": "Son de l’épisode",
+  "storyStepOf": "Étape {step} sur {total}",
+  "firstNoMicShort": "Sans micro",
+  "writeShort": "Écrire",
+  "skipShort": "Passer",
+  "choicesShort": "Réponses",
+  "episodeEarnedShort": "{count, plural, =1{+1 phrase} other{+{count} phrases}}",
+  "streakShort": "{count, plural, =1{1 jour} other{{count} jours}}",
+  "nextUp": "Ensuite · Épisode {number}",
+  "episodeAgain": "Rejouer cet épisode",
+  "storyOptions": "Façons de rejouer",
+  "nextOnly": "Ensuite"
 }

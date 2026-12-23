@@ -17,6 +17,7 @@ import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/core/services/lesson_speech.dart';
 import 'package:langquest_mobile/core/services/speaking_stats.dart';
+import 'package:langquest_mobile/features/adventure/story_widgets.dart';
 import 'package:langquest_mobile/features/adventure/turn_layout.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/main.dart';
@@ -81,6 +82,14 @@ Future<void> say(WidgetTester t) async {
   expect(find.text('Envoyer'), findsNothing);
 }
 
+/// After a take that was not understood nothing has to be pressed to try again: the round button has stayed where
+/// it was, between the two other ways to answer.
+void canRetry(WidgetTester t) {
+  expect(find.text('Refaire'), findsNothing);
+  expect(find.byKey(const ValueKey('round-microphone')).hitTestable(), findsOneWidget);
+  expect(find.byType(StorySideButton).hitTestable(), findsNWidgets(2));
+}
+
 Future<ProviderContainer> launch(
   WidgetTester t,
   String path,
@@ -139,16 +148,19 @@ void main() {
     await say(t);
     expect(checker.checked.single.$2.expressionId, contains('russian_ch1:'));
     expect(find.text('Compris !'), findsOneWidget);
-    await tap(t, 'Apprendre à dire merci');
+    await tap(t, 'Suivant');
     await say(t);
     expect(find.text('Pas tout à fait'), findsOneWidget);
     expect(find.textContaining('« Чай »'), findsOneWidget);
-    expect(find.text('Reconnaître à l’oreille'), findsNothing);
+    expect(find.byKey(const ValueKey('story-forward')), findsNothing);
+    // The way past a line that was not understood is the quiet "skip", not a purple button.
+    expect(find.text('Passer'), findsOneWidget);
+    expect(find.byTooltip('Continuer sans validation'), findsOneWidget);
     expect(reporter.calls, isEmpty);
-    await tap(t, 'Refaire');
+    canRetry(t);
     await say(t);
     expect(checker.checked.last.$2.excerpt, 'Спасибо!');
-    await tap(t, 'Reconnaître à l’oreille');
+    await tap(t, 'Suivant');
     await tap(t, 'Bonjour !');
     expect(find.text('Voir mon bilan'), findsNothing);
     expect(reporter.calls, isEmpty);
@@ -188,11 +200,11 @@ void main() {
     final reporter = FakeReporter([]);
     final c = await launch(t, '/episode/$_cafe', checker, reporter);
     await say(t);
-    await tap(t, 'Passer à la phrase');
+    await tap(t, 'Suivant');
     await say(t);
-    await tap(t, 'Refaire');
+    canRetry(t);
     await say(t);
-    await tap(t, 'Essayer en situation');
+    await tap(t, 'Suivant');
     await say(t);
     expect(checker.checked.last.$2.excerpt, 'Капучино, пожалуйста.');
     expect(reporter.calls, isEmpty);
@@ -202,7 +214,9 @@ void main() {
     expect(t.state<ScrollableState>(turn).position.maxScrollExtent, 0, reason: 'The result and its replay buttons fit above the next action.');
     expect(find.text('Voir mon bilan'), findsNothing);
     expect(find.textContaining('À suivre'), findsNothing);
-    expect(find.text('Continuer · Les présentations'), findsOneWidget);
+    expect(find.text('Compris !'), findsOneWidget);
+    expect(find.text('Continuer'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ensuite · Épisode 2. Faire connaissance'), findsOneWidget);
     expect(c.read(lessonHistoryProvider), isEmpty);
     expect(t.takeException(), isNull);
   });
@@ -303,8 +317,9 @@ void main() {
         await tap(t, 'Renvoyer');
         expect(checker.checked.last.$1, same(clip));
       }
-      expect(find.text('Essai $count sur 5'), findsOneWidget);
-      await tap(t, 'Refaire');
+      // The try and what was heard share one line under the verdict.
+      expect(find.textContaining('Essai $count sur 5'), findsOneWidget);
+      canRetry(t);
     }
     await say(t);
     expect(find.textContaining('On avance'), findsOneWidget);
@@ -314,14 +329,14 @@ void main() {
     for (int i = 1; i <= 5; i++) {
       await say(t);
       if (i < 5) {
-        expect(find.text('Essai $i sur 5'), findsOneWidget);
-        await tap(t, 'Refaire');
+        expect(find.textContaining('Essai $i sur 5'), findsOneWidget);
+        canRetry(t);
       }
     }
     await frames(t);
     expect(find.text('Entraînement terminé'), findsOneWidget);
     expect(find.text('Voir mon bilan'), findsNothing);
-    expect(find.text('Essayer en situation'), findsNothing);
+    expect(find.text('Suivant'), findsNothing);
     expect(reporter.calls, isEmpty);
     expect(c.read(lessonHistoryProvider), isEmpty);
     // Home says a scene is worth saying again; the pathway says which one.
@@ -354,7 +369,7 @@ void main() {
     for (int turn = 0; turn < 2; turn++) {
       for (int i = 1; i <= 5; i++) {
         await say(t);
-        if (i < 5) await tap(t, 'Refaire');
+        if (i < 5) canRetry(t);
       }
       await frames(t);
     }
@@ -369,14 +384,19 @@ void main() {
   testWidgets('silence, uncertainty and a failed check do not record success or advance the lesson', (t) async {
     final checker = FakeChecker([const SpeechVerdict(SpeechVerdictKind.noSpeech), const SpeechVerdict(SpeechVerdictKind.unsure), null]);
     final c = await launch(t, '/episode/$_cafe', checker, FakeReporter([]));
+    final forward = find.byKey(const ValueKey('story-forward'));
     await say(t);
-    expect(find.text('Passer à la phrase'), findsNothing);
+    expect(forward, findsNothing);
     await say(t);
     expect(find.text('Je n’ai pas bien compris'), findsOneWidget);
-    await tap(t, 'Refaire');
+    canRetry(t);
     await say(t);
     expect(find.text('Impossible de vérifier cette prise.'), findsOneWidget);
-    expect(find.text('Passer à la phrase'), findsNothing);
+    expect(find.text('Renvoyer'), findsOneWidget);
+    // The lesson has not moved on by itself. The learner may go on without a verdict: that button says so.
+    expect(forward, findsNothing);
+    expect(find.byTooltip('Continuer sans validation'), findsOneWidget);
+    canRetry(t);
     expect(c.read(speakingStatsProvider), isEmpty);
     expect(c.read(lessonHistoryProvider), isEmpty);
     expect(c.read(appStateProvider).learner.journey!.visits, isEmpty);

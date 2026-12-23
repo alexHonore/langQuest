@@ -1954,17 +1954,6 @@
     }
   },
   "homeReviseTitle": "Review",
-  "homeReviseDue": "{count, plural, =1{1 phrase · about {minutes} min} other{{count} phrases · about {minutes} min}}",
-  "@homeReviseDue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "homeHello": "Hello!",
   "homeStartNudge": "Shall we start?",
   "homeContinueNudge": "Shall we carry on?",
@@ -2040,5 +2029,49 @@
       }
     }
   },
-  "pathByEar": "By ear"
+  "pathByEar": "By ear",
+  "storySound": "Sound",
+  "storySoundAll": "Episode sound",
+  "storyStepOf": "Step {step} of {total}",
+  "@storyStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "firstNoMicShort": "No mic",
+  "writeShort": "Write",
+  "skipShort": "Skip",
+  "choicesShort": "Answers",
+  "episodeEarnedShort": "{count, plural, =1{+1 phrase} other{+{count} phrases}}",
+  "@episodeEarnedShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakShort": "{count, plural, =1{1 day} other{{count} days}}",
+  "@streakShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUp": "Next · Episode {number}",
+  "@nextUp": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeAgain": "Replay this episode",
+  "storyOptions": "Ways to replay",
+  "nextOnly": "Next"
 }
