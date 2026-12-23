@@ -321,7 +321,10 @@ class ListenButtons extends ConsumerWidget {
 class ReadAloudButton extends ConsumerWidget {
   final VoidCallback onPressed;
 
-  const ReadAloudButton({super.key, required this.onPressed});
+  /// Drawn tight beside a title (the default), or with the full room a finger needs.
+  final bool compact;
+
+  const ReadAloudButton({super.key, required this.onPressed, this.compact = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -330,7 +333,7 @@ class ReadAloudButton extends ConsumerWidget {
     return IconButton(
       icon: Icon(LucideIcons.audioLines, size: 18, color: colors.textSecondary),
       tooltip: context.l10n.readAloud,
-      visualDensity: VisualDensity.compact,
+      visualDensity: compact ? VisualDensity.compact : null,
       onPressed: onPressed,
     );
   }

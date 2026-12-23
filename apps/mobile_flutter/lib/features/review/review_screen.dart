@@ -404,10 +404,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               Row(
                 children: [
                   Expanded(child: Text(l10n.reviewHowDoYouSay.toUpperCase(), style: eyebrowStyle(accentOf(context)))),
-                  ReadAloudButton(onPressed: () => _announce(asked: true)),
+                  // Drawn only where something can read the question, with the room a finger needs.
+                  ReadAloudButton(compact: false, onPressed: () => _announce(asked: true)),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(meaning, style: displayStyle(size: 27, color: ink)),
             ],
           ),
