@@ -17,8 +17,89 @@ class Reply {
   final String next;
   final String alternatives;
   bool accepts(String words) {
-    return [phrase.ru, phrase.latin, ...alternatives.split('|')].any((s) => s.isNotEmpty && spokenWords(s) == words);
+    final said = _bare(words);
+    final options = [
+      for (final s in [phrase.ru, phrase.latin, ...alternatives.split('|')])
+        if (s.isNotEmpty) _bare(spokenWords(s)),
+    ];
+    if (options.contains(said)) return true;
+    // A recogniser writes « 10 » where the learner said « десять ». Compare
+    // in figures only then: written out, « одна » and « один » still differ.
+    if (!said.contains(RegExp(r'\d'))) return false;
+    final heard = figures(said);
+    return options.any((s) => figures(s) == heard);
   }
+}
+
+// A Latin reading marks a soft sign with an apostrophe (« den' »). Typed
+// without it, the same word was refused.
+String _bare(String words) => words.replaceAll("'", '');
+
+/// Whether two answers are the same words, whatever their case, punctuation
+/// or soft-sign apostrophes.
+bool sameWords(String a, String b) => _bare(spokenWords(a)) == _bare(spokenWords(b));
+
+const _numbers = {
+  'ноль': 0, 'один': 1, 'одна': 1, 'одно': 1, 'одну': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, //
+  'пять': 5, 'шесть': 6, 'семь': 7, 'восемь': 8, 'девять': 9, 'десять': 10, 'одиннадцать': 11, 'двенадцать': 12,
+  'тринадцать': 13, 'четырнадцать': 14, 'пятнадцать': 15, 'шестнадцать': 16, 'семнадцать': 17, 'восемнадцать': 18,
+  'девятнадцать': 19, 'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50, 'шестьдесят': 60, 'семьдесят': 70,
+  'восемьдесят': 80, 'девяносто': 90, 'сто': 100, 'двести': 200, 'триста': 300, 'четыреста': 400, 'пятьсот': 500,
+  'шестьсот': 600, 'семьсот': 700, 'восемьсот': 800, 'девятьсот': 900, 'первый': 1, 'первая': 1, 'первое': 1,
+  'первую': 1, 'второй': 2, 'вторая': 2, 'второе': 2, 'вторую': 2, 'третий': 3, 'третья': 3, 'третье': 3, 'третью': 3,
+};
+const _endings = {'й', 'я', 'е', 'го', 'ой', 'ый', 'ий', 'ая', 'ое', 'ую', 'м'};
+
+/// The same words with every number in figures, the way a recogniser writes
+/// them: « десять пятнадцать » and « 10:15 » both give « 10 15 », and
+/// « двадцать пять » gives « 25 ». Takes words already through [spokenWords].
+String figures(String words) {
+  final out = <String>[];
+  int? sum;
+  var last = 0;
+  void flush() {
+    if (sum != null) out.add('$sum');
+    sum = null;
+  }
+
+  for (final w in words.split(' ')) {
+    final n = _numbers[w];
+    if (n == null) {
+      flush();
+      // « 3-й ряд »: the ending of an ordinal written in figures.
+      if (_endings.contains(w) && out.isNotEmpty && int.tryParse(out.last) != null) continue;
+      out.add(w);
+      continue;
+    }
+    // A smaller number goes on from a round one: 20 and 5, 100 and 40.
+    final goesOn = sum != null && (last >= 100 && n < 100 || last >= 20 && last < 100 && n < 10);
+    if (!goesOn) flush();
+    sum = (sum ?? 0) + n;
+    last = n;
+  }
+  flush();
+  return out.join(' ');
+}
+
+/// The words of a mission sentence, one learning step each. A preposition
+/// with no vowel (« в », « с », « к ») stays with the word it leads: nobody
+/// says it alone, and no recogniser returns it alone.
+List<String> missionWords(String ru) {
+  final out = <String>[];
+  String? lead;
+  for (final w in ru.split(RegExp(r'\s+'))) {
+    final said = spokenWords(w);
+    if (said.isEmpty) continue;
+    final word = lead == null ? w : '$lead $w';
+    if (RegExp(r'^[бвгджзйклмнпрстфхцчшщъь]+$').hasMatch(said)) {
+      lead = word;
+      continue;
+    }
+    out.add(word);
+    lead = null;
+  }
+  if (lead != null) out.isEmpty ? out.add(lead) : out[out.length - 1] = '${out.last} $lead';
+  return out;
 }
 
 class Exchange {
@@ -45,7 +126,7 @@ class StreetDialogue {
 
   // In an explicit mission, every word still has to be produced. Keep the
   // complete recording as the listening prompt, and never synthesize fragments.
-  late final List<String> _words = practice?.ru.split(RegExp(r'\s+')).where((s) => spokenWords(s).isNotEmpty).toList() ?? const [];
+  late final List<String> _words = practice == null ? const [] : missionWords(practice!.ru);
   int get chunk => level == 1 ? 1 : 2;
   bool get segmented => level <= 2 && _words.length > chunk;
   int get parts => (_words.length / chunk).ceil();
@@ -55,6 +136,14 @@ class StreetDialogue {
       : stage == 'start'
       ? '1/2'
       : '2/2';
+
+  /// Goes on after the words already produced on the written path, so that
+  /// choosing « Parler » half-way does not start the sentence again.
+  void resume(int words) {
+    if (!segmented || words <= 0) return;
+    part = (words ~/ chunk).clamp(0, parts - 1);
+    if (part > 0) stage = 'segment';
+  }
 
   void setLevel(int value) {
     if (level == value) return;
@@ -240,14 +329,35 @@ class StreetDialogue {
     final words = spokenWords(text);
     final answers = exchange.replies;
     if (words.isEmpty || answers.isEmpty) return false;
-    if (segmented && part == 0 && Reply(practice!, 'end').accepts(words)) {
-      choose(Reply(practice!, 'end'));
-      return true;
+    if (segmented) {
+      // The whole sentence in one take counts at any point. It used to count
+      // only before the first word, then was refused.
+      if (Reply(practice!, 'end').accepts(words)) {
+        choose(Reply(practice!, 'end'));
+        return true;
+      }
+      // So do the next few words said together.
+      for (var n = parts - part; n > 1; n--) {
+        final run = _words.skip(part * chunk).take(n * chunk).join(' ');
+        if (!Reply(Phrase(run, romanize(run), ''), '').accepts(words)) continue;
+        if (part + n >= parts) {
+          choose(Reply(practice!, 'end'));
+        } else {
+          part += n;
+          stage = 'segment';
+          retry = false;
+        }
+        return true;
+      }
     }
     Reply? reply;
-    if (level <= 2) {
-      final selected = answers[level == 1 ? 0 : choice];
-      if (selected.accepts(words)) reply = selected;
+    if (level == 1) {
+      if (answers.first.accepts(words)) reply = answers.first;
+    } else if (level == 2) {
+      // The highlighted choice, or any other on the list: saying the second
+      // one without tapping it first was marked wrong.
+      final selected = answers[choice.clamp(0, answers.length - 1)];
+      reply = selected.accepts(words) ? selected : answers.where((r) => r.accepts(words)).firstOrNull;
     } else {
       reply = answers.where((r) => r.accepts(words)).firstOrNull;
       if (level == 5 && reply == null) {

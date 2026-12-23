@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetAllTitle => 'Reset all progress?';
 
   @override
-  String get resetAllBody => 'All courses, reviews, XP and calls on this device are deleted.';
+  String get resetAllBody => 'All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.';
 
   @override
   String get resetConfirm => 'Reset';

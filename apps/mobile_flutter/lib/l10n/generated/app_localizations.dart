@@ -1301,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetAllBody.
   ///
   /// In en, this message translates to:
-  /// **'All courses, reviews, XP and calls on this device are deleted.'**
+  /// **'All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.'**
   String get resetAllBody;
 
   /// No description provided for @resetConfirm.

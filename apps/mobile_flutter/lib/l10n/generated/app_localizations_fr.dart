@@ -771,7 +771,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resetAllTitle => 'Tout réinitialiser ?';
 
   @override
-  String get resetAllBody => 'Tous les cours, révisions, XP et appels de cet appareil sont supprimés.';
+  String get resetAllBody => 'Tous les cours, révisions, XP et appels de cet appareil sont supprimés, ainsi que votre ville de Balade à Moscou.';
 
   @override
   String get resetConfirm => 'Réinitialiser';

@@ -100,6 +100,15 @@ class Walker {
   int next = 0;
   double pause = 0;
 
+  /// A resident on a round stops for a player who comes close. They used to
+  /// stop only at arm's length, so they walked off while still on offer to
+  /// talk to, and the talk button changed name on the way to pressing it.
+  static const halt = 2.6;
+
+  void face(double dt, Offset player) {
+    yaw += angleDelta(math.atan2(player.dx - pos.dx, player.dy - pos.dy), yaw) * math.min(1, dt * 7);
+  }
+
   void patrol(double dt, Offset player) {
     if (path.isEmpty) return;
     final delta = path[next] - pos;
@@ -108,10 +117,11 @@ class Walker {
       pause = 1.7;
       return;
     }
-    if (pause > 0 || (player - pos).distance < 1.65) {
+    final near = (player - pos).distance < halt;
+    if (pause > 0 || near) {
       pause -= dt;
       stride = 0;
-      if ((player - pos).distance < 1.65) yaw += angleDelta(math.atan2(player.dx - pos.dx, player.dy - pos.dy), yaw) * math.min(1, dt * 7);
+      if (near) face(dt, player);
       return;
     }
     yaw += angleDelta(math.atan2(delta.dx, delta.dy), yaw) * math.min(1, dt * 8);
@@ -170,6 +180,9 @@ class Neighborhood extends ChangeNotifier {
   String object = '';
   Neighbor? leader;
   Offset? destination;
+  // The resident the running mission needs next. They stay where they are
+  // until the player arrives: the arrow used to chase someone on a round.
+  Neighbor? awaited;
   bool get guiding => leader != null && destination != null;
   double get north => zone == 1
       ? 21.6
@@ -220,7 +233,7 @@ class Neighborhood extends ChangeNotifier {
     _reverseView = _blend = 0;
     framing.value = 0;
     engaged = talking = false;
-    focus = leader = null;
+    focus = leader = awaited = _chosen = null;
     destination = treasure = null;
     trick = '';
     zone = next;
@@ -401,7 +414,10 @@ class Neighborhood extends ChangeNotifier {
   static const deadZone = 6.0, _walkTravel = 44.0 / 1.6;
   static const _runStart = 90.0, _fullRun = 150.0;
   static const _turnSpeed = 1.92 * 1.10;
+  /// A drag this long starts to run. The thumb ring shows the change.
+  static const runFrom = _runStart;
   Offset? _origin;
+  Offset? get origin => _origin;
   Offset _stick = Offset.zero;
   double _tilt = 0, _run = 0, _turnRate = 0, _reverseView = 0;
   bool get walking => _tilt > 0;
@@ -567,7 +583,15 @@ class Neighborhood extends ChangeNotifier {
     _follow(dt);
     if (!reduced) {
       for (final e in people.entries) {
-        if (e.key != focus && e.key != leader) e.value.patrol(dt, player.pos);
+        if (e.key == focus || e.key == leader) continue;
+        // Whoever the talk button names stays to be talked to, and so does
+        // the person a mission is waiting on.
+        if (e.key == awaited || e.key == _chosen) {
+          final w = e.value..stride = 0;
+          if ((player.pos - w.pos).distance < 7) w.face(dt, player.pos);
+        } else {
+          e.value.patrol(dt, player.pos);
+        }
       }
     }
   }
@@ -589,20 +613,26 @@ class Neighborhood extends ChangeNotifier {
 
   static bool _inside(Rect r, double x, double y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
+  // The resident last on offer. Two people at almost the same distance used
+  // to swap places on the talk button with every step or turn of the head,
+  // and the one it named kept walking until out of reach.
+  Neighbor? _chosen;
   Neighbor? get nearest {
     Neighbor? result;
-    double best = double.infinity;
+    double best = double.infinity, kept = double.infinity;
     for (final e in people.entries) {
       if (!reachable(e.key)) continue;
       final d = e.value.pos - player.pos;
       final a = angleDelta(math.atan2(d.dx, d.dy), yaw).abs();
       final score = d.distance + a * .75;
+      if (e.key == _chosen) kept = score;
       if (score < best) {
         best = score;
         result = e.key;
       }
     }
-    return result;
+    if (kept - best < .45) return _chosen;
+    return _chosen = result;
   }
 }
 

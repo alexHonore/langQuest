@@ -21,6 +21,9 @@ const projectAnswers = [
   ['Météo', 'Musique', 'Actualités'],
 ];
 const perks = ['Écusson renard', 'Écusson baleine', 'Écharpe bleue', 'Casquette du club', 'Sac de voyage', 'Tenue de scène'];
+
+/// The object a mission adds to the collection, by mission number.
+const missionGifts = {313: 3, 129: 5};
 const eventTitles = [
   'Fête du cinéma',
   'Pique-nique au bord de l’eau',
@@ -49,50 +52,66 @@ const eventHosts = [
 class CityBook {
   CityBook(this.store, {DateTime? today}) {
     updateClock(today ?? DateTime.now());
+    // Each field is read on its own. One field of the wrong kind used to
+    // stop the reading there: the missions, friends and phrases after it
+    // came back empty, and the next save wrote that over the record.
+    Map data = const {};
+    final stored = store.readHistory(key);
     try {
-      final data = jsonDecode(store.readHistory(key) ?? '{}') as Map;
-      int n(String k, [int max = 1000000000, int fallback = 0]) => data[k] is int ? (data[k] as int).clamp(0, max) : fallback;
-      Iterable<int> items(String k, int max) => ((data[k] as List?) ?? []).whereType<int>().where((v) => v >= 0 && v <= max);
-      void read(String k, Map<int, int> into, int max, int limit) {
-        if (data[k] is! Map) return;
-        for (final entry in (data[k] as Map).entries) {
-          final i = int.tryParse(entry.key.toString());
-          if (i != null && i > 0 && i <= max && entry.value is int) into[i] = (entry.value as int).clamp(0, limit);
-        }
-      }
-
-      balance = n('balance', 100000000, 300);
-      xp = n('xp');
-      zone = n('zone', 8, 1);
-      savings = n('savings');
-      read('jobs', jobs, 5, 1000000);
-      decor = n('decor');
-      done.addAll(items('done', 360).where((i) => i > 0));
-      collection.addAll(items('items', 5));
-      read('paused', paused, 360, 3);
-      paused.removeWhere((id, _) => done.contains(id));
-      read('friends', friends, 45, 999999);
-      read('recall', recall, 360, 3);
-      read('due', due, 360, 1000000);
-      read('shifts', shifts, 3, 1000000);
-      read('stages', stages, 3, 3);
-      read('visits', visits, 45, 1000000);
-      if (data['memo'] is Map) {
-        for (final e in (data['memo'] as Map).entries) {
-          if (e.key is String && e.value is String && (e.value as String).length <= 180) memo[e.key] = e.value;
-        }
-      }
-      if (n('week') == week) weekdays.addAll(items('days', 1000000));
-      if (n('date') == day) events.addAll(items('events', 8));
-      _progress();
-      if (placeLock(zone) != null) zone = 1;
+      final decoded = jsonDecode(stored ?? '{}');
+      if (decoded is Map) data = decoded;
     } on FormatException {
       /* An incomplete local save must not prevent entry. */
-    } on TypeError {
-      /* Ignore unrecognized fields from other save versions. */
     }
+    // Entry goes on with a new city, and what could not be read is kept
+    // aside rather than written over.
+    if (stored != null && data.isEmpty && stored.trim() != '{}') unawaited(store.writeHistory('$key.bak', stored));
+    int n(String k, [int max = 1000000000, int fallback = 0]) => data[k] is int ? (data[k] as int).clamp(0, max) : fallback;
+    Iterable<int> items(String k, int max) => (data[k] is List ? data[k] as List : const []).whereType<int>().where((v) => v >= 0 && v <= max);
+    void read(String k, Map<int, int> into, int max, int limit) {
+      if (data[k] is! Map) return;
+      for (final entry in (data[k] as Map).entries) {
+        final i = int.tryParse(entry.key.toString());
+        if (i != null && i > 0 && i <= max && entry.value is int) into[i] = (entry.value as int).clamp(0, limit);
+      }
+    }
+
+    balance = n('balance', 100000000, 300);
+    xp = n('xp');
+    zone = n('zone', 8, 1);
+    savings = n('savings');
+    read('jobs', jobs, 5, 1000000);
+    decor = n('decor');
+    done.addAll(items('done', 360).where((i) => i > 0));
+    collection.addAll(items('items', 5));
+    read('paused', paused, 360, 3);
+    paused.removeWhere((id, _) => done.contains(id));
+    read('friends', friends, 45, 999999);
+    read('recall', recall, 360, 3);
+    read('due', due, 360, 1000000);
+    read('shifts', shifts, 3, 1000000);
+    read('stages', stages, 3, 3);
+    read('visits', visits, 45, 1000000);
+    if (data['memo'] is Map) {
+      for (final e in (data['memo'] as Map).entries) {
+        if (e.key is String && e.value is String && (e.value as String).length <= 180) memo[e.key] = e.value;
+      }
+    }
+    if (n('week') == week) weekdays.addAll(items('days', 1000000));
+    if (n('date') == day) events.addAll(items('events', 8));
+    _progress();
+    if (placeLock(zone) != null) zone = 1;
   }
   static const key = 'langquest.moscow.fr-ru.city.v1';
+
+  /// Forgets the city on this device: progress, souvenirs and the photo.
+  /// The game's own settings (voice, level, look) stay.
+  static Future<void> reset(LearnerStore store) async {
+    for (final name in [key, '$key.portrait', '$key.bak']) {
+      await store.clearHistory(name);
+    }
+  }
+
   final LearnerStore store;
   // Keep the single JPEG out of the frequently written progress record.
   Uint8List? get portrait {
@@ -185,9 +204,36 @@ class CityBook {
   final Map<String, String> memo = {};
   Adventure? active;
   int step = 0;
-  bool replay = false, marker = false, assisted = false;
+  bool replay = false, assisted = false;
   bool get atEvent => festival(zone);
   bool festival(int z) => z == day % 9 || z == (day + 4) % 9 || light == 2 || hasFinal(z);
+
+  /// Festivals joined on any day, for the album. [events] only holds today's
+  /// and is emptied at midnight, so the « souvenir » went with it.
+  Set<int> get parties => {
+    for (final s in (memo['parties'] ?? '').split(','))
+      if (int.tryParse(s) case final z? when z >= 0 && z < eventHosts.length) z,
+  };
+
+  /// Joins the festival of district [z], once a day.
+  bool join(int z) {
+    if (!festival(z) || !events.add(z)) return false;
+    memo['parties'] = ({...parties, z}.toList()..sort()).join(',');
+    return true;
+  }
+
+  /// Whether [n] still has today's gift to give, and takes it. One a day
+  /// from each resident: it used to be paid again every time the choice
+  /// changed, without limit. [kind] keeps a first-time reward (a finished
+  /// embroidery, the night postcard) apart from the daily choice.
+  bool gift(Neighbor n, [String kind = 'gift']) {
+    final stamp = '$kind${n.slot}';
+    if (memo[stamp] == '$day') return false;
+    memo[stamp] = '$day';
+    return true;
+  }
+
+  bool gifted(Neighbor n, [String kind = 'gift']) => memo['$kind${n.slot}'] == '$day';
   bool hasFinal(int z) => done.contains([129, 129, 129, 129, 193, 233, 273, 313, 353][z]);
   String get rank => xp >= 1500
       ? 'Ambassadeur'
@@ -264,7 +310,20 @@ class CityBook {
   final _counts = List.filled(bands.length, 0);
   int get levelCount => _counts[band];
   Iterable<Adventure> get available => adventures.where((a) => !done.contains(a.id) && !paused.containsKey(a.id) && a != active && missionLock(a) == null);
-  Iterable<Adventure> get reviews => adventures.where((a) => done.contains(a.id) && (due[a.id] ?? day + 1) <= day);
+
+  /// Finished phrases to recall, the longest overdue first. In catalogue
+  /// order the same four were offered every day and the others never were.
+  List<Adventure> get reviews {
+    final list = adventures.where((a) => done.contains(a.id) && (due[a.id] ?? day + 1) <= day).toList();
+    return list..sort((a, b) => due[a.id] == due[b.id] ? a.id.compareTo(b.id) : (due[a.id] ?? 0).compareTo(due[b.id] ?? 0));
+  }
+
+  /// How well a finished phrase is known, for the album.
+  String mastery(int id) => switch (recall[id] ?? 0) {
+    3 => 'Réutilisée',
+    2 => 'En autonomie',
+    _ => memo['help$id'] == '1' ? 'Avec aide' : 'Découverte',
+  };
   List<Adventure> get suggestions {
     final list = available.where((a) => a.band == band).toList();
     int priority(Adventure a) => (a.zone == zone ? 0 : 1000) + (a.arc >= 0 ? 0 : 500) + a.id;
@@ -306,7 +365,6 @@ class CityBook {
     if (active != null && !replay && !done.contains(active!.id)) paused[active!.id] = step;
     active = null;
     step = 0;
-    marker = false;
     replay = false;
     assisted = false;
     save();
@@ -329,9 +387,19 @@ class CityBook {
     save();
   }
 
+  /// Plans the next recall of a finished phrase: 1, 3 then 7 days apart.
+  /// Without help it moves one step on. With help it keeps its step: it
+  /// used to fall back to « tomorrow » from any step, and the word tiles a
+  /// review opens on always counted as help.
   void learn(Adventure a, {required bool independent}) {
-    final level = independent ? ((recall[a.id] ?? 0) + 1).clamp(1, 3) : 1;
+    final known = recall[a.id] ?? 0;
+    final level = (independent ? known + 1 : known).clamp(1, 3);
     recall[a.id] = level;
+    if (independent) {
+      memo.remove('help${a.id}');
+    } else {
+      memo['help${a.id}'] = '1';
+    }
     due[a.id] = day + const [1, 1, 3, 7][level];
     weekdays.add(day);
     save();
@@ -364,8 +432,10 @@ class CityBook {
     if (a.arc >= 0) memo['arc${a.arc}'] = a.title;
     if (a.id == 146) memo['credit'] ??= 'Recette familiale • Rita et ses cousins';
     if (a.id == 280 || a.id == 266) decor++;
-    if (a.id == 313) collection.add(3);
-    if (a.id == 129) collection.add(5);
+    // The object this story gives. Bought before? Its price comes back.
+    if (missionGifts[a.id] case final item?) {
+      if (!collection.add(item)) balance += prices[item];
+    }
     final helped = assisted;
     pause();
     learn(a, independent: !helped);

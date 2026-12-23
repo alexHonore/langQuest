@@ -4,9 +4,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/games/moscow/city_book.dart';
 import 'package:langquest_mobile/features/games/moscow/journal.dart' show count;
+import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 
 import 'moscow_test.dart' show enter, frames, press, send;
@@ -127,5 +129,102 @@ void main() {
     final g = await after(300);
     await t.sendKeyUpEvent(LogicalKeyboardKey.keyS);
     expect((g - f).distance, greaterThan(.3), reason: 'keys walk again after a typed reply');
+  });
+
+  testWidgets('the main button runs the mission step, the person it names waits, and saying the phrase ends the mission', (t) async {
+    final app = await enter(t);
+    app.read(appStateProvider.notifier).setReduceMotion(false);
+    await t.pump();
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    Finder says(String label) => find.descendant(of: main, matching: find.text(label));
+    Future<void> wait(int seconds) async {
+      for (var i = 0; i < seconds * 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final a = adventures[9];
+    final olga = world.people[Neighbor.olga]!;
+    // Olga is on the button, so she stays to be talked to. Her round used to
+    // start after four seconds and take her out of reach.
+    expect(says('Parler à Olga'), findsOneWidget);
+    final spot = olga.pos;
+    await wait(8);
+    expect(olga.pos, spot);
+    expect(says('Parler à Olga'), findsOneWidget);
+
+    await press(t, 'Carnet');
+    await press(t, 'Missions');
+    await press(t, a.title);
+    await press(t, 'Accepter');
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
+    // One person, one button: the mission, not small talk.
+    expect(world.awaited, Neighbor.olga);
+    expect(says('Écouter Olga'), findsOneWidget);
+    expect(find.text('Parler à Olga'), findsNothing);
+    await t.tap(main);
+    await frames(t);
+    expect(find.text('Que faire ?'), findsOneWidget);
+    await press(t, a.correct);
+
+    // The errand. Nobody is waited on, and the ball has a button of its own.
+    expect(world.awaited, isNull);
+    world.player.pos = a.target;
+    await t.tap(find.byTooltip('Détails de la mission'));
+    await frames(t);
+    await press(t, 'Retour au quartier');
+    expect(says(a.action), findsOneWidget);
+    // Enter presses the main button, whatever it says.
+    await t.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await frames(t);
+    expect(CityBook(app.read(learnerStoreProvider)).paused, {10: 2});
+
+    // Back with Olga, who waits again, however long the player takes.
+    expect(world.awaited, Neighbor.olga);
+    final waiting = olga.pos;
+    await wait(8);
+    expect(olga.pos, waiting);
+    world.approach(a.who);
+    await frames(t);
+    expect(says('Répondre à Olga'), findsOneWidget);
+    await t.tap(main);
+    await frames(t);
+    await press(t, 'Olga');
+    expect(find.text('Mot 1 sur 3'), findsOneWidget);
+    await press(t, 'Parler');
+    for (final word in a.ru.split(' ')) {
+      await send(t, word);
+    }
+    await frames(t);
+    // Saying the phrase was the last thing asked: no extra « Terminer ».
+    expect(find.text('Mission terminée'), findsOneWidget);
+    expect(find.text('+${a.reward} ₽'), findsOneWidget);
+    expect(CityBook(app.read(learnerStoreProvider)).done, {10});
+    await press(t, 'Continuer la balade');
+    expect(find.text('Mission terminée'), findsNothing);
+    expect(find.text('Quitter'), findsOneWidget);
+    expect(world.awaited, isNull);
+    expect(says('Parler à Olga'), findsOneWidget);
+  });
+
+  testWidgets('a locked door is never the main button, and an open one is', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    world.player.pos = world.door;
+    await press(t, 'Carnet');
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
+    final enter1 = find.text('Entrer · ${venues[world.zone]}');
+    expect(enter1, findsOneWidget);
+    // Nobody stands at this door, so going in is the one thing to do.
+    if (world.nearest == null) expect(find.descendant(of: main, matching: enter1), findsOneWidget);
+    await t.tap(enter1);
+    await frames(t);
+    expect(world.inside, isTrue);
+    expect(find.text('Sortir'), findsOneWidget);
   });
 }

@@ -24,6 +24,7 @@ class SpeechBubble extends StatelessWidget {
     required this.progress,
     required this.replay,
     required this.slower,
+    this.voiced = true,
   });
   final Neighborhood world;
   final Neighbor person;
@@ -31,6 +32,8 @@ class SpeechBubble extends StatelessWidget {
   final bool translated, latin, speaking, pending, slow;
   final ValueNotifier<double> progress;
   final VoidCallback? replay, slower;
+  // Whether this line has a voice. Without one, no listening button is shown.
+  final bool voiced;
 
   Widget _words() {
     const style = TextStyle(fontSize: 19, height: 1.24, color: ink, fontWeight: FontWeight.w700);
@@ -89,23 +92,26 @@ class SpeechBubble extends StatelessWidget {
                         style: displayStyle(size: 17, color: purple),
                       ),
                     ),
-                    IconButton(
-                      onPressed: replay,
-                      tooltip: 'Réécouter',
-                      icon: pending
-                          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'Préparation de la voix'))
-                          : Icon(speaking && !slow ? LucideIcons.audioLines : LucideIcons.volume2, size: 21),
-                      style: IconButton.styleFrom(foregroundColor: purple, backgroundColor: speaking && !slow ? const Color(0xffebe6ff) : null),
-                    ),
-                    Tooltip(
-                      message: 'Ralentir',
-                      child: TextButton.icon(
-                        onPressed: slower,
-                        icon: const Icon(LucideIcons.snail, size: 19),
-                        label: const Text('Lent'),
-                        style: TextButton.styleFrom(foregroundColor: purple, backgroundColor: slow ? const Color(0xffebe6ff) : null),
+                    if (voiced) ...[
+                      IconButton(
+                        onPressed: replay,
+                        tooltip: 'Réécouter',
+                        icon: pending
+                            ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'Préparation de la voix'))
+                            : Icon(speaking && !slow ? LucideIcons.audioLines : LucideIcons.volume2, size: 21),
+                        style: IconButton.styleFrom(foregroundColor: purple, backgroundColor: speaking && !slow ? const Color(0xffebe6ff) : null),
                       ),
-                    ),
+                      Tooltip(
+                        message: 'Ralentir',
+                        child: TextButton.icon(
+                          onPressed: slower,
+                          icon: const Icon(LucideIcons.snail, size: 19),
+                          label: const Text('Lent'),
+                          style: TextButton.styleFrom(foregroundColor: purple, backgroundColor: slow ? const Color(0xffebe6ff) : null),
+                        ),
+                      ),
+                    ] else
+                      const SizedBox(height: 40),
                   ],
                 ),
                 Flexible(

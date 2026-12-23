@@ -662,8 +662,12 @@ void main() {
   test('every mission can be spoken one word at a time without skipping or losing a step', () {
     for (final a in adventures) {
       final d = StreetDialogue(a.who, russian, practice: cityPhrase(a.ru, a.fr), level: 1);
-      final words = a.ru.split(' ').where((s) => spokenWords(s).isNotEmpty);
+      // A preposition without a vowel (« в », « с », « к ») stays with the
+      // word it leads: nobody says it alone.
+      final words = missionWords(a.ru);
+      expect(words.join(' '), a.ru.split(' ').where((s) => spokenWords(s).isNotEmpty).join(' '));
       for (final s in words) {
+        expect(spokenWords(s), matches(RegExp('[аеёиоуыэюя]')), reason: a.ru);
         expect(d.exchange.finished, isFalse);
         expect(d.exchange.replies.single.phrase.ru, s);
         expect(d.respond('wrong answer', level: 1), isFalse);

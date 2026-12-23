@@ -26,6 +26,7 @@ import 'neighborhood.dart';
 import 'preferences.dart';
 import 'projection.dart';
 import 'street.dart';
+import 'street_marks.dart';
 import 'stage.dart';
 part 'home_actions.dart';
 
@@ -62,6 +63,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   }
 
   Phrase? practice;
+  // Words of [practice] the learner already produced in the Carnet.
+  int practiceDone = 0;
   double lastHud = 0, walked = 0;
   late final Timer clock;
   StreetShop? shop, guide;
@@ -82,7 +85,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   }
 
   final random = math.Random();
-  late final inviteAfter = 35 + random.nextInt(50);
+  // Seconds of walking before the next unexpected event is tried.
+  late int inviteAfter = 35 + random.nextInt(50);
   void _updateClock() {
     if (!mounted || paused) return;
     book.updateClock(DateTime.now());
@@ -111,6 +115,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   // Every direction key still held, oldest first. Two keys walk diagonally,
   // and releasing one keeps the other going.
   final held = <LogicalKeyboardKey>[];
+  // Where the finger went down and where it is now, once it has left the
+  // dead zone. The stick was invisible: nothing showed it had been grabbed.
+  final thumb = ValueNotifier<(Offset, Offset)?>(null);
   final streetFocus = FocusNode(debugLabel: 'moscow-street');
   String? toast;
   bool toastInbox = false;
@@ -238,9 +245,15 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     world.tick(delta);
     _updateTicker();
     if (speaking != null) return;
-    if (world.moving && !world.inside && walked < inviteAfter) {
+    if (world.moving && !world.inside) {
       walked += delta.clamp(0, .2);
       if (walked >= inviteAfter) {
+        // Count again from here. A try that was refused (one still waiting,
+        // or today's already given) used to be the only one of the visit.
+        walked = 0;
+        inviteAfter = 35 + random.nextInt(50);
+        // An event this version does not know would wait for ever.
+        if (book.surprise case final s? when s < 0 || s >= encounters.length) book.closeInvite(solved: false);
         final choices = [
           for (int i = 0; i < encounters.length; i++)
             if (book.memo['lastEncounter'] != '$i' && (i != 2 || book.weather == 1)) i,
@@ -268,6 +281,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   void _stop() {
     pointer = null;
     tap = null;
+    thumb.value = null;
     held.clear();
     world.stop();
     if ((book.active != null || guide != null) && speaking == null && mounted) setState(_refreshHud);
@@ -295,17 +309,20 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     captionTimer?.cancel();
     toastTimer?.cancel();
     streetFocus.dispose();
+    thumb.dispose();
     clock.cancel();
     ticker.dispose();
     world.dispose();
     super.dispose();
   }
 
-  void _talk(Neighbor? who, {Phrase? line}) {
+  void _talk(Neighbor? who, {Phrase? line, int done = 0}) {
     if (who != null && autoVoice) prepareReplies(replies);
     practice = line;
+    practiceDone = done;
     pointer = null;
     tap = null;
+    thumb.value = null;
     held.clear();
     world.converse(who);
     setState(() {
@@ -353,7 +370,10 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ..object = target && a.collect ? a.item : ''
       ..treasure = target ? a.target : null
       ..leader = target && a.follow ? a.who : null
-      ..destination = target && a.follow ? a.target : null;
+      ..destination = target && a.follow ? a.target : null
+      // The person a step needs stays put. The errand step is the only one
+      // that sends the player somewhere else.
+      ..awaited = a != null && a.zone == world.zone && !world.inside && book.step != 1 ? a.who : null;
     // A paused story comes first: it is the one the player already chose.
     idea = book.paused.keys.map((id) => adventures[id - 1]).firstOrNull ?? book.suggestions.firstOrNull;
     _refreshHud();
@@ -449,7 +469,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     final resident = trip.to;
     // Reopen a spoken exercise in place without moving either character.
     if (resident != null && world.zone == trip.zone && (speaking == resident || (world.people.containsKey(resident) && world.reachable(resident)))) {
-      _talk(resident, line: trip.practice);
+      _talk(resident, line: trip.practice, done: trip.done);
       if (trip.open case final panel?) _journal(panel);
       return;
     }
@@ -482,7 +502,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
         return;
       }
       if (trip.to case final n?) {
-        if (world.people.containsKey(n)) _talk(n, line: trip.practice);
+        if (world.people.containsKey(n)) _talk(n, line: trip.practice, done: trip.done);
       }
       if (trip.open case final panel?) _journal(panel);
     });
@@ -532,10 +552,12 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     if (a != null && book.step == 2 && a.who == n && practice?.ru == a.ru) {
       book.assisted |= assisted;
       book.advance();
+      // Saying the phrase out loud was the last thing asked. It used to
+      // lead to one more sheet whose only button was « Terminer ».
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || speaking != n || menu) return;
         _talk(null);
-        _journal(Panel.detail);
+        _journal(Panel.reward);
       });
     } else if (practice != null) {
       final said = practice!.ru;
@@ -543,10 +565,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       if (n == Neighbor.olga && trick != null) {
         world.trick = trick;
         world.trickStart = world.time;
-        if (book.memo['trick'] != trick) {
-          book.memo['trick'] = trick;
-          book.earn(n, 25);
-        }
+        book.memo['trick'] = trick;
+        // Olga's gift of the day, the same one as in her Activités.
+        if (book.gift(n)) book.earn(n, 25);
       } else if (n == Neighbor.inga && ['Лису!', 'Кита!'].contains(said) ||
           n == Neighbor.zoya && book.animal.isNotEmpty && said == '${book.skyName}, пожалуйста.' ||
           n == Neighbor.marina && book.memo['sewn'] != null && said == '${book.skyName}!') {
@@ -586,7 +607,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     _updateTicker();
     _ambience();
     _refocus();
-    if (previousLevel != prefs.level || !wasAutomatic && autoVoice) conversation.currentState?.resumePrompt();
+    conversation.currentState?.resumePrompt(changed: previousLevel != prefs.level || !wasAutomatic && autoVoice);
   }
 
   void _exit() {
@@ -647,9 +668,12 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
         return KeyEventResult.handled;
       }
     }
-    if ((k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.keyE) && nearby != null) {
-      _talk(nearby);
-      return KeyEventResult.handled;
+    if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.keyE) {
+      if (_main() case final main?) {
+        _stop();
+        main.run();
+        return KeyEventResult.handled;
+      }
     }
     if (_direction(k) == null) return KeyEventResult.ignored;
     if (!held.contains(k)) held.add(k);
@@ -659,7 +683,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
 
   // The same stick works over the street and the talk button. Give them
   // distinct hit regions so a tap on a resident always picks that person.
-  Widget _stick({required Widget child, required Neighbor? Function(Offset) pick}) => Listener(
+  Widget _stick({required Widget child, required ValueChanged<Offset> tapped}) => Listener(
     behavior: HitTestBehavior.opaque,
     onPointerDown: (e) {
       if (pointer != null || menu || speaking != null) return;
@@ -673,19 +697,35 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       if (e.pointer != pointer || speaking != null) return;
       if (tap != null && (e.localPosition - tap!).distance > Neighborhood.deadZone) tap = null;
       world.drag(e.position);
+      final box = tap == null ? context.findRenderObject() : null;
+      thumb.value = box is RenderBox && world.origin != null ? (box.globalToLocal(world.origin!), box.globalToLocal(e.position)) : null;
       _updateTicker();
     },
     onPointerUp: (e) {
       if (e.pointer != pointer || speaking != null) return;
-      final who = tap == null ? null : pick(tap!);
+      final at = tap;
       _stop();
-      if (who != null) _talk(who);
+      if (at != null) tapped(at);
     },
     onPointerCancel: (e) {
       if (pointer == e.pointer) _stop();
     },
     child: child,
   );
+
+  // A tap on the person the mission is waiting for runs the mission, as the
+  // main button does. Anyone else gets a chat.
+  void _meet(Neighbor who) {
+    final a = book.active;
+    if (a != null && a.who == who && book.step != 1) {
+      final lead = _lead(a);
+      if (lead.ready) {
+        lead.run();
+        return;
+      }
+    }
+    _talk(who);
+  }
 
   Widget _walk() => Focus(
     focusNode: streetFocus,
@@ -696,7 +736,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     },
     child: LayoutBuilder(
       builder: (context, box) => _stick(
-        pick: (at) => StreetCamera(box.biggest, world).hit(at, world),
+        tapped: (at) {
+          if (StreetCamera(box.biggest, world).hit(at, world) case final who?) _meet(who);
+        },
         child: ExcludeSemantics(
           key: const ValueKey('moscow-street'),
           excluding: speaking != null,
@@ -718,76 +760,170 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     ),
   );
 
-  Widget _invite(Neighbor person) {
-    final label = 'Parler à ${person.label}';
+  /// Where the running mission stands on the street: what its next step is
+  /// called, where it happens and whether it can be done from here. The top
+  /// card, the main button and the marker all read it, so they cannot
+  /// disagree. The button used to offer small talk while the card asked for
+  /// the mission, and the step of fetching an object had no button at all.
+  _Lead _lead(Adventure a) {
+    final name = a.who.label;
+    if (book.step == 3) return _Lead('Terminer la mission', LucideIcons.check, () => _journal(Panel.reward), ready: true);
+    final person = world.people[a.who];
+    if (world.inside || book.zone != a.zone || person == null) {
+      return _Lead('Rejoindre · ${zones[a.zone]}', Icons.tram_rounded, () => _travel(Trip(a.zone)));
+    }
+    if (book.step == 1) {
+      final waiting = a.follow && (person.pos - a.target).distance > .65;
+      final to = waiting ? person.pos : a.target;
+      final ready = !waiting && (to - world.player.pos).distance < 1.7;
+      return _Lead(
+        waiting
+            ? 'Suivre $name'
+            : a.follow
+            ? 'Arriver avec $name'
+            : a.action,
+        a.collect ? LucideIcons.hand : LucideIcons.flag,
+        ready
+            ? () {
+                book.advance();
+                setState(_sync);
+              }
+            : () => _journal(Panel.detail),
+        to: to,
+        height: waiting ? 2.5 : 1.3,
+        ready: ready,
+      );
+    }
+    final ready = world.reachable(a.who);
+    final start = book.step == 0;
+    return _Lead(
+      !ready
+          ? 'Retrouver $name'
+          : start
+          ? 'Écouter $name'
+          : 'Répondre à $name',
+      start ? LucideIcons.ear : LucideIcons.messageCircleMore,
+      ready ? () => _journal(start ? Panel.clue : Panel.play) : () => _journal(Panel.detail),
+      to: person.pos,
+      height: 2.5,
+      ready: ready,
+    );
+  }
+
+  // The door, shop, stall or street corner within reach, if any.
+  _Offer? _place() {
+    final next = edge == null ? null : neighborZone(book.zone, edge!);
+    final inside = world.inside;
+    if (shop case final place?) {
+      return _Offer(place == StreetShop.home ? Icons.home_outlined : Icons.storefront, place.label, () {
+        if (place == StreetShop.home) {
+          _threshold();
+        } else if (place == StreetShop.furniture) {
+          _roomMenu(store: true);
+        } else {
+          _journal(Panel.service);
+        }
+      });
+    }
+    if (inside) return _Offer(Icons.door_back_door, 'Sortir', () => _travel(Trip(book.zone)));
+    if (counter) return _Offer(Icons.storefront, book.signs[book.homeBusiness], () => _journal(Panel.projects));
+    if (door) {
+      final locked = book.doorLock(book.zone) != null;
+      return _Offer(
+        locked ? Icons.lock_outline : Icons.door_front_door,
+        'Entrer · ${venues[book.zone]}',
+        () => _travel(Trip(book.zone, inside: true)),
+        locked: locked,
+      );
+    }
+    if (next == null) return null;
+    final locked = book.placeLock(next) != null;
+    return _Offer(locked ? Icons.lock_outline : Icons.directions_walk, 'Traverser · ${zones[next]}', () => _travel(Trip(next, edge: edge)), locked: locked);
+  }
+
+  // Everything that can be done from where the player stands, most wanted
+  // first: the mission step when it can be done here, then the person in
+  // front, then the door, shop or street corner.
+  List<_Offer> _offers() {
+    final a = book.active;
+    final lead = a == null ? null : _lead(a);
+    final mission = lead != null && lead.ready;
+    final person = nearby;
+    // The mission already speaks to this person. A second button for the
+    // same face opened a chat instead, and looked like the way on.
+    final same = mission && person == a!.who && (book.step == 0 || book.step == 2);
+    return [
+      if (mission) _Offer(lead.icon, lead.label, lead.run),
+      if (person != null && !same) _Offer(LucideIcons.messageCircleMore, 'Parler à ${person.label}', () => _talk(person)),
+      ?_place(),
+    ];
+  }
+
+  /// What the main button does right now. A locked door is never the main
+  /// action: it stays a white button that says why.
+  _Offer? _main() {
+    final first = _offers().firstOrNull;
+    return first == null || first.locked ? null : first;
+  }
+
+  // One main action, always in the same place and the same purple. What else
+  // is on offer sits above it in white. The second button used to move up
+  // and down the screen depending on who stood nearby.
+  Widget _dock() {
+    final offers = _offers();
+    if (offers.isEmpty) return const SizedBox.shrink();
+    final main = offers.first.locked ? null : offers.first;
+    final others = main == null ? offers : offers.sublist(1);
     return Positioned(
       bottom: 30,
       left: 18,
       right: 18,
       child: SafeArea(
         top: false,
-        child: Center(
-          child: Semantics(
-            container: true,
-            excludeSemantics: true,
-            button: true,
-            label: label,
-            onTap: () => _talk(person),
-            child: _stick(pick: (_) => person, child: PrimaryAction(LucideIcons.messageCircleMore, label)),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (others.isNotEmpty)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final o in others)
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, elevation: 3, minimumSize: const Size(0, 46)),
+                      icon: Icon(o.icon, size: 20),
+                      label: Text(o.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      onPressed: o.run,
+                    ),
+                ],
+              ),
+            if (main != null) ...[
+              if (others.isNotEmpty) const SizedBox(height: 10),
+              Semantics(
+                container: true,
+                excludeSemantics: true,
+                button: true,
+                label: main.label,
+                onTap: main.run,
+                // A thumb resting here can still steer: only a tap presses.
+                child: _stick(tapped: (_) => main.run(), child: PrimaryAction(main.icon, main.label, key: const ValueKey('moscow-main'))),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 
+  // The running mission, read at a glance: which step, what it asks and how
+  // far. The distance used to hide behind a tap on the card.
   Widget _objective(Adventure a) {
-    final here = !world.inside && book.zone == a.zone && world.people.containsKey(a.who);
-    final go = book.step == 1;
-    final person = world.people[a.who];
-    final waiting = go && a.follow && person != null && (person.pos - a.target).distance > .65;
-    final delta = (go && !waiting ? a.target : person?.pos ?? Offset.zero) - world.player.pos;
-    final distance = delta.distance;
-    final close = go ? distance < 1.7 : world.reachable(a.who);
-    final start = book.step == 0;
-    final ready = close && !waiting;
-    final display = !here
-        ? 'Rejoindre · ${zones[a.zone]}'
-        : book.step == 3
-        ? 'Terminer'
-        : go
-        ? (waiting
-              ? 'Suivre ${a.who.label}'
-              : a.follow
-              ? 'Arriver avec ${a.who.label}'
-              : a.action)
-        : !ready
-        ? 'Retrouver ${a.who.label}'
-        : start
-        ? 'Écouter ${a.who.label}'
-        : 'Relever le défi';
-    void handle() {
-      if (!here) {
-        _travel(Trip(a.zone));
-        return;
-      }
-      if (book.step == 3) {
-        _journal(Panel.detail);
-        return;
-      }
-      if (!ready) {
-        setState(() => book.marker = !book.marker);
-        return;
-      }
-      if (go) {
-        book.advance();
-        setState(_sync);
-        return;
-      }
-      _journal(start ? Panel.clue : Panel.play);
-    }
-
-    final arrow = here && !ready && book.step != 3;
+    final lead = _lead(a);
+    final delta = (lead.to ?? world.player.pos) - world.player.pos;
+    final arrow = lead.to != null && !lead.ready;
     return Material(
+      key: const ValueKey('moscow-next-step'),
       color: const Color(0xf3272250),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
@@ -796,7 +932,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
         children: [
           Expanded(
             child: InkWell(
-              onTap: handle,
+              onTap: lead.run,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 9, 0, 9),
                 child: Row(
@@ -807,20 +943,20 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                         child: const Icon(Icons.arrow_upward_rounded, color: Color(0xffffdc84)),
                       )
                     else
-                      const Icon(Icons.play_circle_fill_rounded, color: Color(0xff74e9ca)),
+                      Icon(lead.icon, color: lead.ready ? const Color(0xff74e9ca) : const Color(0xffffdc84), size: 22),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${book.step + 1}/4  ·  ${a.title}',
+                            '${math.min(book.step + 1, 3)}/3  ·  ${a.title}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12, color: Color(0xffded8ff)),
                           ),
                           Text(
-                            '$display${arrow && book.marker ? '  ·  ${distance.ceil()} m' : ''}',
+                            '${lead.label}${arrow ? '  ·  ${delta.distance.ceil()} m' : ''}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
@@ -842,6 +978,17 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ),
     );
   }
+
+  Widget _marker() => Positioned.fill(
+    child: StreetMarker(world, () {
+      if (guide case final place? when place.zone == world.zone && !world.inside) return (at: place.pos, height: 2.9, ready: false);
+      final a = book.active;
+      final lead = a == null || guide != null ? null : _lead(a);
+      return lead?.to == null ? null : (at: lead!.to!, height: lead.height, ready: lead.ready);
+    }),
+  );
+
+  Widget _thumb() => Positioned.fill(child: ThumbRing(thumb));
 
   // Free roam showed nothing at all, so a new player had no idea what to do.
   // Keep one next step in view, in the place and style of a running mission.
@@ -915,80 +1062,6 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     );
   }
 
-  Widget _cross() {
-    final next = edge == null ? null : neighborZone(book.zone, edge!);
-    final inside = world.inside;
-    if (shop == null && !inside && !counter && !door && next == null) return const SizedBox.shrink();
-    final locked = door
-        ? book.doorLock(book.zone)
-        : next == null
-        ? null
-        : book.placeLock(next);
-    final label = shop != null
-        ? shop!.label
-        : inside
-        ? 'Sortir'
-        : counter
-        ? book.signs[book.homeBusiness]
-        : door
-        ? 'Entrer · ${venues[book.zone]}'
-        : 'Traverser · ${zones[next!]}';
-    return Positioned(
-      bottom: nearby == null ? 24 : 102,
-      left: 20,
-      right: 20,
-      child: SafeArea(
-        top: false,
-        child: Center(
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, elevation: 3, minimumSize: const Size(0, 46)),
-            icon: Icon(
-              shop == StreetShop.home
-                  ? Icons.home_outlined
-                  : shop != null
-                  ? Icons.storefront
-                  : locked != null
-                  ? Icons.lock_outline
-                  : inside
-                  ? Icons.door_back_door
-                  : counter
-                  ? Icons.storefront
-                  : door
-                  ? Icons.door_front_door
-                  : Icons.directions_walk,
-            ),
-            label: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
-            onPressed: () {
-              if (shop == StreetShop.home) {
-                _threshold();
-                return;
-              }
-              if (shop == StreetShop.furniture) {
-                _roomMenu(store: true);
-                return;
-              }
-              if (shop != null) {
-                _journal(Panel.service);
-                return;
-              }
-              if (counter) {
-                _journal(Panel.projects);
-                return;
-              }
-              _travel(
-                inside
-                    ? Trip(book.zone)
-                    : door
-                    ? Trip(book.zone, inside: true)
-                    : Trip(next!, edge: edge),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final course = ref.watch(appStateProvider.select((s) => s.activeCourse));
@@ -1015,8 +1088,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
             Positioned.fill(
               child: ExcludeFocus(excluding: who != null, child: _walk()),
             ),
-            if (who == null && nearby != null) _invite(nearby!),
-            if (home) _homeControls() else if (who == null) _cross(),
+            if (!home && who == null) _marker(),
+            if (who == null) _thumb(),
+            if (home) _homeControls() else if (who == null) _dock(),
             if (home && caption != null) _homeCaption(caption!),
             if (!home && who == null && guide != null) _guide(guide!),
             if (!home && guide == null && who == null)
@@ -1047,6 +1121,8 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 familiar: book.bond(who) > 0,
                 usual: book.memo['drink'],
                 practice: practice,
+                done: practiceDone,
+                keyboard: MediaQuery.viewInsetsOf(context).bottom > 0,
                 onTurn: _turn,
                 onLeave: () => _talk(null),
               ),
@@ -1161,4 +1237,27 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ),
     );
   }
+}
+
+/// The next step of the running mission, as the street shows it.
+class _Lead {
+  const _Lead(this.label, this.icon, this.run, {this.to, this.height = 0, this.ready = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback run;
+  // Where it happens in this district, and how high above the ground the
+  // marker floats. Null when the step is in another district or anywhere.
+  final Offset? to;
+  final double height;
+  // It can be done from where the player stands.
+  final bool ready;
+}
+
+/// Something the player can do from here.
+class _Offer {
+  const _Offer(this.icon, this.label, this.run, {this.locked = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback run;
+  final bool locked;
 }

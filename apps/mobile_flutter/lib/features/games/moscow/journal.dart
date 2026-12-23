@@ -13,6 +13,8 @@ import '../../../core/services/app_state.dart';
 import '../../../core/audio/wav.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/theme/typography.dart';
+import '../../mascot/melo_model.dart';
+import '../../mascot/melo_widget.dart';
 
 import 'city_book.dart';
 import 'city_controls.dart';
@@ -26,16 +28,18 @@ part 'projects.dart';
 part 'studio.dart';
 part 'scenes.dart';
 
-enum Panel { address, inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
+enum Panel { address, inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending, reward }
 
 class Trip {
-  const Trip(this.zone, {this.guide, this.inside = false, this.to, this.practice, this.edge, this.open, this.storefront = false});
+  const Trip(this.zone, {this.guide, this.inside = false, this.to, this.practice, this.done = 0, this.edge, this.open, this.storefront = false});
   final StreetShop? guide;
   final bool storefront;
   final int zone;
   final Neighbor? to;
   final bool inside;
   final Phrase? practice;
+  // Words of [practice] already produced on the written path.
+  final int done;
   final int? edge;
   final Panel? open;
 }
@@ -75,6 +79,12 @@ class _Journal extends ConsumerState<CityJournal> {
   int limit = 16, storyFilter = -1;
   int filter = 0, area = -1, focus = -1;
   String category = '', query = '', message = '';
+  // The message asks for another try. It used to share the green of a
+  // right answer, so a mistake looked like a success.
+  bool amiss = false;
+  // What the mission just finished gave, for its closing screen.
+  ({Adventure story, int rubles, int points, bool level, Adventure? next, int? item, int refund, List<String> opened})? outcome;
+  static const _unheard = 'Audio indisponible. La phrase reste accessible par écrit.';
   bool gloss = false, pending = false, playing = false;
   int request = 0, part = 0, variant = 0;
   final picks = <int>[];
@@ -91,7 +101,16 @@ class _Journal extends ConsumerState<CityJournal> {
   void initState() {
     super.initState();
     audio = ref.read(clipPlayerFactoryProvider)?.call();
-    if (page == Panel.play || page == Panel.clue || page == Panel.detail) selected = b.active;
+    if (page == Panel.play || page == Panel.clue || page == Panel.detail || page == Panel.reward) selected = b.active;
+    // Opened from the street once the last step is done: close the mission
+    // here, or ask how the film ends first.
+    if (page == Panel.reward) {
+      page = selected == null || b.step != 3
+          ? Panel.journal
+          : settle()
+          ? Panel.reward
+          : Panel.ending;
+    }
     if (page == Panel.detail && widget.story != null) selected = widget.story;
     if (page == Panel.play && b.active != null) setupWords(b.active!);
     if (page == Panel.clue) cue(b.active!);
@@ -111,7 +130,20 @@ class _Journal extends ConsumerState<CityJournal> {
   }
 
   void refresh([String msg = '']) {
-    if (mounted) setState(() => message = msg);
+    if (!mounted) return;
+    setState(() {
+      message = msg;
+      amiss = false;
+    });
+  }
+
+  /// Says what went wrong, in the colour of « try again ».
+  void retry(String msg) {
+    if (!mounted) return;
+    setState(() {
+      message = msg;
+      amiss = true;
+    });
   }
 
   void open(Panel next, {String? feedback}) {
@@ -145,9 +177,16 @@ class _Journal extends ConsumerState<CityJournal> {
     audio?.stop();
     prepareReplies(audio);
     final id = ++request;
+    // Redraw without touching the message: « Accord obtenu » and « Essayez
+    // une autre formule » were erased by the reading that followed them.
+    void redraw() {
+      if (mounted) setState(() {});
+    }
+
     pending = true;
     playing = false;
-    refresh();
+    if (message == _unheard) message = '';
+    redraw();
     bool ok = false;
     try {
       final clip = await ref.read(courseSpeechProvider)?.moscow(ru);
@@ -155,7 +194,7 @@ class _Journal extends ConsumerState<CityJournal> {
       if (audio != null && clip != null) {
         pending = false;
         playing = true;
-        refresh();
+        redraw();
         ok = await playClip(audio!, clip, rate: slow ? 0.73 : 1);
       }
     } catch (_) {
@@ -163,17 +202,23 @@ class _Journal extends ConsumerState<CityJournal> {
     }
     if (mounted && id == request) {
       pending = playing = false;
-      refresh(ok ? '' : 'Audio indisponible. La phrase reste accessible par écrit.');
+      if (ok) {
+        redraw();
+      } else if (message.isEmpty) {
+        retry(_unheard);
+      } else {
+        redraw();
+      }
     }
   }
 
-  void go(int zone, {Neighbor? to, Panel? open, Phrase? practice}) {
+  void go(int zone, {Neighbor? to, Panel? open, Phrase? practice, int done = 0}) {
     final locked = b.placeLock(zone);
     if (locked != null) {
-      refresh(locked);
+      retry(locked);
       return;
     }
-    Navigator.pop(context, Trip(zone, to: to, open: open, practice: practice));
+    Navigator.pop(context, Trip(zone, to: to, open: open, practice: practice, done: done));
   }
 
   void back() => Navigator.pop(context);
@@ -344,6 +389,7 @@ class _Journal extends ConsumerState<CityJournal> {
     Panel.wardrobe => 'Collection',
     Panel.review => 'En mémoire',
     Panel.ending => 'La première',
+    Panel.reward => 'Mission terminée',
   };
   @override
   Widget build(BuildContext context) {
@@ -371,6 +417,7 @@ class _Journal extends ConsumerState<CityJournal> {
       Panel.album => album(),
       Panel.review => review(),
       Panel.ending => ending(),
+      Panel.reward => finale(),
     };
     final compact = [Panel.clue, Panel.play, Panel.activity, Panel.review, Panel.ending].contains(page);
     return Theme(
@@ -424,15 +471,32 @@ class _Journal extends ConsumerState<CityJournal> {
                 ),
                 if (pending) const LinearProgressIndicator(),
                 if (message.isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
-                    color: const Color(0xffdef8ed),
-                    child: Text(
-                      message,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, color: Color(0xff075947), fontWeight: FontWeight.w600),
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Container(
+                      key: ValueKey(amiss ? 'moscow-retry' : 'moscow-ok'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                      color: amiss ? const Color(0xffffe4e1) : const Color(0xffdef8ed),
+                      child: Row(
+                        children: [
+                          Icon(
+                            amiss ? Icons.replay_rounded : Icons.check_circle_rounded,
+                            size: 19,
+                            color: amiss ? const Color(0xff9c2336) : const Color(0xff0a7a5f),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              message,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, color: amiss ? const Color(0xff9c2336) : const Color(0xff075947), fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 Flexible(
@@ -460,12 +524,14 @@ class _Journal extends ConsumerState<CityJournal> {
       ] else ...[
         missionCard(a),
         action(
-          'Mettre en pause',
+          // A replay is for fun and is not kept: do not promise a saved step.
+          b.replay ? 'Arrêter de rejouer' : 'Mettre en pause',
           () {
+            final again = b.replay;
             b.pause();
-            refresh('Étape sauvegardée. Bonne balade !');
+            refresh(again ? 'Partie rejouée arrêtée. Bonne balade !' : 'Étape sauvegardée. Bonne balade !');
           },
-          icon: Icons.pause_rounded,
+          icon: b.replay ? Icons.stop_rounded : Icons.pause_rounded,
           soft: true,
         ),
       ],
