@@ -6361,6 +6361,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 phrase · about {minutes} min} other{{count} phrases · about {minutes} min}}'**
   String homeReviseDue(int count, int minutes);
+
+  /// No description provided for @homeHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get homeHello;
+
+  /// No description provided for @homeStartNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we start?'**
+  String get homeStartNudge;
+
+  /// No description provided for @homeContinueNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we carry on?'**
+  String get homeContinueNudge;
+
+  /// No description provided for @homeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get homeStart;
+
+  /// No description provided for @homeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinue;
+
+  /// No description provided for @homeStartWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {title}'**
+  String homeStartWhat(String title);
+
+  /// No description provided for @homeContinueWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue: {title}'**
+  String homeContinueWhat(String title);
+
+  /// No description provided for @homePhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase} other{{count} phrases}}'**
+  String homePhrases(int count);
+
+  /// No description provided for @homeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to review'**
+  String homeDue(int count);
+
+  /// No description provided for @homePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Pathway'**
+  String get homePath;
+
+  /// No description provided for @homePathPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{done, plural, =1{1 episode played out of {total}} other{{done} episodes played out of {total}}}'**
+  String homePathPlayed(int done, int total);
+
+  /// No description provided for @pathReplayWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay: {title}'**
+  String pathReplayWhat(String title);
+
+  /// No description provided for @pathDraftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI · not reviewed'**
+  String get pathDraftBadge;
+
+  /// No description provided for @pathDraftMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{notice} Find out more'**
+  String pathDraftMore(String notice);
+
+  /// No description provided for @pathGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get pathGotIt;
+
+  /// No description provided for @homeWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to say again'**
+  String homeWeak(int count);
+
+  /// No description provided for @pathByEar.
+  ///
+  /// In en, this message translates to:
+  /// **'By ear'**
+  String get pathByEar;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

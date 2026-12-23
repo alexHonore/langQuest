@@ -416,7 +416,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     bool recorded(Expression line) => !line.id.startsWith('visit/') && (voice?.canSay(expressionId: line.id) ?? false);
     final dark = _beat == _Beat.respond;
     final place = sceneTitle(l, sceneIdForMission(plan.mission));
-    final name = plan.characterName.isEmpty ? place : partnerName(plan);
+    final name = plan.characterName.isEmpty ? place : partnerName(plan, app.scriptDisplay);
     final task = storyTitle(l, plan.mission, plan.source);
     final title = switch (_beat) {
       _Beat.meet => episode.visit == Visit.cafe ? l.storyAt(name) : task,
@@ -517,6 +517,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         _Beat.recap => EpisodeRecap(
           plan: plan,
           episode: episode,
+          script: app.scriptDisplay,
           replies: _answers,
           report: _report,
           earned: _earned,
@@ -701,7 +702,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               key: ValueKey(_index),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (line != null) StorySpeaker(partnerName(plan).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
+                if (line != null) StorySpeaker(partnerName(plan, app.scriptDisplay).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
                 SizedBox(height: small ? 6 : 11),
                 for (final before in turn.leadIn) TargetText(expression: before, track: plan.track, fontSize: font - 3, color: Colors.white),
                 if (line != null) TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white),

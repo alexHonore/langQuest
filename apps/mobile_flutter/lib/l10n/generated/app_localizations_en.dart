@@ -3537,4 +3537,73 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases · about $minutes min', one: '1 phrase · about $minutes min');
     return '$_temp0';
   }
+
+  @override
+  String get homeHello => 'Hello!';
+
+  @override
+  String get homeStartNudge => 'Shall we start?';
+
+  @override
+  String get homeContinueNudge => 'Shall we carry on?';
+
+  @override
+  String get homeStart => 'Start';
+
+  @override
+  String get homeContinue => 'Continue';
+
+  @override
+  String homeStartWhat(String title) {
+    return 'Start: $title';
+  }
+
+  @override
+  String homeContinueWhat(String title) {
+    return 'Continue: $title';
+  }
+
+  @override
+  String homePhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases', one: '1 phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String homeDue(int count) {
+    return '$count to review';
+  }
+
+  @override
+  String get homePath => 'Pathway';
+
+  @override
+  String homePathPlayed(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(done, locale: localeName, other: '$done episodes played out of $total', one: '1 episode played out of $total');
+    return '$_temp0';
+  }
+
+  @override
+  String pathReplayWhat(String title) {
+    return 'Replay: $title';
+  }
+
+  @override
+  String get pathDraftBadge => 'AI · not reviewed';
+
+  @override
+  String pathDraftMore(String notice) {
+    return '$notice Find out more';
+  }
+
+  @override
+  String get pathGotIt => 'Got it';
+
+  @override
+  String homeWeak(int count) {
+    return '$count to say again';
+  }
+
+  @override
+  String get pathByEar => 'By ear';
 }

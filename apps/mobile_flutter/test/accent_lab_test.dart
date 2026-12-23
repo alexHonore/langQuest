@@ -224,7 +224,7 @@ void main() {
     expect(router.state.matchedLocation, anyOf('/arrival', '/journey'));
   });
 
-  testWidgets('Home lab plays matching clips, compares locally and changes the model without changing lesson audio', (t) async {
+  testWidgets('The lab plays matching clips, compares locally and changes the model without changing lesson audio', (t) async {
     final player = _Playback();
     final device = _Output();
     final take = FakeTake();
@@ -233,10 +233,13 @@ void main() {
     c.read(appStateProvider.notifier)
       ..enroll('english', 'fr')
       ..setJourney(_journey);
+    // An Adventure learner's Home keeps to the next episode: the lab is reached from Play.
     c.read(appRouterProvider).go('/');
     await t.pumpAndSettle();
+    expect(find.byType(LabEntry), findsNothing);
+    c.read(appRouterProvider).go('/play');
+    await t.pumpAndSettle();
     final original = c.read(appStateProvider).activeCourse!.track.voiceLocale;
-    await t.scrollUntilVisible(find.text('Accent Lab'), 240, scrollable: find.byType(Scrollable).first);
     await _tap(t, find.text('Accent Lab'));
     expect(find.text('[ɹ]'), findsOneWidget);
     await _tap(t, find.text('Lentement'));

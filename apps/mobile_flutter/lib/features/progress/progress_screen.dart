@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -67,11 +68,29 @@ class ProgressScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
-                Text(course.track.name(appState.uiLanguage).toUpperCase(), style: eyebrowStyle(accent.primaryText)),
-                const SizedBox(height: 6),
-                Semantics(
-                  header: true,
-                  child: Text(l10n.progressTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(course.track.name(appState.uiLanguage).toUpperCase(), style: eyebrowStyle(accent.primaryText)),
+                          const SizedBox(height: 6),
+                          Semantics(
+                            header: true,
+                            child: Text(l10n.progressTitle, style: displayStyle(size: 28, color: colors.textPrimary)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Settings live here: Home keeps to the one next thing to do.
+                    IconButton(
+                      tooltip: l10n.settings,
+                      onPressed: () => context.push('/account'),
+                      icon: Icon(LucideIcons.settings, size: 22, color: colors.textSecondary),
+                    ),
+                  ],
                 ),
                 if (history.isNotEmpty) LessonHistoryList(history),
                 if (!hasActivity) ...[const SizedBox(height: 8), Text(l10n.progressEmpty, style: TextStyle(fontSize: 14, color: colors.textSecondary))],

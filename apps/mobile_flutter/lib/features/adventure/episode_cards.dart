@@ -171,7 +171,7 @@ class EpisodeModel extends StatelessWidget {
           label: Text(l.journeyMore),
           icon: const Icon(LucideIcons.chevronDown, size: 17),
         ),
-        LearnPrimaryButton(color: storyPurple, label: plan.characterName.isEmpty ? l.journeyTrial : l.storyTryWho(partnerName(plan)), icon: LucideIcons.mic, onPressed: start),
+        LearnPrimaryButton(color: storyPurple, label: plan.characterName.isEmpty ? l.journeyTrial : l.storyTryWho(partnerName(plan, script)), icon: LucideIcons.mic, onPressed: start),
       ],
     );
   }
@@ -182,6 +182,7 @@ class EpisodeRecap extends StatelessWidget {
     super.key,
     required this.plan,
     required this.episode,
+    this.script = ScriptDisplay.latinFirst,
     required this.replies,
     required this.report,
     this.earned,
@@ -195,6 +196,7 @@ class EpisodeRecap extends StatelessWidget {
   });
   final MissionLearnPlan plan;
   final Episode episode;
+  final ScriptDisplay script;
   final List<StoryReply> replies;
   final LessonReview? report;
 
@@ -237,7 +239,7 @@ class EpisodeRecap extends StatelessWidget {
           if (episode.farewell.isNotEmpty) ...[
             Row(
               children: [
-                Expanded(child: StorySpeaker(partnerName(plan))),
+                Expanded(child: StorySpeaker(partnerName(plan, script))),
                 IconButton(
                   tooltip: l.storyAgain,
                   onPressed: farewell,

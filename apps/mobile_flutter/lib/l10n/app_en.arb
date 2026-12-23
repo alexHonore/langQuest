@@ -1964,5 +1964,81 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeHello": "Hello!",
+  "homeStartNudge": "Shall we start?",
+  "homeContinueNudge": "Shall we carry on?",
+  "homeStart": "Start",
+  "homeContinue": "Continue",
+  "homeStartWhat": "Start: {title}",
+  "@homeStartWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeContinueWhat": "Continue: {title}",
+  "@homeContinueWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homePhrases": "{count, plural, =1{1 phrase} other{{count} phrases}}",
+  "@homePhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDue": "{count} to review",
+  "@homeDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePath": "Pathway",
+  "homePathPlayed": "{done, plural, =1{1 episode played out of {total}} other{{done} episodes played out of {total}}}",
+  "@homePathPlayed": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pathReplayWhat": "Replay: {title}",
+  "@pathReplayWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pathDraftBadge": "AI · not reviewed",
+  "pathDraftMore": "{notice} Find out more",
+  "@pathDraftMore": {
+    "placeholders": {
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
+  "pathGotIt": "Got it",
+  "homeWeak": "{count} to say again",
+  "@homeWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pathByEar": "By ear"
 }

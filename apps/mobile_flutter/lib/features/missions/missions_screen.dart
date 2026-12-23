@@ -14,6 +14,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../adventure/pathway_screen.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
@@ -31,6 +32,8 @@ class MissionsScreen extends ConsumerWidget {
     final appState = ref.watch(appStateProvider);
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
+    // An Adventure learner's pathway is the list of episodes, with the practice Home leaves out.
+    if (appState.learner.adventure && appState.learner.journey != null && course.missions.isNotEmpty) return const PathwayScreen();
     final colors = appState.colors;
     final l10n = context.l10n;
     final next = appState.nextMission(course);

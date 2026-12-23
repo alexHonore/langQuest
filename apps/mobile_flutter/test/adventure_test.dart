@@ -309,7 +309,10 @@ void main() {
     expect(find.textContaining('plus grande que la table'), findsOneWidget);
     router.go('/');
     await frames(t);
-    await tap('Continuer pas à pas');
+    // Left half-way: Home's one button continues, and Melo asks the same.
+    expect(find.text('LES BASES'), findsOneWidget);
+    expect(find.text('On continue ?'), findsOneWidget);
+    await tap('Continuer');
     expect(find.text('Spasibo!'), findsOneWidget);
     for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
       expect(find.text(label), findsOneWidget);
@@ -474,7 +477,7 @@ void main() {
     expect(find.textContaining('Dobryy'), findsOneWidget);
   });
 
-  testWidgets('a beginner who already visited can find the easier café from Home', (t) async {
+  testWidgets('a beginner who already visited can find the easier café from the pathway', (t) async {
     await t.pumpWidget(await testApp(adventure: true));
     final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
     c.read(appStateProvider.notifier)
@@ -483,7 +486,15 @@ void main() {
       ..setJourney(path.visit('episode/russian_cafe_order_drink'));
     c.read(appRouterProvider).go('/');
     await frames(t);
-    await t.tap(find.text('Au café · Pas à pas'));
+    // Home keeps to the next thing to do. The café already visited is one tap away, in the pathway: it is played
+    // again step by step.
+    await t.tap(find.byKey(const ValueKey('home-path')));
+    await frames(t);
+    expect(find.bySemanticsLabel('Rejouer : Commander au café'), findsOneWidget);
+    await t.tap(find.text('Commander au café'));
+    await frames(t);
+    expect(find.byKey(const ValueKey('again-ear')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('again-scene')));
     await frames(t);
     await t.tap(find.text('Entrer dans la scène'));
     await frames(t);

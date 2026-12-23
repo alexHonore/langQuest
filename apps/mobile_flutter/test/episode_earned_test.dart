@@ -62,7 +62,7 @@ void main() {
     expect(t.getSize(find.byType(EarnedLine)), Size.zero);
   });
 
-  testWidgets('Home shows the streak, and a review card only while phrases are due', (t) async {
+  testWidgets('Home shows the streak, and a review tile only while phrases are due', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -103,14 +103,14 @@ void main() {
     clock.advance(const Duration(seconds: 62));
     await t.pump(const Duration(seconds: 62));
     await frames();
-    expect(find.bySemanticsLabel('Réviser. 1 phrase · environ 1 min'), findsOneWidget);
+    expect(find.bySemanticsLabel('Réviser. 1 à revoir'), findsOneWidget);
     clock.advance(const Duration(minutes: 9));
     await t.pump(const Duration(minutes: 9));
     await frames();
-    expect(find.bySemanticsLabel('Réviser. 2 phrases · environ 1 min'), findsOneWidget);
-    expect(find.descendant(of: revise, matching: find.text('2')), findsOneWidget);
+    expect(find.bySemanticsLabel('Réviser. 2 à revoir'), findsOneWidget);
+    expect(find.descendant(of: revise, matching: find.text('2 à revoir')), findsOneWidget);
 
-    // The card opens the review session.
+    // The tile opens the review session.
     await t.tap(revise);
     await frames();
     expect(find.byType(ReviewScreen), findsOneWidget);

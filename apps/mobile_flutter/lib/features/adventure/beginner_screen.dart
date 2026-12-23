@@ -253,7 +253,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     }
     bool canHear(Expression line) => BeginnerLesson.assetOf(line) != null ? _player != null : voice?.canSay(expressionId: line.id) ?? false;
     final l = context.l10n;
-    final name = partnerName(_plan);
+    final name = partnerName(_plan, app.scriptDisplay);
     final script = narrationWords(_plan.source) ?? l;
     final key = _plan.mission.blueprintKey;
     final reaction = _done ? _reaction : null;

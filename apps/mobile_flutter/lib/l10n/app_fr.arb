@@ -1046,5 +1046,22 @@
   "episodeEarnedXp": "+{xp} XP",
   "episodeEarnedPhrases": "{count, plural, =1{1 phrase ajoutée à vos révisions} other{{count} phrases ajoutées à vos révisions}}",
   "homeReviseTitle": "Réviser",
-  "homeReviseDue": "{count, plural, =1{1 phrase · environ {minutes} min} other{{count} phrases · environ {minutes} min}}"
+  "homeReviseDue": "{count, plural, =1{1 phrase · environ {minutes} min} other{{count} phrases · environ {minutes} min}}",
+  "homeHello": "Bonjour !",
+  "homeStartNudge": "On commence ?",
+  "homeContinueNudge": "On continue ?",
+  "homeStart": "Commencer",
+  "homeContinue": "Continuer",
+  "homeStartWhat": "Commencer : {title}",
+  "homeContinueWhat": "Continuer : {title}",
+  "homePhrases": "{count, plural, =1{1 phrase} other{{count} phrases}}",
+  "homeDue": "{count} à revoir",
+  "homePath": "Parcours",
+  "homePathPlayed": "{done, plural, =0{Aucun épisode joué sur {total}} =1{1 épisode joué sur {total}} other{{done} épisodes joués sur {total}}}",
+  "pathReplayWhat": "Rejouer : {title}",
+  "pathDraftBadge": "IA · non relu",
+  "pathDraftMore": "{notice} En savoir plus",
+  "pathGotIt": "Compris",
+  "homeWeak": "{count} à reprendre",
+  "pathByEar": "À l’oreille"
 }

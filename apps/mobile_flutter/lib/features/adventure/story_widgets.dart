@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_models.dart';
+import '../../core/content/romanize.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/theme/colors.dart';
@@ -34,14 +35,16 @@ String? sceneCity(AppLocalizations l, String track, String blueprint) {
   };
 }
 
-String partnerName(MissionLearnPlan plan) => switch (plan.characterName) {
-  'Дима' => 'Dima',
-  'Валентина' => 'Valentina',
-  'Ольга' => 'Olga',
-  '李明' => 'Lǐ Míng',
-  '李芳' => 'Lǐ Fāng',
-  _ => plan.characterName,
-};
+/// Who is met in the scene, in the letters the learner reads: « Дмитрий » is « Dmitriy » while Latin letters lead.
+String partnerName(MissionLearnPlan plan, [ScriptDisplay display = ScriptDisplay.latinFirst]) {
+  final name = plan.characterName;
+  if (!display.latinLeads) return name;
+  return switch (name) {
+    '李明' => 'Lǐ Míng',
+    '李芳' => 'Lǐ Fāng',
+    _ => romanize(name),
+  };
+}
 
 String storyTitle(AppLocalizations l, Mission mission, String source) => switch (mission.blueprintKey) {
   'cafe_order_drink' => l.storyCafe,

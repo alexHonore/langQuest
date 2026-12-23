@@ -155,9 +155,13 @@ class TactileButton extends StatefulWidget {
     this.height = 54,
     this.expand = true,
     this.uppercase = false,
+    this.semanticLabel,
   });
 
   final String label;
+
+  /// What a screen reader says when the visible label is one word ("Continue: Finding my way").
+  final String? semanticLabel;
   final VoidCallback? onPressed;
 
   /// After the label (a chevron, play).
@@ -241,7 +245,7 @@ class _TactileButtonState extends State<TactileButton> {
       container: true,
       button: true,
       enabled: enabled,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,

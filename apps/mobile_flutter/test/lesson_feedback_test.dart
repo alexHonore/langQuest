@@ -324,9 +324,14 @@ void main() {
     expect(find.text('Essayer en situation'), findsNothing);
     expect(reporter.calls, isEmpty);
     expect(c.read(lessonHistoryProvider), isEmpty);
+    // Home says a scene is worth saying again; the pathway says which one.
     c.read(appRouterProvider).go('/');
     await frames(t);
+    expect(find.text('1 à reprendre'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('home-path')));
+    await frames(t);
     expect(find.text('À reprendre à l’oral'), findsOneWidget);
+    expect(find.bySemanticsLabel('À reprendre à l’oral. Rejouer : Commander au café'), findsOneWidget);
     await fullCafe(t, c);
     final result = c.read(lessonHistoryProvider).single;
     expect(result.lines.where((line) => line.deferred), hasLength(2));
