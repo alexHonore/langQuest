@@ -356,7 +356,14 @@ void main() {
     t.view.physicalSize = const Size(640, 1136);
     await frames(t);
     final store = app.read(learnerStoreProvider);
-    Future<void> choose(String label) => press(t, label);
+    // The sheet lies over the street, whose card can carry the same words.
+    Future<void> choose(String label) async {
+      final target = named(label).last;
+      await t.ensureVisible(target);
+      await t.tap(target);
+      await frames(t);
+    }
+
     final a = adventures[9];
     await choose('Carnet');
     await choose('Missions');

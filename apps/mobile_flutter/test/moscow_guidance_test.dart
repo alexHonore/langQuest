@@ -164,6 +164,13 @@ void main() {
     await press(t, 'Missions');
     await press(t, a.title);
     await press(t, 'Accepter');
+    // The card stays in view above the sheet and follows it. It used to go
+    // on showing what was there before the mission was accepted.
+    final card = find.byKey(const ValueKey('moscow-next-step'));
+    Finder shows(String words) => find.descendant(of: card, matching: find.textContaining(words));
+    expect(find.text('Étape 1 sur 3'), findsOneWidget);
+    expect(shows('Écouter Olga'), findsOneWidget);
+    expect(shows(a.title), findsOneWidget);
     await t.tap(find.byTooltip('Fermer'));
     await frames(t);
     // One person, one button: the mission, not small talk.
@@ -209,6 +216,9 @@ void main() {
     expect(find.text('Mission terminée'), findsOneWidget);
     expect(find.text('+${a.reward} ₽'), findsOneWidget);
     expect(CityBook(app.read(learnerStoreProvider)).done, {10});
+    // Behind the reward, the card no longer asks for the answer just given.
+    expect(shows('Répondre à Olga'), findsNothing);
+    expect(shows(a.title), findsNothing);
     await press(t, 'Continuer la balade');
     expect(find.text('Mission terminée'), findsNothing);
     expect(find.byTooltip('Quitter'), findsOneWidget);

@@ -45,12 +45,28 @@ class Trip {
 }
 
 class CityJournal extends ConsumerStatefulWidget {
-  const CityJournal(this.book, this.world, this.prefs, this.initial, {super.key, this.who, this.spoken, this.withHelp = false, this.story, this.announce});
+  const CityJournal(
+    this.book,
+    this.world,
+    this.prefs,
+    this.initial, {
+    super.key,
+    this.who,
+    this.spoken,
+    this.withHelp = false,
+    this.story,
+    this.announce,
+    this.changed,
+  });
   final String? spoken;
   // The mission to show when the sheet opens on a story that is not running.
   final Adventure? story;
   // Hands the street a message to show once the sheet has closed.
   final ValueChanged<String>? announce;
+  // Tells the street that the notebook moved the story on. The mission card
+  // stays in view above the sheet: it went on offering a mission that had
+  // just been accepted, and asking for an answer that had just been given.
+  final VoidCallback? changed;
   final bool withHelp;
   final CityBook book;
   final Neighborhood world;
@@ -111,6 +127,12 @@ class _Journal extends ConsumerState<CityJournal> {
           ? Panel.reward
           : Panel.ending;
     }
+    // The mission has just been closed, before the first frame.
+    if (page == Panel.reward) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.changed?.call();
+      });
+    }
     if (page == Panel.detail && widget.story != null) selected = widget.story;
     if (page == Panel.play && b.active != null) setupWords(b.active!);
     if (page == Panel.clue) cue(b.active!);
@@ -162,6 +184,7 @@ class _Journal extends ConsumerState<CityJournal> {
     if (next == Panel.play || next == Panel.review) setupWords(selected!);
     if (next == Panel.clue) cue(selected!);
     refresh(feedback ?? '');
+    widget.changed?.call();
   }
 
   void cue(Adventure a) {

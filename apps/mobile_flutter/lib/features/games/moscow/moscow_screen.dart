@@ -548,7 +548,20 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       useSafeArea: true,
       backgroundColor: const Color(0xfff5f4fc),
       constraints: const BoxConstraints(maxWidth: 560),
-      builder: (_) => CityJournal(book, world, prefs, page, who: speaking, spoken: spoken, withHelp: helped, story: story, announce: (text) => said = text),
+      builder: (_) => CityJournal(
+        book,
+        world,
+        prefs,
+        page,
+        who: speaking,
+        spoken: spoken,
+        withHelp: helped,
+        story: story,
+        announce: (text) => said = text,
+        changed: () {
+          if (mounted) setState(_sync);
+        },
+      ),
     );
     if (!mounted) return;
     menu = false;
