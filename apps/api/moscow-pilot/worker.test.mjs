@@ -206,6 +206,54 @@ test('production requires identity, binding failures stop paid work, cache hits 
   assert.equal((await post('/course-audio', body)).status, 200);
 });
 
+test('a caller who is not verified or is past their budget never uses the allowance all learners share', async () => {
+  const { env, post, calls, storage } = fixture();
+  const live = 'https://web-languest.tayoo.app';
+  const chat = { person: 'olga', words: 'Привет' };
+  const audio = 'UklGR' + 'A'.repeat(1019);
+  // No sign-in at all: refused before the allowance or the budget is asked.
+  let asked = 0;
+  env.BUDGET.reserve = async () => (asked++, { status: 204 });
+  for (let i = 0; i < 120; i++) assert.equal((await post('/chat', chat, live)).status, 401);
+  assert.equal((await post('/voice', { audio }, live)).status, 401);
+  assert.equal(asked, 0);
+  // A forged or expired sign-in, a blocked device, a spent monthly budget.
+  for (const status of [401, 403, 429]) {
+    env.BUDGET.reserve = async () => ({ status });
+    for (let i = 0; i < 40; i++) assert.equal((await post('/chat', chat)).status, status);
+    assert.equal((await post('/voice', { audio })).status, status);
+  }
+  const { ticket } = await import('./speech.mjs');
+  env.SPEECH_SIGNING_KEY = 'secret';
+  env.OPENROUTER_API_KEY = 'fake';
+  const line = { text: 'Привет!', ticket: await ticket('secret', 'olga', 'Привет!') };
+  assert.equal((await post('/turn-audio', line)).status, 429);
+  assert.equal((await post('/turn-audio', line, live)).status, 401);
+  assert.equal(storage.size, 0);
+  assert.equal(calls.length, 0);
+  // The learner who is signed in still gets every place of the day.
+  env.BUDGET.reserve = async () => ({ status: 204 });
+  assert.equal((await post('/chat', chat)).status, 200);
+  assert.equal(storage.get('/chat').count, 1);
+  assert.equal(storage.get('/chat').recent, 1);
+});
+
+test('a spent allowance refuses before anyone is charged', async () => {
+  const { env, post, calls, storage } = fixture();
+  const day = Math.floor(Date.now() / 86400000);
+  storage.set('/chat', { day, count: 96 });
+  storage.set('/voice', { day, count: 150 });
+  let charged = 0;
+  env.BUDGET.reserve = async () => (charged++, { status: 204 });
+  const chat = await post('/chat', { person: 'olga', words: 'Привет' });
+  assert.equal(chat.status, 429);
+  assert.deepEqual(await chat.json(), { error: 'limit' });
+  assert.equal((await post('/voice', { audio: 'UklGR' + 'A'.repeat(1019) })).status, 429);
+  assert.equal(charged, 0);
+  assert.equal(calls.length, 0);
+  assert.equal(storage.get('/chat').count, 96);
+});
+
 test('concurrent attempts are serialized across the spend read and insert', async () => {
   const { env, post, calls } = fixture();
   let used = 0;
