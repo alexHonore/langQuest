@@ -121,6 +121,44 @@ export class Shapes {
   }
 }
 
+// Signs are painted in the letters the learner reads Russian in: the choice
+// made for the course in the app, sent by Dart with the scene. The table and
+// the rules are those of lib/features/games/moscow/script.dart.
+const cyrillic = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+const latin =
+  'a b v g d e yo zh z i y k l m n o p r s t u f kh ts ch sh shch  y  e yu ya'.split(' ');
+let latinSigns = false;
+export function writeSigns(inLatin) {
+  latinSigns = !!inLatin;
+}
+export function toLatin(text) {
+  const chars = [...text];
+  const at = (c) => (c ? cyrillic.indexOf(c.toLowerCase()) : -1);
+  const upper = (c) => at(c) >= 0 && c !== c.toLowerCase();
+  let out = '';
+  chars.forEach((c, i) => {
+    const n = at(c);
+    if (n < 0) {
+      out += c;
+      return;
+    }
+    const before = i ? chars[i - 1].toLowerCase() : '';
+    let l = latin[n];
+    // « е » is heard « ye » at the start of a word and after a vowel.
+    if (cyrillic[n] === 'е' && (at(before) < 0 || 'аеёиоуыэюяъь'.includes(before))) l = 'ye';
+    if (!upper(c) || !l) {
+      out += l;
+      return;
+    }
+    const next = chars[i + 1];
+    const shout = upper(next) || (at(next) < 0 && i > 0 && upper(chars[i - 1]));
+    out += shout ? l.toUpperCase() : l[0].toUpperCase() + l.slice(1);
+  });
+  return out;
+}
+export function sign(text) {
+  return latinSigns ? toLatin(text) : text;
+}
 export function canvasMap(width, height, draw) {
   const c = document.createElement('canvas');
   c.width = width;

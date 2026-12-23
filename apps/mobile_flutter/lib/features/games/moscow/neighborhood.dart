@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/content/content_bundle.dart';
 import 'preferences.dart';
 import 'furnishings.dart';
+import 'script.dart';
 part 'catalogue.dart';
 part 'city.dart';
 
@@ -183,6 +184,12 @@ class Neighborhood extends ChangeNotifier {
   double trickStart = 0;
   List<int> shops = const [0, 0, 0];
   List<String> signs = const ['', '', ''];
+
+  /// Whether the learner reads Russian in Latin letters first (the app's
+  /// choice for the course): shop signs and street names are then painted in
+  /// those letters. A sign has room for one writing only.
+  bool latin = false;
+  String sign(String text) => latin ? romanize(text) : text;
   int festival = 0;
   int decoration = 0;
   Offset? treasure;

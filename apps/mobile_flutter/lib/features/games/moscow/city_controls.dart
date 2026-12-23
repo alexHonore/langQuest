@@ -3,8 +3,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/backend/moscow_usage.dart';
 import '../../../core/theme/typography.dart';
+import '../../../l10n/l10n.dart';
+import '../../onboarding/script_choice.dart';
 import 'characters.dart';
 import 'preferences.dart';
+import 'script.dart';
 import 'stage.dart';
 
 const purple = Color(0xff6654e8);
@@ -155,9 +158,24 @@ class PrimaryAction extends StatelessWidget {
 class CitySettingsSheet extends StatefulWidget {
   final Future<MoscowAllowance?>? allowance;
   final bool readAloud;
-  const CitySettingsSheet(this.prefs, {required this.changed, this.allowance, this.allowLevel = true, this.readAloud = true, super.key});
+  const CitySettingsSheet(
+    this.prefs, {
+    required this.changed,
+    this.allowance,
+    this.allowLevel = true,
+    this.readAloud = true,
+    this.written,
+    this.scripts = ScriptChoice.order,
+    super.key,
+  });
   final CitySettings prefs;
   final VoidCallback changed;
+
+  /// Saves how Russian is written. It is the course's choice in the app's
+  /// own settings, offered here in the same words and the same order
+  /// ([scripts]), so the city and the lessons never disagree.
+  final ValueChanged<ScriptDisplay>? written;
+  final List<ScriptDisplay> scripts;
   final bool allowLevel;
   @override
   State<CitySettingsSheet> createState() => _CitySettingsSheetState();
@@ -167,6 +185,36 @@ class _CitySettingsSheetState extends State<CitySettingsSheet> {
   void edit(VoidCallback update) {
     setState(update);
     widget.changed();
+  }
+
+  // One way of writing Russian, shown on a greeting.
+  Widget _script(ScriptDisplay display) {
+    final chosen = widget.prefs.script == display;
+    final sample = cityLine(display, 'Привет!');
+    return MergeSemantics(
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: chosen,
+        button: true,
+        child: ListTile(
+          key: ValueKey('moscow-script-${display.name}'),
+          contentPadding: EdgeInsets.zero,
+          minVerticalPadding: 6,
+          leading: Icon(chosen ? LucideIcons.circleCheck : LucideIcons.circle, color: chosen ? purple : null, size: 22),
+          title: Text(
+            scriptChoiceLabel(context.l10n, display, 'Cyrl'),
+            style: TextStyle(fontWeight: chosen ? FontWeight.w700 : FontWeight.w600, fontSize: 15),
+          ),
+          subtitle: Text(sample.under == null ? sample.lead : '${sample.lead}  ·  ${sample.under}'),
+          onTap: chosen
+              ? null
+              : () {
+                  setState(() => widget.prefs.script = display);
+                  widget.written?.call(display);
+                },
+        ),
+      ),
+    );
   }
 
   Widget _slider(String id, IconData icon, String title, int value, ValueChanged<int> update, {int max = MovementSettings.maximum}) {
@@ -290,8 +338,22 @@ class _CitySettingsSheetState extends State<CitySettingsSheet> {
                     max: MovementSettings.maxSensitivity,
                   ),
                   _slider('camera', LucideIcons.camera, 'Vitesse de la caméra', movement.camera, (v) => movement.camera = v),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 4),
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.languages, size: 21),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text('Écriture du russe', style: displayStyle(size: 18, color: foreground)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final display in widget.scripts) _script(display),
+                  const SizedBox(height: 8),
                   for (final (icon, label, on, toggle) in <(IconData, String, bool, ValueChanged<bool>)>[
-                    (LucideIcons.languages, 'Lecture en alphabet latin', p.latin, (v) => p.latin = v),
                     (LucideIcons.messageCircle, 'Voix automatiques des personnages', p.autoVoice ?? widget.readAloud, (v) => p.autoVoice = v),
                     (LucideIcons.volume2, 'Sons du quartier', p.sound, (v) => p.sound = v),
                     (LucideIcons.gauge, 'Graphismes allégés', p.saver, (v) => p.saver = v),

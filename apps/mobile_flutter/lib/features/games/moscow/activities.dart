@@ -210,7 +210,8 @@ extension _Life on _Journal {
       Wrap(
         spacing: 6,
         children: [
-          for (final c in 'киуслат'.split(''))
+          // The letter keys write in the letters the learner reads.
+          for (final c in 'киуслат'.split('').map(w))
             OutlinedButton(
               onPressed: () {
                 input.text += c;

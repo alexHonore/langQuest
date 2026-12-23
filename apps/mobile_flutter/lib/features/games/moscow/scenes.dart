@@ -152,8 +152,9 @@ extension _Scenes on _Journal {
           desc('Faites figurer les trois noms en russe.'),
           field('Илья, Антон и Рита', name: true),
           action('Imprimer', () {
+            // In Cyrillic or in Latin letters: the three names, in any order.
             final names = spokenWords(input.text).split(' ');
-            if (!['илья', 'антон', 'рита'].every(names.contains)) {
+            if (!['илья', 'антон', 'рита'].every((name) => names.any((typed) => saysRussian(typed, name)))) {
               retry('Pensez à Илья, Антон et Рита.');
               return;
             }
@@ -161,7 +162,7 @@ extension _Scenes on _Journal {
             next();
           }, icon: Icons.print),
           action('Compléter avec le modèle', () {
-            input.text = 'Илья, Антон и Рита';
+            input.text = w('Илья, Антон и Рита');
             b.assisted = true;
             refresh();
           }, soft: true),

@@ -59,7 +59,7 @@ extension _Commerce on _Journal {
                           zones[projectZones[j]],
                           style: const TextStyle(fontSize: 13, color: Color(0xffffe3ac), fontWeight: FontWeight.w700),
                         ),
-                        Text(b.signs[j], style: displayStyle(size: 19, color: Colors.white)),
+                        Text(w(b.signs[j]), style: displayStyle(size: 19, color: Colors.white)),
                         Text('${projectStage[level]} · $level/3', style: const TextStyle(color: Colors.white, fontSize: 13)),
                       ], gap: 4),
                     ),
@@ -101,7 +101,7 @@ extension _Commerce on _Journal {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        status,
+                        w(status),
                         style: TextStyle(fontWeight: FontWeight.w700, color: good ? _teal : _text),
                       ),
                     ),

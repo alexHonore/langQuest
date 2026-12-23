@@ -70,6 +70,9 @@ Future<ProviderContainer> enter(
   FakeRecorder Function()? factory,
   FakeClipPlayer? player,
   bool welcome = false,
+  // How the learner reads Russian. These tests name buttons in Cyrillic, so
+  // they choose it; null leaves the app's own default (Latin letters first).
+  ScriptDisplay? script = ScriptDisplay.nativeFirst,
 }) async {
   t.view.devicePixelRatio = 2;
   t.view.physicalSize = const Size(780, 1688);
@@ -104,6 +107,7 @@ Future<ProviderContainer> enter(
   container.read(appStateProvider.notifier)
     ..setReduceMotion(true)
     ..enroll('russian', from);
+  if (script != null) container.read(appStateProvider.notifier).setScriptDisplay('russian', script);
   container.read(appRouterProvider).go('/play');
   await frames(t);
   nextPlayer = player;

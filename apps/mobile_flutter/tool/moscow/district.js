@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Shapes, canvasMap, group, shade } from './shapes.js';
+import { Shapes, canvasMap, group, shade, sign } from './shapes.js';
 
 const pi = Math.PI;
 const cream = 0xffedc5,
@@ -230,9 +230,10 @@ export function district(scene, mat, shadow, zone = 1) {
         c.font = 'bold 127px serif';
         c.textAlign = 'center';
         c.fillStyle = '#9b5215';
-        c.fillText('КАФЕ', 322, 120);
+        // A fifth letter would not fit: the width is fixed.
+        c.fillText(sign('КАФЕ'), 322, 120, 610);
         c.fillStyle = '#ffe078';
-        c.fillText('КАФЕ', 320, 114);
+        c.fillText(sign('КАФЕ'), 320, 114, 610);
       });
       const sign = new T.Mesh(
         new T.PlaneGeometry(2.69, 0.56),

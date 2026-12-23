@@ -255,13 +255,34 @@ class _Journal extends ConsumerState<CityJournal> {
     super.dispose();
   }
 
+  /// How Russian is written: the app's choice for the course.
+  ScriptDisplay get script => widget.prefs.script;
+
+  /// [s] in the letters the learner reads. Every label of the notebook goes
+  /// through here, so a Russian word is never left in letters they did not
+  /// choose. French, figures and punctuation come out as they went in.
+  String w(String s) => cityLabel(script, s);
+
+  /// A Russian line with its other writing under it, when the learner reads
+  /// both: the same two lines as in the lessons.
+  List<Widget> written(String ru, {double size = 19, bool heading = false}) {
+    final form = cityLine(script, ru);
+    return [
+      Text(
+        form.lead,
+        style: heading ? displayStyle(size: size, color: ink) : TextStyle(fontSize: size, fontWeight: FontWeight.bold, color: ink),
+      ),
+      if (form.under case final under?) Text(under, style: const TextStyle(fontSize: 14, color: _text, height: 1.3)),
+    ];
+  }
+
   Widget title(String s, {double size = 21}) => Text(
-    s,
+    w(s),
     style: displayStyle(size: size, color: ink),
   );
-  Widget desc(String s) => Text(s, style: const TextStyle(fontSize: 14, color: _text, height: 1.36));
+  Widget desc(String s) => Text(w(s), style: const TextStyle(fontSize: 14, color: _text, height: 1.36));
   Widget cap(String s) => Text(
-    s,
+    w(s),
     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _main),
   );
   Widget line(String s, IconData icon, VoidCallback? tap, {String? sub, Color color = _main, Widget? trailing}) {
@@ -302,7 +323,7 @@ class _Journal extends ConsumerState<CityJournal> {
     onPressed: tap,
     icon: Icon(icon, size: 19),
     label: Text(
-      s,
+      w(s),
       textAlign: TextAlign.center,
       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
     ),
@@ -328,7 +349,7 @@ class _Journal extends ConsumerState<CityJournal> {
           showCheckmark: false,
           selected: i == value,
           label: Text(
-            name,
+            w(name),
             style: TextStyle(fontWeight: FontWeight.w600, color: i == value ? Colors.white : ink, fontSize: 13),
           ),
           selectedColor: _main,
@@ -346,20 +367,19 @@ class _Journal extends ConsumerState<CityJournal> {
     ),
     child: stack([
       Text(
-        over,
+        w(over),
         style: const TextStyle(color: Color(0xffffda87), fontWeight: FontWeight.bold, fontSize: 13),
       ),
-      Text(main, style: displayStyle(size: 24, color: Colors.white)),
-      Text(sub, style: const TextStyle(color: Color(0xffeeeaff), height: 1.32, fontSize: 14)),
+      Text(w(main), style: displayStyle(size: 24, color: Colors.white)),
+      Text(w(sub), style: const TextStyle(color: Color(0xffeeeaff), height: 1.32, fontSize: 14)),
     ]),
   );
+  // The line is written the way the learner reads Russian, at once: the
+  // Latin letters used to wait for « Traduire », which left a learner who
+  // reads them with a line they could not read.
   Widget prompt(String ru, String fr, {bool reveal = false}) => box([
-    Text(
-      ru,
-      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: ink),
-    ),
+    ...written(ru),
     if (gloss || reveal) desc(fr),
-    if (widget.prefs.latin && (gloss || reveal)) cap(romanize(ru)),
     Wrap(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -389,7 +409,7 @@ class _Journal extends ConsumerState<CityJournal> {
     style: const TextStyle(color: ink),
     maxLength: name ? 22 : 240,
     decoration: InputDecoration(
-      hintText: placeholder,
+      hintText: w(placeholder),
       counterText: '',
       filled: true,
       fillColor: Colors.white,
@@ -468,7 +488,7 @@ class _Journal extends ConsumerState<CityJournal> {
                         ),
                       Expanded(
                         child: Text(
-                          heading,
+                          w(heading),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: displayStyle(size: 18, color: ink),
@@ -512,7 +532,7 @@ class _Journal extends ConsumerState<CityJournal> {
                           const SizedBox(width: 9),
                           Expanded(
                             child: Text(
-                              message,
+                              w(message),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(fontSize: 14, color: amiss ? const Color(0xff9c2336) : const Color(0xff075947), fontWeight: FontWeight.w600),

@@ -10,7 +10,9 @@ The web renderer sends poses, camera position and speech on motion frames. It se
 
 ## First conversations
 
-In **Réglages → Liberté de parole**, level 1 teaches one word at a time. Each of the 45 resident slots has two short cues in `first_words.dart`. For example, greet Olga with **Привет!** or ask Dima for **Чай**. The French meaning is visible and Latin readings follow the display preference. Level 2 offers two short choices. Levels 3 through 5 keep guided, assisted and free conversation.
+In **Réglages → Liberté de parole**, level 1 teaches one word at a time. Each of the 45 resident slots has two short cues in `first_words.dart`. For example, greet Olga with **Привет!** or ask Dima for **Чай**. The French meaning is visible. Level 2 offers two short choices. Levels 3 through 5 keep guided, assisted and free conversation.
+
+Russian is written the way the learner chose for the course in the app (**Réglages → Affichage → Écriture**): Cyrillic, Latin letters, or both with one leading. The game has no switch of its own. **Réglages → Écriture du russe** in the game shows the same four choices and saves them to the app. `script.dart` holds the rule. A dialogue line shows both writings when the learner reads both (`cityLine`). A button, a tile, a caption or a shop sign has room for one and takes the letters that lead (`cityLabel`). Signs painted in the street follow the same letters in both renderers: Dart sends `latin` with the scene and `shapes.js` spells them with the same table. Typed answers are accepted in Cyrillic and in Latin letters (`saysRussian`). Check with **Lettres latines** that no Cyrillic is left in a talk, in the Carnet, at the furniture counter or on the café sign.
 
 Mission listening keeps the authored recording. At level 1, learners build the reply one word at a time and retry only the current word. Spoken practice also accepts the entire answer in one take. At level 2 the speaking guide groups up to two words. In the furniture store, start with a single noun, then the chosen model at level 2. Confirm the displayed amount in digits at both levels. Longer orders and prices in words start at level 3.
 

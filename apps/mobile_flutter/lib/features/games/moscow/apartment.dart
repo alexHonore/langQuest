@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'characters.dart';
 import 'city_book.dart';
 import 'city_controls.dart';
+import 'dialogue.dart';
 import 'preferences.dart';
 import 'furnishings.dart';
 export 'furnishings.dart';
@@ -100,8 +101,11 @@ extension Apartment on CityBook {
 }
 
 class FurnitureStore extends StatefulWidget {
-  const FurnitureStore(this.book, this.look, {required this.level, super.key});
+  const FurnitureStore(this.book, this.look, {required this.level, this.script = ScriptDisplay.nativeFirst, super.key});
   final int level;
+
+  /// How Russian is written: the app's choice for the course.
+  final ScriptDisplay script;
   final CityBook book;
   final Look look;
   @override
@@ -119,7 +123,7 @@ class _StoreState extends State<FurnitureStore> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _Checkout(f, id, widget.level),
+      builder: (_) => _Checkout(f, id, widget.level, widget.script),
     );
     if (!mounted || paid != true || book.owns(f, id)) return;
     if (!book.furnish(f, id)) {
@@ -127,7 +131,7 @@ class _StoreState extends State<FurnitureStore> {
       return;
     }
     setState(() => preview = null);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Спасибо! Achat livré à votre appartement.')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(cityLabel(widget.script, 'Спасибо! Achat livré à votre appartement.'))));
   }
 
   CityBook get book => widget.book;
@@ -217,7 +221,7 @@ class _StoreState extends State<FurnitureStore> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${slot.ru} · ${slot.fr}',
+                      cityLabel(widget.script, '${slot.ru} · ${slot.fr}'),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: ink),
                     ),
                   ),
@@ -321,8 +325,8 @@ class _StoreState extends State<FurnitureStore> {
       foregroundColor: ink,
       leading: BackButton(onPressed: () => Navigator.pop(context)),
       titleSpacing: 0,
-      title: const FittedBox(
-        child: Text('Мебель · Meubles', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+      title: FittedBox(
+        child: Text(cityLabel(widget.script, 'Мебель · Meubles'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ),
       actions: [
         Container(

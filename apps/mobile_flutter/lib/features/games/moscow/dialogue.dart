@@ -1,6 +1,9 @@
 import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
 import 'neighborhood.dart';
+import 'script.dart';
+
+export 'script.dart';
 
 part 'first_words.dart';
 
@@ -19,7 +22,9 @@ class Reply {
   bool accepts(String words) {
     final said = _bare(words);
     final options = [
-      for (final s in [phrase.ru, phrase.latin, ...alternatives.split('|')])
+      // The reading shown, and the same words letter for letter (« dobroe »
+      // for « dobroye »): both are what a learner types.
+      for (final s in [phrase.ru, phrase.latin, romanize(phrase.ru), plainLatin(phrase.ru), ...alternatives.split('|')])
         if (s.isNotEmpty) _bare(spokenWords(s)),
     ];
     if (options.contains(said)) return true;
@@ -38,6 +43,9 @@ String _bare(String words) => words.replaceAll("'", '');
 /// Whether two answers are the same words, whatever their case, punctuation
 /// or soft-sign apostrophes.
 bool sameWords(String a, String b) => _bare(spokenWords(a)) == _bare(spokenWords(b));
+
+/// Whether [answer] is the Russian [ru], typed in Cyrillic or in Latin letters.
+bool saysRussian(String answer, String ru) => sameWords(answer, ru) || sameWords(answer, romanize(ru)) || sameWords(answer, plainLatin(ru));
 
 const _numbers = {
   'ноль': 0, 'один': 1, 'одна': 1, 'одно': 1, 'одну': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, //
@@ -380,45 +388,3 @@ class StreetDialogue {
 }
 
 Phrase cityPhrase(String ru, String fr) => Phrase(ru, romanize(ru), fr);
-String romanize(String text) {
-  const from = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
-  const to = [
-    'a',
-    'b',
-    'v',
-    'g',
-    'd',
-    'e',
-    'yo',
-    'zh',
-    'z',
-    'i',
-    'y',
-    'k',
-    'l',
-    'm',
-    'n',
-    'o',
-    'p',
-    'r',
-    's',
-    't',
-    'u',
-    'f',
-    'kh',
-    'ts',
-    'ch',
-    'sh',
-    'shch',
-    '',
-    'y',
-    '',
-    'e',
-    'yu',
-    'ya',
-  ];
-  return text.toLowerCase().split('').map((c) {
-    final i = from.indexOf(c);
-    return i < 0 ? c : to[i];
-  }).join();
-}

@@ -145,6 +145,7 @@ window.langQuestStage = function (canvas, editor) {
         state.sky,
         state.poster,
         state.saver,
+        state.latin,
         ...names,
         ...(state.shops || []),
         ...(state.signs || []),

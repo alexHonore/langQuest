@@ -262,7 +262,7 @@ extension _Adventures on _Journal {
     final options = [word, if (other != null) pieces[other]];
     void attempt(String value) {
       if (index != picks.length || done) return;
-      if (!sameWords(value, word) && !sameWords(value, romanize(word))) {
+      if (!saysRussian(value, word)) {
         if (page == Panel.play) b.assisted = true;
         retry('Encore une fois !');
         return;
@@ -282,7 +282,7 @@ extension _Adventures on _Journal {
       ] else ...[
         cap('Mot ${index + 1} sur ${pieces.length}'),
         LinearProgressIndicator(value: index / pieces.length),
-        box([title(word, size: 22), if (widget.prefs.latin) desc(romanize(word))]),
+        box(written(word, size: 22, heading: true)),
         if (variant == 0)
           for (final s in index.isEven == swap ? options : options.reversed) action(s, () => attempt(s), soft: true, icon: Icons.touch_app_outlined)
         else ...[field('Un mot en russe ou en latin', done: () => attempt(input.text)), action('Valider ce mot', () => attempt(input.text), icon: Icons.check)],
@@ -313,7 +313,7 @@ extension _Adventures on _Journal {
   Widget sentence(Adventure a, VoidCallback ok) {
     if (widget.prefs.level == 1) return firstSentence(a, ok);
     void verify(String answer) {
-      if (sameWords(answer, a.ru) || sameWords(answer, romanize(a.ru))) {
+      if (saysRussian(answer, a.ru)) {
         ok();
         return;
       }
@@ -328,7 +328,7 @@ extension _Adventures on _Journal {
       if (gloss) prompt(a.ru, a.fr, reveal: true),
       if (variant == 0) ...[
         box([
-          Text(picks.isEmpty ? 'Replacez les mots dans l’ordre.' : picks.map((i) => pieces[i]).join(' '), style: const TextStyle(color: ink, fontSize: 17)),
+          Text(picks.isEmpty ? 'Replacez les mots dans l’ordre.' : w(picks.map((i) => pieces[i]).join(' ')), style: const TextStyle(color: ink, fontSize: 17)),
         ]),
         Wrap(
           spacing: 6,
@@ -342,7 +342,7 @@ extension _Adventures on _Journal {
                         picks.add(i);
                         refresh();
                       },
-                child: Text(pieces[i], style: const TextStyle(fontSize: 16)),
+                child: Text(w(pieces[i]), style: const TextStyle(fontSize: 16)),
               ),
           ],
         ),
@@ -438,7 +438,7 @@ extension _Adventures on _Journal {
         }, size: 18),
         box([
           Text(
-            seq.map((i) => options[i]).join('  ·  '),
+            w(seq.map((i) => options[i]).join('  ·  ')),
             style: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           if (gloss) desc(seq.map((i) => targets[i]).join('  ·  ')),
@@ -590,7 +590,7 @@ extension _Adventures on _Journal {
           Icon(icon, size: 18, color: front),
           const SizedBox(width: 6),
           Text(
-            text,
+            w(text),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: front),
           ),
         ],

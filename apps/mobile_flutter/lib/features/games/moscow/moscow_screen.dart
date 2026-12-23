@@ -18,6 +18,7 @@ import '../../../core/services/app_state.dart';
 import '../../../core/services/learner_store.dart';
 import '../../mascot/melo_model.dart';
 import '../../mascot/melo_widget.dart';
+import '../../onboarding/script_choice.dart';
 import 'apartment.dart';
 import 'city_book.dart';
 import 'city_controls.dart';
@@ -74,6 +75,9 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   String? caption;
   Fixture? closest;
   bool byWindow = false, resting = false;
+
+  /// A label in the letters the learner reads Russian in.
+  String _w(String s) => cityLabel(prefs.script, s);
 
   void _showCaption(String sentence) {
     caption = sentence;
@@ -136,7 +140,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    prefs = CitySettings.load(ref.read(learnerStoreProvider));
+    prefs = CitySettings.load(ref.read(learnerStoreProvider))..script = ref.read(appStateProvider).scriptDisplay;
     book = CityBook(ref.read(learnerStoreProvider));
     replies = ref.read(clipPlayerFactoryProvider)?.call();
     world.visit(book.zone);
@@ -391,6 +395,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       ..patch = book.patch
       ..shops = book.shops
       ..signs = book.signs
+      ..latin = prefs.script.latinLeads
       ..object = target && a.collect ? a.item : ''
       ..treasure = target ? a.target : null
       ..leader = target && a.follow ? a.who : null
@@ -448,7 +453,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
                       child: Text(
-                        text,
+                        _w(text),
                         style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.3),
                       ),
                     ),
@@ -643,7 +648,21 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       showDragHandle: true,
       constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .94),
       builder: (c) =>
-          CitySettingsSheet(prefs, readAloud: ref.read(appStateProvider).learner.readAloud, allowance: allowance, allowLevel: canChange, changed: _save),
+          CitySettingsSheet(
+            prefs,
+            readAloud: ref.read(appStateProvider).learner.readAloud,
+            allowance: allowance,
+            allowLevel: canChange,
+            changed: _save,
+            // The same choice as in the app's settings, saved there.
+            scripts: ref.read(appStateProvider).learner.adventure
+                ? const [ScriptDisplay.latinFirst, ScriptDisplay.latinOnly, ScriptDisplay.nativeFirst, ScriptDisplay.nativeOnly]
+                : ScriptChoice.order,
+            written: (display) {
+              final track = ref.read(appStateProvider).activeTrackId;
+              if (track != null) ref.read(appStateProvider.notifier).setScriptDisplay(track, display);
+            },
+          ),
     );
     if (!mounted) return;
     menu = false;
@@ -987,7 +1006,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                     FilledButton.icon(
                       style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, elevation: 3, minimumSize: const Size(0, 46)),
                       icon: Icon(o.icon, size: 20),
-                      label: Text(o.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      label: Text(_w(o.label), maxLines: 2, overflow: TextOverflow.ellipsis),
                       onPressed: o.run,
                     ),
                 ],
@@ -998,10 +1017,10 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 container: true,
                 excludeSemantics: true,
                 button: true,
-                label: main.label,
+                label: _w(main.label),
                 onTap: main.run,
                 // A thumb resting here can still steer: only a tap presses.
-                child: _stick(button: true, tapped: (_) => main.run(), child: PrimaryAction(main.icon, main.label, key: const ValueKey('moscow-main'))),
+                child: _stick(button: true, tapped: (_) => main.run(), child: PrimaryAction(main.icon, _w(main.label), key: const ValueKey('moscow-main'))),
               ),
             ],
           ],
@@ -1044,13 +1063,13 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${math.min(book.step + 1, 3)}/3  ·  ${a.title}',
+                            _w('${math.min(book.step + 1, 3)}/3  ·  ${a.title}'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12, color: Color(0xffded8ff)),
                           ),
                           Text(
-                            '${lead.label}${arrow ? '  ·  ${delta.distance.ceil()} m' : ''}',
+                            _w('${lead.label}${arrow ? '  ·  ${delta.distance.ceil()} m' : ''}'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
@@ -1127,13 +1146,13 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            over,
+                            _w(over),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12, color: Color(0xffded8ff)),
                           ),
                           Text(
-                            main,
+                            _w(main),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Colors.white),
@@ -1160,6 +1179,15 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   Widget build(BuildContext context) {
     final course = ref.watch(appStateProvider.select((s) => s.activeCourse));
     if (!canVisitMoscow(course)) return const SizedBox.shrink();
+    // Russian is written the way the learner chose for the course, in the
+    // app's settings or in the city's: one choice, read here.
+    final script = ref.watch(appStateProvider.select((s) => s.scriptDisplay));
+    prefs.script = script;
+    if (world.latin != script.latinLeads) {
+      // The signs of the district are painted again in the new letters.
+      world.latin = script.latinLeads;
+      world.sceneRevision++;
+    }
     world.reduced = context.reduceMotion;
     _updateTicker();
     final who = speaking;

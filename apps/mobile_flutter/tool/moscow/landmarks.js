@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Shapes, canvasMap, group, shade } from './shapes.js';
+import { Shapes, canvasMap, group, shade, sign } from './shapes.js';
 const pi = Math.PI,
   ivory = 0xffe8bb,
   peach = 0xf9bd82,
@@ -101,9 +101,9 @@ function boxOffice(parent, mat, shadow, snow) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = '#973130';
-    c.fillText('ИСКРА', w / 2, h / 2 + 19, w - 25);
+    c.fillText(sign('ИСКРА'), w / 2, h / 2 + 19, w - 25);
     c.fillStyle = snow ? '#ff6743' : '#f1392d';
-    c.fillText('ИСКРА', w / 2, h / 2 + 7, w - 25);
+    c.fillText(sign('ИСКРА'), w / 2, h / 2 + 7, w - 25);
   });
   if (!snow) {
     const u = group(b, 1.44, 0.39, 1.59);
@@ -289,7 +289,7 @@ export function panel(parent, x, y, z, w, h, txt, bg, fg) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = 'bold ' + H * 0.71 + 'px Arial';
-    c.fillText(txt, W / 2, H * 0.55, W * 0.92);
+    c.fillText(sign(txt), W / 2, H * 0.55, W * 0.92);
   });
   let mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: img }));
   mesh.position.set(x, y, z);

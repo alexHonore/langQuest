@@ -629,6 +629,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   Widget _model(Phrase line, {bool showFrench = true}) {
     final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
+    final written = cityLine(widget.prefs.script, line.ru, line.latin);
     final available =
         ((line.word != null ||
                 line.clip != null ||
@@ -652,11 +653,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                line.ru,
+                written.lead,
                 style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700, height: 1.25),
               ),
-              if (widget.prefs.latin && line.latin.isNotEmpty && (level != 1 || line.ru != prompt.ru || preview != null))
-                Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
+              // The bubble above already carries both writings of a line the
+              // learner only has to repeat.
+              if (written.under case final under? when level != 1 || line.ru != prompt.ru || preview != null)
+                Text(under, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
               if (showFrench && line.fr.isNotEmpty)
                 Text(
                   line.fr,
@@ -695,7 +698,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             3 || 4 => exchange.goal,
             _ => online ? 'Une idée de réponse' : 'Dialogue local limité',
           };
-    final words = answer.ru.replaceAll(RegExp('[!?.,…]'), '').split(' ').where((s) => s.length > 2).toList();
+    // The first and last words of the answer, in the letters the learner reads.
+    final lead = cityLine(widget.prefs.script, answer.ru, answer.latin).lead;
+    final words = lead.replaceAll(RegExp('[!?.,…]'), '').split(' ').where((s) => s.length > 2).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
       child: Column(
@@ -708,7 +713,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
           ),
           if (level == 3 && !full)
             Text(
-              words.length < 2 ? answer.ru : '${words.first}  ·  ${words.last}',
+              words.length < 2 ? lead : '${words.first}  ·  ${words.last}',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: ink),
             ),
           if (hint && guestSuggestion != null) ...[
@@ -750,7 +755,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      r.phrase.ru,
+                                      cityLine(widget.prefs.script, r.phrase.ru, r.phrase.latin).lead,
                                       style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w600),
                                     ),
                                     if (level == 2 || choice == i && (hint || translated)) Text(r.phrase.fr, style: const TextStyle(color: ink, fontSize: 14)),
@@ -868,7 +873,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                 ? 'Bravo ! Vous avez terminé cet échange.'
                 : heard == null
                 ? null
-                : 'Entendu  « $heard »');
+                : 'Entendu  « ${cityLabel(widget.prefs.script, heard!)} »');
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -878,7 +883,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                 person: widget.person,
                 line: prompt,
                 translated: translated,
-                latin: widget.prefs.latin,
+                script: widget.prefs.script,
                 speaking: talking,
                 pending: waitingForVoice,
                 slow: slowVoice,

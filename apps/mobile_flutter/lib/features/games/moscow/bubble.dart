@@ -17,7 +17,7 @@ class SpeechBubble extends StatelessWidget {
     required this.person,
     required this.line,
     required this.translated,
-    required this.latin,
+    required this.script,
     required this.speaking,
     required this.pending,
     required this.slow,
@@ -29,19 +29,21 @@ class SpeechBubble extends StatelessWidget {
   final Neighborhood world;
   final Neighbor person;
   final Phrase line;
-  final bool translated, latin, speaking, pending, slow;
+  final bool translated, speaking, pending, slow;
+
+  /// How the line is written: the app's choice for the course.
+  final ScriptDisplay script;
   final ValueNotifier<double> progress;
   final VoidCallback? replay, slower;
   // Whether this line has a voice. Without one, no listening button is shown.
   final bool voiced;
 
-  Widget _words() {
+  Widget _words(String words) {
     const style = TextStyle(fontSize: 19, height: 1.24, color: ink, fontWeight: FontWeight.w700);
-    if (!speaking || world.reduced) return Text(line.ru, style: style);
+    if (!speaking || world.reduced) return Text(words, style: style);
     return ValueListenableBuilder<double>(
       valueListenable: progress,
       builder: (context, p, _) {
-        final words = line.ru;
         final at = (words.length * p).floor().clamp(0, words.length);
         final start = at == 0 ? 0 : words.lastIndexOf(' ', at - 1) + 1;
         final next = words.indexOf(' ', at);
@@ -69,6 +71,7 @@ class SpeechBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top + 69;
+    final written = cityLine(script, line.ru, line.latin);
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth, h = box.maxHeight;
@@ -121,11 +124,11 @@ class SpeechBubble extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Semantics(liveRegion: true, child: _words()),
-                        if (latin && !tight && line.latin.isNotEmpty)
+                        Semantics(liveRegion: true, child: _words(written.lead)),
+                        if (written.under case final under? when !tight)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
-                            child: Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff625e76))),
+                            child: Text(under, style: const TextStyle(fontSize: 14, color: Color(0xff625e76))),
                           ),
                         if (translated && line.fr.isNotEmpty)
                           Padding(

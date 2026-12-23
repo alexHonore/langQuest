@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/learner_store.dart';
+import 'script.dart';
 
 const jackets = [
   Color(0xff85279d),
@@ -226,7 +227,13 @@ class CitySettings {
   MovementSettings movement = MovementSettings();
   int level = 1;
   bool? autoVoice;
-  bool latin = true, sound = true, saver = false;
+  bool sound = true, saver = false;
+
+  /// How Russian is written. It is the choice made for the course in the app
+  /// (Réglages › Affichage), copied here by the screen so that every panel
+  /// reads it from the same place. Never saved with these preferences: the
+  /// city used to keep a switch of its own, which could contradict the app.
+  ScriptDisplay script = ScriptDisplay.nativeFirst;
   CitySettings();
   CitySettings.load(LearnerStore store) {
     try {
@@ -235,7 +242,6 @@ class CitySettings {
       if (m['avatar'] is Map) look = Look.from(m['avatar']);
       if (m['level'] is int) level = (m['level'] as int).clamp(1, 5);
       movement = MovementSettings.from(m['movement'] is Map ? m['movement'] : const {}, quick: m['quick'] != false);
-      latin = m['latin'] != false;
       sound = m['sound'] != false;
       if (m['autoVoice'] is bool) autoVoice = m['autoVoice'] as bool;
       saver = m['saver'] == true;
@@ -249,7 +255,6 @@ class CitySettings {
       'avatar': look,
       'level': level,
       'movement': movement,
-      'latin': latin,
       'sound': sound,
       if (autoVoice != null) 'autoVoice': autoVoice,
       'saver': saver,
