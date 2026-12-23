@@ -19,7 +19,7 @@ extension type _Stage(JSObject _) implements JSObject {
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=motion4').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=motion5').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
   // A failed load is not kept: the next visit asks again. It used to leave

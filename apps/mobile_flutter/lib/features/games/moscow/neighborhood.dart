@@ -238,8 +238,14 @@ class Neighborhood extends ChangeNotifier {
   }
 
   void _visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom, HomeLayout? room}) {
-    final from = player.pos;
+    final from = player.pos, view = yaw;
     final out = inside && flat == null && !interior && room == null && next == zone;
+    // Going in by the door: remember the spot, to come back out on it.
+    if (interior && room == null && !inside && next == zone && entering) {
+      _doorstep = (from, view);
+    } else if (!out && !(inside && interior)) {
+      _doorstep = null;
+    }
     _neutral();
     _reverseView = _blend = 0;
     framing.value = 0;
@@ -257,7 +263,9 @@ class Neighborhood extends ChangeNotifier {
     limits.clear();
     shopsHere = interior ? [] : StreetShop.values.where((s) => s.zone == next).toList();
     for (final shop in shopsHere) {
-      if (shop.side) limits.add(Rect.fromCenter(center: shop.pos, width: 1.4, height: 2.66));
+      // A doorway with its frame is longer than a booth.
+      final doorway = shop == StreetShop.home || shop == StreetShop.furniture;
+      if (shop.side) limits.add(Rect.fromCenter(center: shop.pos, width: 1.4, height: doorway ? 3.5 : 2.66));
     }
     yaw = player.yaw = 0;
     player.pos = Offset.zero;
@@ -338,11 +346,11 @@ class Neighborhood extends ChangeNotifier {
         );
         // The slabs start at the front of the two booths, not behind it.
         if (zone == 2) limits.add(Rect.fromLTRB(d * 2.8 - 1.18, 4.5, d * 2.8 + 1.18, 12.075));
+        // One stall is turned and its corner reaches into the aisle.
+        if (zone == 2 && d > 0) limits.add(const Rect.fromLTRB(1.3, 6.5, 1.7, 8));
         if (zone == 8 || zone == 4) limits.add(Rect.fromCenter(center: Offset((orbit ? 2.89 : 3.09) * d, orbit ? 5.54 : 2.13), width: 1.12, height: 2.28));
       }
       if (zone == 4) limits.add(const Rect.fromLTRB(.85, 5.56, 3.45, 8));
-      // The tram waits with its nose over the north-west corner.
-      if (zone == 0) limits.add(const Rect.fromLTRB(-5.45, 5.8, -3, 7.2));
     }
     if (!inside && visitor != null && !people.containsKey(visitor)) {
       people[visitor] = Walker(const Offset(-1.22, 1.73), 2.7);
@@ -354,13 +362,23 @@ class Neighborhood extends ChangeNotifier {
       // Arrive on the side walked in from, as far along it as on leaving.
       final x = from.dx.clamp(west + 1.65, east - 1.65), y = from.dy.clamp(south + 1.56, north - 1.54);
       player.pos = _stand([Offset(x, south + 1.56), Offset(west + 1.65, y), Offset(x, north - 1.54), Offset(east - 1.65, y)][edgeFrom]);
-      yaw = player.yaw = edgeFrom * math.pi / 2;
+      // The walker keeps going the same way and the view does not turn: it
+      // used to swing round to follow, which put the camera inside the
+      // venue for anyone walking down the street towards it.
+      player.yaw = edgeFrom * math.pi / 2;
+      yaw = view;
     } else if (out) {
-      // Back on the street in front of the door, not in the middle of the district.
-      player.pos = _stand(door - const Offset(0, 1.3));
-      yaw = player.yaw = math.pi;
+      // Back on the street in front of the door, seen as on the way in, and
+      // not in the middle of the district.
+      final (spot, seen) = _doorstep ?? (door - const Offset(0, 1.3), 0.0);
+      player.pos = _stand(spot);
+      player.yaw = math.pi;
+      yaw = seen;
+      _doorstep = null;
     }
   }
+
+  (Offset, double)? _doorstep;
 
   // What the scene draws only some of the time: the learner's own stall, the
   // premiere poster, and the ropes along the cinema's red carpet.

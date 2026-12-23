@@ -1,6 +1,8 @@
 @TestOn('vm')
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 
@@ -146,6 +148,9 @@ void main() {
     expect(w.canStand(w.player.pos), isTrue);
     expect(w.player.pos.dy, greaterThan(17));
     expect(metro.inflate(.3).contains(w.player.pos), isFalse);
+    // The view keeps its direction: the walker comes down the street towards it.
+    expect(w.yaw, 0);
+    expect(w.player.yaw, closeTo(math.pi, 1e-9));
     w.dispose();
   });
 
@@ -169,6 +174,25 @@ void main() {
       expect(w.entering, isFalse);
       w.dispose();
     }
+
+    // Whoever walked in comes back out on the same spot, with the same view.
+    final w = Neighborhood()..visit(0);
+    w
+      ..player.pos = w.door + const Offset(1.2, -1.1)
+      ..yaw = .4;
+    final spot = w.player.pos;
+    w.visit(0, interior: true);
+    w.visit(0);
+    expect((w.player.pos - spot).distance, lessThan(.01));
+    expect(w.yaw, .4);
+    // A visit by the map in between forgets the doorstep.
+    w.visit(0, interior: true);
+    w.visit(2);
+    w.visit(2, interior: true);
+    w.visit(2);
+    expect((w.player.pos - (w.door - const Offset(0, 1.3))).distance, lessThan(.01));
+    expect(w.yaw, 0);
+    w.dispose();
   });
 
   test('what the scene draws stops a body, and nothing invisible does', () {
@@ -194,8 +218,10 @@ void main() {
       expect(w.canStand(free), isTrue, reason: '$free');
     }
 
+    // The tram is parked short of Place Iskra: its corner is free until the
+    // learner builds a stall there.
     w.visit(0);
-    expect(w.canStand(const Offset(-4.2, 6.4)), isFalse, reason: 'the nose of the tram');
+    expect(w.canStand(const Offset(-4.2, 6.4)), isTrue);
     expect(w.canStand(const Offset(-4.6, 5.3)), isTrue);
     w.visit(2);
     expect(w.canStand(const Offset(2.8, 4.8)), isFalse, reason: 'the front of a booth');

@@ -20,7 +20,7 @@ import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'moscow_test.dart' show enter, frames, freedom, press;
+import 'moscow_test.dart' show enter, frames, freedom, named, press;
 
 void main() {
   setUpAll(() {
@@ -444,14 +444,14 @@ void main() {
     expect(book.zone, 8);
     expect(book.light, CityBook(book.store).light);
     expect(book.active, isNull);
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
   });
   testWidgets('Visit two neighborhoods, try an interior, start a named business and serve a local order', (t) async {
     final app = await enter(t);
     final store = app.read(learnerStoreProvider);
     final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
     Future<void> choose(String label) async {
-      final f = find.text(label).last;
+      final f = named(label).last;
       await t.ensureVisible(f);
       await t.tap(f);
       await frames(t);
@@ -499,7 +499,7 @@ void main() {
     expect(world.trick, 'jump');
     // A trick steps back from the close-up so Ryzhik is in view, and the
     // outcome is said on the street instead of in the sheet that just closed.
-    expect(find.text('Repartir'), findsNothing);
+    expect(find.byTooltip('Repartir'), findsNothing);
     expect(find.byKey(const ValueKey('moscow-notice')), findsOneWidget);
     expect(find.textContaining('Un saut de joie'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
@@ -698,7 +698,7 @@ void main() {
     expect(find.textContaining('Revenez dans 2 jours'), findsOneWidget);
     expect(CityBook(b.store).paused[10], 2);
     await press(t, 'Continuer la balade');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(daysUntilReset(DateTime.utc(2027), DateTime.utc(2026, 12, 31, 23, 59)), 1);
   });
 

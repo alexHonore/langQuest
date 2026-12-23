@@ -115,8 +115,11 @@ Future<ProviderContainer> enter(
   return container;
 }
 
+/// The icon buttons of the top bar are named by their tooltip.
+Finder named(String title) => find.byWidgetPredicate((w) => (w is Text && w.data == title) || (w is Tooltip && w.message == title));
+
 Future<void> press(WidgetTester t, String title) async {
-  final finder = find.text(title);
+  final finder = named(title);
   expect(finder, findsWidgets, reason: title);
   await t.ensureVisible(finder.first);
   await t.tap(finder.first);
@@ -832,11 +835,11 @@ void main() {
 
   testWidgets('street-only exit, both ways back to the same street, settings, then games', (t) async {
     final app = await enter(t);
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(app.read(wideGameProvider).value, isTrue);
     await press(t, 'Parler à Olga');
-    expect(find.text('Quitter'), findsNothing);
-    expect(find.text('Repartir'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsNothing);
+    expect(find.byTooltip('Repartir'), findsOneWidget);
     await t.tap(find.byTooltip('Réglages'));
     await frames(t);
     await press(t, 'Modifier mon avatar');
@@ -847,13 +850,13 @@ void main() {
     expect(CitySettings.load(app.read(learnerStoreProvider)).look.glasses, isTrue);
     await t.tap(find.byTooltip('Fermer les réglages'));
     await frames(t);
-    expect(find.text('Quitter'), findsNothing);
+    expect(find.byTooltip('Quitter'), findsNothing);
     await press(t, 'Repartir');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     await press(t, 'Parler à Olga');
     await t.binding.handlePopRoute();
     await frames(t);
-    expect(find.text('Repartir'), findsNothing);
+    expect(find.byTooltip('Repartir'), findsNothing);
     await press(t, 'Quitter');
     expect(app.read(appRouterProvider).state.matchedLocation, '/play');
     expect(app.read(wideGameProvider).value, isFalse);
@@ -865,7 +868,7 @@ void main() {
     expect(find.text('Balade à Moscou'), findsNothing);
     app.read(appRouterProvider).go('/play/moscow');
     await frames(t);
-    expect(find.text('Quitter'), findsNothing);
+    expect(find.byTooltip('Quitter'), findsNothing);
     expect(app.read(appRouterProvider).state.matchedLocation, '/play');
   });
 
@@ -901,7 +904,7 @@ void main() {
     await frames(t);
     await send(t, 'До свидания!');
     expect(find.text('Recommencer'), findsOneWidget);
-    expect(find.text('Quitter'), findsNothing);
+    expect(find.byTooltip('Quitter'), findsNothing);
   });
 
   testWidgets('a delayed private reply autoplays, recovers a dropped audio route and never outlives its conversation', (t) async {
@@ -1049,7 +1052,7 @@ void main() {
     final followUp = jsonDecode(utf8.decode(requests.last.bodyBytes)) as Map;
     expect(followUp['history'].last['text'], 'Его зовут Рыжик.');
     await press(t, 'Repartir');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
   });
 
   testWidgets('free mode starts on first response with the current cue', (t) async {
@@ -1147,10 +1150,10 @@ void main() {
     await press(t, 'Écrire');
     t.view.viewInsets = const FakeViewPadding(bottom: 510);
     await frames(t);
-    expect(find.text('Quitter'), findsNothing);
+    expect(find.byTooltip('Quitter'), findsNothing);
     await press(t, 'Repartir');
     t.view.resetViewInsets();
     await frames(t);
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
   });
 }

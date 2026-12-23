@@ -135,7 +135,9 @@ function boxOffice(parent, mat, shadow, snow) {
   shade(b, shadow, 0, 1.33, 8.6, 3.83);
 }
 function tram(sc, mat) {
-  const t = group(sc, -4.53, 0, -9.16);
+  // Parked 1.8 m up its rails from the square: its nose used to reach into
+  // the walkable corner, through the stall the learner builds there.
+  const t = group(sc, -4.742, 0, -10.947);
   t.rotation.y = 0.118;
   let s = new Shapes(mat);
   s.round(red, 0, 0.85, 0, 1.86, 1.27, 6);

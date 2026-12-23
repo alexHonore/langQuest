@@ -16,7 +16,8 @@ import '../../../core/backend/moscow_usage.dart';
 import '../../../core/layout/motion.dart';
 import '../../../core/services/app_state.dart';
 import '../../../core/services/learner_store.dart';
-import '../../../core/theme/typography.dart';
+import '../../mascot/melo_model.dart';
+import '../../mascot/melo_widget.dart';
 import 'apartment.dart';
 import 'city_book.dart';
 import 'city_controls.dart';
@@ -164,30 +165,41 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     Widget row(IconData icon, String text) => Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 21, color: purple),
-          const SizedBox(width: 11),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.32))),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: purple.withValues(alpha: .1), shape: BoxShape.circle),
+            child: Icon(icon, size: 20, color: purple),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, height: 1.25))),
         ],
       ),
     );
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Bienvenue à Moscou'),
+        title: Row(
+          children: [
+            MeloWidget(state: MeloState.welcome, courseTrackId: ref.read(appStateProvider).activeTrackId, size: 56),
+            const SizedBox(width: 12),
+            const Expanded(child: Text('Bienvenue à Moscou')),
+          ],
+        ),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
+          constraints: const BoxConstraints(maxWidth: 360),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Promenez-vous, parlez russe avec les habitants et aidez-les. Chaque mission terminée fait avancer votre histoire.'),
-                row(LucideIcons.footprints, _mouse ? '$movementHint $keyboardHint' : movementHint),
-                row(LucideIcons.messageCircleMore, 'Approchez-vous d’un habitant, puis touchez «\u00A0Parler à…\u00A0».'),
-                row(Icons.lightbulb_outline_rounded, 'L’encadré en haut de l’écran indique toujours quoi faire ensuite.'),
-                row(LucideIcons.settings, 'Dans Réglages, «\u00A0Liberté de parole\u00A0» règle l’aide\u00A0: de «\u00A0Un mot\u00A0» à «\u00A0Libre\u00A0».'),
+                const Text('Parlez russe avec les habitants.'),
+                // The icons are the ones on the screen: each is shown once with its name.
+                row(LucideIcons.footprints, _mouse ? 'Glissez pour marcher, ou les flèches.' : 'Glissez le doigt pour marcher.'),
+                row(LucideIcons.messageCircleMore, 'Approchez-vous, puis «\u00A0Parler\u00A0».'),
+                row(Icons.menu_book_rounded, 'Le Carnet garde vos missions.'),
+                row(LucideIcons.settings, 'Réglages\u00A0: plus ou moins d’aide.'),
               ],
             ),
           ),
@@ -1141,6 +1153,12 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     // Preserve the canvas and positions throughout the encounter. Only the
     // interaction layer changes. Back always leaves the conversation first.
     final home = world.flat != null;
+    Widget round(IconData icon, String name, VoidCallback onPressed) => IconButton.filled(
+      tooltip: name,
+      style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, elevation: 4, minimumSize: const Size.square(48)),
+      icon: Icon(icon, size: 22),
+      onPressed: onPressed,
+    );
     return PopScope(
       canPop: who == null && !home,
       onPopInvokedWithResult: (popped, result) {
@@ -1203,100 +1221,21 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 bottom: false,
                 child: Row(
                   children: [
-                    if (who == null && MediaQuery.sizeOf(context).width < 378)
-                      FilledButton(
-                        onPressed: _exit,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: ink,
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                        ),
-                        child: const SizedBox(
-                          width: 54,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text('Quitter', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                          ),
-                        ),
-                      )
-                    else if (who == null)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: ink,
-                          elevation: 4,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          minimumSize: const Size(0, 47),
-                        ),
-                        onPressed: _exit,
-                        icon: const Icon(LucideIcons.x, size: 21),
-                        label: Text('Quitter', style: displayStyle(size: 17, color: ink)),
-                      ),
-                    if (who != null)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: ink,
-                          elevation: 4,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          minimumSize: const Size(0, 45),
-                        ),
-                        onPressed: () => _talk(null),
-                        icon: const Icon(LucideIcons.footprints, size: 19),
-                        label: Text('Repartir', style: displayStyle(size: 16, color: ink)),
-                      ),
+                    // The same places whatever is on screen: leave on the left,
+                    // the plan, the notebook and the settings on the right. The
+                    // one purple button is the main action at the bottom.
+                    if (who == null) round(LucideIcons.x, 'Quitter', _exit) else round(LucideIcons.arrowLeft, 'Repartir', () => _talk(null)),
                     const Spacer(),
                     if (home)
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: ink,
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                        ),
-                        onPressed: _threshold,
-                        icon: const Icon(Icons.door_back_door_outlined),
-                        label: const Text('Sortir'),
-                      )
+                      round(Icons.door_back_door_outlined, 'Sortir', _threshold)
                     else if (who == null)
-                      IconButton.filled(
-                        tooltip: 'Plan de Moscou',
-                        style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, elevation: 4, minimumSize: const Size.square(46)),
-                        icon: const Icon(Icons.map_outlined),
-                        onPressed: () => _journal(Panel.map),
-                      ),
+                      round(Icons.map_outlined, 'Plan de Moscou', () => _journal(Panel.map)),
                     if (!home) ...[
-                      const SizedBox(width: 6),
-                      if (MediaQuery.sizeOf(context).width < 360 && who != null)
-                        IconButton.filled(tooltip: 'Activités', onPressed: () => _journal(Panel.person), icon: const Icon(Icons.auto_awesome))
-                      else
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xff4937b5),
-                            foregroundColor: Colors.white,
-                            elevation: 4,
-                            minimumSize: const Size(0, 47),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          icon: Icon(who == null ? Icons.menu_book_rounded : Icons.auto_awesome, size: 19),
-                          label: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: who == null ? 60 : 115),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(who == null ? 'Carnet' : 'Activités', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                            ),
-                          ),
-                          onPressed: () => _journal(who == null ? Panel.journal : Panel.person),
-                        ),
+                      const SizedBox(width: 8),
+                      if (who == null) round(Icons.menu_book_rounded, 'Carnet', () => _journal(Panel.journal)) else round(Icons.auto_awesome, 'Activités', () => _journal(Panel.person)),
                     ],
-                    const SizedBox(width: 6),
-                    IconButton.filled(
-                      tooltip: 'Réglages',
-                      style: IconButton.styleFrom(minimumSize: const Size.square(48), backgroundColor: Colors.white, foregroundColor: ink, elevation: 4),
-                      icon: const Icon(LucideIcons.settings),
-                      onPressed: _settings,
-                    ),
+                    const SizedBox(width: 8),
+                    round(LucideIcons.settings, 'Réglages', _settings),
                   ],
                 ),
               ),

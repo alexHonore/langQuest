@@ -11,6 +11,7 @@ import 'package:langquest_mobile/features/games/moscow/city_book.dart';
 import 'package:langquest_mobile/features/games/moscow/journal.dart' show CityJournal, count;
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
+import 'package:langquest_mobile/features/mascot/melo_widget.dart';
 
 import 'moscow_expansion_test.dart' show finish;
 import 'moscow_test.dart' show enter, frames, press, send;
@@ -28,15 +29,18 @@ void main() {
   testWidgets('the first visit explains the goal and the controls, once', (t) async {
     final app = await enter(t, welcome: true);
     expect(find.text('Bienvenue à Moscou'), findsOneWidget);
-    expect(find.textContaining('Glissez le doigt pour marcher'), findsOneWidget);
-    expect(find.textContaining('Parler à…'), findsOneWidget);
-    expect(find.textContaining('quoi faire ensuite'), findsOneWidget);
+    // Four short lines, each beside the icon it is about.
+    expect(find.text('Glissez le doigt pour marcher.'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Parler')), findsOneWidget);
+    expect(find.text('Le Carnet garde vos missions.'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.byIcon(Icons.menu_book_rounded)), findsOneWidget);
+    expect(find.byType(MeloWidget), findsOneWidget);
     await press(t, 'Commencer');
     expect(find.text('Bienvenue à Moscou'), findsNothing);
     expect(CityBook(app.read(learnerStoreProvider)).memo['intro'], '1');
     await press(t, 'Quitter');
     await press(t, 'Balade à Moscou');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(find.text('Bienvenue à Moscou'), findsNothing);
   });
 
@@ -46,7 +50,7 @@ void main() {
     expect(card, findsOneWidget);
     expect(find.text('Pour commencer'), findsOneWidget);
     await press(t, 'Parlez à Olga');
-    expect(find.text('Repartir'), findsOneWidget);
+    expect(find.byTooltip('Repartir'), findsOneWidget);
     expect(card, findsNothing);
     await send(t, 'Привет');
     await send(t, 'пока');
@@ -54,7 +58,7 @@ void main() {
     expect(find.text('Continuer la balade'), findsOneWidget);
     expect(find.text('Recommencer'), findsOneWidget);
     await press(t, 'Continuer la balade');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(find.text('Pour commencer'), findsNothing);
     expect(find.textContaining('Idée de mission'), findsOneWidget);
     await t.tap(card);
@@ -123,7 +127,7 @@ void main() {
     await t.sendKeyDownEvent(LogicalKeyboardKey.enter);
     await t.sendKeyUpEvent(LogicalKeyboardKey.enter);
     await frames(t);
-    expect(find.text('Repartir'), findsOneWidget, reason: 'Enter talks to the nearest resident');
+    expect(find.byTooltip('Repartir'), findsOneWidget, reason: 'Enter talks to the nearest resident');
     await send(t, 'Привет');
     await press(t, 'Repartir');
     final f = world.player.pos;
@@ -207,7 +211,7 @@ void main() {
     expect(CityBook(app.read(learnerStoreProvider)).done, {10});
     await press(t, 'Continuer la balade');
     expect(find.text('Mission terminée'), findsNothing);
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(world.awaited, isNull);
     expect(says('Parler à Olga'), findsOneWidget);
   });
@@ -375,7 +379,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 60));
     await thumb.up();
     await frames(t);
-    expect(find.text('Repartir'), findsOneWidget);
+    expect(find.byTooltip('Repartir'), findsOneWidget);
     expect(world.player.pos, here);
     await press(t, 'Repartir');
 
@@ -389,7 +393,7 @@ void main() {
     await slide.up();
     await frames(t);
     expect((world.player.pos - here).distance, greaterThan(.2));
-    expect(find.text('Repartir'), findsNothing);
+    expect(find.byTooltip('Repartir'), findsNothing);
 
     // One thumb walks on the street, the other presses the button.
     world.approach(Neighbor.olga);
@@ -402,7 +406,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
     await right.up();
     await frames(t);
-    expect(find.text('Repartir'), findsOneWidget);
+    expect(find.byTooltip('Repartir'), findsOneWidget);
     await left.up();
     await frames(t);
   });

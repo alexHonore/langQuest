@@ -2,7 +2,7 @@
 
 Flutter owns navigation, collision, camera movement, NPC routes, sound, avatar settings and dialogue. The web game loads `web/moscow-scene.js` the first time the learner enters the neighborhood. The Three.js canvas draws the poses from Flutter. It has no separate animation loop. On native platforms and browsers without WebGL 2, Flutter draws the scene with the simpler built-in painter. Conversations keep this surface alive. Both renderers use the same off-center perspective projection for the camera and the speaker’s bubble. The bubble follows clip playback by estimating word positions from elapsed audio. The voice meter drives the speaker’s mouth on the web.
 
-A touch sets the center of the invisible joystick until release. The first six logical pixels keep taps stationary. With the default sensitivity, the avatar reaches full walking speed 33.5 pixels from the original touch. Beyond 90 pixels, the walk eases into a run. At 150 pixels and beyond, the avatar runs at 1.6 times walking speed. Pull back toward the starting point to slow down or release to stop. These running distances stay the same at every sensitivity.
+A touch sets the center of the invisible joystick until release. The first six logical pixels keep taps stationary. A press that starts on the main button may slide as far as on any other button before it steers instead, and a second finger can press that button while the first one walks. With the default sensitivity, the avatar reaches full walking speed 33.5 pixels from the original touch. Beyond 90 pixels, the walk eases into a run. At 150 pixels and beyond, the avatar runs at 1.6 times walking speed. Pull back toward the starting point to slow down or release to stop. These running distances stay the same at every sensitivity.
 
 Movement stays relative to the current view. Hold right or left to circle, then slide above the original touch to continue straight. Running lengthens the avatar’s stride and leaves the camera turn rate unchanged. The camera eases back on a downward drag to show more ground. It keeps its bearing for straight reverse and turns more gently on reverse diagonals. Reduced motion skips the pullback, switches to the conversation view immediately and keeps passers-by still.
 
@@ -47,7 +47,7 @@ Open **Réglages → Déplacements** while walking or talking. The three percent
 | Control | Range | Effect at 100% |
 | --- | --- | --- |
 | Vitesse de marche | 50–150% | Walk at up to 3.05 metres per second and run at up to 4.88 metres per second. |
-| Sensibilité du joystick | 50–200% | Move 27.5 pixels beyond the dead zone to reach full walking speed. Keyboard input stays at full walking speed. |
+| Sensibilité du joystick | 50–200% | Move 27.5 pixels beyond the dead zone to reach full walking speed. The arrow keys and the four keys under the left hand (W A S D by position, so Z Q S D on AZERTY) walk at full speed. Hold Shift to run. |
 | Vitesse de la caméra | 50–150% | Turn at up to 2.112 radians per second when holding left or right. The old slow setting maps to 75%. |
 
 ## Avatar editor
@@ -72,7 +72,7 @@ node --test cast.test.js
 pnpm run build
 ```
 
-The district uses metres. A positive north coordinate in `neighborhood.dart` corresponds to negative Z in the renderer. Keep the buildings, stall, pond and other obstacles aligned when changing the layout.
+The district uses metres. A positive north coordinate in `neighborhood.dart` corresponds to negative Z in the renderer. Keep the buildings, stall, pond and other obstacles aligned when changing the layout: the renderer and `neighborhood.dart` each keep their own list of what is solid. Anything drawn between 0.35 m and 1.45 m high inside a district's walkable area needs a rectangle in `obstacles` or `limits`, or in `sometimes` when it is only there part of the time (the learner's stall, the premiere poster, the red-carpet ropes). `test/moscow_world_test.dart` walks every district on a 10 cm grid and fails when a wall cuts off a resident, a mission spot, a door or a way out.
 
 ## Microphone consent
 
