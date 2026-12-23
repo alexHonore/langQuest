@@ -647,7 +647,8 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
           color: verdict?.understood == true
               ? colors.success
               : verdict?.kind == SpeechVerdictKind.notUnderstood
-              ? colors.warning
+              // In the episode's answer row "one more try" is coral, as on Melo's verdict and the review grades.
+              ? (again ? colors.error : colors.warning)
               : colors.textPrimary,
         ),
         textAlign: again ? TextAlign.start : TextAlign.center,

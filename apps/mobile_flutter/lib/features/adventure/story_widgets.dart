@@ -465,9 +465,11 @@ class MeloSays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final night = nightOf(context);
+    // "One more try" is the app's coral everywhere: here, under a reply at the end, and on the review grades.
+    final coral = LangQuestColors.of(context);
     final (fill, ink, icon, mood) = switch (tone) {
       StoryTone.good => (night ? const Color(0x2935c98a) : const Color(0xffe4f6ec), night ? const Color(0xff8be6bd) : const Color(0xff157a52), LucideIcons.check, MeloState.happy),
-      StoryTone.again => (night ? const Color(0x29ff8a73) : const Color(0xffffece7), night ? const Color(0xffffab99) : const Color(0xffb03a25), LucideIcons.rotateCcw, MeloState.thinking),
+      StoryTone.again => (coral.errorSoft, coral.error, LucideIcons.rotateCcw, MeloState.thinking),
       StoryTone.plain => (lilacOf(context), accentOf(context), LucideIcons.micOff, MeloState.companion),
     };
     return Semantics(
@@ -664,7 +666,7 @@ class SaidBubble extends StatelessWidget {
   );
 }
 
-/// How a reply was said, in two or three words under its bubble: green for said alone and understood, orange for
+/// How a reply was said, in two or three words under its bubble: green for said alone and understood, coral for
 /// one to say again, plain for the rest (written, read off the model, not checked).
 class SaidNote extends StatelessWidget {
   const SaidNote(this.text, {super.key, required this.icon, this.tone = StoryTone.plain});
@@ -677,7 +679,7 @@ class SaidNote extends StatelessWidget {
     final night = nightOf(context);
     final color = switch (tone) {
       StoryTone.good => night ? const Color(0xff6fe0b4) : const Color(0xff157a52),
-      StoryTone.again => night ? const Color(0xffffc277) : const Color(0xff9a5a00),
+      StoryTone.again => LangQuestColors.of(context).error,
       StoryTone.plain => mutedOf(context),
     };
     return Padding(
