@@ -2073,5 +2073,18 @@
   },
   "episodeAgain": "Replay this episode",
   "storyOptions": "Ways to replay",
-  "nextOnly": "Next"
+  "nextOnly": "Next",
+  "reviewAgainShort": "Again",
+  "reviewAnswerShort": "Answer",
+  "reviewCardOf": "Phrase {step} of {total}",
+  "@reviewCardOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

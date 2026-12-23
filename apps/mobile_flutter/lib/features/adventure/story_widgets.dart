@@ -157,7 +157,6 @@ class StoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final ink = inkOf(context);
-    final ahead = nightOf(context) ? const Color(0x29ffffff) : const Color(0xffe4e1f0);
     return SizedBox(
       height: 52,
       child: Padding(
@@ -177,35 +176,7 @@ class StoryHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w600),
                   ),
-                  final step => Semantics(
-                    container: true,
-                    label: '$title. ${l.storyStepOf(step.clamp(1, total), total)}',
-                    child: ExcludeSemantics(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Row(
-                          children: [
-                            for (int i = 0; i < total; i++)
-                              Expanded(
-                                child: AnimatedContainer(
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                  height: 6,
-                                  duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(3),
-                                    color: i < step - 1
-                                        ? storyGreen
-                                        : i == step - 1
-                                        ? storyPurple
-                                        : ahead,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  final step => StorySteps(step: step, total: total, label: '$title. ${l.storyStepOf(step.clamp(1, total), total)}'),
                 },
               ),
               // Muted, the button says so at a glance: the learner who forgot sees why nobody speaks.
@@ -216,6 +187,77 @@ class StoryHeader extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the learner is, as one line: a segment for each step (green once done, purple for the one being done),
+/// or a single bar when there are too many steps for segments to be told apart. [label] is what a screen reader
+/// says instead.
+class StorySteps extends StatelessWidget {
+  const StorySteps({super.key, required this.step, required this.total, required this.label});
+
+  /// The step being done, from 1.
+  final int step;
+  final int total;
+  final String label;
+
+  /// More steps than this are drawn as one bar.
+  static const most = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final ahead = nightOf(context) ? const Color(0x29ffffff) : const Color(0xffe4e1f0);
+    final pace = context.reduceMotion ? Duration.zero : const Duration(milliseconds: 300);
+    return Semantics(
+      container: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: total > most
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: SizedBox(
+                      height: 6,
+                      child: ColoredBox(
+                        color: ahead,
+                        child: AnimatedFractionallySizedBox(
+                          duration: pace,
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: (step / total).clamp(0.0, 1.0),
+                          child: const DecoratedBox(
+                            decoration: BoxDecoration(color: storyPurple, borderRadius: BorderRadius.all(Radius.circular(3))),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : Row(
+                  children: [
+                    for (int i = 0; i < total; i++)
+                      Expanded(
+                        child: AnimatedContainer(
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          height: 6,
+                          duration: pace,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(3),
+                            color: i < step - 1
+                                ? storyGreen
+                                : i == step - 1
+                                ? storyPurple
+                                : ahead,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
         ),
       ),
     );

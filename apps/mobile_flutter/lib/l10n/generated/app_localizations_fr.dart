@@ -3700,4 +3700,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextOnly => 'Ensuite';
+
+  @override
+  String get reviewAgainShort => 'Encore';
+
+  @override
+  String get reviewAnswerShort => 'Réponse';
+
+  @override
+  String reviewCardOf(int step, int total) {
+    return 'Phrase $step sur $total';
+  }
 }

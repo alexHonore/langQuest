@@ -1075,5 +1075,8 @@
   "nextUp": "Ensuite · Épisode {number}",
   "episodeAgain": "Rejouer cet épisode",
   "storyOptions": "Façons de rejouer",
-  "nextOnly": "Ensuite"
+  "nextOnly": "Ensuite",
+  "reviewAgainShort": "Encore",
+  "reviewAnswerShort": "Réponse",
+  "reviewCardOf": "Phrase {step} sur {total}"
 }

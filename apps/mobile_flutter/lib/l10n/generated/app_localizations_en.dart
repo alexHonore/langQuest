@@ -3649,4 +3649,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextOnly => 'Next';
+
+  @override
+  String get reviewAgainShort => 'Again';
+
+  @override
+  String get reviewAnswerShort => 'Answer';
+
+  @override
+  String reviewCardOf(int step, int total) {
+    return 'Phrase $step of $total';
+  }
 }

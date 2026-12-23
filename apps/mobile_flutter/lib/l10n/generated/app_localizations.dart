@@ -6535,6 +6535,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get nextOnly;
+
+  /// No description provided for @reviewAgainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get reviewAgainShort;
+
+  /// No description provided for @reviewAnswerShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get reviewAnswerShort;
+
+  /// No description provided for @reviewCardOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase {step} of {total}'**
+  String reviewCardOf(int step, int total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

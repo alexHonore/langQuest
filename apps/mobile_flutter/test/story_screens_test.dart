@@ -1,6 +1,6 @@
 // The simplified Adventure screens, as the learner meets them: Home with one purple action, the pathway that holds
-// every replay, three ways to answer that never change place, a verdict in a few words, and an end screen with what
-// was earned, what was said and what comes next.
+// every replay, three ways to answer that never change place, a verdict in a few words, an end screen with what
+// was earned, what was said and what comes next, and a review of one card and three grades.
 @TestOn('vm')
 library;
 
@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
+import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/theme/glass.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
@@ -42,17 +43,28 @@ Future<void> _frames(WidgetTester t) async {
 }
 
 /// The app for an Adventure learner of Russian from French, on a phone of [size].
-Future<ProviderContainer> _app(WidgetTester t, {Size size = const Size(390, 844), Journey journey = _fresh, SpeechChecker? checker}) async {
+Future<ProviderContainer> _app(
+  WidgetTester t, {
+  Size size = const Size(390, 844),
+  Journey journey = _fresh,
+  SpeechChecker? checker,
+  TestClock? clock,
+  List<FakeClipPlayer>? players,
+}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        ...await testOverrides(adventure: true),
+        ...await testOverrides(adventure: true, clock: clock),
         speechCheckerProvider.overrideWithValue(checker),
         takeRecorderFactoryProvider.overrideWithValue(() => FakeRecorder(take: FakeTake())),
-        clipPlayerFactoryProvider.overrideWithValue(() => FakeClipPlayer(instant: true)),
+        clipPlayerFactoryProvider.overrideWithValue(() {
+          final player = FakeClipPlayer(instant: true);
+          players?.add(player);
+          return player;
+        }),
       ],
       child: const LangQuestApp(),
     ),
@@ -333,6 +345,144 @@ void main() {
     // A second try starts at the replies: the line of progress counts them alone.
     await _tap(t, find.byKey(const ValueKey('again-retry')));
     expect(progress(1, total - 2), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('Réviser is a line of progress, one card and three grades that keep their place', (t) async {
+    final semantics = t.ensureSemantics();
+    final clock = TestClock();
+    final players = <FakeClipPlayer>[];
+    final c = await _app(t, journey: _basics, clock: clock, players: players);
+    final app = c.read(appStateProvider.notifier);
+    final lines = [for (final e in c.read(appStateProvider).activeCourse!.missions.firstWhere((m) => m.key == _cafe).learnerExpressions.take(2)) e.id];
+    app
+      ..completeEpisode(Journey.basicsKey, {'beginner/russian-thanks': ReviewRating.hard})
+      ..completeEpisode(_cafe, {lines[0]: ReviewRating.hard, lines[1]: ReviewRating.good});
+    clock.advance(const Duration(minutes: 12));
+    await _go(t, c, '/review');
+
+    Finder grade(String name) => find.byKey(ValueKey('grade-$name'));
+    final show = find.widgetWithText(LearnPrimaryButton, 'Voir la réponse');
+    var voiced = 0;
+    Rect? asked, good;
+    for (var card = 1; card <= 3; card++) {
+      // The question: which card of how many, what to say, and one purple button.
+      expect(find.bySemanticsLabel('Révision. Phrase $card sur 3'), findsOneWidget);
+      expect(find.text('$card/3'), findsOneWidget);
+      expect(find.text('COMMENT DIT-ON…'), findsOneWidget);
+      expect(show, findsOneWidget);
+      expect(grade('good'), findsNothing);
+      expect(find.byTooltip('Écouter'), findsNothing, reason: 'the answer is not said before it is shown');
+      asked ??= t.getRect(show);
+      expect(t.getRect(show), asked, reason: 'the button waits at the same place on every card');
+      await _fits(t, 'card $card, the question');
+
+      // The answer: the phrase with its two voices, and three grades (no "Difficile").
+      await _tap(t, show);
+      expect(show, findsNothing);
+      expect(find.text('COMMENT DIT-ON…'), findsNothing);
+      for (final name in ['Encore', 'Bien', 'Facile']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      expect(find.text('Difficile'), findsNothing);
+      expect(find.text('À revoir'), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('suggéré')), findsNothing, reason: 'nothing was checked: no grade is suggested');
+      good ??= t.getRect(grade('good'));
+      expect(t.getRect(grade('good')), good, reason: 'the grades stand at the same place on every card');
+      expect(t.getRect(grade('again')).right, lessThan(good.left));
+      expect(t.getRect(grade('easy')).left, greaterThan(good.right));
+      expect(t.getRect(grade('good')).bottom, closeTo(asked.bottom, 24), reason: 'question or grades, the bottom of the screen is where the thumb goes');
+      // The short phrase of the basics has its recording in the app: two round buttons say it, the second slowly.
+      if (find.text('Merci !').evaluate().isNotEmpty) {
+        voiced++;
+        expect(find.byTooltip('Écouter'), findsOneWidget);
+        await _tap(t, find.byTooltip('Écouter lentement'));
+        expect(players.expand((p) => p.played).last, endsWith('beginner/russian-thanks.mp3'));
+        expect(players.expand((p) => p.rates).last, lessThan(.7));
+      }
+      await _fits(t, 'card $card, the answer');
+
+      // A phrase with a remark keeps it behind the light bulb.
+      final note = find.byKey(const ValueKey('review-note'));
+      if (note.evaluate().isNotEmpty) {
+        final before = find.byType(Text).evaluate().length;
+        await _tap(t, note);
+        expect(find.byType(Text).evaluate().length, before + 1);
+        await _fits(t, 'card $card, its remark');
+        await _tap(t, note);
+        expect(find.byType(Text).evaluate().length, before);
+      }
+
+      await _tap(t, grade(['again', 'good', 'easy'][card - 1]));
+    }
+    expect(voiced, 1);
+
+    // Done: no progress line any more, one way home.
+    expect(find.text('Tout est à jour pour aujourd’hui.'), findsOneWidget);
+    expect(find.text('3/3'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Phrase . sur 3')), findsNothing);
+    expect(find.byTooltip('Fermer'), findsOneWidget);
+    await _fits(t, 'the review, done');
+    // Three grades, three spacings: "Encore" comes back in a minute, "Bien" later in the sitting, "Facile" in days.
+    final waits = [for (final card in c.read(appStateProvider).progress.cards.values) card.due.difference(clock.now)]..sort();
+    expect(waits, hasLength(3));
+    expect(waits[0], lessThanOrEqualTo(const Duration(minutes: 1)));
+    expect(waits[1], greaterThan(waits[0]));
+    expect(waits[1], lessThan(const Duration(hours: 1)));
+    expect(waits[2], greaterThanOrEqualTo(const Duration(days: 1)));
+    expect(c.read(appStateProvider).dueCards(clock.now), isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('Réviser aloud: the microphone is the purple action, the check suggests the grade', (t) async {
+    final semantics = t.ensureSemantics();
+    final clock = TestClock();
+    final checker = FakeChecker([_missed, const SpeechVerdict(SpeechVerdictKind.unsure), _understood]);
+    final c = await _app(t, journey: _basics, clock: clock, checker: checker);
+    final lines = [for (final e in c.read(appStateProvider).activeCourse!.missions.firstWhere((m) => m.key == _cafe).learnerExpressions.take(2)) e.id];
+    c.read(appStateProvider.notifier).completeEpisode(_cafe, {lines[0]: ReviewRating.hard, lines[1]: ReviewRating.hard});
+    clock.advance(const Duration(minutes: 12));
+    await _go(t, c, '/review');
+
+    final mic = find.byKey(const ValueKey('round-microphone'));
+    final answer = find.widgetWithText(StorySideButton, 'Réponse');
+    Finder grade(String name) => find.byKey(ValueKey('grade-$name'));
+
+    // Saying the phrase is the purple action; seeing the answer waits beside it, as in a lesson.
+    expect(mic, findsOneWidget);
+    expect(answer, findsOneWidget);
+    expect(find.byTooltip('Voir la réponse'), findsOneWidget);
+    expect(find.byType(LearnPrimaryButton), findsNothing);
+    await _fits(t, 'a card to say aloud');
+
+    // Not understood: the answer comes with what was heard, and "Encore" is the suggested grade.
+    await _say(t);
+    expect(mic, findsNothing);
+    expect(find.text('Pas tout à fait · J’ai entendu : « Чай »'), findsOneWidget);
+    expect(find.bySemanticsLabel('Encore, suggéré'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Bien')), findsOneWidget);
+    expect(find.bySemanticsLabel('Bien, suggéré'), findsNothing);
+    await _fits(t, 'a card that was not understood');
+    final place = t.getRect(grade('good'));
+    // The learner still chooses.
+    await _tap(t, grade('good'));
+
+    // A take the check is not sure of suggests nothing: the row stays, and the answer is one tap away.
+    expect(find.bySemanticsLabel('Révision. Phrase 2 sur 2'), findsOneWidget);
+    await _say(t);
+    expect(mic, findsOneWidget);
+    expect(grade('good'), findsNothing);
+    expect(answer, findsOneWidget);
+
+    // Understood: "Bien" is suggested, at the same place.
+    await _say(t);
+    expect(find.text('Compris !'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bien, suggéré'), findsOneWidget);
+    expect(find.bySemanticsLabel('Encore, suggéré'), findsNothing);
+    expect(t.getRect(grade('good')), place);
+    await _tap(t, grade('good'));
+    expect(find.text('Tout est à jour pour aujourd’hui.'), findsOneWidget);
+    expect(checker.checked, hasLength(3));
     semantics.dispose();
   });
 }
