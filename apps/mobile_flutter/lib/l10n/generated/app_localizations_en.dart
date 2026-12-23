@@ -3660,4 +3660,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewCardOf(int step, int total) {
     return 'Phrase $step of $total';
   }
+
+  @override
+  String get streakInARow => 'in a row';
+
+  @override
+  String get streakPausedShort => 'Streak paused';
+
+  @override
+  String dayPractised(String day) {
+    return '$day: practised';
+  }
+
+  @override
+  String get episodesTitle => 'Episodes';
+
+  @override
+  String chapterOfTotal(int number, int total) {
+    return 'Chapter $number of $total';
+  }
+
+  @override
+  String xpCount(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get progressMore => 'More details';
+
+  @override
+  String progressPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases already!', one: '1 phrase already!');
+    return '$_temp0';
+  }
+
+  @override
+  String get progressStart => 'Your story starts here.';
+
+  @override
+  String progressGoodWeek(String name) {
+    return 'A good week, $name.';
+  }
+
+  @override
+  String get progressGoodWeekPlain => 'A good week.';
+
+  @override
+  String get progressBackAtIt => 'Back at it?';
+
+  @override
+  String progressGoal(String goal) {
+    return 'Goal: $goal';
+  }
+
+  @override
+  String phrasesLearning(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String phrasesSolid(int count) {
+    return '$count solid';
+  }
 }

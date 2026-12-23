@@ -6553,6 +6553,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phrase {step} of {total}'**
   String reviewCardOf(int step, int total);
+
+  /// No description provided for @streakInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'in a row'**
+  String get streakInARow;
+
+  /// No description provided for @streakPausedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak paused'**
+  String get streakPausedShort;
+
+  /// No description provided for @dayPractised.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: practised'**
+  String dayPractised(String day);
+
+  /// No description provided for @episodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes'**
+  String get episodesTitle;
+
+  /// No description provided for @chapterOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} of {total}'**
+  String chapterOfTotal(int number, int total);
+
+  /// No description provided for @xpCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} XP'**
+  String xpCount(int xp);
+
+  /// No description provided for @progressMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get progressMore;
+
+  /// No description provided for @progressPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase already!} other{{count} phrases already!}}'**
+  String progressPhrases(int count);
+
+  /// No description provided for @progressStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story starts here.'**
+  String get progressStart;
+
+  /// No description provided for @progressGoodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'A good week, {name}.'**
+  String progressGoodWeek(String name);
+
+  /// No description provided for @progressGoodWeekPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'A good week.'**
+  String get progressGoodWeekPlain;
+
+  /// No description provided for @progressBackAtIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at it?'**
+  String get progressBackAtIt;
+
+  /// No description provided for @progressGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {goal}'**
+  String progressGoal(String goal);
+
+  /// No description provided for @phrasesLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String phrasesLearning(int count);
+
+  /// No description provided for @phrasesSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} solid'**
+  String phrasesSolid(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

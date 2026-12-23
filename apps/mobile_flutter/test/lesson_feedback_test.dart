@@ -188,6 +188,7 @@ void main() {
     c.invalidate(missionReportsProvider);
     c.read(appRouterProvider).go('/progress');
     await frames(t);
+    await tap(t, 'Plus de détails');
     expect(find.text('Mes bilans oraux'), findsOneWidget);
     await tap(t, 'Commander au café');
     expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('La voyelle')), findsOneWidget);

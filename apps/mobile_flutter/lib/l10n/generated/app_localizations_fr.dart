@@ -3683,7 +3683,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String streakShort(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count jours', one: '1 jour');
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count jours', one: '1 jour', zero: '0 jour');
     return '$_temp0';
   }
 
@@ -3710,5 +3710,68 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String reviewCardOf(int step, int total) {
     return 'Phrase $step sur $total';
+  }
+
+  @override
+  String get streakInARow => 'd’affilée';
+
+  @override
+  String get streakPausedShort => 'Série en pause';
+
+  @override
+  String dayPractised(String day) {
+    return '$day : pratiqué';
+  }
+
+  @override
+  String get episodesTitle => 'Épisodes';
+
+  @override
+  String chapterOfTotal(int number, int total) {
+    return 'Chapitre $number sur $total';
+  }
+
+  @override
+  String xpCount(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get progressMore => 'Plus de détails';
+
+  @override
+  String progressPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Déjà $count phrases !', one: 'Déjà 1 phrase !');
+    return '$_temp0';
+  }
+
+  @override
+  String get progressStart => 'Votre histoire commence ici.';
+
+  @override
+  String progressGoodWeek(String name) {
+    return 'Belle semaine, $name.';
+  }
+
+  @override
+  String get progressGoodWeekPlain => 'Belle semaine.';
+
+  @override
+  String get progressBackAtIt => 'On s’y remet ?';
+
+  @override
+  String progressGoal(String goal) {
+    return 'Objectif : $goal';
+  }
+
+  @override
+  String phrasesLearning(int count) {
+    return '$count en cours';
+  }
+
+  @override
+  String phrasesSolid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count solides', one: '1 solide', zero: '0 solide');
+    return '$_temp0';
   }
 }

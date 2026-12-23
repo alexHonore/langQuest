@@ -1,6 +1,7 @@
 // The simplified Adventure screens, as the learner meets them: Home with one purple action, the pathway that holds
 // every replay, three ways to answer that never change place, a verdict in a few words, an end screen with what
-// was earned, what was said and what comes next, and a review of one card and three grades.
+// was earned, what was said and what comes next, a review of one card and three grades, and progress as a streak
+// and two numbers.
 @TestOn('vm')
 library;
 
@@ -13,14 +14,17 @@ import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
+import 'package:langquest_mobile/core/services/speaking_stats.dart';
 import 'package:langquest_mobile/core/theme/glass.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
+import 'package:langquest_mobile/features/adventure/journey_screen.dart';
 import 'package:langquest_mobile/features/adventure/pathway_screen.dart';
 import 'package:langquest_mobile/features/adventure/story_widgets.dart';
 import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/learn/mission_path_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/features/mascot/melo_widget.dart';
+import 'package:langquest_mobile/features/progress/progress_screen.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
 
@@ -483,6 +487,127 @@ void main() {
     await _tap(t, grade('good'));
     expect(find.text('Tout est à jour pour aujourd’hui.'), findsOneWidget);
     expect(checker.checked, hasLength(3));
+    semantics.dispose();
+  });
+
+  testWidgets('Progrès is the streak, two numbers, the chapter and the goal; what explains them waits behind a button', (t) async {
+    final semantics = t.ensureSemantics();
+    final clock = TestClock();
+    final c = await _app(t, journey: _basics, clock: clock);
+    final app = c.read(appStateProvider.notifier);
+    final course = c.read(appStateProvider).activeCourse!;
+    final lines = [for (final e in course.missions.firstWhere((m) => m.key == _cafe).learnerExpressions.take(2)) e.id];
+    app
+      ..setFirstName('Camille')
+      ..completeEpisode(Journey.basicsKey, {'beginner/russian-thanks': ReviewRating.hard})
+      ..completeEpisode(_cafe, {lines[0]: ReviewRating.hard, lines[1]: ReviewRating.good});
+    app.setJourney(c.read(appStateProvider).learner.journey!.visit('episode/$_cafe'));
+    await _go(t, c, '/progress');
+
+    final screen = find.byType(ProgressScreen);
+    Finder key(String name) => find.byKey(ValueKey('progress-$name'));
+    final chapters = course.chapters.where((c) => c.missions.isNotEmpty).length;
+    final xp = c.read(appStateProvider).learner.xpTotal;
+    expect(xp, greaterThan(0));
+
+    // The page's name, the settings, and Melo in a few words.
+    expect(find.descendant(of: screen, matching: find.text('Progrès')), findsOneWidget);
+    expect(find.byTooltip('Réglages'), findsOneWidget);
+    expect(find.text('Déjà 3 phrases !'), findsOneWidget);
+    expect(find.text('Belle semaine, Camille.'), findsOneWidget);
+
+    // The streak with the practice it counts, and the week day by day (the test's clock is a Tuesday).
+    expect(find.text('1 jour'), findsOneWidget);
+    expect(find.text('d’affilée'), findsOneWidget);
+    expect(find.text('$xp XP'), findsOneWidget);
+    expect(find.bySemanticsLabel('mardi : pratiqué'), findsOneWidget);
+    expect(find.bySemanticsLabel('lundi'), findsOneWidget);
+    expect(find.bySemanticsLabel('dimanche'), findsOneWidget);
+
+    // Two numbers: the phrases in review and the episodes played.
+    expect(find.bySemanticsLabel('Phrases. 3. 3 en cours, 0 solide'), findsOneWidget);
+    expect(find.text('3 en cours'), findsOneWidget);
+    expect(find.bySemanticsLabel('Épisodes. 1 épisode joué sur ${course.missions.length}. Chapitre 1 sur $chapters'), findsOneWidget);
+    expect(find.text('Chapitre 1 sur $chapters'), findsOneWidget);
+    // The chapter being played and the goal the route was built for.
+    expect(find.descendant(of: key('chapter'), matching: find.text('Premiers jours à Moscou')), findsOneWidget);
+    expect(find.text('Je débute · 10 min'), findsOneWidget);
+
+    // Nothing is explained until asked, and nothing is offered that has nothing to show.
+    expect(find.textContaining('Les XP mesurent'), findsNothing);
+    expect(find.textContaining('calendrier de révision'), findsNothing);
+    expect(key('more'), findsNothing);
+    await _fits(t, 'Progrès');
+
+    // What the numbers mean, from the button on the tile or from the XP themselves.
+    for (final from in ['how', 'xp']) {
+      await _tap(t, key(from));
+      final sheet = find.byType(BottomSheet);
+      expect(find.descendant(of: sheet, matching: find.text('Comment c’est mesuré')), findsOneWidget, reason: from);
+      expect(find.descendant(of: sheet, matching: find.text('En apprentissage')), findsOneWidget);
+      expect(find.textContaining('calendrier de révision'), findsOneWidget);
+      expect(find.textContaining('Les XP mesurent votre pratique'), findsOneWidget);
+      await t.tapAt(const Offset(20, 20));
+      await _frames(t);
+      expect(sheet, findsNothing, reason: from);
+    }
+
+    // Once something was said out loud and checked, the details are one tap away, closed until asked for.
+    c.read(speakingStatsProvider.notifier).recordCheck(course.id, understood: true);
+    await _frames(t);
+    expect(find.text('À l’oral'), findsNothing);
+    await t.ensureVisible(key('more'));
+    await _tap(t, find.text('Plus de détails'));
+    expect(find.text('À l’oral'), findsOneWidget);
+    expect(find.text('1 sur 1'), findsOneWidget);
+    await _fits(t, 'Progrès, details open');
+
+    // The chapter opens the pathway; the goal opens the route's settings.
+    await t.ensureVisible(key('chapter'));
+    await _tap(t, key('chapter'));
+    expect(find.byType(PathwayScreen), findsOneWidget);
+    await _go(t, c, '/progress');
+    await t.ensureVisible(key('goal'));
+    await _tap(t, key('goal'));
+    expect(find.byType(JourneyScreen), findsOneWidget);
+
+    // Days later with nothing practised: the streak is paused, and Melo invites instead of praising.
+    clock.advance(const Duration(days: 3));
+    await _go(t, c, '/');
+    await _go(t, c, '/progress');
+    expect(find.text('0 jour'), findsOneWidget);
+    expect(find.text('Série en pause'), findsOneWidget);
+    expect(find.text('On s’y remet ?'), findsOneWidget);
+    expect(find.text('Belle semaine, Camille.'), findsNothing);
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Progrès before anything was played, on the smallest phone, with and without Melo', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, size: const Size(320, 568));
+    await _go(t, c, '/progress');
+    final screen = find.byType(ProgressScreen);
+
+    expect(find.text('Votre histoire commence ici.'), findsOneWidget);
+    expect(find.text('0 jour'), findsOneWidget);
+    expect(find.text('d’affilée'), findsOneWidget);
+    expect(find.text('Série en pause'), findsNothing, reason: 'nothing was practised: there is no streak to pause');
+    expect(find.text('0 XP'), findsOneWidget);
+    expect(find.bySemanticsLabel('Phrases. 0. 0 en cours, 0 solide'), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-more')), findsNothing);
+    await _fits(t, 'Progrès, nothing played, 320 wide');
+
+    // The week's seven days stay apart on the narrowest phone.
+    final monday = t.getRect(find.bySemanticsLabel('lundi')), tuesday = t.getRect(find.bySemanticsLabel('mardi'));
+    expect(tuesday.left, greaterThanOrEqualTo(monday.right));
+
+    c.read(appStateProvider.notifier).setMascot(false);
+    await _frames(t);
+    expect(find.descendant(of: screen, matching: find.byType(MeloWidget)), findsNothing);
+    expect(find.text('Votre histoire commence ici.'), findsNothing, reason: 'without Melo there is nobody to say it');
+    expect(find.text('0 jour'), findsOneWidget);
+    expect(t.takeException(), isNull);
     semantics.dispose();
   });
 }

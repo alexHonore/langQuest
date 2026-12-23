@@ -2086,5 +2086,79 @@
         "type": "int"
       }
     }
+  },
+  "streakInARow": "in a row",
+  "streakPausedShort": "Streak paused",
+  "dayPractised": "{day}: practised",
+  "@dayPractised": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "episodesTitle": "Episodes",
+  "chapterOfTotal": "Chapter {number} of {total}",
+  "@chapterOfTotal": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "xpCount": "{xp} XP",
+  "@xpCount": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMore": "More details",
+  "progressPhrases": "{count, plural, =1{1 phrase already!} other{{count} phrases already!}}",
+  "@progressPhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressStart": "Your story starts here.",
+  "progressGoodWeek": "A good week, {name}.",
+  "@progressGoodWeek": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGoodWeekPlain": "A good week.",
+  "progressBackAtIt": "Back at it?",
+  "progressGoal": "Goal: {goal}",
+  "@progressGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "phrasesLearning": "{count} in progress",
+  "@phrasesLearning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phrasesSolid": "{count} solid",
+  "@phrasesSolid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

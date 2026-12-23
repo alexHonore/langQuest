@@ -492,6 +492,67 @@ class StoryTip extends StatelessWidget {
   );
 }
 
+/// Melo with a few words in a bubble beside it: a title and, under it, one short line. The caller draws it only
+/// while the mascot is on: without Melo there is nobody to say them.
+class MeloBubble extends StatelessWidget {
+  const MeloBubble({super.key, required this.title, this.line, this.state = MeloState.welcome, this.trackId, this.size = 108, this.lift = 20, this.titleLines = 1, this.bubbleKey});
+
+  final String title;
+  final String? line;
+  final MeloState state;
+  final String? trackId;
+
+  /// Melo's height, and how far above the ground the bubble floats.
+  final double size, lift;
+  final int titleLines;
+  final Key? bubbleKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        ExcludeSemantics(
+          child: MeloWidget(state: state, courseTrackId: trackId, size: size),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Container(
+            key: bubbleKey,
+            margin: EdgeInsets.only(bottom: lift),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.border),
+              borderRadius: const BorderRadiusDirectional.only(
+                topStart: Radius.circular(20),
+                topEnd: Radius.circular(20),
+                bottomEnd: Radius.circular(20),
+                bottomStart: Radius.circular(6),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: displayStyle(size: 18, color: inkOf(context))),
+                if (line case final line?) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    line,
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: mutedOf(context)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// How a step went, for [MeloSays]: a success, one more try, or a step done with nothing checked.
 enum StoryTone { good, again, plain }
 

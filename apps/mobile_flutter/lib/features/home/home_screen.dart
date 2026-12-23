@@ -219,48 +219,13 @@ class _StoryHome extends ConsumerWidget {
               // Melo greets, in a few words. With the mascot turned off, Home starts at the episode.
               if (appState.learner.mascot) ...[
                 SizedBox(height: short ? 0 : 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    ExcludeSemantics(
-                      child: MeloWidget(state: MeloState.welcome, courseTrackId: appState.activeTrackId, size: short ? 80 : 108),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Container(
-                        key: const ValueKey('home-greeting'),
-                        margin: EdgeInsets.only(bottom: short ? 12 : 20),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          border: Border.all(color: colors.border),
-                          borderRadius: const BorderRadiusDirectional.only(
-                            topStart: Radius.circular(20),
-                            topEnd: Radius.circular(20),
-                            bottomEnd: Radius.circular(20),
-                            bottomStart: Radius.circular(6),
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              firstName == null || firstName.isEmpty ? l10n.homeHello : l10n.meloHello(firstName),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: displayStyle(size: 18, color: inkOf(context)),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              story.fresh ? l10n.homeStartNudge : l10n.homeContinueNudge,
-                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: mutedOf(context)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                MeloBubble(
+                  bubbleKey: const ValueKey('home-greeting'),
+                  title: firstName == null || firstName.isEmpty ? l10n.homeHello : l10n.meloHello(firstName),
+                  line: story.fresh ? l10n.homeStartNudge : l10n.homeContinueNudge,
+                  trackId: appState.activeTrackId,
+                  size: short ? 80 : 108,
+                  lift: short ? 12 : 20,
                 ),
               ],
               SizedBox(height: short ? 6 : 10),
