@@ -10,7 +10,7 @@ import 'stage.dart';
 const purple = Color(0xff6654e8);
 const ink = Color(0xff19172a);
 const movementHint = 'Glissez le doigt pour marcher. Glissez plus loin pour courir.';
-const keyboardHint = 'Au clavier : flèches ou W A S D pour marcher, Entrée pour parler.';
+const keyboardHint = 'Au clavier : les flèches pour marcher, Maj pour courir, Entrée pour agir.';
 
 class Freedom extends StatelessWidget {
   const Freedom(this.level, this.change, {super.key});

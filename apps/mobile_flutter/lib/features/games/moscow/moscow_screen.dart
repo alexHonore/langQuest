@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -112,9 +113,14 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   bool paused = false, menu = false;
   int? pointer;
   Offset? tap;
+  // A second finger on the main button while the first one steers.
+  int? press;
+  Offset? pressAt;
+  // The closing screen of a mission that ended while the page was hidden.
+  Panel? owed;
   // Every direction key still held, oldest first. Two keys walk diagonally,
   // and releasing one keeps the other going.
-  final held = <LogicalKeyboardKey>[];
+  final held = <PhysicalKeyboardKey>[];
   // Where the finger went down and where it is now, once it has left the
   // dead zone. The stick was invisible: nothing showed it had been grabbed.
   final thumb = ValueNotifier<(Offset, Offset)?>(null);
@@ -281,6 +287,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
   void _stop() {
     pointer = null;
     tap = null;
+    press = null;
     thumb.value = null;
     held.clear();
     world.stop();
@@ -298,6 +305,11 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     }
     _updateTicker();
     _ambience();
+    if (!paused && owed != null) {
+      final page = owed!;
+      owed = null;
+      if (!menu) _journal(page);
+    }
   }
 
   @override
@@ -557,7 +569,13 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || speaking != n || menu) return;
         _talk(null);
-        _journal(Panel.reward);
+        // Behind another window or app the sheet cannot open: it used to
+        // be dropped. Keep it for the return.
+        if (paused) {
+          owed = Panel.reward;
+        } else {
+          _journal(Panel.reward);
+        }
       });
     } else if (practice != null) {
       final said = practice!.ru;
@@ -612,6 +630,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
 
   void _exit() {
     if (speaking != null) return;
+    _stop();
     if (context.canPop()) {
       context.pop();
     } else {
@@ -619,15 +638,18 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     }
   }
 
-  static Offset? _direction(LogicalKeyboardKey k) => switch (k) {
-    LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.keyW => const Offset(0, -1),
-    LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.keyS => const Offset(0, 1),
-    LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.keyA => const Offset(-1, 0),
-    LogicalKeyboardKey.arrowRight || LogicalKeyboardKey.keyD => const Offset(1, 0),
+  // By where the key sits, not by its letter: the four keys under the left
+  // hand are Z Q S D on a French keyboard, where W and A did nothing.
+  static Offset? _direction(PhysicalKeyboardKey k) => switch (k) {
+    PhysicalKeyboardKey.arrowUp || PhysicalKeyboardKey.keyW => const Offset(0, -1),
+    PhysicalKeyboardKey.arrowDown || PhysicalKeyboardKey.keyS => const Offset(0, 1),
+    PhysicalKeyboardKey.arrowLeft || PhysicalKeyboardKey.keyA => const Offset(-1, 0),
+    PhysicalKeyboardKey.arrowRight || PhysicalKeyboardKey.keyD => const Offset(1, 0),
     _ => null,
   };
 
-  // Walk along the sum of the held keys. Opposite keys cancel out.
+  // Walk along the sum of the held keys. Opposite keys cancel out. Shift
+  // runs: the keyboard could only ever walk.
   void _steer() {
     var v = Offset.zero;
     for (final k in held) {
@@ -638,21 +660,25 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       if (mounted) setState(_refreshHud);
     } else {
       world.grab(Offset.zero);
-      world.drag(v / v.distance * 50, digital: true);
+      world.drag(v / v.distance * 50, digital: true, run: HardwareKeyboard.instance.isShiftPressed);
     }
     _updateTicker();
   }
 
   KeyEventResult _keys(FocusNode focus, KeyEvent event) {
     if (speaking != null || menu) return KeyEventResult.ignored;
-    final k = event.logicalKey;
+    final k = event.logicalKey, at = event.physicalKey;
+    if (at == PhysicalKeyboardKey.shiftLeft || at == PhysicalKeyboardKey.shiftRight) {
+      if (held.isNotEmpty && event is! KeyRepeatEvent) _steer();
+      return KeyEventResult.ignored;
+    }
     if (event is KeyUpEvent) {
-      if (!held.remove(k)) return KeyEventResult.ignored;
+      if (!held.remove(at)) return KeyEventResult.ignored;
       _steer();
       return KeyEventResult.handled;
     }
     // A held key repeats. It is already walking.
-    if (event is! KeyDownEvent) return held.contains(k) ? KeyEventResult.handled : KeyEventResult.ignored;
+    if (event is! KeyDownEvent) return held.contains(at) ? KeyEventResult.handled : KeyEventResult.ignored;
     if (pointer != null) return KeyEventResult.ignored;
     if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.keyE) {
       if (shop == StreetShop.home) {
@@ -663,8 +689,13 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
         _roomMenu(store: true);
         return KeyEventResult.handled;
       }
-      if (world.flat != null && (world.furniture != null || world.atWindow)) {
-        _interact(world.furniture ?? Fixture.walls);
+      if (world.flat != null) {
+        if (world.furniture != null || world.atWindow) {
+          _interact(world.furniture ?? Fixture.walls);
+        } else if ((world.player.pos - HomeLayout.entry).distance < 1.3) {
+          // At the door, the key that came in goes back out, to the doorstep.
+          _threshold();
+        }
         return KeyEventResult.handled;
       }
     }
@@ -675,18 +706,30 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
         return KeyEventResult.handled;
       }
     }
-    if (_direction(k) == null) return KeyEventResult.ignored;
-    if (!held.contains(k)) held.add(k);
+    if (_direction(at) == null) return KeyEventResult.ignored;
+    if (!held.contains(at)) held.add(at);
     _steer();
     return KeyEventResult.handled;
   }
 
   // The same stick works over the street and the talk button. Give them
   // distinct hit regions so a tap on a resident always picks that person.
-  Widget _stick({required Widget child, required ValueChanged<Offset> tapped}) => Listener(
+  //
+  // [button]: the main button. A press there may slide as far as any other
+  // button allows before it turns into steering (it was lost after 6 px,
+  // the stick's dead zone, with nothing to show for it), and a second
+  // finger can press it while the first one walks.
+  Widget _stick({required Widget child, required ValueChanged<Offset> tapped, bool button = false}) => Listener(
     behavior: HitTestBehavior.opaque,
     onPointerDown: (e) {
-      if (pointer != null || menu || speaking != null) return;
+      if (!mounted || menu || speaking != null) return;
+      if (pointer != null) {
+        if (button && press == null) {
+          press = e.pointer;
+          pressAt = e.localPosition;
+        }
+        return;
+      }
       streetFocus.requestFocus();
       held.clear();
       pointer = e.pointer;
@@ -694,20 +737,41 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
       world.grab(e.position);
     },
     onPointerMove: (e) {
+      if (!mounted) return;
+      if (e.pointer == press) {
+        if ((e.localPosition - pressAt!).distance > kTouchSlop) press = null;
+        return;
+      }
       if (e.pointer != pointer || speaking != null) return;
-      if (tap != null && (e.localPosition - tap!).distance > Neighborhood.deadZone) tap = null;
+      if (tap != null) {
+        final slid = (e.localPosition - tap!).distance;
+        if (slid > (button ? kTouchSlop : Neighborhood.deadZone)) {
+          tap = null;
+        } else if (button) {
+          return;
+        }
+      }
       world.drag(e.position);
       final box = tap == null ? context.findRenderObject() : null;
       thumb.value = box is RenderBox && world.origin != null ? (box.globalToLocal(world.origin!), box.globalToLocal(e.position)) : null;
       _updateTicker();
     },
     onPointerUp: (e) {
+      if (!mounted) return;
+      if (e.pointer == press) {
+        final at = pressAt!;
+        _stop();
+        tapped(at);
+        return;
+      }
       if (e.pointer != pointer || speaking != null) return;
       final at = tap;
       _stop();
       if (at != null) tapped(at);
     },
     onPointerCancel: (e) {
+      if (!mounted) return;
+      if (e.pointer == press) press = null;
       if (pointer == e.pointer) _stop();
     },
     child: child,
@@ -810,35 +874,38 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     );
   }
 
-  // The door, shop, stall or street corner within reach, if any.
-  _Offer? _place() {
-    final next = edge == null ? null : neighborZone(book.zone, edge!);
-    final inside = world.inside;
+  // The doors, shops, stalls and street corners within reach. Only one was
+  // offered, door before corner, and a door's reach covers the middle of
+  // the street's north end: the way on to the next district was hidden
+  // behind « Entrer » for whoever walked straight up the street.
+  List<_Offer> _places() {
     if (shop case final place?) {
-      return _Offer(place == StreetShop.home ? Icons.home_outlined : Icons.storefront, place.label, () {
-        if (place == StreetShop.home) {
-          _threshold();
-        } else if (place == StreetShop.furniture) {
-          _roomMenu(store: true);
-        } else {
-          _journal(Panel.service);
-        }
-      });
+      return [
+        _Offer(place == StreetShop.home ? Icons.home_outlined : Icons.storefront, place.label, () {
+          if (place == StreetShop.home) {
+            _threshold();
+          } else if (place == StreetShop.furniture) {
+            _roomMenu(store: true);
+          } else {
+            _journal(Panel.service);
+          }
+        }),
+      ];
     }
-    if (inside) return _Offer(Icons.door_back_door, 'Sortir', () => _travel(Trip(book.zone)));
-    if (counter) return _Offer(Icons.storefront, book.signs[book.homeBusiness], () => _journal(Panel.projects));
-    if (door) {
-      final locked = book.doorLock(book.zone) != null;
-      return _Offer(
-        locked ? Icons.lock_outline : Icons.door_front_door,
-        'Entrer · ${venues[book.zone]}',
-        () => _travel(Trip(book.zone, inside: true)),
-        locked: locked,
-      );
-    }
-    if (next == null) return null;
-    final locked = book.placeLock(next) != null;
-    return _Offer(locked ? Icons.lock_outline : Icons.directions_walk, 'Traverser · ${zones[next]}', () => _travel(Trip(next, edge: edge)), locked: locked);
+    // At home the door above is the way out. Enter or E away from it used
+    // to leave through the venue exit below, into the middle of the street.
+    if (world.flat != null) return const [];
+    if (world.inside) return [_Offer(Icons.door_back_door, 'Sortir', () => _travel(Trip(book.zone)))];
+    final next = edge == null ? null : neighborZone(book.zone, edge!);
+    final shut = book.doorLock(book.zone) != null, closed = next != null && book.placeLock(next) != null;
+    return [
+      // Whoever walked to the very end of a street means to go on.
+      if (next != null)
+        _Offer(closed ? Icons.lock_outline : Icons.directions_walk, 'Traverser · ${zones[next]}', () => _travel(Trip(next, edge: edge)), locked: closed),
+      if (counter) _Offer(Icons.storefront, book.signs[book.homeBusiness], () => _journal(Panel.projects)),
+      if (door)
+        _Offer(shut ? Icons.lock_outline : Icons.door_front_door, 'Entrer · ${venues[book.zone]}', () => _travel(Trip(book.zone, inside: true)), locked: shut),
+    ];
   }
 
   // Everything that can be done from where the player stands, most wanted
@@ -852,11 +919,13 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
     // The mission already speaks to this person. A second button for the
     // same face opened a chat instead, and looked like the way on.
     final same = mission && person == a!.who && (book.step == 0 || book.step == 2);
-    return [
+    final all = [
       if (mission) _Offer(lead.icon, lead.label, lead.run),
       if (person != null && !same) _Offer(LucideIcons.messageCircleMore, 'Parler à ${person.label}', () => _talk(person)),
-      ?_place(),
+      ..._places(),
     ];
+    // What is locked is never the main button: it goes last, in white.
+    return [...all.where((o) => !o.locked), ...all.where((o) => o.locked)];
   }
 
   /// What the main button does right now. A locked door is never the main
@@ -907,7 +976,7 @@ class _MoscowScreenState extends ConsumerState<MoscowScreen> with SingleTickerPr
                 label: main.label,
                 onTap: main.run,
                 // A thumb resting here can still steer: only a tap presses.
-                child: _stick(tapped: (_) => main.run(), child: PrimaryAction(main.icon, main.label, key: const ValueKey('moscow-main'))),
+                child: _stick(button: true, tapped: (_) => main.run(), child: PrimaryAction(main.icon, main.label, key: const ValueKey('moscow-main'))),
               ),
             ],
           ],

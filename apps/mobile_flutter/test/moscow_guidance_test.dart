@@ -6,11 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
+import 'package:langquest_mobile/features/games/moscow/apartment.dart';
 import 'package:langquest_mobile/features/games/moscow/city_book.dart';
-import 'package:langquest_mobile/features/games/moscow/journal.dart' show count;
+import 'package:langquest_mobile/features/games/moscow/journal.dart' show CityJournal, count;
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 
+import 'moscow_expansion_test.dart' show finish;
 import 'moscow_test.dart' show enter, frames, press, send;
 
 /// What a new player is told, and what keeps working while they play: the
@@ -226,5 +228,182 @@ void main() {
     await frames(t);
     expect(world.inside, isTrue);
     expect(find.text('Sortir'), findsOneWidget);
+  });
+
+  // Puts the player somewhere and lets the screen notice, as a step does.
+  Future<void> stand(WidgetTester t, Neighborhood world, Offset pos) async {
+    world.player.pos = pos;
+    final gesture = await t.startGesture(t.getCenter(find.byType(StreetStage).first));
+    await gesture.moveBy(const Offset(0, -15));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 65));
+    await gesture.up();
+    await frames(t);
+  }
+
+  testWidgets('the keys under the left hand walk on a French keyboard, and Shift runs', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    Future<Offset> after(int ms) async {
+      for (var i = 0; i < ms ~/ 50; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      return world.player.pos;
+    }
+
+    // Z sits where W does on a QWERTY keyboard, Q where A does.
+    final start = world.player.pos;
+    await t.sendKeyDownEvent(LogicalKeyboardKey.keyZ, physicalKey: PhysicalKeyboardKey.keyW);
+    final a = await after(300);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.keyZ, physicalKey: PhysicalKeyboardKey.keyW);
+    expect(a.dy, greaterThan(start.dy + .3), reason: 'Z walks forward');
+    await t.sendKeyDownEvent(LogicalKeyboardKey.keyQ, physicalKey: PhysicalKeyboardKey.keyA);
+    final b = await after(300);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.keyQ, physicalKey: PhysicalKeyboardKey.keyA);
+    expect((b - a).distance, greaterThan(.3), reason: 'Q walks to the side');
+    // The letter W, wherever that keyboard puts it, is not a walking key.
+    final still = await after(200);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.keyW, physicalKey: PhysicalKeyboardKey.keyZ);
+    expect(await after(300), still);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.keyW, physicalKey: PhysicalKeyboardKey.keyZ);
+
+    world.player.pos = const Offset(0, 1);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.arrowDown);
+    await after(400);
+    final w0 = world.player.pos, w1 = await after(500);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await after(400);
+    final r0 = world.player.pos, r1 = await after(500);
+    expect((r1 - r0).distance, greaterThan((w1 - w0).distance * 1.3), reason: 'Shift runs');
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await after(400);
+    final s0 = world.player.pos, s1 = await after(500);
+    expect((s1 - s0).distance, lessThan((r1 - r0).distance * .85), reason: 'letting go of Shift walks again');
+    await t.sendKeyUpEvent(LogicalKeyboardKey.arrowDown);
+  });
+
+  testWidgets('the way on is offered at the end of a street, even beside a door', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    Finder says(String label) => find.descendant(of: main, matching: find.text(label));
+    // Mission 1 opens the cinema of Place Iskra.
+    await press(t, 'Carnet');
+    finish(t.widget<CityJournal>(find.byType(CityJournal)).book, adventures.first);
+    await t.tap(find.byTooltip('Fermer'));
+    await frames(t);
+    await stand(t, world, Offset(.4, world.south + .4));
+    expect(says('Traverser · ${zones[0]}'), findsOneWidget);
+    await t.tap(main);
+    await frames(t);
+    expect(world.zone, 0);
+    // Walking down the middle of the street arrives at the cinema door.
+    expect(world.entering, isTrue);
+    final door = find.text('Entrer · ${venues[0]}'), way = find.text('Traverser · ${zones[1]}');
+    expect(door, findsOneWidget);
+    expect(way, findsNothing);
+    // Straight back up the street: the door's reach covers its whole
+    // middle, and used to be the only thing on offer there.
+    await stand(t, world, Offset(0, world.north - .2));
+    expect(world.entering, isTrue);
+    expect(way, findsOneWidget);
+    expect(door, findsOneWidget);
+    // With nobody to talk to there, going on is the main button.
+    if (world.nearest == null) expect(says('Traverser · ${zones[1]}'), findsOneWidget);
+    await t.tap(way);
+    await frames(t);
+    expect(world.zone, 1);
+  });
+
+  testWidgets('a closed district never takes the main button from an open door', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    // The north end of the ponds leads to Parc Orbite, closed at first.
+    await stand(t, world, Offset(6, world.north - .2));
+    expect(world.nearest, isNull);
+    final way = find.text('Traverser · ${zones[4]}');
+    expect(way, findsOneWidget);
+    expect(find.descendant(of: main, matching: way), findsNothing);
+    await t.tap(way);
+    await frames(t);
+    expect(world.zone, 1);
+    expect(find.textContaining('Terminez 3 missions'), findsOneWidget);
+  });
+
+  testWidgets('at home, Enter leaves by the door and does nothing in the middle of the room', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    Future<void> key() async {
+      await t.sendKeyDownEvent(LogicalKeyboardKey.enter);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await frames(t);
+    }
+
+    await stand(t, world, StreetShop.home.pos - const Offset(1.3, 0));
+    await key();
+    expect(world.flat, isNotNull);
+    // Away from the door and from any furniture. It used to leave through
+    // a hidden exit and land in the middle of the district.
+    final room = world.flat!;
+    final free = [
+      for (double x = -2.5; x <= 2.5; x += .25)
+        for (double y = -2; y <= 2.5; y += .25) Offset(x, y),
+    ].firstWhere((p) => room.canStand(p) && room.nearest(p) == null && (p - HomeLayout.entry).distance > 1.4 && (p - HomeLayout.window).distance > 1.5);
+    world.player.pos = free;
+    await key();
+    expect(world.flat, isNotNull);
+    expect(world.player.pos, free);
+    // At the door, the key that came in goes back out, onto the doorstep.
+    world.player.pos = HomeLayout.entry;
+    await key();
+    expect(world.flat, isNull);
+    expect(world.inside, isFalse);
+    expect(world.nearbyShop, StreetShop.home);
+  });
+
+  testWidgets('a press on the main button may slide like on any button, and a second finger can press it while walking', (t) async {
+    await enter(t);
+    final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    expect(find.descendant(of: main, matching: find.text('Parler à Olga')), findsOneWidget);
+    final here = world.player.pos;
+    // A thumb rarely lands and lifts on the same pixel. Six were enough to
+    // lose the press, with a twitch of the avatar instead.
+    final thumb = await t.startGesture(t.getCenter(main));
+    await thumb.moveBy(const Offset(9, 7));
+    await t.pump(const Duration(milliseconds: 60));
+    await thumb.up();
+    await frames(t);
+    expect(find.text('Repartir'), findsOneWidget);
+    expect(world.player.pos, here);
+    await press(t, 'Repartir');
+
+    // A longer slide from the button still steers.
+    final slide = await t.startGesture(t.getCenter(main));
+    await slide.moveBy(const Offset(0, 30));
+    await slide.moveBy(const Offset(0, 30));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await slide.up();
+    await frames(t);
+    expect((world.player.pos - here).distance, greaterThan(.2));
+    expect(find.text('Repartir'), findsNothing);
+
+    // One thumb walks on the street, the other presses the button.
+    world.approach(Neighbor.olga);
+    await frames(t);
+    final left = await t.startGesture(t.getCenter(find.byType(StreetStage).first) + const Offset(-120, 60), pointer: 7);
+    await left.moveBy(const Offset(0, -4));
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.descendant(of: main, matching: find.text('Parler à Olga')), findsOneWidget);
+    final right = await t.startGesture(t.getCenter(main), pointer: 8);
+    await t.pump(const Duration(milliseconds: 50));
+    await right.up();
+    await frames(t);
+    expect(find.text('Repartir'), findsOneWidget);
+    await left.up();
+    await frames(t);
   });
 }

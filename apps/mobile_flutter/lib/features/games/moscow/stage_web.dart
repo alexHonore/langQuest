@@ -22,7 +22,13 @@ Future<bool> _load() async {
   final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=motion4').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
-  script.onerror = ((web.Event e) => ready.complete(false)).toJS;
+  // A failed load is not kept: the next visit asks again. It used to leave
+  // the flat street in place until the whole page was reloaded.
+  script.onerror = ((web.Event e) {
+    script.remove();
+    _loaded = null;
+    ready.complete(false);
+  }).toJS;
   web.document.head!.append(script);
   return ready.future;
 }
