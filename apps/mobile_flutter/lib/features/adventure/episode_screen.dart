@@ -124,6 +124,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   final _answers = <StoryReply>[];
   // How each reply of this run enters spaced review once the episode ends.
   final _ratings = <String, ReviewRating>{};
+  // What finishing this run has just earned, for the recap.
+  EpisodeCredit? _earned;
   final _checks = LessonSpeech();
   LessonReview? _report;
   ReplyMode? _verified;
@@ -219,6 +221,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       if (retry) _selected = _answers.firstOrNull?.line ?? _selected;
       _answers.clear();
       _ratings.clear();
+      _earned = null;
       _report = null;
       _retry = retry;
       _cue = null;
@@ -253,7 +256,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
     }
     // Reading every reply off the model is a look at the scene, not practice: it earns no XP.
-    if (last) store.completeEpisode(plan.mission.key, {..._ratings}, silent: _answers.every((reply) => reply.mode == ReplyMode.model));
+    if (last) _earned = store.completeEpisode(plan.mission.key, {..._ratings}, silent: _answers.every((reply) => reply.mode == ReplyMode.model));
     if (last && !episode.excerpt && !_byEar) {
       _report = _checks.finish(ref, plan.mission);
     } else {
@@ -516,6 +519,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
           episode: episode,
           replies: _answers,
           report: _report,
+          earned: _earned,
           example: example,
           say: recorded(example) ? () => _say(plan, example, replay: true) : null,
           retry: () => _practice(plan, episode, retry: true),

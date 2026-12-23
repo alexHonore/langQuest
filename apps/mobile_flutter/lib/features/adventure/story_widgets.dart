@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -265,6 +266,48 @@ class StoryDialogue extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// What finishing an episode has just earned, in one quiet line ("+15 XP · 2 phrases added to your reviews"). It
+/// takes no room when nothing was earned: a replay the same day, or a run read off the model with no new phrase.
+class EarnedLine extends StatelessWidget {
+  const EarnedLine(this.earned, {super.key});
+  final EpisodeCredit earned;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final xp = earned.xp > 0 ? l.episodeEarnedXp(earned.xp) : null;
+    final phrases = earned.newCards > 0 ? l.episodeEarnedPhrases(earned.newCards) : null;
+    if (xp == null && phrases == null) return const SizedBox.shrink();
+    final warm = nightOf(context) ? const Color(0xffffc978) : LangQuestColors.of(context).amberText;
+    return Semantics(
+      container: true,
+      label: [?xp, ?phrases].join(', '),
+      excludeSemantics: true,
+      child: Row(
+        key: const ValueKey('episode-earned'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(LucideIcons.sparkles, size: 16, color: warm),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (xp != null) TextSpan(text: xp, style: TextStyle(color: warm, fontWeight: FontWeight.w700)),
+                  if (xp != null && phrases != null) const TextSpan(text: ' · '),
+                  if (phrases != null) TextSpan(text: phrases),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14.5, height: 1.3, color: mutedOf(context)),
+            ),
+          ),
+        ],
+      ),
+    ).withMotion(context, (a) => a.fadeIn(delay: 250.ms, duration: 320.ms));
   }
 }
 

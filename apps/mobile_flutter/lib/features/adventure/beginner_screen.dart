@@ -51,6 +51,8 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
   final _checks = LessonSpeech();
   // How each model of this lesson enters spaced review once the lesson ends.
   final _ratings = <String, ReviewRating>{};
+  // What reaching the end of this lesson has just earned, for its last screen.
+  EpisodeCredit? _earned;
   bool _deferred = false;
   TakeOutcome? _outcome;
   bool get _verified => _outcome == TakeOutcome.understood;
@@ -143,9 +145,12 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
 
   /// The lesson reached its end: its models enter spaced review and the visit earns its XP. A model stays in view
   /// while it is practised, so it starts as hard unless it was just said from memory and understood.
-  void _credit() => ref.read(appStateProvider.notifier).completeEpisode(_lesson.missionKey, {
-    for (final step in _lesson.steps) step.model.id: _ratings[step.model.id] ?? ReviewRating.hard,
-  });
+  void _credit() {
+    final earned = ref.read(appStateProvider.notifier).completeEpisode(_lesson.missionKey, {
+      for (final step in _lesson.steps) step.model.id: _ratings[step.model.id] ?? ReviewRating.hard,
+    });
+    setState(() => _earned = earned);
+  }
 
   void _finish() {
     if (_done) return;
@@ -215,6 +220,7 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
       _done = false;
       _pending = false;
       _recall = recall;
+      _earned = null;
     });
     _play(_current);
   }
@@ -536,6 +542,8 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
                               ],
                             ),
                           ).withMotion(context, (a) => a.fadeIn(duration: 200.ms).slideY(begin: .08, end: 0, duration: 280.ms)),
+                          if (_done && _last)
+                            if (_earned case final earned?) Padding(padding: EdgeInsets.only(top: gap), child: EarnedLine(earned)),
                           if (choiceAvailable && !_pending && !_done)
                             TextButton.icon(
                               onPressed: () => _start(widget.rehearsed ? _index : 0, tea: !_lesson.tea),

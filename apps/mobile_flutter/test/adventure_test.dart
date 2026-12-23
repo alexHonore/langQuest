@@ -331,6 +331,8 @@ void main() {
     expect(basics.cards.keys, contains('beginner/russian-thanks'));
     expect(basics.cards.values.map((card) => card.state), everyElement(CardState.learning));
     expect(basics.stops, isEmpty);
+    // The last screen says so, in one line.
+    expect(find.textContaining('+5 XP · 2 phrases ajoutées à vos révisions', findRichText: true), findsOneWidget);
     await tap('Commander au café');
     await completeWords(t, 'cafe_order_drink');
     for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
@@ -464,6 +466,7 @@ void main() {
     expect(cafe.learner.xpTotal, XpAmounts.episodeCompleted);
     expect(cafe.progress.cards.keys, containsAll(['beginner/russian-tea-word', 'beginner/russian-tea-order']));
     expect(cafe.progress.isMissionCompleted(key), isFalse);
+    expect(find.textContaining('+15 XP · 2 phrases ajoutées à vos révisions', findRichText: true), findsOneWidget);
     await t.tap(find.text('Essayer le dialogue complet'));
     await frames(t);
     expect(find.byType(BeginnerScreen), findsNothing);
@@ -544,6 +547,7 @@ void main() {
     expect(state.learner.xpByDay.values, [XpAmounts.episodeCompleted]);
     expect(state.progress.cards.keys.single, 'russian_ch1:$key:request_drink_variant_7');
     expect(state.progress.cards.values.single.state, CardState.learning);
+    expect(find.textContaining('+15 XP · 1 phrase ajoutée à vos révisions', findRichText: true), findsOneWidget);
     expect(find.textContaining('À suivre'), findsNothing);
     await t.tap(find.text('Continuer · Les présentations'));
     await frames(t);

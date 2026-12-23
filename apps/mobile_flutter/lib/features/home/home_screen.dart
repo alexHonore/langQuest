@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +32,29 @@ import '../mascot/melo_widget.dart';
 import '../missions/missions_screen.dart' show StopDots;
 import '../scenes/animated_scene.dart';
 
+/// The time Home is drawn for. It moves on when the next review falls due and when the app comes back to the front,
+/// so the review card and the streak are right for a learner who left Home open or returns the next day.
+final homeClockProvider = Provider.autoDispose<DateTime>((ref) {
+  final now = ref.watch(clockProvider)();
+  final cards = ref.watch(appStateProvider.select((s) => s.progress.cards));
+  final upcoming = [
+    for (final card in cards.values)
+      if (card.due.isAfter(now)) card.due.difference(now),
+  ];
+  // Look again within the hour at the latest: a long wait would overflow a browser timer, and the day may turn.
+  var wait = const Duration(hours: 1);
+  for (final gap in upcoming) {
+    if (gap < wait) wait = gap;
+  }
+  final timer = Timer(wait + const Duration(seconds: 1), ref.invalidateSelf);
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(() {
+    timer.cancel();
+    lifecycle.dispose();
+  });
+  return now;
+});
+
 /// Learn › Home: the course, the streak, the one next thing to do (a hero card with the mission's place), then the
 /// way into the pathway, the review queue once there is something in it, and the games once there is something to
 /// play with. Minimal by owner direction: no greeting heading, no quick-speak.
@@ -43,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
     if (course == null) return const SizedBox.shrink();
     final colors = appState.colors;
     final l10n = context.l10n;
-    final now = ref.watch(clockProvider)();
+    final now = ref.watch(homeClockProvider);
     if (appState.learner.adventure && appState.learner.journey == null) return const JourneyScreen();
     final next = appState.nextMission(course);
     final streak = appState.streak(now);
@@ -93,6 +118,7 @@ class HomeScreen extends ConsumerWidget {
       final full = previous ?? episode;
       final height = MediaQuery.sizeOf(context).height;
       final short = height < 740;
+      final due = appState.dueCards(now).length;
       final title = course.track.name(appState.uiLanguage);
       final name = plan == null ? '' : partnerName(plan);
       if (plan != null) {
@@ -147,6 +173,7 @@ class HomeScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (streak > 0) _StreakChip(streak),
                       IconButton(onPressed: () => context.push('/account'), tooltip: l10n.settings, icon: const Icon(LucideIcons.settings, size: 21)),
                     ],
                   ),
@@ -209,6 +236,26 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   SizedBox(height: short ? 6 : 10),
                   if (appState.lab != null) const LabEntry(),
+                  if (due > 0) ...[
+                    const SizedBox(height: 8),
+                    ActionRow(
+                      key: const ValueKey('home-revise'),
+                      icon: LucideIcons.history,
+                      tint: colors.amberText,
+                      title: l10n.homeReviseTitle,
+                      // A session takes twelve phrases at most, at about three a minute.
+                      subtitle: l10n.homeReviseDue(due, (due.clamp(1, maxReviewsPerSession) / 3).ceil()),
+                      trailing: Container(
+                        constraints: const BoxConstraints(minWidth: 26),
+                        height: 26,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: colors.amber, borderRadius: BorderRadius.circular(13)),
+                        child: Text('$due', style: TextStyle(color: colors.onAmber, fontWeight: FontWeight.w700, fontSize: 13.5)),
+                      ),
+                      onTap: () => context.push('/review'),
+                    ),
+                  ],
                   if (!basics || offerFirstWord) ...[
                     const SizedBox(height: 8),
                     Semantics(
@@ -452,32 +499,41 @@ class _TopBar extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 10),
-        if (streak > 0) ...[
-          Semantics(
-            container: true,
-            label: l10n.streakDays(streak),
-            excludeSemantics: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.flame, color: colors.amber, size: 19),
-                  const SizedBox(width: 5),
-                  Text('$streak', style: displayStyle(size: 17, color: colors.amberText)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
+        if (streak > 0) ...[_StreakChip(streak), const SizedBox(width: 4)],
         IconButton(
           tooltip: l10n.settings,
           onPressed: () => context.push('/account'),
           icon: Icon(LucideIcons.settings, size: 22, color: colors.textSecondary),
         ),
       ],
+    );
+  }
+}
+
+/// The streak beside the settings gear: a flame and the number of days in a row. Shown once there is one.
+class _StreakChip extends ConsumerWidget {
+  final int streak;
+  const _StreakChip(this.streak);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    return Semantics(
+      container: true,
+      label: context.l10n.streakDays(streak),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.flame, color: colors.amber, size: 19),
+            const SizedBox(width: 5),
+            Text('$streak', style: displayStyle(size: 17, color: colors.amberText)),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1042,5 +1042,9 @@
   "labIpa": "Son visé en alphabet phonétique international",
   "labNote": "Ces exemples illustrent une façon de parler dans chaque région. Les voix de synthèse peuvent varier.",
   "episodesPlayed": "Épisodes joués",
-  "gamesAfterEpisodes": "Les jeux de phrases s’ouvrent dès que vous avez pratiqué quatre phrases dans vos épisodes."
+  "gamesAfterEpisodes": "Les jeux de phrases s’ouvrent dès que vous avez pratiqué quatre phrases dans vos épisodes.",
+  "episodeEarnedXp": "+{xp} XP",
+  "episodeEarnedPhrases": "{count, plural, =1{1 phrase ajoutée à vos révisions} other{{count} phrases ajoutées à vos révisions}}",
+  "homeReviseTitle": "Réviser",
+  "homeReviseDue": "{count, plural, =1{1 phrase · environ {minutes} min} other{{count} phrases · environ {minutes} min}}"
 }

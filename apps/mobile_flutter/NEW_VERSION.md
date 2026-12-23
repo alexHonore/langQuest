@@ -79,6 +79,14 @@ its mission: **Missions terminées** counts the full dialogue only, and
 On the first start after this change, phrases already recorded as practised
 receive their review cards once, without XP.
 
+The last screen of an episode or of the basics says what it earned in one
+line, such as **+15 XP · 2 phrases ajoutées à vos révisions**. The line is
+absent when nothing was earned. Home shows the streak as a flame beside the
+settings gear once there is one, and a **Réviser** card among the others
+while phrases are due, with their number and the time a session takes.
+Home looks again when the next phrase falls due and when the app returns
+to the front, so both stay right on a screen left open.
+
 ## What each level practises
 
 - **Je débute** introduces the illustrated words before a scene, practising

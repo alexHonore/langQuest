@@ -6337,6 +6337,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phrase games open once you have practised four phrases in your episodes.'**
   String get gamesAfterEpisodes;
+
+  /// No description provided for @episodeEarnedXp.
+  ///
+  /// In en, this message translates to:
+  /// **'+{xp} XP'**
+  String episodeEarnedXp(int xp);
+
+  /// No description provided for @episodeEarnedPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase added to your reviews} other{{count} phrases added to your reviews}}'**
+  String episodeEarnedPhrases(int count);
+
+  /// No description provided for @homeReviseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get homeReviseTitle;
+
+  /// No description provided for @homeReviseDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase · about {minutes} min} other{{count} phrases · about {minutes} min}}'**
+  String homeReviseDue(int count, int minutes);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/content/content_models.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/layout/motion.dart';
+import '../../core/services/app_state.dart' show EpisodeCredit;
 import '../../core/services/lesson_speech.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
@@ -183,6 +184,7 @@ class EpisodeRecap extends StatelessWidget {
     required this.episode,
     required this.replies,
     required this.report,
+    this.earned,
     required this.example,
     required this.say,
     required this.retry,
@@ -195,6 +197,9 @@ class EpisodeRecap extends StatelessWidget {
   final Episode episode;
   final List<StoryReply> replies;
   final LessonReview? report;
+
+  /// What this run has just earned, said in one line under the outcome.
+  final EpisodeCredit? earned;
   final Expression example;
   final VoidCallback? say;
   final VoidCallback retry, home;
@@ -253,6 +258,7 @@ class EpisodeRecap extends StatelessWidget {
             ),
             gap,
           ],
+          if (earned case final earned? when earned.xp > 0 || earned.newCards > 0) ...[EarnedLine(earned), gap],
           if (!compact)
             StoryCard(
               padding: small ? 12 : 18,

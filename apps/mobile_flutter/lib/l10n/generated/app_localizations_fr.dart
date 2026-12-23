@@ -3562,4 +3562,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gamesAfterEpisodes => 'Les jeux de phrases s’ouvrent dès que vous avez pratiqué quatre phrases dans vos épisodes.';
+
+  @override
+  String episodeEarnedXp(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String episodeEarnedPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases ajoutées à vos révisions', one: '1 phrase ajoutée à vos révisions');
+    return '$_temp0';
+  }
+
+  @override
+  String get homeReviseTitle => 'Réviser';
+
+  @override
+  String homeReviseDue(int count, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases · environ $minutes min', one: '1 phrase · environ $minutes min');
+    return '$_temp0';
+  }
 }
