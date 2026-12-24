@@ -165,6 +165,64 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('Home on a narrow phone: the review and pathway tiles share a row and keep their names whole', (t) async {
+    final semantics = t.ensureSemantics();
+    final clock = TestClock();
+    final c = await _app(t, size: const Size(320, 568), journey: _played, clock: clock);
+    final app = c.read(appStateProvider.notifier)..setFirstName('Camille');
+    await _go(t, c, '/');
+    final mission = c.read(appStateProvider).activeCourse!.missions.firstWhere((m) => m.key == _cafe);
+    app.completeEpisode(_cafe, {for (final e in mission.learnerExpressions.take(2)) e.id: ReviewRating.hard});
+    await _frames(t);
+    // Ten minutes on, what needed its model is due: the review tile joins the pathway tile.
+    clock.advance(const Duration(minutes: 12));
+    await t.pump(const Duration(minutes: 12));
+    await _frames(t);
+    final revise = find.byKey(const ValueKey('home-revise'));
+    final path = find.byKey(const ValueKey('home-path'));
+
+    Future<void> whole(String when) async {
+      for (final size in const [Size(320, 568), Size(360, 640), Size(375, 667)]) {
+        t.view.physicalSize = size;
+        await _frames(t);
+        expect(find.byKey(const ValueKey('home-continue')).hitTestable(), findsOneWidget, reason: '$when, $size');
+        for (final tile in [revise, path]) {
+          expect(tile.hitTestable(), findsOneWidget, reason: '$when, $size');
+          final box = t.getRect(tile);
+          for (final text in find.descendant(of: tile, matching: find.byType(Text)).evaluate()) {
+            final paragraph = text.renderObject! as RenderParagraph;
+            final words = (text.widget as Text).data;
+            expect(paragraph.didExceedMaxLines, isFalse, reason: '$when, $size: $words');
+            // Drawn inside its tile, and never shrunk past reading.
+            final drawn = MatrixUtils.transformRect(paragraph.getTransformTo(null), Offset.zero & paragraph.size);
+            expect(box.contains(drawn.topLeft) && box.contains(drawn.bottomRight), isTrue, reason: '$when, $size: $words');
+            expect(drawn.width / paragraph.size.width, greaterThan(.8), reason: '$when, $size: $words');
+          }
+        }
+        expect(t.takeException(), isNull, reason: '$when, $size');
+      }
+    }
+
+    await whole('phrases due');
+    expect(find.bySemanticsLabel('Réviser. 2 à revoir'), findsOneWidget);
+
+    // A played scene with a phrase that needed help: the pathway tile carries its longest line.
+    app.setJourney(Journey(level: StartingLevel.beginner, goal: Goal.everyday, visits: _played.visits, support: {mission.expressions.first.id}));
+    await _frames(t);
+    expect(find.bySemanticsLabel(RegExp(r'^Parcours\. \d+ à reprendre\. ')), findsOneWidget);
+    await whole('a scene to say again');
+
+    app.setUiLanguage('en');
+    await _frames(t);
+    expect(find.bySemanticsLabel(RegExp(r'^Pathway\. \d+ to say again\. ')), findsOneWidget);
+    await whole('in English');
+
+    t.view.physicalSize = const Size(320, 568);
+    await _frames(t);
+    await _fits(t, 'Home, 320 wide, two tiles');
+    semantics.dispose();
+  });
+
   testWidgets('the pathway names each episode once and holds every way to play one again', (t) async {
     final semantics = t.ensureSemantics();
     final c = await _app(t, journey: _played);

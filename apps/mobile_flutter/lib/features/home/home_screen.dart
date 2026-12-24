@@ -153,6 +153,7 @@ class _StoryHome extends ConsumerWidget {
     final l10n = context.l10n;
     final height = MediaQuery.sizeOf(context).height;
     final short = height < 740;
+    final narrow = MediaQuery.sizeOf(context).width < 380;
     final name = course.track.name(appState.uiLanguage);
     final firstName = appState.learner.firstName;
     final episode = story.episode;
@@ -319,6 +320,7 @@ class _StoryHome extends ConsumerWidget {
                           title: l10n.homeReviseTitle,
                           detail: l10n.homeDue(due),
                           warm: true,
+                          compact: narrow,
                           onTap: () => context.push('/review'),
                         ),
                       ),
@@ -333,6 +335,7 @@ class _StoryHome extends ConsumerWidget {
                         detail: weak > 0 ? l10n.homeWeak(weak) : '$played / ${story.missions.length}',
                         label: [l10n.homePath, if (weak > 0) l10n.homeWeak(weak), l10n.homePathPlayed(played, story.missions.length)].join('. '),
                         warm: weak > 0,
+                        compact: narrow && due > 0,
                         onTap: () => context.go('/missions'),
                       ),
                     ),
@@ -350,7 +353,7 @@ class _StoryHome extends ConsumerWidget {
 /// One of Home's two tiles: an icon in a tinted disc, a name and a count. Orange is for what is to review, purple
 /// for moving on.
 class _HomeTile extends StatelessWidget {
-  const _HomeTile({super.key, required this.icon, required this.title, required this.detail, required this.onTap, this.label, this.warm = false});
+  const _HomeTile({super.key, required this.icon, required this.title, required this.detail, required this.onTap, this.label, this.warm = false, this.compact = false});
 
   final IconData icon;
   final String title, detail;
@@ -358,6 +361,9 @@ class _HomeTile extends StatelessWidget {
   /// What a screen reader says, when the count needs words ("2 / 25").
   final String? label;
   final bool warm;
+
+  /// Two tiles side by side on a narrow phone: a smaller disc leaves the names their room.
+  final bool compact;
   final VoidCallback onTap;
 
   @override
@@ -381,33 +387,40 @@ class _HomeTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 76),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: 10),
               child: Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: compact ? 36 : 44,
+                    height: compact ? 36 : 44,
                     decoration: BoxDecoration(shape: BoxShape.circle, color: warm ? colors.warningSoft : lilacOf(context)),
-                    child: Icon(icon, size: 22, color: warm ? colors.amberText : accentOf(context)),
+                    child: Icon(icon, size: compact ? 19 : 22, color: warm ? colors.amberText : accentOf(context)),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: compact ? 8 : 12),
                   Expanded(
+                    // A name or a count too long for its tile gets smaller: it never loses its end.
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: inkOf(context)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: inkOf(context)),
+                          ),
                         ),
                         const SizedBox(height: 1),
-                        Text(
-                          detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: warm ? colors.amberText : mutedOf(context)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            detail,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: warm ? colors.amberText : mutedOf(context)),
+                          ),
                         ),
                       ],
                     ),
