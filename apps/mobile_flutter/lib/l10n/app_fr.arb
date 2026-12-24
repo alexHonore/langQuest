@@ -1094,5 +1094,13 @@
   "progressGoal": "Objectif : {goal}",
   "phrasesLearning": "{count} en cours",
   "phrasesSolid": "{count, plural, =0{0 solide} =1{1 solide} other{{count} solides}}",
-  "gamesUnlockSoon": "{count, plural, =1{Encore 1 phrase : {games} nouveaux jeux !} other{Encore {count} phrases : {games} nouveaux jeux !}}"
+  "gamesUnlockSoon": "{count, plural, =1{Encore 1 phrase : {games} nouveaux jeux !} other{Encore {count} phrases : {games} nouveaux jeux !}}",
+  "audioLessonNumber": "Leçon {number}",
+  "audioLessonShort": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} · {minutes} min",
+  "minutesShort": "{minutes} min",
+  "audioMixRecallShort": "De mémoire",
+  "audioMixAllShort": "Tout écouter",
+  "audioListenTo": "Écouter : {title}",
+  "audioVoiceNoteAi": "Les leçons sont lues par une voix IA.",
+  "audioVoiceNoteDevice": "Les leçons sont lues par la voix de synthèse de votre appareil."
 }

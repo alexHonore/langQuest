@@ -22,6 +22,7 @@ import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/journey_screen.dart';
 import 'package:langquest_mobile/features/adventure/pathway_screen.dart';
 import 'package:langquest_mobile/features/adventure/story_widgets.dart';
+import 'package:langquest_mobile/features/audio/audio_screens.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
 import 'package:langquest_mobile/features/games/games_hub_screen.dart';
@@ -750,6 +751,126 @@ void main() {
     await _tap(t, find.text('Directions'));
     expect(c.read(appRouterProvider).state.matchedLocation, '/play/abc/directions');
     expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Écouter is the next lesson with the one purple button, the mixes as two tiles and the rest as a list', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, journey: _basics);
+    final app = c.read(appStateProvider.notifier);
+    final course = c.read(appStateProvider).activeCourse!;
+    final route = c.read(appStateProvider).learner.journey!.itinerary(course);
+    final page = find.byType(AudioLibraryScreen);
+    Finder onPage(String text) => find.descendant(of: page, matching: find.text(text));
+    await _go(t, c, '/audio');
+
+    // The tab's name, whose voice reads as a badge, and no sentence explaining how a lesson goes.
+    expect(onPage('Écouter'), findsOneWidget);
+    expect(onPage('Voix IA'), findsOneWidget);
+    expect(find.text('Leçons audio'), findsNothing);
+    expect(find.text('Mélanges'), findsNothing);
+    expect(find.textContaining('quatre temps'), findsNothing);
+    expect(find.text('Lue par une voix IA'), findsNothing);
+    expect(find.textContaining('environ'), findsNothing, reason: 'a length is "5 min"');
+
+    // The first lesson of the route stands out, with the only filled purple button of the page.
+    final first = route.first.titleIn('fr')!;
+    expect(onPage('LEÇON 1'), findsOneWidget);
+    expect(onPage(first), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('audio-next')), matching: find.text(first)), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Écouter : ${RegExp.escape(first)}\\. .*Leçon 1\$')), findsOneWidget);
+    expect(
+      find.descendant(of: page, matching: find.byWidgetPredicate((w) => w is Container && (w.decoration as BoxDecoration?)?.color == storyPurple)),
+      findsOneWidget,
+      reason: 'one screen, one action',
+    );
+    // Nothing was practised: the recall has nothing to ask, so it is not drawn. Every conversation at once is.
+    expect(find.byKey(const ValueKey('audio-recall')), findsNothing);
+    expect(onPage('Tout écouter'), findsOneWidget);
+    expect(onPage(route[1].titleIn('fr')!), findsOneWidget, reason: 'the other lessons follow, in the order of the route');
+    expect(t.getTopLeft(onPage(route[1].titleIn('fr')!)).dy, lessThan(t.getTopLeft(onPage(route[2].titleIn('fr')!)).dy));
+    await _fits(t, 'Écouter, nothing heard');
+
+    // What the badge means waits behind it.
+    await _tap(t, find.byKey(const ValueKey('audio-voice')));
+    expect(find.text('Les leçons sont lues par une voix IA.'), findsOneWidget);
+    expect(find.textContaining('quatre temps'), findsOneWidget);
+    await _fits(t, 'Écouter, about the voice');
+    await _tap(t, find.text('Compris'));
+    expect(find.text('Les leçons sont lues par une voix IA.'), findsNothing);
+
+    await _tap(t, find.byKey(const ValueKey('audio-next')));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/audio/${route.first.key}');
+
+    // Two lessons heard and a few phrases practised: the third lesson is next, the first two are ticked in the
+    // list, and the recall has something to ask.
+    for (final m in route.take(3)) {
+      app.completeEpisode(m.key, {for (final e in m.learnerExpressions.take(2)) e.id: ReviewRating.good});
+    }
+    c.read(audioListenedProvider.notifier)
+      ..markListened(course.id, route[0].key)
+      ..markListened(course.id, route[1].key);
+    await _go(t, c, '/');
+    await _go(t, c, '/audio');
+    expect(onPage('LEÇON 3'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('audio-next')), matching: find.text(route[2].titleIn('fr')!)), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Écouter : ${RegExp.escape(first)}\\. .*\\. Écoutée\$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Écouter : ${RegExp.escape(route[1].titleIn('fr')!)}\\. .*\\. Écoutée\$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Écouter : ${RegExp.escape(route[3].titleIn('fr')!)}\\. [^É]*\$')), findsOneWidget, reason: 'not heard yet');
+    expect(onPage('De mémoire'), findsOneWidget);
+    expect(t.getCenter(onPage('De mémoire')).dx, lessThan(t.getCenter(onPage('Tout écouter')).dx), reason: 'side by side');
+    expect(t.getSize(find.byKey(const ValueKey('audio-recall'))).height, t.getSize(find.byKey(const ValueKey('audio-all'))).height);
+    await _fits(t, 'Écouter, two lessons heard');
+
+    await _tap(t, onPage('De mémoire'));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/audio/mix/recall');
+    await _go(t, c, '/audio');
+    await _tap(t, onPage('Tout écouter'));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/audio/mix/conversations');
+
+    // Every lesson heard: the first one is offered again, ticked.
+    for (final m in course.missions) {
+      c.read(audioListenedProvider.notifier).markListened(course.id, m.key);
+    }
+    await _go(t, c, '/audio');
+    expect(onPage('LEÇON 1'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Écouter : ${RegExp.escape(first)}\\. .*\\. Écoutée\\. Leçon 1\$')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Écouter on small phones, in the dark and without Melo: every name is whole and nothing overflows', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, size: const Size(320, 568), journey: _basics);
+    final app = c.read(appStateProvider.notifier);
+    final course = c.read(appStateProvider).activeCourse!;
+    final route = c.read(appStateProvider).learner.journey!.itinerary(course);
+    for (final m in route.take(3)) {
+      app.completeEpisode(m.key, {for (final e in m.learnerExpressions.take(2)) e.id: ReviewRating.good});
+    }
+    c.read(audioListenedProvider.notifier).markListened(course.id, route[0].key);
+    await _go(t, c, '/');
+    app
+      ..setDarkMode(true)
+      ..setMascot(false);
+    await _frames(t);
+    for (final size in const [Size(320, 568), Size(360, 640), Size(390, 844)]) {
+      t.view.physicalSize = size;
+      await _go(t, c, '/');
+      await _go(t, c, '/audio');
+      // The whole list, down to its last lesson, without a layout error.
+      await t.drag(find.descendant(of: find.byType(AudioLibraryScreen), matching: find.byType(Scrollable)).first, const Offset(0, -4000));
+      await _frames(t);
+      expect(t.takeException(), isNull, reason: '$size, at the end of the list');
+      await _go(t, c, '/');
+      await _go(t, c, '/audio');
+      expect(find.byKey(const ValueKey('audio-recall')), findsOneWidget, reason: '$size');
+      expect([
+        for (final name in find.descendant(of: find.byType(AudioLibraryScreen), matching: find.byType(Text)).evaluate())
+          if ((name.renderObject! as RenderParagraph).didExceedMaxLines) (name.widget as Text).data,
+      ], isEmpty, reason: 'cut short at $size');
+      await _fits(t, 'Écouter, $size');
+    }
     semantics.dispose();
   });
 }

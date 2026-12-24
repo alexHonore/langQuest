@@ -3785,4 +3785,37 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String audioLessonNumber(int number) {
+    return 'Leçon $number';
+  }
+
+  @override
+  String audioLessonShort(int phrases, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(phrases, locale: localeName, other: '$phrases phrases', one: '1 phrase');
+    return '$_temp0 · $minutes min';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get audioMixRecallShort => 'De mémoire';
+
+  @override
+  String get audioMixAllShort => 'Tout écouter';
+
+  @override
+  String audioListenTo(String title) {
+    return 'Écouter : $title';
+  }
+
+  @override
+  String get audioVoiceNoteAi => 'Les leçons sont lues par une voix IA.';
+
+  @override
+  String get audioVoiceNoteDevice => 'Les leçons sont lues par la voix de synthèse de votre appareil.';
 }

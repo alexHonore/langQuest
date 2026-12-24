@@ -2171,5 +2171,44 @@
         "type": "int"
       }
     }
-  }
+  },
+  "audioLessonNumber": "Lesson {number}",
+  "@audioLessonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "audioLessonShort": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} · {minutes} min",
+  "@audioLessonShort": {
+    "placeholders": {
+      "phrases": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "audioMixRecallShort": "From memory",
+  "audioMixAllShort": "Listen to all",
+  "audioListenTo": "Listen: {title}",
+  "@audioListenTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "audioVoiceNoteAi": "The lessons are read by an AI voice.",
+  "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice."
 }

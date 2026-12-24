@@ -6649,6 +6649,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 more phrase: {games} new games!} other{{count} more phrases: {games} new games!}}'**
   String gamesUnlockSoon(int count, int games);
+
+  /// No description provided for @audioLessonNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String audioLessonNumber(int number);
+
+  /// No description provided for @audioLessonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrases, plural, =1{1 phrase} other{{phrases} phrases}} · {minutes} min'**
+  String audioLessonShort(int phrases, int minutes);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesShort(int minutes);
+
+  /// No description provided for @audioMixRecallShort.
+  ///
+  /// In en, this message translates to:
+  /// **'From memory'**
+  String get audioMixRecallShort;
+
+  /// No description provided for @audioMixAllShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to all'**
+  String get audioMixAllShort;
+
+  /// No description provided for @audioListenTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen: {title}'**
+  String audioListenTo(String title);
+
+  /// No description provided for @audioVoiceNoteAi.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons are read by an AI voice.'**
+  String get audioVoiceNoteAi;
+
+  /// No description provided for @audioVoiceNoteDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons are read by your device’s synthetic voice.'**
+  String get audioVoiceNoteDevice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

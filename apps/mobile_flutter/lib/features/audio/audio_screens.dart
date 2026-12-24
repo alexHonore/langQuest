@@ -16,6 +16,7 @@ import '../../core/layout/celebration.dart';
 import '../../core/layout/motion.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/lesson_speech.dart';
+import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/services/learner_store.dart';
 import '../../core/content/content_bundle.dart' show Course;
@@ -24,6 +25,8 @@ import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../../navigation/nav.dart';
 import '../adventure/practised_phrases.dart';
+import '../adventure/story_next.dart';
+import '../adventure/story_widgets.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
@@ -156,6 +159,9 @@ int _minutes(Duration length) => (length.inSeconds / 60).ceil().clamp(1, 99);
 
 /// The Audio tab: the course's mixes (every conversation back to back; a recall of what was learned), then one lesson
 /// per mission, made from what the mission teaches.
+///
+/// Adventure learners get the simplified layout ([_StoryAudio]): the next lesson to hear, the two mixes, then the
+/// rest of the lessons.
 class AudioLibraryScreen extends ConsumerWidget {
   const AudioLibraryScreen({super.key});
 
@@ -167,6 +173,7 @@ class AudioLibraryScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final course = appState.activeCourse;
     if (course == null) return const SizedBox.shrink();
+    if (appState.learner.adventure) return _StoryAudio(course);
     final voice = ref.watch(lineVoiceProvider(course.track.voiceLocale)).asData?.value;
     final listened = ref.watch(audioListenedProvider)[course.id] ?? const <String>{};
     final narration = narrationOf(l10n);
@@ -240,6 +247,405 @@ class AudioLibraryScreen extends ConsumerWidget {
               for (final plan in plans) _LessonTile(plan: plan, lesson: buildAudioLesson(plan, narration), listened: listened.contains(plan.mission.key)),
             ],
         ],
+      ),
+    );
+  }
+}
+
+/// The Audio tab for an Adventure learner, in the simplified layout. One lesson stands out with the one purple
+/// button: the first on the learner's route that was not heard to the end. The mixes are two small tiles, and the
+/// other lessons a plain list in the order of the route. Whose voice reads them is a badge that opens what it means.
+class _StoryAudio extends ConsumerWidget {
+  const _StoryAudio(this.course);
+
+  final Course course;
+
+  void _voice(BuildContext context, {required bool ai}) {
+    final l10n = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(ai ? LucideIcons.audioLines : LucideIcons.volume2, size: 20, color: LangQuestColors.of(sheet).cyanText),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(ai ? l10n.audioVoiceNoteAi : l10n.audioVoiceNoteDevice, style: TextStyle(fontSize: 15.5, height: 1.4, fontWeight: FontWeight.w600, color: inkOf(sheet))),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(l10n.audioLibraryBody, style: TextStyle(fontSize: 14.5, height: 1.45, color: mutedOf(sheet))),
+              const SizedBox(height: 18),
+              LearnPrimaryButton(label: l10n.pathGotIt, color: storyPurple, onPressed: () => Navigator.pop(sheet)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = ref.watch(appStateProvider);
+    final colors = app.colors;
+    final l10n = context.l10n;
+    final ink = inkOf(context);
+    final muted = mutedOf(context);
+    final voice = ref.watch(lineVoiceProvider(course.track.voiceLocale)).asData?.value;
+    final listened = ref.watch(audioListenedProvider)[course.id] ?? const <String>{};
+    final narration = narrationOf(l10n);
+    final conversations = buildMix(ref.watch, course, AudioMix.conversations, l10n, l10n);
+    final recall = buildMix(ref.watch, course, AudioMix.recall, l10n, l10n);
+
+    // The lessons that can be heard here, in the order of the learner's route (the pathway's order).
+    final route = storyNext(ref, app, course)?.missions ?? const <Mission>[];
+    final lessons = [
+      for (final mission in {...route, ...course.missions})
+        if (ref.watch(audioLessonAudibleProvider(mission.key)))
+          if (ref.watch(_audioPlanProvider(mission.key)) case final plan?) (plan: plan, lesson: buildAudioLesson(plan, narration)),
+    ];
+    // The first lesson not heard to the end; once all were, the first.
+    final unheard = lessons.indexWhere((l) => !listened.contains(l.plan.mission.key));
+    final next = unheard < 0 ? 0 : unheard;
+    String meta(AudioLesson lesson) => l10n.audioLessonShort(lesson.phraseCount, _minutes(lesson.estimatedLength));
+    String says(({MissionLearnPlan plan, AudioLesson lesson}) l) => [
+      l10n.audioListenTo(l.lesson.title),
+      l10n.audioLessonMeta(l.lesson.phraseCount, _minutes(l.lesson.estimatedLength)),
+      if (listened.contains(l.plan.mission.key)) l10n.audioListened,
+    ].join('. ');
+    Widget heard({double size = 20}) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: storyGreen,
+        shape: BoxShape.circle,
+        border: Border.all(color: colors.surface, width: 2),
+      ),
+      child: Icon(LucideIcons.check, size: size * .5, color: const Color(0xff0b3523)),
+    );
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          // The tab's name sits where it does on every tab; the badge says whose voice reads the lessons.
+          SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(l10n.tabListen, style: displayStyle(size: 28, color: ink, letterSpacing: -.6)),
+                  ),
+                ),
+                if (voice != null && voice.available)
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: voice.ai ? l10n.audioVoiceNoteAi : l10n.audioVoiceNoteDevice,
+                    excludeSemantics: true,
+                    child: InkWell(
+                      key: const ValueKey('audio-voice'),
+                      customBorder: const StadiumBorder(),
+                      onTap: () => _voice(context, ai: voice.ai),
+                      child: SizedBox(
+                        height: 48,
+                        child: Center(
+                          widthFactor: 1,
+                          child: Container(
+                            height: 32,
+                            padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+                            decoration: BoxDecoration(color: colors.cyanText.withValues(alpha: .12), borderRadius: BorderRadius.circular(16)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(voice.ai ? LucideIcons.audioLines : LucideIcons.volume2, size: 15, color: colors.cyanText),
+                                const SizedBox(width: 6),
+                                Text(
+                                  voice.ai ? l10n.storyVoice : l10n.syntheticVoice,
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: colors.cyanText),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (lessons.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            // The lesson to hear now: its place, its name, and the one purple button.
+            Semantics(
+              container: true,
+              button: true,
+              label: '${says(lessons[next])}. ${l10n.audioLessonNumber(next + 1)}',
+              excludeSemantics: true,
+              child: Material(
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: BorderSide(color: colors.border),
+                ),
+                elevation: 6,
+                shadowColor: const Color(0x332a2160),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: const ValueKey('audio-next'),
+                  onTap: () => context.push('/audio/${lessons[next].plan.mission.key}'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      RepaintBoundary(
+                        child: AnimatedSceneWidget(sceneId: sceneIdForMission(lessons[next].plan.mission), height: 104, radius: 0, animate: false, showTitle: false, showTimeToggle: false),
+                      ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 14, 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l10n.audioLessonNumber(next + 1).toUpperCase(), style: eyebrowStyle(accentOf(context))),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    lessons[next].lesson.title,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: displayStyle(size: 18, color: ink, height: 1.2),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Flexible(child: Text(meta(lessons[next].lesson), style: TextStyle(fontSize: 13, color: muted))),
+                                      if (listened.contains(lessons[next].plan.mission.key)) ...[const SizedBox(width: 6), heard(size: 18)],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              width: 58,
+                              height: 58,
+                              margin: const EdgeInsets.only(bottom: 4),
+                              decoration: const BoxDecoration(
+                                color: storyPurple,
+                                shape: BoxShape.circle,
+                                boxShadow: [BoxShadow(color: Color(0xff4a39c4), offset: Offset(0, 4))],
+                              ),
+                              child: const Icon(LucideIcons.play, size: 24, color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (recall != null || conversations != null) ...[
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (recall != null)
+                    Expanded(
+                      child: _StoryMix(
+                        key: const ValueKey('audio-recall'),
+                        icon: LucideIcons.brain,
+                        tint: colors.amberText,
+                        soft: colors.warningSoft,
+                        name: l10n.audioMixRecallShort,
+                        minutes: _minutes(recall.estimatedLength),
+                        says: '${recall.title}. ${l10n.audioMixRecallBody(recall.phraseCount)}. ${l10n.audioAboutMinutes(_minutes(recall.estimatedLength))}',
+                        route: '/audio/mix/${AudioMix.recall.kind}',
+                      ),
+                    ),
+                  if (recall != null && conversations != null) const SizedBox(width: 12),
+                  if (conversations != null)
+                    Expanded(
+                      child: _StoryMix(
+                        key: const ValueKey('audio-all'),
+                        icon: LucideIcons.messagesSquare,
+                        tint: colors.cyanText,
+                        soft: colors.cyanText.withValues(alpha: .12),
+                        name: l10n.audioMixAllShort,
+                        minutes: _minutes(conversations.estimatedLength),
+                        says:
+                            '${conversations.title}. ${l10n.audioMixConversationsBody(lessons.length)}. ${l10n.audioAboutMinutes(_minutes(conversations.estimatedLength))}',
+                        route: '/audio/mix/${AudioMix.conversations.kind}',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (lessons.length > 1) ...[
+            const SizedBox(height: 12),
+            // Every other lesson, in the order of the route.
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(color: colors.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, l) in lessons.indexed)
+                    if (i != next) ...[
+                      if (i > (next == 0 ? 1 : 0)) Divider(height: 1, thickness: 1, color: colors.border),
+                      Semantics(
+                        container: true,
+                        button: true,
+                        label: says(l),
+                        excludeSemantics: true,
+                        child: InkWell(
+                          onTap: () => context.push('/audio/${l.plan.mission.key}'),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 76),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 46,
+                                    height: 46,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        RepaintBoundary(
+                                          child: AnimatedSceneWidget(sceneId: sceneIdForMission(l.plan.mission), height: 46, width: 46, radius: 12, animate: false, showTitle: false, showTimeToggle: false),
+                                        ),
+                                        if (listened.contains(l.plan.mission.key)) PositionedDirectional(end: -5, bottom: -5, child: heard()),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // The longest names take three lines on the narrowest phones.
+                                        Text(
+                                          l.lesson.title,
+                                          maxLines: 3,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w600, color: ink),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(meta(l.lesson), style: TextStyle(fontSize: 12.5, color: muted)),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(color: lilacOf(context), shape: BoxShape.circle),
+                                    child: Icon(LucideIcons.play, size: 17, color: accentOf(context)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A mix as a small tile: its icon, a short name and how long it runs. What it is made of is read out.
+class _StoryMix extends StatelessWidget {
+  const _StoryMix({super.key, required this.icon, required this.tint, required this.soft, required this.name, required this.minutes, required this.says, required this.route});
+
+  final IconData icon;
+  final Color tint, soft;
+  final String name, says, route;
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: says,
+      excludeSemantics: true,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push(route),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+                    child: Icon(icon, size: 20, color: tint),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 14.5, height: 1.2, fontWeight: FontWeight.w600, color: inkOf(context)),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(context.l10n.minutesShort(minutes), style: TextStyle(fontSize: 12.5, color: mutedOf(context))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

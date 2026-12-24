@@ -3728,4 +3728,37 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more phrases: $games new games!', one: '1 more phrase: $games new games!');
     return '$_temp0';
   }
+
+  @override
+  String audioLessonNumber(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String audioLessonShort(int phrases, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(phrases, locale: localeName, other: '$phrases phrases', one: '1 phrase');
+    return '$_temp0 · $minutes min';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get audioMixRecallShort => 'From memory';
+
+  @override
+  String get audioMixAllShort => 'Listen to all';
+
+  @override
+  String audioListenTo(String title) {
+    return 'Listen: $title';
+  }
+
+  @override
+  String get audioVoiceNoteAi => 'The lessons are read by an AI voice.';
+
+  @override
+  String get audioVoiceNoteDevice => 'The lessons are read by your device’s synthetic voice.';
 }
