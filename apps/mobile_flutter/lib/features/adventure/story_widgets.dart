@@ -945,11 +945,12 @@ class NextCard extends StatelessWidget {
                 children: [
                   Text(overline.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: eyebrowStyle(mutedOf(context), size: 11.5)),
                   const SizedBox(height: 2),
+                  // Two lines on a narrow phone: the name of the person to talk with is never cut.
                   Text(
                     title,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: inkOf(context)),
+                    style: TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w600, color: inkOf(context)),
                   ),
                 ],
               ),
