@@ -212,7 +212,8 @@ async function checkTabletReplay(browser) {
   await page.goto(BASE);
   await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 60000 });
   await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
-  for (const label of ['Féminin', 'Choisir un cours', 'Russe', 'Commencer ce cours', 'C’est parti', 'Suivant', 'Commencer par les bases', 'Entrer dans la scène', 'Passer']) {
+  // The form the learner speaks about themselves in is asked with their first name, after the course is chosen.
+  for (const label of ['Choisir un cours', 'Russe', 'Commencer ce cours', 'Féminin', 'C’est parti', 'Suivant', 'Commencer par les bases', 'Entrer dans la scène', 'Passer']) {
     await button(label).click({ timeout: 15000 });
     await page.waitForTimeout(800);
   }
@@ -244,7 +245,7 @@ async function checkTabletReplay(browser) {
     const end = await page.evaluate(() => window.preview.ends.at(-1));
     if (Math.abs(end - duration) > 0.1) throw new Error('The preview stopped before the end of the recording');
   }
-  await button('Refaire').click();
+  // The microphone keeps its place after a take: holding it again is the retry.
   const second = await button('Maintenir pour parler').boundingBox();
   await page.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
   await page.mouse.down();
@@ -462,7 +463,7 @@ async function checkTabletReplay(browser) {
   await openApp('/');
   await expectButton('Choisir un cours');
   if (new URL(page.url()).hash !== '#/welcome') throw new Error('The main route must stay unprefixed');
-  await page.getByRole('heading', { name: 'Entrez dans la conversation' }).waitFor({ timeout: 15000 });
+  await page.getByRole('heading', { name: 'Apprenez une langue en la pratiquant' }).waitFor({ timeout: 15000 });
   await tap('Choisir un cours');
   await button('Russe', false).waitFor({ timeout: 15000 });
   if (await button('Arabe (marocain)', false).count()) throw new Error('The first list should only show the language');
@@ -482,10 +483,11 @@ async function checkTabletReplay(browser) {
   await openApp('/new-v');
   await expectButton('Choisir un cours');
   if (new URL(page.url()).hash !== '#/new-v/welcome') throw new Error('The bookmarked URL lost its prefix');
-  await page.getByText('English', { exact: true }).first().click({ timeout: 15000 });
+  // The language switch shows two letters (FR, EN) and is named in full for assistive technology.
+  await button('English').click({ timeout: 15000 });
   await expectButton('Choose a course');
   await switchHash('#/');
-  await page.getByRole('heading', { name: 'Step into a conversation' }).waitFor({ timeout: 15000 });
+  await page.getByRole('heading', { name: 'Learn a language by using it' }).waitFor({ timeout: 15000 });
   if (new URL(page.url()).hash !== '#/welcome') throw new Error('The main route kept the bookmark prefix');
   await switchHash('#/classic/');
   await expectButton('Resume lesson');
