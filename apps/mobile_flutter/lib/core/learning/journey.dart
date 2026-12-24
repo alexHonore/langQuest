@@ -35,6 +35,9 @@ class Journey {
   /// The whole conversation of a scene was held to its end: the step that follows its short scene.
   bool talked(String key) => visits.contains('talk/$key');
 
+  /// The line was already said once in a scene, with its model in view or without it.
+  bool said(String id) => support.contains(id) || independent.contains(id) || visits.contains('self/$id');
+
   bool guidedOpening(Mission mission) =>
       isBeginner &&
       (guidedCount < 3 ||

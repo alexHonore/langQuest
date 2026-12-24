@@ -21,7 +21,9 @@ import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/speaking_stats.dart';
 import 'package:langquest_mobile/core/theme/glass.dart';
 import 'package:langquest_mobile/features/adventure/beginner_screen.dart';
+import 'package:langquest_mobile/features/adventure/episode.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
+import 'package:langquest_mobile/features/adventure/episode_screen.dart';
 import 'package:langquest_mobile/features/adventure/journey_screen.dart';
 import 'package:langquest_mobile/features/adventure/pathway_screen.dart';
 import 'package:langquest_mobile/features/adventure/story_widgets.dart';
@@ -30,6 +32,7 @@ import 'package:langquest_mobile/features/games/abc_words.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
 import 'package:langquest_mobile/features/games/games_hub_screen.dart';
 import 'package:langquest_mobile/features/games/moscow/game_card.dart';
+import 'package:langquest_mobile/features/learn/learn_providers.dart';
 import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/learn/mission_path_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
@@ -51,6 +54,8 @@ final _played = _basics.visit('episode/$_cafe');
 
 /// The café's short scene and its whole conversation are both behind the learner.
 final _talked = _played.visit('talk/$_cafe');
+
+const _greet = 'russian_greet_and_introduce';
 
 const _missed = SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Чай');
 const _understood = SpeechVerdict(SpeechVerdictKind.understood);
@@ -112,6 +117,21 @@ Future<void> _say(WidgetTester t) async {
   await _frames(t);
   await hold.up();
   await _frames(t);
+}
+
+/// Goes on to the next reply to say, through whatever stands before it, without saying it.
+Future<void> _next(WidgetTester t) async {
+  bool has(Finder what) => what.evaluate().isNotEmpty;
+  final forward = find.byKey(const ValueKey('story-forward'));
+  for (var guard = 0; guard < 12 && !has(find.byKey(const ValueKey('round-microphone'))) && !has(find.byType(EpisodeRecap)); guard++) {
+    if (has(forward)) {
+      await _tap(t, forward);
+    } else if (has(find.text('Passer'))) {
+      await _tap(t, find.text('Passer'));
+    } else {
+      await _tap(t, find.byType(LearnPrimaryButton).last);
+    }
+  }
 }
 
 /// Goes through a conversation to its end screen: says each reply, and takes whatever leads to the next one.
@@ -256,16 +276,32 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'^Continuer : .+')), findsOneWidget);
     await _fits(t, 'pathway');
 
-    // An episode already played is not replayed at once: the learner picks how.
+    // An episode already played is not replayed at once: the learner picks how. The conversation is the one of the
+    // route, with the same person, in the same player.
     await _tap(t, find.text('Commander au café'));
     expect(find.text('Rejouer la scène'), findsOneWidget);
-    expect(find.text('Conversation complète'), findsOneWidget);
+    expect(find.text('Conversation avec Dima'), findsOneWidget);
+    expect(find.text('Conversation complète'), findsNothing);
     expect(find.byType(StoryWay), findsNWidgets(2));
     await _fits(t, 'pathway, the ways to replay');
+    await _tap(t, find.byKey(const ValueKey('again-talk')));
+    expect(find.byType(PathwayScreen), findsNothing);
+    expect(find.byType(EpisodeScreen), findsOneWidget);
+    expect(find.byType(BeginnerScreen), findsNothing);
+    expect(find.text('Entrer dans la scène'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('an independent speaker, whose scene already is the conversation, keeps the lesson stop by stop', (t) async {
+    const weekend = 'russian_make_weekend_plans';
+    final c = await _app(t, journey: const Journey(level: StartingLevel.conversational, goal: Goal.everyday).visit('episode/$weekend'));
+    await _go(t, c, '/missions');
+    await _tap(t, find.byKey(const ValueKey('path-$weekend')));
+    expect(find.byKey(const ValueKey('again-talk')), findsNothing);
+    expect(find.text('Conversation complète'), findsOneWidget);
     await _tap(t, find.byKey(const ValueKey('again-whole')));
     expect(find.byType(PathwayScreen), findsNothing);
     expect(find.byType(MissionPathScreen), findsOneWidget);
-    semantics.dispose();
   });
 
   testWidgets('three ways to answer in one row: they keep their place before, during and after a take', (t) async {
@@ -473,12 +509,11 @@ void main() {
     expect(find.text('ÉPISODE 1 · CONVERSATION'), findsNothing);
 
     // Scenes played before conversations joined the route: only the last of them asks for its conversation.
-    const greet = 'russian_greet_and_introduce';
-    app.setJourney(_played.visit('first/$_cafe/done').visit('first/$greet/done').visit('episode/$greet'));
+    app.setJourney(_played.visit('first/$_cafe/done').visit('first/$_greet/done').visit('episode/$_greet'));
     await _frames(t);
     expect(find.text('ÉPISODE 2 · CONVERSATION'), findsOneWidget);
     expect(find.bySemanticsLabel('Continuer : Faire connaissance'), findsOneWidget);
-    app.setJourney(c.read(appStateProvider).learner.journey!.visit('talk/$greet'));
+    app.setJourney(c.read(appStateProvider).learner.journey!.visit('talk/$_greet'));
     await _frames(t);
     expect(find.text('ÉPISODE 3'), findsOneWidget);
 
@@ -486,6 +521,74 @@ void main() {
     app.setJourney(Journey(level: StartingLevel.conversational, goal: Goal.everyday, visits: {'episode/russian_make_weekend_plans'}));
     await _frames(t);
     expect(find.textContaining('CONVERSATION'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('a reply already said is asked from memory, its model one tap away; the scene to say again leads to its conversation', (t) async {
+    final semantics = t.ensureSemantics();
+    final checker = FakeChecker([]);
+    // The first lesson of "Faire connaissance" is behind the learner: it taught how to say one's name.
+    final c = await _app(t, journey: _basics.visit('first/$_greet/done').visit('episode/$_greet'), checker: checker);
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    final turns = Episode.of(c.read(learnPlanProvider(_greet))!, complete: true)!.turns;
+    final name = turns.indexWhere((turn) => turn.model.id.endsWith(':my_name'));
+    expect(name, greaterThan(0));
+    final goal = find.byKey(const ValueKey('reply-goal'));
+    final mic = find.byKey(const ValueKey('round-microphone'));
+
+    await _go(t, c, '/episode/$_greet?full=1');
+    await _tap(t, find.text('Entrer dans la scène'));
+    for (final (i, _) in turns.indexed) {
+      await _next(t);
+      expect(mic, findsOneWidget, reason: 'reply $i');
+      // A new line shows its model; the one line already said is asked by its meaning alone.
+      expect(goal, i == name ? findsOneWidget : findsNothing, reason: 'reply $i');
+      if (i == name) {
+        expect(find.text('Indice'), findsOneWidget);
+        await _fits(t, 'a reply asked from memory');
+      }
+      checker.verdicts.add(_understood);
+      await _say(t);
+    }
+    await _next(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    // Said alone and understood, the line counts as known; the ones read off their model are still to say alone.
+    expect(path().independent, {turns[name].model.id});
+    expect(path().support, {
+      for (final (i, turn) in turns.indexed)
+        if (i != name) turn.model.id,
+    });
+
+    // The pathway marks the scene, and the way to say it again is its conversation: it holds every one of these lines.
+    await _go(t, c, '/missions');
+    await _tap(t, find.bySemanticsLabel('À reprendre à l’oral. Rejouer : Faire connaissance'));
+    expect(find.text('À reprendre à l’oral'), findsWidgets);
+    expect(t.widget<StoryWay>(find.byKey(const ValueKey('again-talk'))).warm, isTrue);
+    expect(t.widget<StoryWay>(find.byKey(const ValueKey('again-scene'))).warm, isFalse);
+    expect(find.text('Conversation avec Olga'), findsOneWidget);
+    await _fits(t, 'pathway, a scene to say again');
+    await _tap(t, find.byKey(const ValueKey('again-talk')));
+    await _tap(t, find.text('Entrer dans la scène'));
+
+    // This time every reply was said before: each one is asked from memory.
+    for (final (i, _) in turns.indexed) {
+      await _next(t);
+      expect(goal, findsOneWidget, reason: 'reply $i, said again');
+      if (i == 0) {
+        // A take that is not understood brings the model back, and the reply then counts as said with help.
+        checker.verdicts.add(_missed);
+        await _say(t);
+        expect(goal, findsNothing);
+        expect(mic, findsOneWidget);
+      }
+      checker.verdicts.add(_understood);
+      await _say(t);
+    }
+    await _next(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(path().support, {turns.first.model.id});
+    expect(path().independent, {for (final turn in turns.skip(1)) turn.model.id});
+    expect(checker.verdicts, isEmpty);
     semantics.dispose();
   });
 

@@ -212,12 +212,21 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     }
   }
 
-  void _resetTurn() {
+  /// A reply the learner has already said, in a scene or in this one's first lesson, is asked from memory.
+  bool _known(Journey path, MissionLearnPlan plan, Expression line) =>
+      path.said(line.id) ||
+      (path.visits.contains('first/${plan.mission.key}/done') && (BeginnerLesson.of(plan)?.steps.any((step) => step.model.id == line.id) ?? false));
+
+  /// Starts the turn at [_index]. Its model reply is in view the first time the line is met; afterwards it stays
+  /// one tap away, and comes back by itself after a take that was not understood.
+  void _resetTurn(MissionLearnPlan plan, Episode episode) {
     _chosenReply = null;
     _verified = null;
     final path = ref.read(appStateProvider).learner.journey;
-    _hint = !_byEar && path?.isBeginner == true && path!.showModel;
-    _starter = !_byEar && path?.quickVocabulary == true && path!.showModel;
+    final line = _index == 0 ? (_selected ?? episode.turns.first.model) : episode.turns[_index].model;
+    final shown = !_byEar && path != null && path.showModel && !_known(path, plan, line);
+    _hint = shown && path.isBeginner;
+    _starter = shown && path.quickVocabulary;
     _translated = false;
     _helped = _hint || _starter;
     _responding = false;
@@ -237,7 +246,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _report = null;
       _retry = retry;
       _cue = null;
-      _resetTurn();
+      _resetTurn(plan, episode);
     });
     _room(plan);
     if (!willPrepare(context, ref, plan, _selected ?? episode.turns.first.model)) _sayLines(plan, episode.turns.first.cues);
@@ -290,13 +299,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     if (!deferred && !context.reduceMotion) await Future<void>.delayed(Duration(milliseconds: last ? 1650 : 760));
     if (!mounted) return;
     setState(() {
-      _resetTurn();
       if (last) {
         _beat = _Beat.recap;
       } else {
         _index++;
         _cue = ClayCue(ClayReaction.surprise, ++_reaction);
       }
+      _resetTurn(plan, episode);
     });
     if (last) {
       _ambience.stop();
