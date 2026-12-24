@@ -11,6 +11,9 @@ import '../learning/journey.dart';
 /// XP per outcome, from `@langquest/contracts` `XP_AMOUNTS` (XP measures practice, never proficiency).
 abstract final class XpAmounts {
   static const missionCompleted = 50;
+
+  /// An Adventure episode played to its end for the first time (its basics, and a later replay, earn a step's worth).
+  static const episodeCompleted = 15;
   static const stepCompleted = 5;
   static const reviewCompleted = 3;
 }
@@ -124,7 +127,17 @@ class CourseProgress {
   /// The learner chose to finish these missions without recording.
   final Set<String> quietMissions;
 
-  const CourseProgress({this.stops = const {}, this.cards = const {}, this.checkpoints = const {}, this.quietMissions = const {}});
+  /// The local day ([dayKey]) each Adventure episode last earned XP, by episode key: absent until its first finish,
+  /// then a replay earns once a day.
+  final Map<String, String> episodeXpDay;
+
+  const CourseProgress({
+    this.stops = const {},
+    this.cards = const {},
+    this.checkpoints = const {},
+    this.quietMissions = const {},
+    this.episodeXpDay = const {},
+  });
 
   Set<PathStop> stopsDone(String missionKey) => stops[missionKey] ?? const {};
   bool isMissionCompleted(String missionKey) => stopsDone(missionKey).contains(PathStop.mission);
@@ -153,10 +166,24 @@ class CourseProgress {
     );
   }
 
-  CourseProgress withQuietMission(String missionKey, bool quiet) => _copyWith(quietMissions: quiet ? {...quietMissions, missionKey} : ({...quietMissions}..remove(missionKey)));
+  CourseProgress withQuietMission(String missionKey, bool quiet) =>
+      _copyWith(quietMissions: quiet ? {...quietMissions, missionKey} : ({...quietMissions}..remove(missionKey)));
 
-  CourseProgress _copyWith({Map<String, Set<PathStop>>? stops, Map<String, ReviewCard>? cards, Map<String, LessonCheckpoint>? checkpoints, Set<String>? quietMissions}) =>
-      CourseProgress(stops: stops ?? this.stops, cards: cards ?? this.cards, checkpoints: checkpoints ?? this.checkpoints, quietMissions: quietMissions ?? this.quietMissions);
+  CourseProgress withEpisodeXp(String episodeKey, String day) => _copyWith(episodeXpDay: {...episodeXpDay, episodeKey: day});
+
+  CourseProgress _copyWith({
+    Map<String, Set<PathStop>>? stops,
+    Map<String, ReviewCard>? cards,
+    Map<String, LessonCheckpoint>? checkpoints,
+    Set<String>? quietMissions,
+    Map<String, String>? episodeXpDay,
+  }) => CourseProgress(
+    stops: stops ?? this.stops,
+    cards: cards ?? this.cards,
+    checkpoints: checkpoints ?? this.checkpoints,
+    quietMissions: quietMissions ?? this.quietMissions,
+    episodeXpDay: episodeXpDay ?? this.episodeXpDay,
+  );
 
   Map<String, Object?> toJson() => {
     'stops': {
@@ -165,6 +192,7 @@ class CourseProgress {
     'cards': {for (final e in cards.entries) e.key: e.value.toJson()},
     if (checkpoints.isNotEmpty) 'checkpoints': {for (final e in checkpoints.entries) e.key: e.value.toJson()},
     if (quietMissions.isNotEmpty) 'quietMissions': quietMissions.toList(),
+    if (episodeXpDay.isNotEmpty) 'episodeXp': episodeXpDay,
   };
 
   static CourseProgress fromJson(Object? raw) {
@@ -173,6 +201,7 @@ class CourseProgress {
     final cardsRaw = raw['cards'];
     final checkpointRaw = raw['checkpoints'];
     final quietRaw = raw['quietMissions'];
+    final episodeRaw = raw['episodeXp'];
     return CourseProgress(
       stops: {
         if (stopsRaw is Map)
@@ -191,6 +220,11 @@ class CourseProgress {
           for (final e in checkpointRaw.entries) '${e.key}': ?LessonCheckpoint.fromJson(e.value),
       },
       quietMissions: quietRaw is List ? quietRaw.whereType<String>().toSet() : const {},
+      episodeXpDay: {
+        if (episodeRaw is Map)
+          for (final e in episodeRaw.entries)
+            if (e.value is String) '${e.key}': e.value as String,
+      },
     );
   }
 }
@@ -256,6 +290,10 @@ class LearnerState {
   /// XP earned per local day; a day with any XP is an active day (the streak is computed from these).
   final Map<String, int> xpByDay;
 
+  /// Phrases practised in Adventure episodes before episodes fed spaced review have been given their review cards
+  /// (done once per device: `AppStateNotifier.build`).
+  final bool practiceCredited;
+
   const LearnerState({
     this.uiLanguage,
     this.darkMode = false,
@@ -276,6 +314,7 @@ class LearnerState {
     this.courses = const {},
     this.xpTotal = 0,
     this.xpByDay = const {},
+    this.practiceCredited = false,
   });
 
   Enrollment? get activeEnrollment {
@@ -320,6 +359,7 @@ class LearnerState {
     Map<String, CourseProgress>? courses,
     int? xpTotal,
     Map<String, int>? xpByDay,
+    bool? practiceCredited,
   }) => LearnerState(
     uiLanguage: identical(uiLanguage, _keep) ? this.uiLanguage : uiLanguage as String?,
     darkMode: darkMode ?? this.darkMode,
@@ -340,6 +380,7 @@ class LearnerState {
     courses: courses ?? this.courses,
     xpTotal: xpTotal ?? this.xpTotal,
     xpByDay: xpByDay ?? this.xpByDay,
+    practiceCredited: practiceCredited ?? this.practiceCredited,
   );
 
   /// Add [amount] XP earned at [now] (also marks the day active).
@@ -372,6 +413,7 @@ class LearnerState {
     'courses': {for (final e in courses.entries) e.key: e.value.toJson()},
     'xpTotal': xpTotal,
     'xpByDay': xpByDay,
+    if (practiceCredited) 'practiceCredited': true,
   };
 
   /// Parses stored state; unknown or damaged fields fall back to defaults instead of failing the app start.
@@ -429,6 +471,7 @@ class LearnerState {
           for (final e in xpRaw.entries)
             if (e.value is num) '${e.key}': (e.value as num).toInt(),
       },
+      practiceCredited: raw['practiceCredited'] == true,
     );
   }
 }

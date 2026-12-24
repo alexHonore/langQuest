@@ -228,7 +228,7 @@ void main() {
       await t.scrollUntilVisible(reset, 300, scrollable: find.byType(Scrollable).first);
       await t.tap(reset);
       await settle(t, 400);
-      expect(find.text('All courses, reviews, XP and calls on this device are deleted.'), findsOneWidget);
+      expect(find.text('All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.'), findsOneWidget);
       await t.tap(find.text('Reset').last);
       await settle(t);
       expect(container.read(callHistoryProvider), isEmpty);

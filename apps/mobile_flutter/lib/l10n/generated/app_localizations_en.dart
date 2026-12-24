@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetAllTitle => 'Reset all progress?';
 
   @override
-  String get resetAllBody => 'All courses, reviews, XP and calls on this device are deleted.';
+  String get resetAllBody => 'All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.';
 
   @override
   String get resetConfirm => 'Reset';
@@ -3511,4 +3511,257 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labNote => 'These examples are just one way of speaking in each region. Synthetic voices may vary.';
+
+  @override
+  String get episodesPlayed => 'Episodes played';
+
+  @override
+  String get gamesAfterEpisodes => 'Phrase games open once you have practised four phrases in your episodes.';
+
+  @override
+  String episodeEarnedXp(int xp) {
+    return '+$xp XP';
+  }
+
+  @override
+  String episodeEarnedPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases added to your reviews', one: '1 phrase added to your reviews');
+    return '$_temp0';
+  }
+
+  @override
+  String get homeReviseTitle => 'Review';
+
+  @override
+  String get homeHello => 'Hello!';
+
+  @override
+  String get homeStartNudge => 'Shall we start?';
+
+  @override
+  String get homeContinueNudge => 'Shall we carry on?';
+
+  @override
+  String get homeStart => 'Start';
+
+  @override
+  String get homeContinue => 'Continue';
+
+  @override
+  String homeStartWhat(String title) {
+    return 'Start: $title';
+  }
+
+  @override
+  String homeContinueWhat(String title) {
+    return 'Continue: $title';
+  }
+
+  @override
+  String homePhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases', one: '1 phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String homeDue(int count) {
+    return '$count to review';
+  }
+
+  @override
+  String get homePath => 'Pathway';
+
+  @override
+  String homePathPlayed(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(done, locale: localeName, other: '$done episodes played out of $total', one: '1 episode played out of $total');
+    return '$_temp0';
+  }
+
+  @override
+  String pathReplayWhat(String title) {
+    return 'Replay: $title';
+  }
+
+  @override
+  String get pathDraftBadge => 'AI · not reviewed';
+
+  @override
+  String pathDraftMore(String notice) {
+    return '$notice Find out more';
+  }
+
+  @override
+  String get pathGotIt => 'Got it';
+
+  @override
+  String homeWeak(int count) {
+    return '$count to say again';
+  }
+
+  @override
+  String get pathByEar => 'By ear';
+
+  @override
+  String get storySound => 'Sound';
+
+  @override
+  String get storySoundAll => 'Episode sound';
+
+  @override
+  String storyStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get firstNoMicShort => 'No mic';
+
+  @override
+  String get writeShort => 'Write';
+
+  @override
+  String get skipShort => 'Skip';
+
+  @override
+  String get choicesShort => 'Answers';
+
+  @override
+  String episodeEarnedShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '+$count phrases', one: '+1 phrase');
+    return '$_temp0';
+  }
+
+  @override
+  String streakShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String nextUp(int number) {
+    return 'Next · Episode $number';
+  }
+
+  @override
+  String get episodeAgain => 'Replay this episode';
+
+  @override
+  String get storyOptions => 'Ways to replay';
+
+  @override
+  String get nextOnly => 'Next';
+
+  @override
+  String get reviewAgainShort => 'Again';
+
+  @override
+  String get reviewAnswerShort => 'Answer';
+
+  @override
+  String reviewCardOf(int step, int total) {
+    return 'Phrase $step of $total';
+  }
+
+  @override
+  String get streakInARow => 'in a row';
+
+  @override
+  String get streakPausedShort => 'Streak paused';
+
+  @override
+  String dayPractised(String day) {
+    return '$day: practised';
+  }
+
+  @override
+  String get episodesTitle => 'Episodes';
+
+  @override
+  String chapterOfTotal(int number, int total) {
+    return 'Chapter $number of $total';
+  }
+
+  @override
+  String xpCount(int xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String get progressMore => 'More details';
+
+  @override
+  String progressPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count phrases already!', one: '1 phrase already!');
+    return '$_temp0';
+  }
+
+  @override
+  String get progressStart => 'Your story starts here.';
+
+  @override
+  String progressGoodWeek(String name) {
+    return 'A good week, $name.';
+  }
+
+  @override
+  String get progressGoodWeekPlain => 'A good week.';
+
+  @override
+  String get progressBackAtIt => 'Back at it?';
+
+  @override
+  String progressGoal(String goal) {
+    return 'Goal: $goal';
+  }
+
+  @override
+  String phrasesLearning(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String phrasesSolid(int count) {
+    return '$count solid';
+  }
+
+  @override
+  String gamesUnlockSoon(int count, int games) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more phrases: $games new games!', one: '1 more phrase: $games new games!');
+    return '$_temp0';
+  }
+
+  @override
+  String audioLessonNumber(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String audioLessonShort(int phrases, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(phrases, locale: localeName, other: '$phrases phrases', one: '1 phrase');
+    return '$_temp0 · $minutes min';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get audioMixRecallShort => 'From memory';
+
+  @override
+  String get audioMixAllShort => 'Listen to all';
+
+  @override
+  String audioListenTo(String title) {
+    return 'Listen: $title';
+  }
+
+  @override
+  String get audioVoiceNoteAi => 'The lessons are read by an AI voice.';
+
+  @override
+  String get audioVoiceNoteDevice => 'The lessons are read by your device’s synthetic voice.';
+
+  @override
+  String get welcomeShort => 'Real situations. Always free.';
 }

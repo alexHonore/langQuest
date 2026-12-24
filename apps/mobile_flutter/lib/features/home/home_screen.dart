@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,21 +8,22 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/content/content_bundle.dart' show Course, contentBundleProvider;
 import '../../core/content/content_models.dart';
-import '../../core/learning/journey.dart';
 import '../../core/layout/fit_page.dart';
 import '../../core/services/app_state.dart';
+import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
 import '../accent_lab/accent_choice.dart';
 import '../adventure/journey_screen.dart';
-import '../adventure/beginner_lesson.dart';
+import '../adventure/story_next.dart';
 import '../adventure/story_stage.dart';
 import '../adventure/story_widgets.dart';
 import '../characters/clay_look.dart';
 import '../course_switcher/course_switcher_sheet.dart';
 import '../games/game_pool.dart';
+import '../learn/learn_content.dart';
 import '../learn/learn_logic.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
@@ -30,9 +33,33 @@ import '../mascot/melo_widget.dart';
 import '../missions/missions_screen.dart' show StopDots;
 import '../scenes/animated_scene.dart';
 
+/// The time Home is drawn for. It moves on when the next review falls due and when the app comes back to the front,
+/// so the review card and the streak are right for a learner who left Home open or returns the next day.
+final homeClockProvider = Provider.autoDispose<DateTime>((ref) {
+  final now = ref.watch(clockProvider)();
+  final cards = ref.watch(appStateProvider.select((s) => s.progress.cards));
+  final upcoming = [
+    for (final card in cards.values)
+      if (card.due.isAfter(now)) card.due.difference(now),
+  ];
+  // Look again within the hour at the latest: a long wait would overflow a browser timer, and the day may turn.
+  var wait = const Duration(hours: 1);
+  for (final gap in upcoming) {
+    if (gap < wait) wait = gap;
+  }
+  final timer = Timer(wait + const Duration(seconds: 1), ref.invalidateSelf);
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(() {
+    timer.cancel();
+    lifecycle.dispose();
+  });
+  return now;
+});
+
 /// Learn › Home: the course, the streak, the one next thing to do (a hero card with the mission's place), then the
 /// way into the pathway, the review queue once there is something in it, and the games once there is something to
-/// play with. Minimal by owner direction: no greeting heading, no quick-speak.
+/// play with. An Adventure learner gets [_StoryHome]: Melo's greeting, the next episode with its one button, and two
+/// tiles (review, pathway).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -43,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
     if (course == null) return const SizedBox.shrink();
     final colors = appState.colors;
     final l10n = context.l10n;
-    final now = ref.watch(clockProvider)();
+    final now = ref.watch(homeClockProvider);
     if (appState.learner.adventure && appState.learner.journey == null) return const JourneyScreen();
     final next = appState.nextMission(course);
     final streak = appState.streak(now);
@@ -51,292 +78,9 @@ class HomeScreen extends ConsumerWidget {
     final chapter = _chapterOf(course, next) ?? course.chapters.first;
     final chapterDone = chapter.missions.where((m) => appState.progress.isMissionCompleted(m.key)).length;
 
-    if (appState.learner.adventure && course.missions.isNotEmpty) {
-      final path = appState.learner.journey!;
-      final missions = path.itinerary(course);
-      final seen = path.visits.where((v) => v.startsWith('episode/')).map((s) => s.substring(8)).toSet();
-      final upcoming = missions.where((m) => !seen.contains(m.key) && !appState.progress.isMissionCompleted(m.key)).firstOrNull;
-      // A returning beginner can have visits from the previous, harder route.
-      // Lead from the basics into the chosen scene even if they tried it then.
-      final foundations = path.isBeginner ? BeginnerLesson.foundations(course) : null;
-      final hasBasics = foundations != null;
-      final basics = hasBasics && path.needsBasics;
-      final episode = basics ? missions.first : upcoming ?? next ?? missions.first;
-      final previous = missions.where((m) => m.key == seen.lastOrNull).firstOrNull;
-      final cafe = missions.where((m) => m.blueprintKey == 'cafe_order_drink').firstOrNull;
-      final hasWords = BeginnerLesson.hasDrink(course.track.id);
-      final offerFirstWord =
-          path.isBeginner &&
-          hasWords &&
-          cafe != null &&
-          (basics || episode != cafe) &&
-          (seen.contains(cafe.key) || appState.progress.isMissionCompleted(cafe.key)) &&
-          !path.visits.contains('first/${cafe.key}/done');
-      final guided = path.guidedOpening(episode);
-      final startDrink = guided && episode == cafe && hasWords;
-      final inProgress = basics ? path.started(Journey.basicsKey) : guided && path.started(episode.key);
-      // Short beginner excerpts have their own ids, outside the mission's
-      // full expressions. Reuse the existing review slot for these, too.
-      bool needsPractice(BeginnerLesson? lesson) => lesson?.steps.any((s) => path.support.contains(s.model.id)) ?? false;
-      bool needsReview(Mission mission) {
-        if (mission.expressions.any((e) => path.support.contains(e.id))) return true;
-        if (!path.isBeginner || !const {'cafe_order_drink', 'market_ask_price'}.contains(mission.blueprintKey)) return false;
-        final guide = ref.watch(learnPlanProvider(mission.key));
-        return guide != null && (needsPractice(BeginnerLesson.of(guide)) || needsPractice(BeginnerLesson.of(guide, tea: true)));
-      }
-
-      final weak = path.support.isEmpty ? null : missions.where(needsReview).firstOrNull;
-      final reviewBasics = hasBasics && !offerFirstWord && (needsPractice(foundations) || (previous == null && weak == null));
-      final practice = offerFirstWord ? cafe : weak ?? previous ?? episode;
-      final guidedReview = path.guidedOpening(practice);
-      final plan = ref.watch(learnPlanProvider(episode.key));
-      final full = previous ?? episode;
-      final height = MediaQuery.sizeOf(context).height;
-      final short = height < 740;
-      final title = course.track.name(appState.uiLanguage);
-      final name = plan == null ? '' : partnerName(plan);
-      if (plan != null) {
-        final location = sceneTitle(l10n, sceneIdForMission(episode));
-        final introductory = '/episode/${episode.key}?basics=1';
-        final launch = basics
-            ? introductory
-            : plan.exchanges.isEmpty
-            ? '/learn/${episode.key}/scene'
-            : '/episode/${episode.key}';
-        void openActivity(BuildContext sheet, String route) {
-          Navigator.pop(sheet);
-          context.push(route);
-        }
-
-        return Scaffold(
-          backgroundColor: paperOf(context),
-          body: SafeArea(
-            bottom: false,
-            child: FitPage(
-              alignment: Alignment.topCenter,
-              padding: EdgeInsets.fromLTRB(short ? 12 : 18, 0, short ? 12 : 18, 6),
-              minimumScale: .85,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: () => showCourseSwitcher(context),
-                            style: TextButton.styleFrom(foregroundColor: inkOf(context), padding: EdgeInsets.zero),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(LucideIcons.globe, size: 18),
-                                const SizedBox(width: 9),
-                                Flexible(
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                const Icon(LucideIcons.chevronDown, size: 15),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(onPressed: () => context.push('/account'), tooltip: l10n.settings, icon: const Icon(LucideIcons.settings, size: 21)),
-                    ],
-                  ),
-                  SizedBox(height: short ? 3 : 10),
-                  StoryCard(
-                    padding: 0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        StoryStage(plan: plan, height: (height * .19).clamp(92.0, 185.0), radius: 0),
-                        Padding(
-                          padding: EdgeInsets.all(short ? 10 : 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                '${basics ? l10n.firstBasicsTitle : l10n.storyAct(missions.indexOf(episode) + 1)}   /   $location'.toUpperCase(),
-                                style: eyebrowStyle(accentOf(context), size: 12),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                basics ? l10n.firstBasicsWhat : storyTitle(l10n, episode, plan.source),
-                                style: displayStyle(size: short ? 20 : 25, color: inkOf(context)),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                basics
-                                    ? l10n.firstBasicsGoal
-                                    : startDrink
-                                    ? l10n.firstCafeGoal
-                                    : guided && episode.blueprintKey == 'market_ask_price'
-                                    ? l10n.firstPriceGoal
-                                    : guided
-                                    ? l10n.firstOpening
-                                    : storyGoal(l10n, plan),
-                                maxLines: short ? 3 : 4,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 15.5, color: mutedOf(context), height: 1.38),
-                              ),
-                              SizedBox(height: short ? 8 : 14),
-                              LearnPrimaryButton(
-                                label: inProgress
-                                    ? l10n.firstResume
-                                    : basics
-                                    ? l10n.firstBasics
-                                    : startDrink
-                                    ? l10n.firstStart
-                                    : name.isEmpty
-                                    ? l10n.journeyStart
-                                    : l10n.storyMeetWho(name),
-                                icon: LucideIcons.play,
-                                color: storyPurple,
-                                onPressed: () => context.push(launch),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: short ? 6 : 10),
-                  if (appState.lab != null) const LabEntry(),
-                  if (!basics || offerFirstWord) ...[
-                    const SizedBox(height: 8),
-                    Semantics(
-                      button: true,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => context.push(
-                          reviewBasics
-                              ? introductory
-                              : practice.learnerExpressions.isEmpty
-                              ? '/path/${practice.key}'
-                              : guidedReview
-                              ? '/episode/${practice.key}'
-                              : '/episode/${practice.key}?ear=1',
-                        ),
-                        child: StoryCard(
-                          padding: short ? 8 : 12,
-                          child: Row(
-                            children: [
-                              const StoryBadge(LucideIcons.ear),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      reviewBasics
-                                          ? l10n.firstReview
-                                          : offerFirstWord
-                                          ? l10n.firstCafeReview
-                                          : weak != null
-                                          ? l10n.journeyFocus
-                                          : guidedReview
-                                          ? l10n.storyReplay
-                                          : l10n.storyPrep,
-                                      style: displayStyle(size: 16, color: inkOf(context)),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      reviewBasics
-                                          ? l10n.firstBasicsWhat
-                                          : offerFirstWord
-                                          ? l10n.firstCafeGoal
-                                          : guidedReview || weak != null
-                                          ? storyTitle(l10n, practice, plan.source)
-                                          : l10n.storyPractice,
-                                      style: TextStyle(color: mutedOf(context), fontSize: 14, height: 1.35),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(LucideIcons.chevronRight, size: 18),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: () => context.go('/missions'),
-                          icon: const Icon(LucideIcons.map, size: 19),
-                          label: Text(l10n.journeyExplore, textAlign: TextAlign.center),
-                        ),
-                      ),
-                      Expanded(
-                        child: TextButton.icon(
-                          icon: const Icon(LucideIcons.layoutGrid, size: 18),
-                          label: Text(l10n.practiceTitle, textAlign: TextAlign.center),
-                          onPressed: () => showModalBottomSheet<void>(
-                            context: context,
-                            useSafeArea: true,
-                            isScrollControlled: true,
-                            showDragHandle: true,
-                            builder: (sheet) => SafeArea(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (hasBasics && !basics && !reviewBasics)
-                                      TextButton.icon(
-                                        onPressed: () => openActivity(sheet, '/episode/${missions.first.key}?basics=1'),
-                                        icon: const Icon(LucideIcons.sprout, size: 18),
-                                        label: Text(l10n.firstReview),
-                                      ),
-                                    ActionRow(
-                                      icon: LucideIcons.messagesSquare,
-                                      tint: accentOf(context),
-                                      title: l10n.storyLesson,
-                                      subtitle: full.titleIn(plan.source) ?? l10n.journeyStart,
-                                      onTap: () => openActivity(sheet, '/path/${full.key}'),
-                                    ),
-                                    if (previous != null)
-                                      TextButton.icon(
-                                        onPressed: () => openActivity(sheet, '/episode/${previous.key}'),
-                                        icon: const Icon(LucideIcons.rotateCcw, size: 18),
-                                        label: Text(l10n.storyReplay),
-                                      ),
-                                    const SizedBox(height: 12),
-                                    JourneyCard(course: course),
-                                    if (cards.isNotEmpty) ...[
-                                      const SizedBox(height: 12),
-                                      _ReviewRow(
-                                        due: appState.dueCards(now).length,
-                                        nextDue: cards.map((c) => c.due).reduce((a, b) => a.isBefore(b) ? a : b),
-                                        now: now,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
+    final story = storyNext(ref, appState, course);
+    if (story != null) {
+      if (story.plan case final plan?) return _StoryHome(course: course, story: story, plan: plan, streak: streak, due: appState.dueCards(now).length);
     }
 
     return Scaffold(
@@ -389,6 +133,306 @@ Chapter? _chapterOf(Course course, Mission? mission) {
     if (chapter.missions.any((m) => m.key == mission.key)) return chapter;
   }
   return null;
+}
+
+/// Home for an Adventure learner. One screen, one action: the purple button opens the next episode. Under it, what
+/// can also be done from here, always in the same place: review what is due, and the pathway (every episode, the
+/// basics, practice). Settings are in Progress.
+class _StoryHome extends ConsumerWidget {
+  const _StoryHome({required this.course, required this.story, required this.plan, required this.streak, required this.due});
+
+  final Course course;
+  final StoryNext story;
+  final MissionLearnPlan plan;
+  final int streak, due;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appState = ref.watch(appStateProvider);
+    final colors = appState.colors;
+    final l10n = context.l10n;
+    final height = MediaQuery.sizeOf(context).height;
+    final short = height < 740;
+    final narrow = MediaQuery.sizeOf(context).width < 380;
+    final name = course.track.name(appState.uiLanguage);
+    final firstName = appState.learner.firstName;
+    final episode = story.episode;
+    final title = story.basics ? l10n.firstBasicsWhat : storyTitle(l10n, episode, plan.source);
+    final who = partnerName(plan, appState.scriptDisplay);
+    final phrases = story.phrases;
+    final played = story.missions.where((m) => story.seen.contains(m.key) || appState.progress.isMissionCompleted(m.key)).length;
+    final weak = story.weak.length + (story.basicsWeak && !story.basics ? 1 : 0);
+    final facts = TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: mutedOf(context));
+
+    return Scaffold(
+      backgroundColor: paperOf(context),
+      body: SafeArea(
+        bottom: false,
+        child: FitPage(
+          alignment: Alignment.topCenter,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          minimumScale: .85,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: short ? 2 : 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        container: true,
+                        button: true,
+                        label: '${l10n.switchCourse}: $name, ${l10n.fromLanguage(course.source)}',
+                        excludeSemantics: true,
+                        child: TextButton(
+                          onPressed: () => showCourseSwitcher(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: inkOf(context),
+                            minimumSize: const Size(44, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(LucideIcons.globe, size: 20, color: mutedOf(context)),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(LucideIcons.chevronDown, size: 16, color: mutedOf(context)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (streak > 0) _StreakChip(streak),
+                ],
+              ),
+              // Melo greets, in a few words. With the mascot turned off, Home starts at the episode.
+              if (appState.learner.mascot) ...[
+                SizedBox(height: short ? 0 : 4),
+                MeloBubble(
+                  bubbleKey: const ValueKey('home-greeting'),
+                  title: firstName == null || firstName.isEmpty ? l10n.homeHello : l10n.meloHello(firstName),
+                  line: story.fresh ? l10n.homeStartNudge : l10n.homeContinueNudge,
+                  trackId: appState.activeTrackId,
+                  size: short ? 80 : 108,
+                  lift: short ? 12 : 20,
+                ),
+              ],
+              SizedBox(height: short ? 6 : 10),
+              Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: Border.all(color: colors.border),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: const [BoxShadow(color: Color(0x1a2a2160), blurRadius: 24, offset: Offset(0, 8))],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StoryStage(plan: plan, height: (height * (short ? .22 : .27)).clamp(110.0, 228.0), radius: 0),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(18, short ? 12 : 16, 18, short ? 14 : 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            (story.basics ? l10n.firstBasicsTitle : l10n.storyAct(story.missions.indexOf(episode) + 1)).toUpperCase(),
+                            style: eyebrowStyle(accentOf(context), size: 12),
+                          ),
+                          const SizedBox(height: 4),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: displayStyle(size: short ? 21 : 24, color: inkOf(context), height: 1.2, letterSpacing: -.4),
+                            ),
+                          ),
+                          if (who.isNotEmpty || phrases != null) ...[
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 16,
+                              runSpacing: 4,
+                              children: [
+                                if (who.isNotEmpty)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(LucideIcons.user, size: 16, color: mutedOf(context)),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(who, maxLines: 1, overflow: TextOverflow.ellipsis, style: facts.copyWith(fontFamilyFallback: fontFallbackFor(course.track))),
+                                      ),
+                                    ],
+                                  ),
+                                if (phrases != null)
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(LucideIcons.messageCircle, size: 16, color: mutedOf(context)),
+                                      const SizedBox(width: 6),
+                                      Text(l10n.homePhrases(phrases), style: facts),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ],
+                          SizedBox(height: short ? 12 : 16),
+                          TactileButton(
+                            key: const ValueKey('home-continue'),
+                            label: story.fresh ? l10n.homeStart : l10n.homeContinue,
+                            semanticLabel: story.fresh ? l10n.homeStartWhat(title) : l10n.homeContinueWhat(title),
+                            icon: LucideIcons.play,
+                            color: storyPurple,
+                            height: 60,
+                            onPressed: () => context.push(story.launch),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Shown while something is due: a review with nothing in it is not offered.
+                    if (due > 0) ...[
+                      Expanded(
+                        child: _HomeTile(
+                          key: const ValueKey('home-revise'),
+                          icon: LucideIcons.history,
+                          title: l10n.homeReviseTitle,
+                          detail: l10n.homeDue(due),
+                          warm: true,
+                          compact: narrow,
+                          onTap: () => context.push('/review'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      // Orange while a played scene holds a phrase that needed help: it is worth saying again.
+                      child: _HomeTile(
+                        key: const ValueKey('home-path'),
+                        icon: LucideIcons.route,
+                        title: l10n.homePath,
+                        detail: weak > 0 ? l10n.homeWeak(weak) : '$played / ${story.missions.length}',
+                        label: [l10n.homePath, if (weak > 0) l10n.homeWeak(weak), l10n.homePathPlayed(played, story.missions.length)].join('. '),
+                        warm: weak > 0,
+                        compact: narrow && due > 0,
+                        onTap: () => context.go('/missions'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of Home's two tiles: an icon in a tinted disc, a name and a count. Orange is for what is to review, purple
+/// for moving on.
+class _HomeTile extends StatelessWidget {
+  const _HomeTile({super.key, required this.icon, required this.title, required this.detail, required this.onTap, this.label, this.warm = false, this.compact = false});
+
+  final IconData icon;
+  final String title, detail;
+
+  /// What a screen reader says, when the count needs words ("2 / 25").
+  final String? label;
+  final bool warm;
+
+  /// Two tiles side by side on a narrow phone: a smaller disc leaves the names their room.
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LangQuestColors.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: label ?? '$title. $detail',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: compact ? 36 : 44,
+                    height: compact ? 36 : 44,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: warm ? colors.warningSoft : lilacOf(context)),
+                    child: Icon(icon, size: compact ? 19 : 22, color: warm ? colors.amberText : accentOf(context)),
+                  ),
+                  SizedBox(width: compact ? 8 : 12),
+                  Expanded(
+                    // A name or a count too long for its tile gets smaller: it never loses its end.
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: inkOf(context)),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            detail,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: warm ? colors.amberText : mutedOf(context)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _TopBar extends ConsumerWidget {
@@ -452,32 +496,41 @@ class _TopBar extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 10),
-        if (streak > 0) ...[
-          Semantics(
-            container: true,
-            label: l10n.streakDays(streak),
-            excludeSemantics: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.flame, color: colors.amber, size: 19),
-                  const SizedBox(width: 5),
-                  Text('$streak', style: displayStyle(size: 17, color: colors.amberText)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
+        if (streak > 0) ...[_StreakChip(streak), const SizedBox(width: 4)],
         IconButton(
           tooltip: l10n.settings,
           onPressed: () => context.push('/account'),
           icon: Icon(LucideIcons.settings, size: 22, color: colors.textSecondary),
         ),
       ],
+    );
+  }
+}
+
+/// The streak beside the settings gear: a flame and the number of days in a row. Shown once there is one.
+class _StreakChip extends ConsumerWidget {
+  final int streak;
+  const _StreakChip(this.streak);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appStateProvider.select((s) => s.colors));
+    return Semantics(
+      container: true,
+      label: context.l10n.streakDays(streak),
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.flame, color: colors.amber, size: 19),
+            const SizedBox(width: 5),
+            Text('$streak', style: displayStyle(size: 17, color: colors.amberText)),
+          ],
+        ),
+      ),
     );
   }
 }

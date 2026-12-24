@@ -1,4 +1,4 @@
-import { Refused, reserve } from './budget.mjs';
+import { admit, Refused } from './budget.mjs';
 import prompts from '../src/services/narration-phrases.json' with { type: 'json' };
 import words from './words.json' with { type: 'json' };
 import profiles from './profiles.json' with { type: 'json' };
@@ -246,8 +246,13 @@ export class ClipWriter {
     const found = await store.get(key);
     if (found) return { bytes: await found.arrayBuffer(), source: 'stored' };
     const gate = this.env.QUOTA.get(this.env.QUOTA.idFromName('course-limits'));
-    if (!(await gate.fetch('https://internal/course')).ok) return;
-    if (clip.group === 'moscow/ru') await reserve(this.env, actor, 'speech', clip.text.length);
+    // A Moscow line is charged to its listener, who is verified before the
+    // shared allowance is touched. Course lines are public and only gated.
+    const admitted =
+      clip.group === 'moscow/ru'
+        ? await admit(this.env, actor, gate, '/course', 'speech', clip.text.length)
+        : (await gate.fetch('https://internal/course')).ok;
+    if (!admitted) return;
     const bytes = await this.synth(this.env, clip);
     const saved = await store.put(key, bytes, {
       onlyIf: new Headers({ 'If-None-Match': '*' }),
@@ -272,9 +277,8 @@ export async function serveSpeech(env, path, body, headers, actor) {
       result = await sharedAudio(env, clip, actor);
     } else {
       const gate = env.QUOTA.get(env.QUOTA.idFromName('moscow'));
-      if (!(await gate.fetch('https://internal/turn-audio')).ok)
+      if (!(await admit(env, actor, gate, '/turn-audio', 'speech', clip.text.length)))
         return new Response(null, { status: 429, headers });
-      await reserve(env, actor, 'speech', clip.text.length);
       result = audio(await generate(env, clip), 'private');
     }
     const res = new Response(result.body, result);

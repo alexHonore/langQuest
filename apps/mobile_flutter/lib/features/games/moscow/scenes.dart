@@ -18,7 +18,7 @@ extension _Scenes on _Journal {
               if (i != order[j]) {
                 gloss = true;
                 b.assisted = true;
-                refresh('Regardez bien l’indice et réessayez.');
+                retry('Regardez bien l’indice et réessayez.');
                 return;
               }
               picks.add(i);
@@ -142,7 +142,7 @@ extension _Scenes on _Journal {
                 } else {
                   gloss = true;
                   b.assisted = true;
-                  refresh('Distinguez le nom et la recette.');
+                  retry('Distinguez le nom et la recette.');
                 }
               }, soft: true),
           ];
@@ -152,16 +152,17 @@ extension _Scenes on _Journal {
           desc('Faites figurer les trois noms en russe.'),
           field('Илья, Антон и Рита', name: true),
           action('Imprimer', () {
+            // In Cyrillic or in Latin letters: the three names, in any order.
             final names = spokenWords(input.text).split(' ');
-            if (!['илья', 'антон', 'рита'].every(names.contains)) {
-              refresh('Pensez à Илья, Антон et Рита.');
+            if (!['илья', 'антон', 'рита'].every((name) => names.any((typed) => saysRussian(typed, name)))) {
+              retry('Pensez à Илья, Антон et Рита.');
               return;
             }
             if (!b.replay) b.memo['credit'] = 'Семейный рецепт · Илья, Антон и Рита';
             next();
           }, icon: Icons.print),
           action('Compléter avec le modèle', () {
-            input.text = 'Илья, Антон и Рита';
+            input.text = w('Илья, Антон и Рита');
             b.assisted = true;
             refresh();
           }, soft: true),
@@ -185,8 +186,12 @@ extension _Scenes on _Journal {
           [2, 0, 1],
           help: 'Commencez par les trains, ajoutez le chœur et baissez le volume.',
           onSuccess: () {
-            b.memo['jingle'] = '410,190,190,330,450';
-            b.memo['band'] = 'Le chœur de minuit';
+            // Only when the player has no tune of their own: this used to
+            // replace the one composed with Misha or Grisha.
+            if (b.memo['jingle'] == null) {
+              b.memo['jingle'] = '410,190,190,330,450';
+              b.memo['band'] = 'Le chœur de minuit';
+            }
           },
         );
       case 265:
@@ -228,8 +233,10 @@ extension _Scenes on _Journal {
           [2, 0, 1],
           help: 'Rive droite, rive gauche puis duo.',
           onSuccess: () {
-            b.memo['jingle'] = '220,440,220,330,220,440';
-            b.memo['band'] = 'La rivière en concert';
+            if (b.memo['jingle'] == null) {
+              b.memo['jingle'] = '220,440,220,330,220,440';
+              b.memo['band'] = 'La rivière en concert';
+            }
           },
         );
     }

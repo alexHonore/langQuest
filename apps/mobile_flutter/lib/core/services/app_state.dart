@@ -27,6 +27,13 @@ final deviceLanguageProvider = Provider<String>((ref) => PlatformDispatcher.inst
 /// Most reviews offered in one sitting, so new material is never crowded out (`maxReviewsPerSession`).
 const maxReviewsPerSession = 12;
 
+/// What finishing an Adventure episode earned: the XP of this visit, and how many of its phrases are new to review.
+typedef EpisodeCredit = ({int xp, int newCards});
+
+/// Whether a phrase practised in an episode can come back in review: lines improvised for a branching visit
+/// (`visit/…`) and single picture words (`word/…`) have no recording and no place in the course to be shown from.
+bool reviewablePhrase(String expressionId) => !expressionId.startsWith('visit/') && !expressionId.startsWith('word/');
+
 /// Everything the screens read: the learner's saved state plus the content bundle it refers to.
 class AppState {
   final ContentBundle content;
@@ -121,9 +128,31 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   @override
   AppState build() {
     // A course's chapters arriving (opened, taken or restored) changes the content only; the learner stays as is.
-    ref.listen(contentBundleProvider, (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage));
-    final learner = ref.read(learnerStoreProvider).load();
+    ref.listen(
+      contentBundleProvider,
+      (_, content) => state = AppState(content: _contentFor(content, state.learner), learner: state.learner, deviceLanguage: state.deviceLanguage),
+    );
+    final saved = ref.read(learnerStoreProvider).load();
+    final learner = _creditPractice(saved, ref.read(clockProvider)().toUtc());
+    if (!identical(learner, saved)) ref.read(learnerStoreProvider).save(learner);
     return AppState(content: _contentFor(ref.read(contentBundleProvider), learner), learner: learner, deviceLanguage: ref.watch(deviceLanguageProvider));
+  }
+
+  /// Once per device: the phrases an Adventure learner practised before episodes fed spaced review get their review
+  /// cards — said alone and understood starts as good, the rest as hard. No XP is given for the past.
+  static LearnerState _creditPractice(LearnerState learner, DateTime now) {
+    if (learner.practiceCredited || !learner.adventure) return learner;
+    var updated = learner.copyWith(practiceCredited: true);
+    for (final MapEntry(key: courseId, value: journey) in learner.journeys.entries) {
+      final progress = learner.progressOf(courseId);
+      final cards = <String, ReviewCard>{
+        for (final (ids, rating) in [(journey.support, ReviewRating.hard), (journey.independent, ReviewRating.good)])
+          for (final id in ids)
+            if (reviewablePhrase(id) && !progress.cards.containsKey(id)) id: _scheduler.review(ReviewCard.fresh(id, now), rating, now).card,
+      };
+      if (cards.isNotEmpty) updated = updated.withCourse(courseId, progress.withCards(cards));
+    }
+    return updated;
   }
 
   DateTime get _now => ref.read(clockProvider)();
@@ -320,6 +349,35 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
     }
   }
 
+  /// An Adventure episode (or the basics, [Journey.basicsKey]) played to its end. Each phrase the learner answered
+  /// enters spaced review with the rating its answer earned ([ratingsByExpressionId]; existing schedules are left as
+  /// they are), and the visit earns XP: [XpAmounts.episodeCompleted] the first time (a step's worth for the basics),
+  /// a step's worth once a day for a replay, and nothing when every reply was only read from the model ([silent]).
+  /// The mission itself is not completed: only its full dialogue does that ([completeMission]).
+  EpisodeCredit completeEpisode(String episodeKey, Map<String, ReviewRating> ratingsByExpressionId, {bool silent = false}) {
+    final course = state.activeCourse;
+    final basics = episodeKey == Journey.basicsKey;
+    if (!state.learner.adventure || course == null || (!basics && course.indexOfMission(episodeKey) < 0)) return (xp: 0, newCards: 0);
+    final now = _now;
+    final progress = state.learner.progressOf(course.id);
+    final newCards = <String, ReviewCard>{
+      for (final e in ratingsByExpressionId.entries)
+        if (reviewablePhrase(e.key) && !progress.cards.containsKey(e.key))
+          e.key: _scheduler.review(ReviewCard.fresh(e.key, now.toUtc()), e.value, now.toUtc()).card,
+    };
+    final today = dayKey(now);
+    final last = progress.episodeXpDay[episodeKey];
+    final xp = silent || last == today
+        ? 0
+        : last == null && !basics
+        ? XpAmounts.episodeCompleted
+        : XpAmounts.stepCompleted;
+    var updated = progress.withCards(newCards);
+    if (xp > 0) updated = updated.withEpisodeXp(episodeKey, today);
+    if (xp > 0 || newCards.isNotEmpty) _update(state.learner.withCourse(course.id, updated).withXp(xp, now));
+    return (xp: xp, newCards: newCards.length);
+  }
+
   /// XP the server awarded for something done on this device (a live call's evaluation), so the learner's total
   /// shows what the call summary said.
   void addServerXp(int amount) {
@@ -361,6 +419,7 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
         speakerForm: l.speakerForm,
         firstName: l.firstName,
         scripts: l.scripts,
+        practiceCredited: l.practiceCredited,
       ),
     );
     _releaseCoursesLeft();

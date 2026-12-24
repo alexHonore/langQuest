@@ -3,8 +3,11 @@ part of 'apartment.dart';
 /// Same metres and object footprints as the street collision model. Only
 /// the draft is changed by drag gestures until the player confirms the plan.
 class HomeEditor extends StatefulWidget {
-  const HomeEditor(this.book, this.layout, {super.key});
+  const HomeEditor(this.book, this.layout, {this.script = ScriptDisplay.nativeFirst, super.key});
   final CityBook book;
+
+  /// How Russian is written: the app's choice for the course.
+  final ScriptDisplay script;
   final HomeLayout layout;
   @override
   State<HomeEditor> createState() => _HomeEditorState();
@@ -128,7 +131,7 @@ class _HomeEditorState extends State<HomeEditor> {
                         DropdownMenuItem(
                           value: f,
                           child: Text(
-                            '${f.fr} · ${f.ru}',
+                            cityLabel(widget.script, '${f.fr} · ${f.ru}'),
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: ink, fontWeight: FontWeight.bold),
                           ),
@@ -166,7 +169,7 @@ class _HomeEditorState extends State<HomeEditor> {
                       ? 'Choisissez une finition de votre collection.'
                       : pose != null
                       ? 'Glissez un meuble ou touchez une place libre.'
-                      : 'Achetez des modèles chez МЕБЕЛЬ au Marché de l’Horloge.'),
+                      : cityLabel(widget.script, 'Achetez des modèles chez МЕБЕЛЬ au Marché de l’Horloge.')),
               style: TextStyle(color: message == null ? const Color(0xff494165) : Colors.red.shade800, fontSize: 14),
             ),
           ],

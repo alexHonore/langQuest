@@ -19,6 +19,7 @@ class StreetMicrophone extends StatefulWidget {
     required this.submit,
     required this.onRelease,
     required this.error,
+    this.unavailable,
   });
   final TakeRecorder Function() create;
   final bool local;
@@ -26,6 +27,8 @@ class StreetMicrophone extends StatefulWidget {
   final ValueChanged<RecordedTake> submit;
   final VoidCallback onRelease;
   final ValueChanged<String> error;
+  // The microphone could not be opened at all.
+  final VoidCallback? unavailable;
   @override
   State<StreetMicrophone> createState() => _StreetMicrophoneState();
 }
@@ -48,7 +51,10 @@ class _StreetMicrophoneState extends State<StreetMicrophone> {
       subscription = mic.levels.listen((_) {}, onDone: () => _drop('Enregistrement interrompu.'), onError: (_) => _drop('Micro indisponible.'));
       limit = Timer(const Duration(seconds: 15), () => _drop('Essayez une réponse de moins de 15 secondes.'));
     } catch (_) {
-      if (mounted && recorder == mic) _drop('Micro indisponible. Vérifiez les autorisations ou choisissez Écrire.');
+      if (mounted && recorder == mic) {
+        _drop('Micro indisponible. Vérifiez les autorisations, ou écrivez votre réponse.');
+        widget.unavailable?.call();
+      }
     }
   }
 

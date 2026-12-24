@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../navigation/nav.dart';
+import '../../core/audio/clip_player.dart';
+import '../../core/audio/clip_player_provider.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/backend/server_voice.dart';
@@ -15,6 +17,7 @@ import '../../core/content/content_bundle.dart';
 import '../../core/content/content_models.dart';
 import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/lesson_speech.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/accents.dart';
 import '../../core/theme/app_theme.dart';
@@ -22,6 +25,9 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../adventure/beginner_lesson.dart';
+import '../adventure/practised_phrases.dart';
+import '../adventure/story_widgets.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
 import '../learn/record_take.dart';
@@ -34,6 +40,9 @@ import '../mascot/melo_widget.dart';
 /// is checked: the answer is revealed with the verdict and a suggested rating (Good when understood, Again when not),
 /// which the learner still chooses. The queue is fixed when the screen opens; a card rated "again" comes back in a
 /// later sitting.
+///
+/// Adventure learners get the simplified layout: one line of progress, the card, and at the bottom either the way
+/// to answer or three grades (Again / Good / Easy) that keep their place from card to card.
 class ReviewScreen extends ConsumerStatefulWidget {
   const ReviewScreen({super.key});
 
@@ -49,7 +58,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   /// The server's verdict on the spoken phrase of the current card, and the rating it suggests.
   SpeechVerdict? _verdict;
   ReviewRating? _suggested;
+
+  /// The note of the phrase is open under it (Adventure layout: it waits behind a button).
+  bool _noteOpen = false;
   late final SpeechService _speech;
+
+  /// Plays the short beginner phrases, whose recordings live in the app bundle (the course's voice has none).
+  late final ClipPlayer? _clips;
 
   @override
   void initState() {
@@ -58,26 +73,33 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final appState = ref.read(appStateProvider);
     final course = appState.activeCourse;
     final content = ref.read(appStateProvider).content;
+    final excerpts = ref.read(beginnerExcerptsProvider);
     // A card whose phrase is no longer in the course content (content update) is skipped, not shown blank.
     _queue = [
       if (course != null)
         for (final c in appState.dueCards(now))
-          if (_lookup(content, course, c.id) != null) c.id,
+          if (_lookup(content, course, c.id, excerpts) != null) c.id,
     ];
     _speech = ref.read(speechServiceProvider);
+    _clips = ref.read(clipPlayerFactoryProvider)?.call();
+    if (_clips case final clips?) _speech.addStopListener(clips.stop);
     WidgetsBinding.instance.addPostFrameCallback((_) => _announce());
   }
 
   @override
   void dispose() {
     _speech.stop();
+    if (_clips case final clips?) {
+      _speech.removeStopListener(clips.stop);
+      clips.dispose();
+    }
     super.dispose();
   }
 
   _ReviewItem? get _current {
     final course = ref.read(appStateProvider).activeCourse;
     if (course == null || _position >= _queue.length) return null;
-    return _lookup(ref.read(appStateProvider).content, course, _queue[_position]);
+    return _lookup(ref.read(appStateProvider).content, course, _queue[_position], ref.read(beginnerExcerptsProvider));
   }
 
   /// The card's question read aloud ("How do you say “…”?"), when exercises are read aloud or the learner asks.
@@ -96,6 +118,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final course = ref.read(appStateProvider).activeCourse;
     if (current == null || course == null || !ref.read(appStateProvider).learner.readAloud) return;
     ref.read(narratorProvider)?.stop();
+    if (BeginnerLesson.assetOf(current.expression) case final file?) {
+      await _clips?.play(bundledClipUrl(file), rate: .88);
+      return;
+    }
     final voice = await ref.read(lineVoiceProvider(course.track.voiceLocale).future);
     if (!mounted || !_revealed || !voice.canSay(expressionId: current.expression.id)) return;
     await voice.say(text: current.expression.text, expressionId: current.expression.id);
@@ -114,6 +140,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       _revealed = false;
       _verdict = null;
       _suggested = null;
+      _noteOpen = false;
     });
     _announce();
   }
@@ -142,12 +169,18 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final course = appState.activeCourse;
     final content = ref.watch(appStateProvider.select((s) => s.content));
     final remaining = _queue.length - _position;
-    final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position]) : null;
-    if (current != null) ref.watch(lineVoiceNowProvider(course?.track.voiceLocale))?.prepareRecording(current.expression.id);
+    final current = remaining > 0 && course != null ? _lookup(content, course, _queue[_position], ref.watch(beginnerExcerptsProvider)) : null;
+    final clip = current == null ? null : BeginnerLesson.assetOf(current.expression);
+    if (clip != null) {
+      prepareClip(_clips, bundledClipUrl(clip));
+    } else if (current != null) {
+      ref.watch(lineVoiceNowProvider(course?.track.voiceLocale))?.prepareRecording(current.expression.id);
+    }
     final checkable = ref.watch(speechCheckerProvider) != null && ref.watch(takeRecorderFactoryProvider) != null;
 
     final verdict = _verdict;
     final melo = !_revealed ? MeloState.curious : (verdict != null && !verdict.understood ? MeloState.thinking : MeloState.happy);
+    if (appState.learner.adventure) return _story(current: current, course: course, checkable: checkable, melo: melo);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -209,7 +242,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                                                 key: ValueKey('review-take-${_queue[_position]}'),
                                                 voiceLocale: course.track.voiceLocale,
                                                 centered: true,
-                                                check: _targetOf(current.expression.id),
+                                                // A short phrase is checked against itself, never the longer line it was cut from.
+                                                check: clip != null
+                                                    ? lessonTarget(current.expression, current.plan.mission, content)
+                                                    : _targetOf(current.expression.id),
                                                 onVerdict: _onVerdict,
                                                 // Review mixes missions: its takes belong to no mission's report.
                                                 report: TakeReport.none,
@@ -252,7 +288,31 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                                               ),
                                             TargetText(expression: current.expression, track: course.track, fontSize: 28),
                                             const SizedBox(height: 14),
-                                            ListenButtons(text: current.expression.text, expressionId: current.expression.id, locale: course.track.voiceLocale),
+                                            if (clip != null && _clips != null)
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  AudioChip(
+                                                    icon: LucideIcons.volume2,
+                                                    label: l10n.listen,
+                                                    onTap: () => _clips.play(bundledClipUrl(clip), rate: .88),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  AudioChip(
+                                                    icon: LucideIcons.turtle,
+                                                    label: l10n.listenSlowly,
+                                                    iconOnly: appState.useLessonIcons,
+                                                    semanticsLabel: l10n.listenSlowlySemantics,
+                                                    onTap: () => _clips.play(bundledClipUrl(clip), rate: .55),
+                                                  ),
+                                                ],
+                                              )
+                                            else
+                                              ListenButtons(
+                                                text: current.expression.text,
+                                                expressionId: current.expression.id,
+                                                locale: course.track.voiceLocale,
+                                              ),
                                             if (current.plan.noteOf(current.expression) case final note?) ...[
                                               const SizedBox(height: 14),
                                               Container(
@@ -313,6 +373,225 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                           const SizedBox(height: 16),
                         ],
                       ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The Adventure layout. The header is one line of progress; the card asks, then answers; the bottom of the
+  /// screen holds the way to answer, then the three grades, at the same place on every card.
+  Widget _story({required _ReviewItem? current, required Course? course, required bool checkable, required MeloState melo}) {
+    final appState = ref.watch(appStateProvider);
+    final colors = appState.colors;
+    final l10n = context.l10n;
+    final ink = inkOf(context);
+    final muted = mutedOf(context);
+    final verdict = _verdict;
+    final total = _queue.length;
+    final quick = context.reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+
+    Widget card(_ReviewItem item, Course course) {
+      final meaning = item.plan.promptMeaningOf(item.expression);
+      if (!_revealed) {
+        return StoryCard(
+          padding: 20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.reviewHowDoYouSay.toUpperCase(), style: eyebrowStyle(accentOf(context)))),
+                  // Drawn only where something can read the question, with the room a finger needs.
+                  ReadAloudButton(compact: false, onPressed: () => _announce(asked: true)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(meaning, style: displayStyle(size: 27, color: ink)),
+            ],
+          ),
+        );
+      }
+      final note = item.plan.noteOf(item.expression);
+      return StoryCard(
+        padding: 20,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              meaning,
+              style: TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w500, color: muted),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 14, bottom: 16),
+              child: Divider(height: 1, color: colors.border),
+            ),
+            if (verdict != null)
+              // What the check heard, in the colour of its grade: green for understood, coral for one more try.
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                decoration: BoxDecoration(color: verdict.understood ? colors.successSoft : colors.errorSoft, borderRadius: BorderRadius.circular(12)),
+                child: Row(
+                  children: [
+                    Icon(verdict.understood ? LucideIcons.check : LucideIcons.rotateCcw, size: 18, color: verdict.understood ? colors.success : colors.error),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        [verdict.understood ? l10n.verdictUnderstood : l10n.verdictNotQuite, if (verdict.heard case final heard?) l10n.verdictHeard(heard)].join(' · '),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: verdict.understood ? colors.success : colors.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            TargetText(expression: item.expression, track: course.track, fontSize: MediaQuery.sizeOf(context).width < 360 ? 27 : 31),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                _Voices(item: item, locale: course.track.voiceLocale, clips: _clips),
+                const Spacer(),
+                if (note != null)
+                  IconButton(
+                    key: const ValueKey('review-note'),
+                    tooltip: l10n.noteLabel,
+                    isSelected: _noteOpen,
+                    icon: const Icon(LucideIcons.lightbulb, size: 22),
+                    onPressed: () => setState(() => _noteOpen = !_noteOpen),
+                    style: IconButton.styleFrom(minimumSize: const Size.square(48), foregroundColor: colors.warning, backgroundColor: colors.warningSoft),
+                  ),
+              ],
+            ),
+            if (note != null && _noteOpen)
+              Semantics(
+                liveRegion: true,
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 14),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(color: colors.warningSoft, borderRadius: BorderRadius.circular(14)),
+                  child: Text(note, style: TextStyle(fontSize: 14.5, height: 1.4, color: ink)),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    // The filled grade is the suggested one: what the check heard, or "Good" when nothing was checked.
+    final filled = _suggested ?? ReviewRating.good;
+    Widget grade(ReviewRating rating, IconData icon, String label, {required Color soft, required Color tone, required Color fill, required int flex}) => Expanded(
+      flex: flex,
+      child: _Grade(
+        key: ValueKey('grade-${rating.name}'),
+        icon: icon,
+        label: label,
+        semanticsLabel: rating == _suggested ? '$label, ${l10n.reviewSuggested}' : label,
+        soft: soft,
+        tone: tone,
+        fill: fill,
+        filled: rating == filled,
+        onTap: () => _rate(rating),
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 16, 0),
+                child: Row(
+                  children: [
+                    IconButton(tooltip: l10n.close, onPressed: () => context.popOrHome(), icon: Icon(LucideIcons.x, size: 22, color: ink)),
+                    if (current != null) ...[
+                      Expanded(
+                        child: StorySteps(step: _position + 1, total: total, label: '${l10n.reviewTitle}. ${l10n.reviewCardOf(_position + 1, total)}'),
+                      ),
+                      const SizedBox(width: 10),
+                      ExcludeSemantics(
+                        child: Text('${_position + 1}/$total', style: displayStyle(size: 15, color: muted, bold: false)),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: current == null || course == null
+                  ? _doneView()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) => SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Center(
+                                      child: MeloWidget(
+                                        state: melo,
+                                        courseTrackId: appState.activeTrackId,
+                                        // The card comes first: on a short screen Melo makes room for it.
+                                        size: box.maxHeight >= 560
+                                            ? 150
+                                            : box.maxHeight >= 470
+                                            ? 112
+                                            : 76,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    AnimatedSwitcher(
+                                      duration: quick,
+                                      child: KeyedSubtree(key: ValueKey('${_queue[_position]}-$_revealed'), child: card(current, course)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: !_revealed
+                              ? (checkable
+                                    // Saying it is the purple action; seeing the answer waits beside it, as "without the
+                                    // microphone" does in a lesson.
+                                    ? RecordTake(
+                                        key: ValueKey('review-take-${_queue[_position]}'),
+                                        voiceLocale: course.track.voiceLocale,
+                                        centered: true,
+                                        // A short phrase is checked against itself, never the longer line it was cut from.
+                                        check: BeginnerLesson.assetOf(current.expression) != null
+                                            ? lessonTarget(current.expression, current.plan.mission, appState.content)
+                                            : _targetOf(current.expression.id),
+                                        onVerdict: _onVerdict,
+                                        // Review mixes missions: its takes belong to no mission's report.
+                                        report: TakeReport.none,
+                                        trailing: StorySideButton(icon: LucideIcons.eye, label: l10n.reviewAnswerShort, hint: l10n.reviewShowAnswer, onPressed: _reveal),
+                                      )
+                                    : LearnPrimaryButton(label: l10n.reviewShowAnswer, icon: LucideIcons.eye, onPressed: _reveal))
+                              : Row(
+                                  children: [
+                                    grade(ReviewRating.again, LucideIcons.rotateCcw, l10n.reviewAgainShort, soft: colors.errorSoft, tone: colors.error, fill: colors.errorFill, flex: 4),
+                                    const SizedBox(width: 10),
+                                    grade(ReviewRating.good, LucideIcons.check, l10n.reviewGood, soft: colors.successSoft, tone: colors.success, fill: storyGreen, flex: 5),
+                                    const SizedBox(width: 10),
+                                    grade(ReviewRating.easy, LucideIcons.checkCheck, l10n.reviewEasy, soft: colors.successSoft, tone: colors.success, fill: storyGreen, flex: 4),
+                                  ],
+                                ).withMotion(context, (a) => a.fadeIn(duration: 200.ms)),
+                        ),
+                      ],
                     ),
             ),
           ],
@@ -419,14 +698,131 @@ class _RateButtonState extends State<_RateButton> {
   }
 }
 
+/// A grade of the Adventure layout: its icon over its name. The suggested one is filled and stands on an edge, the
+/// others are a soft tint of their colour; none of them moves or changes size.
+class _Grade extends StatefulWidget {
+  const _Grade({super.key, required this.icon, required this.label, required this.semanticsLabel, required this.soft, required this.tone, required this.fill, required this.filled, required this.onTap});
+
+  final IconData icon;
+  final String label, semanticsLabel;
+  final Color soft, tone, fill;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  State<_Grade> createState() => _GradeState();
+}
+
+class _GradeState extends State<_Grade> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (_down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const depth = 4.0;
+    final ink = widget.filled ? CourseAccent.readableOn(widget.fill) : widget.tone;
+    final down = _down && !context.reduceMotion;
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.semanticsLabel,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _set(true),
+        onTapCancel: () => _set(false),
+        onTapUp: (_) => _set(false),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          widget.onTap();
+        },
+        child: SizedBox(
+          height: 72 + depth,
+          child: AnimatedContainer(
+            duration: context.reduceMotion ? Duration.zero : const Duration(milliseconds: 100),
+            margin: EdgeInsets.only(top: down ? depth - 1 : 0, bottom: down ? 1 : depth),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              color: widget.filled ? widget.fill : widget.soft,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [if (widget.filled) BoxShadow(color: CourseAccent.edgeOf(widget.fill), offset: Offset(0, down ? 1 : depth))],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(widget.icon, size: 24, color: ink),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.label,
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The phrase of a card said aloud, at its pace and slowly: two round buttons. A short beginner phrase has its
+/// recording in the app; any other line is said by the course's voice, and drawn only where a voice can say it.
+class _Voices extends ConsumerWidget {
+  const _Voices({required this.item, required this.locale, required this.clips});
+
+  final _ReviewItem item;
+  final String? locale;
+  final ClipPlayer? clips;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    Widget round(IconData icon, String tooltip, VoidCallback onTap) => IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon, size: 22),
+      onPressed: onTap,
+      style: IconButton.styleFrom(minimumSize: const Size.square(48), foregroundColor: nightOf(context) ? Colors.white : accentOf(context), backgroundColor: lilacOf(context)),
+    );
+    Widget pair(Widget normal, Widget slow) => Row(mainAxisSize: MainAxisSize.min, children: [normal, const SizedBox(width: 12), slow]);
+
+    if (BeginnerLesson.assetOf(item.expression) case final file?) {
+      final player = clips;
+      if (player == null) return const SizedBox.shrink();
+      return pair(
+        round(LucideIcons.volume2, l10n.listen, () => player.play(bundledClipUrl(file), rate: .88)),
+        round(LucideIcons.snail, l10n.listenSlowlySemantics, () => player.play(bundledClipUrl(file), rate: .55)),
+      );
+    }
+    final id = item.expression.id;
+    final voice = ref.watch(lineVoiceProvider(locale)).asData?.value;
+    if (voice == null || !voice.canSay(expressionId: id)) return const SizedBox.shrink();
+    voice.prepareRecording(id);
+    // The server's voice is said to be an AI voice (screen readers hear it; the course page says so too).
+    final ai = voice.aiFor(id);
+    return pair(
+      round(ai ? LucideIcons.audioLines : LucideIcons.volume2, ai ? l10n.listenAiVoiceSemantics : l10n.listen, () => voice.say(text: item.expression.text, expressionId: id)),
+      round(LucideIcons.snail, ai ? l10n.listenSlowlyAiVoiceSemantics : l10n.listenSlowlySemantics, () => voice.say(text: item.expression.text, expressionId: id, slow: true)),
+    );
+  }
+}
+
 class _ReviewItem {
   final Expression expression;
   final MissionLearnPlan plan;
   const _ReviewItem(this.expression, this.plan);
 }
 
-/// Find a card's expression (ids are `<chapter>:<mission>:<expression>`) with the plan that gives its meaning.
-_ReviewItem? _lookup(ContentBundle content, Course course, String expressionId) {
+/// Find a card's expression (ids are `<chapter>:<mission>:<expression>`) with the plan that gives its meaning. The
+/// short phrases of the beginner lessons ([excerpts], ids `beginner/…`) are lines of no mission: they come with the
+/// plan of the lesson that teaches them.
+_ReviewItem? _lookup(ContentBundle content, Course course, String expressionId, Map<String, LessonPhrase> excerpts) {
+  if (excerpts[expressionId] case final phrase?) return _ReviewItem(phrase.line, phrase.plan);
   final parts = expressionId.split(':');
   if (parts.length != 3) return null;
   final mission = content.mission(parts[1]);

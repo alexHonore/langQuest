@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../core/backend/account.dart';
 import '../../core/backend/pronunciation_report.dart';
 import '../../core/content/content_models.dart';
 import '../../core/services/app_state.dart';
+import '../../core/services/learner_store.dart';
 import '../../core/services/lesson_speech.dart';
 import '../../core/services/speaking_stats.dart';
 import '../../core/theme/glass.dart';
@@ -15,6 +18,7 @@ import '../../l10n/l10n.dart';
 import '../audio/audio_screens.dart';
 import '../call/call_history.dart';
 import '../games/game_pool.dart';
+import '../games/moscow/city_book.dart';
 import 'account_section.dart';
 import 'display_settings.dart';
 import 'first_name_field.dart';
@@ -211,6 +215,9 @@ class AccountScreen extends ConsumerWidget {
                   ref.read(audioListenedProvider.notifier).clear();
                   ref.read(callHistoryProvider.notifier).clear();
                   ref.read(gameStatsProvider.notifier).clear();
+                  // The city of Balade à Moscou is progress too (roubles, missions, phrases to recall, souvenirs): it
+                  // used to survive a full reset, so the next learner on the device inherited it.
+                  unawaited(CityBook.reset(ref.read(learnerStoreProvider)));
                 }
               },
             ),

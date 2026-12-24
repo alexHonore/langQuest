@@ -12,7 +12,7 @@ extension _Commerce on _Journal {
         : level == 3
         ? 'Projet achevé'
         : need > 0
-        ? 'Encore $need commande(s)'
+        ? 'Encore ${count(need, 'commande')}'
         : gate > b.balance
         ? 'Il manque ${gate - b.balance} ₽'
         : level == 0
@@ -59,7 +59,7 @@ extension _Commerce on _Journal {
                           zones[projectZones[j]],
                           style: const TextStyle(fontSize: 13, color: Color(0xffffe3ac), fontWeight: FontWeight.w700),
                         ),
-                        Text(b.signs[j], style: displayStyle(size: 19, color: Colors.white)),
+                        Text(w(b.signs[j]), style: displayStyle(size: 19, color: Colors.white)),
                         Text('${projectStage[level]} · $level/3', style: const TextStyle(color: Colors.white, fontSize: 13)),
                       ], gap: 4),
                     ),
@@ -101,14 +101,14 @@ extension _Commerce on _Journal {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        status,
+                        w(status),
                         style: TextStyle(fontWeight: FontWeight.w700, color: good ? _teal : _text),
                       ),
                     ),
                     if (!details) const Icon(Icons.chevron_right, color: _text),
                   ],
                 ),
-                if (locked != null) desc(locked) else if (level > 0) desc('$served commandes · +${35 + level * 25} ₽ par vente'),
+                if (locked != null) desc(locked) else if (level > 0) desc('${count(served, 'commande')} · +${35 + level * 25} ₽ par vente'),
               ]),
             ),
           ],
@@ -148,7 +148,7 @@ extension _Commerce on _Journal {
         input.clear();
         refresh('${b.signs[j]} · ${projectStage[level + 1]} ! Votre quartier a changé.');
       } else {
-        refresh('Votre solde ne suffit pas encore.');
+        retry('Votre solde ne suffit pas encore.');
       }
     }
 
@@ -169,7 +169,7 @@ extension _Commerce on _Journal {
                 final reward = b.serve(j, i);
                 if (reward == 0) {
                   gloss = true;
-                  refresh('La commande est différente. Réécoutez ${customer.label}.');
+                  retry('La commande est différente. Réécoutez ${customer.label}.');
                   return;
                 }
                 gloss = false;
@@ -184,7 +184,7 @@ extension _Commerce on _Journal {
       ],
       if (level < 3) ...[
         title('${projectStage[level + 1]} · $gate ₽', size: 18),
-        if (need > 0) desc('Encore $need commande(s) avant les travaux.'),
+        if (need > 0) desc('Encore $need commande${need > 1 ? 's' : ''} avant les travaux.'),
         if (b.balance < gate) desc('Encore ${gate - b.balance} ₽ à économiser.'),
         if (part == 0)
           action(
@@ -211,7 +211,7 @@ extension _Commerce on _Journal {
                   refresh('Accord obtenu. Confirmez les travaux.');
                 } else {
                   part = 1;
-                  refresh('Essayez une autre formule.');
+                  retry('Essayez une autre formule.');
                 }
                 read(text);
               },
@@ -234,6 +234,20 @@ extension _Commerce on _Journal {
         icon: Icons.dashboard_outlined,
       ),
     ];
+  }
+
+  /// Whether the avatar is wearing [j] now.
+  bool equipped(int j) {
+    final look = widget.prefs.look;
+    return switch (j) {
+      0 => look.backpack && b.patch == 'fox',
+      1 => look.backpack && b.patch == 'whale',
+      2 => look.outfit == Outfit.coat && look.scarf == 3,
+      3 => look.hasHat && look.hat == 1,
+      4 => look.backpack && look.bag == 3,
+      5 => look.outfit == Outfit.suit && look.jacket == 4,
+      _ => false,
+    };
   }
 
   void equip(int j) {
@@ -268,12 +282,12 @@ extension _Commerce on _Journal {
         p,
         [Icons.star, Icons.star, Icons.checkroom, Icons.sports_baseball, Icons.backpack, Icons.theater_comedy][i],
         b.collection.contains(i)
-            ? () => equip(i)
+            ? (equipped(i) ? null : () => equip(i))
             : i < 2
             ? () => go(b.animal.isEmpty ? 4 : 3, to: b.animal.isEmpty ? Neighbor.inga : Neighbor.zoya, open: Panel.activity)
             : null,
         sub: b.collection.contains(i)
-            ? 'Équiper'
+            ? (equipped(i) ? 'Équipé' : 'Équiper')
             : i < 2
             ? 'À broder avec Zoya'
             : 'Marché de l’Horloge · ${vendors[i]!.label} · ${prices[i]} ₽',
@@ -290,8 +304,8 @@ extension _Commerce on _Journal {
   List<Widget> album() => [
     hero(
       'Moscou · ${b.rank}',
-      '${b.friends.length} rencontres',
-      '${b.done.length} histoires · ${b.collection.length} objets · ${b.recall.length} phrases pratiquées',
+      count(b.friends.length, 'rencontre'),
+      '${count(b.done.length, 'histoire')} · ${count(b.collection.length, 'objet')} · ${b.recall.length} ${b.recall.length > 1 ? 'phrases pratiquées' : 'phrase pratiquée'}',
     ),
     if (b.memo['sky'] case final id?) ...[
       _Sky(id, river: true, patch: b.memo['nightPatch']),
@@ -307,7 +321,7 @@ extension _Commerce on _Journal {
     if (b.memo['jingle'] case final tune?) line('Mon morceau', Icons.music_note, () => playSong(tune), sub: b.memo['band'] ?? 'Moscou'),
     if (b.memo['photo'] case final photo?) line('Photo avec Alina', Icons.photo_camera, () => go(1, to: Neighbor.alina), sub: photo),
     if (b.memo['tile'] case final tile?) line('Ma contribution à la fresque', Icons.palette, () => go(6), sub: tile),
-    for (final i in b.events) line(eventTitles[i], Icons.celebration_outlined, () => go(i), sub: 'Avec ${eventHosts[i].label}'),
+    for (final i in b.parties) line(eventTitles[i], Icons.celebration_outlined, () => go(i), sub: 'Avec ${eventHosts[i].label}'),
     if (b.reviews.isNotEmpty) ...[
       title('Vous vous souvenez ?', size: 17),
       for (final a in b.reviews.take(4))
@@ -323,14 +337,14 @@ extension _Commerce on _Journal {
         n.label,
         Icons.favorite_outline,
         b.known(n) ? () => go(n.district, to: n) : null,
-        sub: '${b.friendship(n)} · ${b.bond(n)} échanges\n${b.memo['visit${n.slot}'] ?? n.profile.bio}',
+        sub: '${b.friendship(n)} · ${count(b.bond(n), 'échange')}\n${b.memo['visit${n.slot}'] ?? n.profile.bio}',
       ),
     if (b.done.isNotEmpty) title('Derniers acquis', size: 18),
     for (final id in b.done.toList().reversed.take(12))
       line(adventures[id - 1].correct, Icons.done_all, () {
         selected = adventures[id - 1];
         open(Panel.review);
-      }, sub: '${adventures[id - 1].ru}\n${['Découverte', 'Avec aide', 'En autonomie', 'Réutilisée'][b.recall[id] ?? 0]}'),
+      }, sub: '${adventures[id - 1].ru}\n${b.mastery(id)}'),
   ];
 }
 

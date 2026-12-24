@@ -19,10 +19,16 @@ extension type _Stage(JSObject _) implements JSObject {
 
 Future<bool>? _loaded;
 Future<bool> _load() async {
-  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=motion4').toString();
+  final script = web.HTMLScriptElement()..src = Uri.base.resolve('moscow-scene.js?v=letters1').toString();
   final ready = Completer<bool>();
   script.onload = ((web.Event e) => ready.complete(true)).toJS;
-  script.onerror = ((web.Event e) => ready.complete(false)).toJS;
+  // A failed load is not kept: the next visit asks again. It used to leave
+  // the flat street in place until the whole page was reloaded.
+  script.onerror = ((web.Event e) {
+    script.remove();
+    _loaded = null;
+    ready.complete(false);
+  }).toJS;
   web.document.head!.append(script);
   return ready.future;
 }
@@ -142,9 +148,11 @@ class _StreetStageState extends State<StreetStage> {
                 'festival': world.festival,
                 'shops': world.shops,
                 'services': [
-                  for (final shop in world.shopsHere) [shop.index, shop.sign, shop.pos.dx, -shop.pos.dy, shop.side, shop.name],
+                  for (final shop in world.shopsHere) [shop.index, world.sign(shop.sign), shop.pos.dx, -shop.pos.dy, shop.side, shop.name],
                 ],
-                'signs': world.signs,
+                'signs': world.signs.map(world.sign).toList(),
+                // The signs the scene paints by itself follow the same letters.
+                'latin': world.latin,
                 'decor': world.decoration,
               },
             },

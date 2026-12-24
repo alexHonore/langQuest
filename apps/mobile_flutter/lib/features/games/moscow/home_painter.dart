@@ -18,7 +18,7 @@ extension _HomePainter on _Frame {
       box(Rect.fromCenter(center: point, width: .56, height: 2.65), .48, 1.14, 0xb86332);
     }
     flush();
-    sign(canvas, camera, center - axis * 1.25, center + axis * 1.25, 3.17, .53, shop.sign, _white);
+    sign(canvas, camera, center - axis * 1.25, center + axis * 1.25, 3.17, .53, world.sign(shop.sign), _white);
   }
 
   void paintHome(HomeLayout room) {

@@ -13,6 +13,8 @@ import '../../../core/services/app_state.dart';
 import '../../../core/audio/wav.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/theme/typography.dart';
+import '../../mascot/melo_model.dart';
+import '../../mascot/melo_widget.dart';
 
 import 'city_book.dart';
 import 'city_controls.dart';
@@ -26,23 +28,45 @@ part 'projects.dart';
 part 'studio.dart';
 part 'scenes.dart';
 
-enum Panel { address, inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending }
+enum Panel { address, inbox, service, journal, map, person, missions, detail, clue, play, album, projects, activity, wardrobe, review, ending, reward }
 
 class Trip {
-  const Trip(this.zone, {this.guide, this.inside = false, this.to, this.practice, this.edge, this.open, this.storefront = false});
+  const Trip(this.zone, {this.guide, this.inside = false, this.to, this.practice, this.done = 0, this.edge, this.open, this.storefront = false});
   final StreetShop? guide;
   final bool storefront;
   final int zone;
   final Neighbor? to;
   final bool inside;
   final Phrase? practice;
+  // Words of [practice] already produced on the written path.
+  final int done;
   final int? edge;
   final Panel? open;
 }
 
 class CityJournal extends ConsumerStatefulWidget {
-  const CityJournal(this.book, this.world, this.prefs, this.initial, {super.key, this.who, this.spoken, this.withHelp = false});
+  const CityJournal(
+    this.book,
+    this.world,
+    this.prefs,
+    this.initial, {
+    super.key,
+    this.who,
+    this.spoken,
+    this.withHelp = false,
+    this.story,
+    this.announce,
+    this.changed,
+  });
   final String? spoken;
+  // The mission to show when the sheet opens on a story that is not running.
+  final Adventure? story;
+  // Hands the street a message to show once the sheet has closed.
+  final ValueChanged<String>? announce;
+  // Tells the street that the notebook moved the story on. The mission card
+  // stays in view above the sheet: it went on offering a mission that had
+  // just been accepted, and asking for an answer that had just been given.
+  final VoidCallback? changed;
   final bool withHelp;
   final CityBook book;
   final Neighborhood world;
@@ -52,6 +76,9 @@ class CityJournal extends ConsumerStatefulWidget {
   @override
   ConsumerState<CityJournal> createState() => _Journal();
 }
+
+/// A French count: « 1 rencontre », « 2 rencontres ». Zero stays singular.
+String count(int n, String noun) => '$n $noun${n > 1 ? 's' : ''}';
 
 const _main = Color(0xff5240c0), _night = Color(0xff251d50), _teal = Color(0xff087267), _text = Color(0xff544e6b);
 
@@ -68,6 +95,12 @@ class _Journal extends ConsumerState<CityJournal> {
   int limit = 16, storyFilter = -1;
   int filter = 0, area = -1, focus = -1;
   String category = '', query = '', message = '';
+  // The message asks for another try. It used to share the green of a
+  // right answer, so a mistake looked like a success.
+  bool amiss = false;
+  // What the mission just finished gave, for its closing screen.
+  ({Adventure story, int rubles, int points, bool level, Adventure? next, int? item, int refund, List<String> opened})? outcome;
+  static const _unheard = 'Audio indisponible. La phrase reste accessible par écrit.';
   bool gloss = false, pending = false, playing = false;
   int request = 0, part = 0, variant = 0;
   final picks = <int>[];
@@ -84,7 +117,23 @@ class _Journal extends ConsumerState<CityJournal> {
   void initState() {
     super.initState();
     audio = ref.read(clipPlayerFactoryProvider)?.call();
-    if (page == Panel.play || page == Panel.clue || page == Panel.detail) selected = b.active;
+    if (page == Panel.play || page == Panel.clue || page == Panel.detail || page == Panel.reward) selected = b.active;
+    // Opened from the street once the last step is done: close the mission
+    // here, or ask how the film ends first.
+    if (page == Panel.reward) {
+      page = selected == null || b.step != 3
+          ? Panel.journal
+          : settle()
+          ? Panel.reward
+          : Panel.ending;
+    }
+    // The mission has just been closed, before the first frame.
+    if (page == Panel.reward) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.changed?.call();
+      });
+    }
+    if (page == Panel.detail && widget.story != null) selected = widget.story;
     if (page == Panel.play && b.active != null) setupWords(b.active!);
     if (page == Panel.clue) cue(b.active!);
     if (page == Panel.person) who = widget.who!;
@@ -103,7 +152,20 @@ class _Journal extends ConsumerState<CityJournal> {
   }
 
   void refresh([String msg = '']) {
-    if (mounted) setState(() => message = msg);
+    if (!mounted) return;
+    setState(() {
+      message = msg;
+      amiss = false;
+    });
+  }
+
+  /// Says what went wrong, in the colour of « try again ».
+  void retry(String msg) {
+    if (!mounted) return;
+    setState(() {
+      message = msg;
+      amiss = true;
+    });
   }
 
   void open(Panel next, {String? feedback}) {
@@ -122,6 +184,7 @@ class _Journal extends ConsumerState<CityJournal> {
     if (next == Panel.play || next == Panel.review) setupWords(selected!);
     if (next == Panel.clue) cue(selected!);
     refresh(feedback ?? '');
+    widget.changed?.call();
   }
 
   void cue(Adventure a) {
@@ -137,9 +200,16 @@ class _Journal extends ConsumerState<CityJournal> {
     audio?.stop();
     prepareReplies(audio);
     final id = ++request;
+    // Redraw without touching the message: « Accord obtenu » and « Essayez
+    // une autre formule » were erased by the reading that followed them.
+    void redraw() {
+      if (mounted) setState(() {});
+    }
+
     pending = true;
     playing = false;
-    refresh();
+    if (message == _unheard) message = '';
+    redraw();
     bool ok = false;
     try {
       final clip = await ref.read(courseSpeechProvider)?.moscow(ru);
@@ -147,7 +217,7 @@ class _Journal extends ConsumerState<CityJournal> {
       if (audio != null && clip != null) {
         pending = false;
         playing = true;
-        refresh();
+        redraw();
         ok = await playClip(audio!, clip, rate: slow ? 0.73 : 1);
       }
     } catch (_) {
@@ -155,17 +225,23 @@ class _Journal extends ConsumerState<CityJournal> {
     }
     if (mounted && id == request) {
       pending = playing = false;
-      refresh(ok ? '' : 'Audio indisponible. La phrase reste accessible par écrit.');
+      if (ok) {
+        redraw();
+      } else if (message.isEmpty) {
+        retry(_unheard);
+      } else {
+        redraw();
+      }
     }
   }
 
-  void go(int zone, {Neighbor? to, Panel? open, Phrase? practice}) {
+  void go(int zone, {Neighbor? to, Panel? open, Phrase? practice, int done = 0}) {
     final locked = b.placeLock(zone);
     if (locked != null) {
-      refresh(locked);
+      retry(locked);
       return;
     }
-    Navigator.pop(context, Trip(zone, to: to, open: open, practice: practice));
+    Navigator.pop(context, Trip(zone, to: to, open: open, practice: practice, done: done));
   }
 
   void back() => Navigator.pop(context);
@@ -179,13 +255,34 @@ class _Journal extends ConsumerState<CityJournal> {
     super.dispose();
   }
 
+  /// How Russian is written: the app's choice for the course.
+  ScriptDisplay get script => widget.prefs.script;
+
+  /// [s] in the letters the learner reads. Every label of the notebook goes
+  /// through here, so a Russian word is never left in letters they did not
+  /// choose. French, figures and punctuation come out as they went in.
+  String w(String s) => cityLabel(script, s);
+
+  /// A Russian line with its other writing under it, when the learner reads
+  /// both: the same two lines as in the lessons.
+  List<Widget> written(String ru, {double size = 19, bool heading = false}) {
+    final form = cityLine(script, ru);
+    return [
+      Text(
+        form.lead,
+        style: heading ? displayStyle(size: size, color: ink) : TextStyle(fontSize: size, fontWeight: FontWeight.bold, color: ink),
+      ),
+      if (form.under case final under?) Text(under, style: const TextStyle(fontSize: 14, color: _text, height: 1.3)),
+    ];
+  }
+
   Widget title(String s, {double size = 21}) => Text(
-    s,
+    w(s),
     style: displayStyle(size: size, color: ink),
   );
-  Widget desc(String s) => Text(s, style: const TextStyle(fontSize: 14, color: _text, height: 1.36));
+  Widget desc(String s) => Text(w(s), style: const TextStyle(fontSize: 14, color: _text, height: 1.36));
   Widget cap(String s) => Text(
-    s,
+    w(s),
     style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _main),
   );
   Widget line(String s, IconData icon, VoidCallback? tap, {String? sub, Color color = _main, Widget? trailing}) {
@@ -226,7 +323,7 @@ class _Journal extends ConsumerState<CityJournal> {
     onPressed: tap,
     icon: Icon(icon, size: 19),
     label: Text(
-      s,
+      w(s),
       textAlign: TextAlign.center,
       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
     ),
@@ -252,7 +349,7 @@ class _Journal extends ConsumerState<CityJournal> {
           showCheckmark: false,
           selected: i == value,
           label: Text(
-            name,
+            w(name),
             style: TextStyle(fontWeight: FontWeight.w600, color: i == value ? Colors.white : ink, fontSize: 13),
           ),
           selectedColor: _main,
@@ -270,20 +367,19 @@ class _Journal extends ConsumerState<CityJournal> {
     ),
     child: stack([
       Text(
-        over,
+        w(over),
         style: const TextStyle(color: Color(0xffffda87), fontWeight: FontWeight.bold, fontSize: 13),
       ),
-      Text(main, style: displayStyle(size: 24, color: Colors.white)),
-      Text(sub, style: const TextStyle(color: Color(0xffeeeaff), height: 1.32, fontSize: 14)),
+      Text(w(main), style: displayStyle(size: 24, color: Colors.white)),
+      Text(w(sub), style: const TextStyle(color: Color(0xffeeeaff), height: 1.32, fontSize: 14)),
     ]),
   );
+  // The line is written the way the learner reads Russian, at once: the
+  // Latin letters used to wait for « Traduire », which left a learner who
+  // reads them with a line they could not read.
   Widget prompt(String ru, String fr, {bool reveal = false}) => box([
-    Text(
-      ru,
-      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: ink),
-    ),
+    ...written(ru),
     if (gloss || reveal) desc(fr),
-    if (widget.prefs.latin && (gloss || reveal)) cap(romanize(ru)),
     Wrap(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -313,7 +409,7 @@ class _Journal extends ConsumerState<CityJournal> {
     style: const TextStyle(color: ink),
     maxLength: name ? 22 : 240,
     decoration: InputDecoration(
-      hintText: placeholder,
+      hintText: w(placeholder),
       counterText: '',
       filled: true,
       fillColor: Colors.white,
@@ -336,6 +432,7 @@ class _Journal extends ConsumerState<CityJournal> {
     Panel.wardrobe => 'Collection',
     Panel.review => 'En mémoire',
     Panel.ending => 'La première',
+    Panel.reward => 'Mission terminée',
   };
   @override
   Widget build(BuildContext context) {
@@ -363,6 +460,7 @@ class _Journal extends ConsumerState<CityJournal> {
       Panel.album => album(),
       Panel.review => review(),
       Panel.ending => ending(),
+      Panel.reward => finale(),
     };
     final compact = [Panel.clue, Panel.play, Panel.activity, Panel.review, Panel.ending].contains(page);
     return Theme(
@@ -390,7 +488,7 @@ class _Journal extends ConsumerState<CityJournal> {
                         ),
                       Expanded(
                         child: Text(
-                          heading,
+                          w(heading),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: displayStyle(size: 18, color: ink),
@@ -416,15 +514,32 @@ class _Journal extends ConsumerState<CityJournal> {
                 ),
                 if (pending) const LinearProgressIndicator(),
                 if (message.isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
-                    color: const Color(0xffdef8ed),
-                    child: Text(
-                      message,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, color: Color(0xff075947), fontWeight: FontWeight.w600),
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Container(
+                      key: ValueKey(amiss ? 'moscow-retry' : 'moscow-ok'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                      color: amiss ? const Color(0xffffe4e1) : const Color(0xffdef8ed),
+                      child: Row(
+                        children: [
+                          Icon(
+                            amiss ? Icons.replay_rounded : Icons.check_circle_rounded,
+                            size: 19,
+                            color: amiss ? const Color(0xff9c2336) : const Color(0xff0a7a5f),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              w(message),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, color: amiss ? const Color(0xff9c2336) : const Color(0xff075947), fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 Flexible(
@@ -444,19 +559,22 @@ class _Journal extends ConsumerState<CityJournal> {
       hero(
         '${b.rank}  ·  ${b.xp} XP     /     ${b.done.length} sur 360',
         zones[b.zone],
-        '${b.weekdays.length} jour(s) de pratique cette semaine. ${b.weekdays.length >= 3 ? 'Rendez-vous du quartier réussi !' : 'À votre rythme, sans perdre vos souvenirs.'}',
+        '${count(b.weekdays.length, 'jour')} de pratique cette semaine. ${b.weekdays.length >= 3 ? 'Rendez-vous du quartier réussi !' : 'À votre rythme, sans perdre vos souvenirs.'}',
       ),
-      if (a == null)
-        line('Balade libre', Icons.directions_walk_rounded, back, sub: 'Aucune mission en cours. Parlez aux passants, jouez ou explorez.', color: _teal)
-      else ...[
+      if (a == null) ...[
+        line('Balade libre', Icons.directions_walk_rounded, back, sub: 'Aucune mission en cours. Parlez aux passants, jouez ou explorez.', color: _teal),
+        if (b.suggestions.firstOrNull case final idea?) ...[cap('Mission conseillée'), missionCard(idea)],
+      ] else ...[
         missionCard(a),
         action(
-          'Mettre en pause',
+          // A replay is for fun and is not kept: do not promise a saved step.
+          b.replay ? 'Arrêter de rejouer' : 'Mettre en pause',
           () {
+            final again = b.replay;
             b.pause();
-            refresh('Étape sauvegardée. Bonne balade !');
+            refresh(again ? 'Partie rejouée arrêtée. Bonne balade !' : 'Étape sauvegardée. Bonne balade !');
           },
-          icon: Icons.pause_rounded,
+          icon: b.replay ? Icons.stop_rounded : Icons.pause_rounded,
           soft: true,
         ),
       ],
@@ -473,9 +591,9 @@ class _Journal extends ConsumerState<CityJournal> {
         'Souvenirs et amitiés',
         Icons.photo_library_outlined,
         () => open(Panel.album),
-        sub: '${b.friends.length} rencontres · ${b.reviews.length} phrases à retrouver',
+        sub: '${count(b.friends.length, 'rencontre')} · ${count(b.reviews.length, 'phrase')} à retrouver',
       ),
-      line('Collection', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${b.collection.length} objets · Modifier ma tenue'),
+      line('Collection', Icons.backpack_outlined, () => open(Panel.wardrobe), sub: '${count(b.collection.length, 'objet')} · Modifier ma tenue'),
       if (b.atEvent) eventCard(),
       if (b.animal.isEmpty)
         line(

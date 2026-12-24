@@ -1301,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetAllBody.
   ///
   /// In en, this message translates to:
-  /// **'All courses, reviews, XP and calls on this device are deleted.'**
+  /// **'All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.'**
   String get resetAllBody;
 
   /// No description provided for @resetConfirm.
@@ -6325,6 +6325,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These examples are just one way of speaking in each region. Synthetic voices may vary.'**
   String get labNote;
+
+  /// No description provided for @episodesPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes played'**
+  String get episodesPlayed;
+
+  /// No description provided for @gamesAfterEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase games open once you have practised four phrases in your episodes.'**
+  String get gamesAfterEpisodes;
+
+  /// No description provided for @episodeEarnedXp.
+  ///
+  /// In en, this message translates to:
+  /// **'+{xp} XP'**
+  String episodeEarnedXp(int xp);
+
+  /// No description provided for @episodeEarnedPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase added to your reviews} other{{count} phrases added to your reviews}}'**
+  String episodeEarnedPhrases(int count);
+
+  /// No description provided for @homeReviseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get homeReviseTitle;
+
+  /// No description provided for @homeHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get homeHello;
+
+  /// No description provided for @homeStartNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we start?'**
+  String get homeStartNudge;
+
+  /// No description provided for @homeContinueNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall we carry on?'**
+  String get homeContinueNudge;
+
+  /// No description provided for @homeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get homeStart;
+
+  /// No description provided for @homeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinue;
+
+  /// No description provided for @homeStartWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {title}'**
+  String homeStartWhat(String title);
+
+  /// No description provided for @homeContinueWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue: {title}'**
+  String homeContinueWhat(String title);
+
+  /// No description provided for @homePhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase} other{{count} phrases}}'**
+  String homePhrases(int count);
+
+  /// No description provided for @homeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to review'**
+  String homeDue(int count);
+
+  /// No description provided for @homePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Pathway'**
+  String get homePath;
+
+  /// No description provided for @homePathPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'{done, plural, =1{1 episode played out of {total}} other{{done} episodes played out of {total}}}'**
+  String homePathPlayed(int done, int total);
+
+  /// No description provided for @pathReplayWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay: {title}'**
+  String pathReplayWhat(String title);
+
+  /// No description provided for @pathDraftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI · not reviewed'**
+  String get pathDraftBadge;
+
+  /// No description provided for @pathDraftMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{notice} Find out more'**
+  String pathDraftMore(String notice);
+
+  /// No description provided for @pathGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get pathGotIt;
+
+  /// No description provided for @homeWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to say again'**
+  String homeWeak(int count);
+
+  /// No description provided for @pathByEar.
+  ///
+  /// In en, this message translates to:
+  /// **'By ear'**
+  String get pathByEar;
+
+  /// No description provided for @storySound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get storySound;
+
+  /// No description provided for @storySoundAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode sound'**
+  String get storySoundAll;
+
+  /// No description provided for @storyStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String storyStepOf(int step, int total);
+
+  /// No description provided for @firstNoMicShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No mic'**
+  String get firstNoMicShort;
+
+  /// No description provided for @writeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get writeShort;
+
+  /// No description provided for @skipShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipShort;
+
+  /// No description provided for @choicesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get choicesShort;
+
+  /// No description provided for @episodeEarnedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 phrase} other{+{count} phrases}}'**
+  String episodeEarnedShort(int count);
+
+  /// No description provided for @streakShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String streakShort(int count);
+
+  /// No description provided for @nextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next · Episode {number}'**
+  String nextUp(int number);
+
+  /// No description provided for @episodeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay this episode'**
+  String get episodeAgain;
+
+  /// No description provided for @storyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to replay'**
+  String get storyOptions;
+
+  /// No description provided for @nextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextOnly;
+
+  /// No description provided for @reviewAgainShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get reviewAgainShort;
+
+  /// No description provided for @reviewAnswerShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get reviewAnswerShort;
+
+  /// No description provided for @reviewCardOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase {step} of {total}'**
+  String reviewCardOf(int step, int total);
+
+  /// No description provided for @streakInARow.
+  ///
+  /// In en, this message translates to:
+  /// **'in a row'**
+  String get streakInARow;
+
+  /// No description provided for @streakPausedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak paused'**
+  String get streakPausedShort;
+
+  /// No description provided for @dayPractised.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: practised'**
+  String dayPractised(String day);
+
+  /// No description provided for @episodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes'**
+  String get episodesTitle;
+
+  /// No description provided for @chapterOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number} of {total}'**
+  String chapterOfTotal(int number, int total);
+
+  /// No description provided for @xpCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} XP'**
+  String xpCount(int xp);
+
+  /// No description provided for @progressMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get progressMore;
+
+  /// No description provided for @progressPhrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 phrase already!} other{{count} phrases already!}}'**
+  String progressPhrases(int count);
+
+  /// No description provided for @progressStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story starts here.'**
+  String get progressStart;
+
+  /// No description provided for @progressGoodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'A good week, {name}.'**
+  String progressGoodWeek(String name);
+
+  /// No description provided for @progressGoodWeekPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'A good week.'**
+  String get progressGoodWeekPlain;
+
+  /// No description provided for @progressBackAtIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at it?'**
+  String get progressBackAtIt;
+
+  /// No description provided for @progressGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {goal}'**
+  String progressGoal(String goal);
+
+  /// No description provided for @phrasesLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String phrasesLearning(int count);
+
+  /// No description provided for @phrasesSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} solid'**
+  String phrasesSolid(int count);
+
+  /// No description provided for @gamesUnlockSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more phrase: {games} new games!} other{{count} more phrases: {games} new games!}}'**
+  String gamesUnlockSoon(int count, int games);
+
+  /// No description provided for @audioLessonNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String audioLessonNumber(int number);
+
+  /// No description provided for @audioLessonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrases, plural, =1{1 phrase} other{{phrases} phrases}} · {minutes} min'**
+  String audioLessonShort(int phrases, int minutes);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesShort(int minutes);
+
+  /// No description provided for @audioMixRecallShort.
+  ///
+  /// In en, this message translates to:
+  /// **'From memory'**
+  String get audioMixRecallShort;
+
+  /// No description provided for @audioMixAllShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to all'**
+  String get audioMixAllShort;
+
+  /// No description provided for @audioListenTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen: {title}'**
+  String audioListenTo(String title);
+
+  /// No description provided for @audioVoiceNoteAi.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons are read by an AI voice.'**
+  String get audioVoiceNoteAi;
+
+  /// No description provided for @audioVoiceNoteDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The lessons are read by your device’s synthetic voice.'**
+  String get audioVoiceNoteDevice;
+
+  /// No description provided for @welcomeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Real situations. Always free.'**
+  String get welcomeShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

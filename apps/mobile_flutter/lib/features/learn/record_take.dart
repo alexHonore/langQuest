@@ -100,6 +100,10 @@ class RecordTake extends ConsumerStatefulWidget {
   final TakeReport report;
   final LessonSpeech? lesson;
 
+  /// Other ways to answer, as controls standing on each side of the hold button (write the answer, go on without a
+  /// take). They wait there while nothing is being recorded or checked, and stay under the verdict of a take.
+  final Widget? leading, trailing;
+
   const RecordTake({
     super.key,
     this.voiceLocale,
@@ -116,6 +120,8 @@ class RecordTake extends ConsumerStatefulWidget {
     this.onContinueWithoutRecording,
     this.report = TakeReport.mission,
     this.lesson,
+    this.leading,
+    this.trailing,
   });
 
   /// A take stops by itself after this long: a line takes a few seconds; this ends a forgotten recording.
@@ -591,25 +597,107 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
       final opening = _state == _Take.starting;
       final live = recording || opening || _state == _Take.finishing;
       final verdict = _verdict;
+      final sided = widget.leading != null || widget.trailing != null;
+      final compact = widget.onLocalTake != null && MediaQuery.sizeOf(context).height < 720;
+      final hold = HoldButton(
+        compact: compact,
+        active: recording,
+        local: checker == null,
+        enabled: _state != _Take.finishing,
+        // With a control on each side, every one of the three carries its name.
+        showLabel: sided || !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
+        quiet: sided,
+        level: (_level + 55) / 50,
+        opening: opening,
+        finishing: _state == _Take.finishing,
+        start: _start,
+        release: _release,
+        cancel: _cancelHold,
+        elapsed: recording ? _clock(Duration(milliseconds: _tenths * 100)) : '',
+      );
+      // A side control keeps its place while a take is being recorded, so that the hold button does not move
+      // under the finger; it cannot be pressed by the hand that is holding.
+      Widget side(Widget? control) => SizedBox(
+        width: 76,
+        child: control == null
+            ? null
+            : Padding(
+                padding: EdgeInsets.only(top: (HoldButton.roomOf(context, compact: compact) - HoldButton.beside) / 2),
+                child: Visibility(visible: !live, maintainSize: true, maintainAnimation: true, maintainState: true, child: control),
+              ),
+      );
+      // With the other ways to answer beside it, the hold button comes back as soon as a take was judged: saying the
+      // line again is holding again, and no control has moved.
+      final again = sided && recorded && _submitted && !_checking && _advance == null;
+      final said = Text(
+        verdict == null
+            ? (_checkFailed
+                  ? l10n.recordCheckFailed
+                  : widget.check == null
+                  ? l10n.journeySent
+                  : l10n.speechUnverified)
+            : verdict.understood
+            ? l10n.verdictUnderstood
+            : verdict.kind == SpeechVerdictKind.unsure
+            ? l10n.verdictUnsure
+            : l10n.verdictNotQuite,
+        style: note.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: verdict?.understood == true
+              ? colors.success
+              : verdict?.kind == SpeechVerdictKind.notUnderstood
+              // In the episode's answer row "one more try" is coral, as on Melo's verdict and the review grades.
+              ? (again ? colors.error : colors.warning)
+              : colors.textPrimary,
+        ),
+        textAlign: again ? TextAlign.start : TextAlign.center,
+      );
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!recorded) ...[
-            HoldButton(
-              compact: widget.onLocalTake != null && MediaQuery.sizeOf(context).height < 720,
-              active: recording,
-              local: checker == null,
-              enabled: _state != _Take.finishing,
-              showLabel: !ref.watch(appStateProvider.select((s) => s.useLessonIcons)),
-              level: (_level + 55) / 50,
-              opening: opening,
-              finishing: _state == _Take.finishing,
-              start: _start,
-              release: _release,
-              cancel: _cancelHold,
-              elapsed: recording ? _clock(Duration(milliseconds: _tenths * 100)) : '',
+          if (again)
+            // One short block above the row: the take to listen to, the verdict, and under it what was heard.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(tooltip: l10n.recordMyVoiceSemantics, onPressed: _play, icon: Icon(_playing ? LucideIcons.square : LucideIcons.play, size: 18)),
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(liveRegion: true, child: said),
+                      if (verdict != null && (_attempts > 0 || verdict.heard != null))
+                        Text(
+                          [if (_attempts > 0) l10n.attemptNumber(_attempts, RecordTake.maxAttempts), if (verdict.heard case final heard?) l10n.verdictHeard(heard)].join(' · '),
+                          style: note.copyWith(color: colors.textSecondary),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
+                ),
+                if (_checkFailed && checker != null) TextButton(onPressed: _submit, child: Text(l10n.recordResend)),
+              ],
             ),
-            if (!live && retry && message != null)
+          if (!recorded || again) ...[
+            if (sided)
+              // Keyed: the verdict above comes and goes while this row is under the finger, and the button that
+              // received the press must be the one that sees the release.
+              Row(
+                key: const ValueKey('answer-row'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  side(widget.leading),
+                  Flexible(child: hold),
+                  side(widget.trailing),
+                ],
+              )
+            else
+              hold,
+            if (!again && !live && retry && message != null)
               Semantics(
                 liveRegion: true,
                 child: Text(message, style: note, textAlign: TextAlign.center),
@@ -644,34 +732,7 @@ class _RecordTakeState extends ConsumerState<RecordTake> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(tooltip: l10n.recordMyVoiceSemantics, onPressed: _play, icon: Icon(_playing ? LucideIcons.square : LucideIcons.play, size: 18)),
-                Flexible(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      verdict == null
-                          ? (_checkFailed
-                                ? l10n.recordCheckFailed
-                                : widget.check == null
-                                ? l10n.journeySent
-                                : l10n.speechUnverified)
-                          : verdict.understood
-                          ? l10n.verdictUnderstood
-                          : verdict.kind == SpeechVerdictKind.unsure
-                          ? l10n.verdictUnsure
-                          : l10n.verdictNotQuite,
-                      style: note.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: verdict?.understood == true
-                            ? colors.success
-                            : verdict?.kind == SpeechVerdictKind.notUnderstood
-                            ? colors.warning
-                            : colors.textPrimary,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
+                Flexible(child: Semantics(liveRegion: true, child: said)),
                 if (_checkFailed && checker != null) ...[
                   IconButton(tooltip: l10n.journeyRestart, onPressed: _discard, icon: const Icon(LucideIcons.rotateCcw, size: 18)),
                   TextButton(onPressed: _submit, child: Text(l10n.recordResend)),

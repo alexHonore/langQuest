@@ -12,6 +12,7 @@ import '../../core/services/lesson_speech.dart';
 import '../../core/content/content_models.dart';
 import '../../core/layout/motion.dart';
 import '../../core/learning/journey.dart';
+import '../../core/learning/srs.dart';
 import '../../core/services/app_state.dart';
 import '../../core/services/speech_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -19,6 +20,7 @@ import '../../core/theme/typography.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
 import '../characters/clay_face.dart';
+import '../characters/clay_look.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_providers.dart';
 import '../learn/learn_widgets.dart';
@@ -120,7 +122,15 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   late final AmbienceController _ambience;
   late final SpeechService _speech;
   late _Beat _beat;
+
+  /// The steps that come before the first reply in this run: meeting the person and hearing the model, or none when
+  /// the conversation starts at once (by ear, an expert, a second try).
+  int _lead = 2;
   final _answers = <StoryReply>[];
+  // How each reply of this run enters spaced review once the episode ends.
+  final _ratings = <String, ReviewRating>{};
+  // What finishing this run has just earned, for the recap.
+  EpisodeCredit? _earned;
   final _checks = LessonSpeech();
   LessonReview? _report;
   ReplyMode? _verified;
@@ -139,6 +149,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _speech = ref.read(speechServiceProvider);
     final direct = ref.read(appStateProvider).learner.journey?.startsInDialogue ?? false;
     _beat = widget.byEar || direct ? _Beat.respond : _Beat.meet;
+    if (_beat == _Beat.respond) _lead = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final plan = ref.read(learnPlanProvider(widget.missionKey));
@@ -213,8 +224,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     setState(() {
       _beat = _Beat.respond;
       _index = 0;
+      if (retry) _lead = 0;
       if (retry) _selected = _answers.firstOrNull?.line ?? _selected;
       _answers.clear();
+      _ratings.clear();
+      _earned = null;
       _report = null;
       _retry = retry;
       _cue = null;
@@ -229,6 +243,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _stop();
     final last = _index == episode.turns.length - 1;
     final deferred = mode == ReplyMode.deferred;
+    // Said alone and understood, or written without the model in view, starts as known; anything else comes back sooner.
+    _ratings[line.id] = mode == ReplyMode.independent || (mode == ReplyMode.typed && !_helped) ? ReviewRating.good : ReviewRating.hard;
     setState(() {
       _responding = true;
       _answers.add((line: line, mode: mode));
@@ -246,6 +262,8 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       };
       store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
     }
+    // Reading every reply off the model is a look at the scene, not practice: it earns no XP.
+    if (last) _earned = store.completeEpisode(plan.mission.key, {..._ratings}, silent: _answers.every((reply) => reply.mode == ReplyMode.model));
     if (last && !episode.excerpt && !_byEar) {
       _report = _checks.finish(ref, plan.mission);
     } else {
@@ -403,9 +421,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       voice?.prepareRecording(line.id);
     }
     bool recorded(Expression line) => !line.id.startsWith('visit/') && (voice?.canSay(expressionId: line.id) ?? false);
-    final dark = _beat == _Beat.respond;
+    final dark = _beat == _Beat.respond || _beat == _Beat.recap;
     final place = sceneTitle(l, sceneIdForMission(plan.mission));
-    final name = plan.characterName.isEmpty ? place : partnerName(plan);
+    final name = plan.characterName.isEmpty ? place : partnerName(plan, app.scriptDisplay);
     final task = storyTitle(l, plan.mission, plan.source);
     final title = switch (_beat) {
       _Beat.meet => episode.visit == Visit.cafe ? l.storyAt(name) : task,
@@ -413,7 +431,6 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _Beat.respond => name == place ? place : '$name · $place',
       _Beat.recap => l.journeySummary,
     };
-    final example = turn.other != null && _answers.lastOrNull?.line.id != turn.other?.id ? turn.other! : turn.model;
 
     void home() => context.go('/');
     void sound() {
@@ -506,12 +523,21 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         _Beat.recap => EpisodeRecap(
           plan: plan,
           episode: episode,
+          script: app.scriptDisplay,
           replies: _answers,
           report: _report,
-          example: example,
-          say: recorded(example) ? () => _say(plan, example, replay: true) : null,
+          earned: _earned,
+          streak: app.streak(ref.read(clockProvider)()),
           retry: () => _practice(plan, episode, retry: true),
           next: next,
+          number: switch (next == null ? -1 : (app.learner.journey?.itinerary(app.activeCourse!).indexOf(next) ?? -1)) {
+            < 0 => null,
+            final place => place + 1,
+          },
+          nextLook: switch (next == null ? null : app.content.characterOf(next)) {
+            null => null,
+            final who => lookOf(who, trackId: plan.track.id),
+          },
           fullDialogue: !episode.excerpt
               ? null
               : () {
@@ -534,8 +560,10 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               children: [
                 StoryHeader(
                   title: title,
-                  step: dark ? (episode.turns.length > 2 ? _index + 1 : null) : _beat.index + 1,
-                  total: dark ? episode.turns.length : 4,
+                  ended: _beat == _Beat.recap,
+                  // One line of progress for the whole episode: what comes before the replies, then one step a reply.
+                  step: dark ? _lead + _index + 1 : _beat.index + 1,
+                  total: _lead + episode.turns.length,
                   exit: home,
                   sound: _sound,
                   ambience: () => _room(plan),
@@ -654,6 +682,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       if (_hint) _say(plan, target);
     }
 
+    // The two other ways to answer: in writing, or by picking one of the replies.
+    final write = StorySideButton(icon: LucideIcons.keyboard, label: l.writeShort, hint: l.callType, onPressed: () => _type(context, plan, episode, goal, target, flexible));
+    final answers = StorySideButton(icon: LucideIcons.circleHelp, label: l.choicesShort, hint: l.journeyChoices, onPressed: () => _showReplies(context, plan, episode));
     return TurnLayout(
       top: true,
       content: Column(
@@ -689,7 +720,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               key: ValueKey(_index),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (line != null) StorySpeaker(partnerName(plan).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
+                if (line != null) StorySpeaker(partnerName(plan, app.scriptDisplay).toUpperCase(), ai: voice?.aiFor(line.id) ?? false),
                 SizedBox(height: small ? 6 : 11),
                 for (final before in turn.leadIn) TargetText(expression: before, track: plan.track, fontSize: font - 3, color: Colors.white),
                 if (line != null) TargetText(expression: line, track: plan.track, fontSize: font, color: Colors.white),
@@ -851,6 +882,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               key: ValueKey((_index, target.id)),
               centered: true,
               voiceLocale: plan.voiceLocale,
+              // The other ways to answer stand beside the microphone until a take is being judged.
+              leading: _verified == null && !_verify ? write : null,
+              trailing: _verified == null && !_verify ? answers : null,
               check: lessonTarget(target, plan.mission, app.content),
               isEquivalent: flexible ? (heard) => acceptsParaphrase(plan, target, heard) : null,
               onEquivalent: () => setState(() {
@@ -877,22 +911,11 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
               textAlign: TextAlign.center,
               style: TextStyle(color: mutedOf(context)),
             ),
-            FilledButton(onPressed: () => _answer(plan, episode, target, ReplyMode.local), child: Text(l.journeyGotIt)),
-          ] else if (!_pending)
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                children: [
-                  StoryKeyboard(() => _type(context, plan, episode, goal, target, flexible)),
-                  const SizedBox(width: 8),
-                  TextButton.icon(
-                    onPressed: () => _showReplies(context, plan, episode),
-                    icon: const Icon(LucideIcons.circleHelp, size: 18),
-                    label: Text(l.journeyChoices),
-                    style: TextButton.styleFrom(foregroundColor: accentOf(context)),
-                  ),
-                ],
-              ),
+            LearnPrimaryButton(label: l.journeyGotIt, icon: LucideIcons.check, color: storyPurple, onPressed: () => _answer(plan, episode, target, ReplyMode.local)),
+          ] else if (!canRecord)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [write, const SizedBox(width: 18), answers]),
             ),
         ],
       ],

@@ -29,6 +29,20 @@ export class Refused extends Error {
   }
 }
 
+// The allowance all learners share used to be taken first, so a request with
+// no valid sign-in used a place before it was refused: a few dozen of them
+// stopped the conversations of every learner until the next day. Now a place
+// is only taken by a caller who is verified and charged. The first look
+// keeps a learner from being charged for an attempt the allowance refuses.
+// Returns false when the shared allowance is spent.
+export async function admit(env, actor, gate, kind, task, units) {
+  if (!actor?.token && !actor?.preview) throw new Refused(401);
+  const place = 'https://internal' + kind;
+  if (!(await gate.fetch(place + '?peek')).ok) return false;
+  await reserve(env, actor, task, units);
+  return (await gate.fetch(place)).ok;
+}
+
 export async function reserve(env, actor, task, units) {
   if (!actor?.token && !actor?.preview) throw new Refused(401);
   const serial = env.QUOTA.get(env.QUOTA.idFromName('monthly-reservations'));

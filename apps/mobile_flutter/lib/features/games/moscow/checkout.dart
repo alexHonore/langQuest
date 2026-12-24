@@ -26,8 +26,9 @@ String _roubles(int n) {
 }
 
 class _Checkout extends StatefulWidget {
-  const _Checkout(this.f, this.id, this.level);
+  const _Checkout(this.f, this.id, this.level, this.script);
   final int level;
+  final ScriptDisplay script;
   final Fixture f;
   final int id;
   @override
@@ -44,7 +45,6 @@ class _CheckoutState extends State<_Checkout> {
   }
 
   void answer(String value, String expected) {
-    String normalize(String s) => s.toLowerCase().replaceAll('ё', 'е').replaceAll(RegExp('[^а-я0-9]+'), ' ').trim();
     final model = _orders[widget.f]![widget.id - 1];
     final amount = _roubles(widget.f.options[widget.id].price);
     final answers = [
@@ -61,7 +61,9 @@ class _CheckoutState extends State<_Checkout> {
         '$model, пожалуйста',
       ],
     ];
-    if (!answers.map(normalize).contains(normalize(value))) {
+    // Typed in Cyrillic or in Latin letters: only Cyrillic used to count, so
+    // a learner who reads Latin letters could not write their order.
+    if (!answers.any((model) => saysRussian(value, model))) {
       setState(() => wrong = true);
       return;
     }
@@ -80,6 +82,7 @@ class _CheckoutState extends State<_Checkout> {
   Widget build(BuildContext context) {
     final f = widget.f, id = widget.id, finish = f.options[id], price = finish.price;
     final simple = widget.level <= 2;
+    String w(String s) => cityLabel(widget.script, s);
     String noun(Fixture item) => item == Fixture.books ? 'Шкаф' : item.ru;
     String phrase(int i) {
       if (!simple) return paying ? 'Вот ${_roubles(f.options[i].price)}.' : 'Мне, пожалуйста, ${_orders[f]![i - 1]}.';
@@ -91,6 +94,15 @@ class _CheckoutState extends State<_Checkout> {
     final expected = phrase(id);
     final choices = simple ? [expected, phrase(id % 3 + 1)] : [for (int i = 1; i <= 3; i++) phrase(i)];
     if ((f.index + id).isOdd != paying) choices.insert(0, choices.removeLast());
+    // What the seller says, in the letters the learner reads.
+    final said = cityLine(
+      widget.script,
+      simple
+          ? (paying ? '$price ₽' : expected)
+          : paying
+          ? 'С вас ${_roubles(price)}.'
+          : 'Здравствуйте! Что вы хотите купить?',
+    );
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.viewInsetsOf(context).bottom + 20),
@@ -105,7 +117,7 @@ class _CheckoutState extends State<_Checkout> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('Мебель · ${paying ? 2 : 1}/2', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
+                  child: Text(w('Мебель · ${paying ? 2 : 1}/2'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
                 ),
                 IconButton(tooltip: 'Annuler', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
               ],
@@ -115,13 +127,12 @@ class _CheckoutState extends State<_Checkout> {
             Container(
               decoration: BoxDecoration(color: const Color(0xff302560), borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.all(16),
-              child: Text(
-                simple
-                    ? (paying ? '$price ₽' : expected)
-                    : paying
-                    ? 'С вас ${_roubles(price)}.'
-                    : 'Здравствуйте! Что вы хотите купить?',
-                style: const TextStyle(fontSize: 19, color: Colors.white, fontWeight: FontWeight.w600),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(said.lead, style: const TextStyle(fontSize: 19, color: Colors.white, fontWeight: FontWeight.w600)),
+                  if (said.under case final under?) Text(under, style: const TextStyle(fontSize: 14, color: Color(0xffd9d2f5), height: 1.3)),
+                ],
               ),
             ),
             if (!simple && translation)
@@ -135,10 +146,10 @@ class _CheckoutState extends State<_Checkout> {
                 TextButton(onPressed: () => setState(() => writing = !writing), child: Text(writing ? 'Choisir' : 'Écrire')),
               ],
             ),
-            if (wrong) Text(simple ? 'Réessayez !' : 'Не совсем… Vérifiez le modèle ou le montant et réessayez.', style: TextStyle(color: Color(0xffae3b22))),
+            if (wrong) Text(simple ? 'Réessayez !' : w('Не совсем… Vérifiez le modèle ou le montant et réessayez.'), style: const TextStyle(color: Color(0xffae3b22))),
             if (hint)
               Text(
-                'Modèle de réponse · $expected',
+                w('Modèle de réponse · $expected'),
                 style: const TextStyle(fontWeight: FontWeight.bold, color: purple),
               ),
             Text(
@@ -154,7 +165,7 @@ class _CheckoutState extends State<_Checkout> {
                 controller: input,
                 autofocus: true,
                 keyboardType: simple && paying ? TextInputType.number : TextInputType.text,
-                decoration: InputDecoration(hintText: simple ? (paying ? 'Prix en roubles' : 'En russe') : 'Ответьте по-русски'),
+                decoration: InputDecoration(hintText: simple ? (paying ? 'Prix en roubles' : 'En russe') : w('Ответьте по-русски')),
                 onSubmitted: (s) => answer(s, expected),
               ),
               FilledButton(onPressed: () => answer(input.text, expected), child: Text(paying ? 'Confirmer · $price ₽' : 'Répondre')),
@@ -165,7 +176,7 @@ class _CheckoutState extends State<_Checkout> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), padding: const EdgeInsets.all(10)),
                     onPressed: () => answer(choice, expected),
-                    child: Text(choice, textAlign: TextAlign.center),
+                    child: Text(w(choice), textAlign: TextAlign.center),
                   ),
                 ),
           ],

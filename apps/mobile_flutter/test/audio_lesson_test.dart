@@ -205,6 +205,16 @@ void main() {
     expect(AudioMix.of('nope'), isNull);
   });
 
+  test('the recall mix asks only what the learner knows of a mission practised in an episode', () {
+    final course = testBundle.course('spanish-spain', 'en')!;
+    final plans = [for (final mission in course.missions.take(2)) planOf(mission.key)];
+    final known = plans.last.pairPhrases.take(2).toList();
+    final recall = buildRecallMix(plans, narration, title: '', phrasesOf: (plan) => plan == plans.last ? known : plan.pairPhrases);
+    final asked = [for (final s in recall.steps.where((s) => s.kind == AudioStepKind.yourTurn)) s];
+    expect([for (final s in asked.where((s) => s.origin == plans.last)) s.expression!.id], unorderedEquals([for (final e in known) e.id]));
+    expect(asked.where((s) => s.origin == plans.first), isNotEmpty);
+  });
+
   testWidgets('the player says each step in order; pause stops at once; next, previous and slowly work', (t) async {
     final device = SpeakingDevice();
     final plan = planOf('es_greet_and_introduce');

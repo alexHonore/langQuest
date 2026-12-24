@@ -20,7 +20,7 @@ import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
 import 'package:langquest_mobile/features/games/moscow/stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'moscow_test.dart' show enter, frames, freedom, press;
+import 'moscow_test.dart' show enter, frames, freedom, named, press;
 
 void main() {
   setUpAll(() {
@@ -249,7 +249,7 @@ void main() {
     await show((percent: null, reset: reset));
     expect(find.text('Sans plafond'), findsOneWidget);
     await show(null);
-    expect(find.text('Indisponible'), findsOneWidget);
+    expect(find.text('Suivi indisponible'), findsOneWidget);
   });
   test('Each district has 40 distinct stories, 5 residents, an indoor host and bidirectional pedestrian exits', () {
     final world = Neighborhood();
@@ -356,7 +356,14 @@ void main() {
     t.view.physicalSize = const Size(640, 1136);
     await frames(t);
     final store = app.read(learnerStoreProvider);
-    Future<void> choose(String label) => press(t, label);
+    // The sheet lies over the street, whose card can carry the same words.
+    Future<void> choose(String label) async {
+      final target = named(label).last;
+      await t.ensureVisible(target);
+      await t.tap(target);
+      await frames(t);
+    }
+
     final a = adventures[9];
     await choose('Carnet');
     await choose('Missions');
@@ -367,15 +374,23 @@ void main() {
     expect(find.text(a.fr), findsOneWidget);
     await choose(a.correct);
     final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
+    final main = find.byKey(const ValueKey('moscow-main'));
+    // Away from the ball, the main button is still about whoever is near.
+    expect(find.descendant(of: main, matching: find.text(a.action)), findsNothing);
     world.player.pos = a.target;
     await t.tap(find.byTooltip('Détails de la mission'));
     await frames(t);
+    expect(find.text('Étape 2 sur 3'), findsOneWidget);
     await choose('Retour au quartier');
-    await choose(a.action);
+    // At the ball, the main button picks it up. This step had no button.
+    expect(find.descendant(of: main, matching: find.text(a.action)), findsOneWidget);
+    await t.tap(main);
+    await frames(t);
+    expect(CityBook(store).paused, {10: 2});
     world.approach(a.who);
     await t.tap(find.byTooltip('Détails de la mission'));
     await frames(t);
-    await t.tap(find.text('Relever le défi').hitTestable().last);
+    await t.tap(find.text('Répondre à Olga').hitTestable().last);
     await frames(t);
     await choose('Olga');
     expect(find.text('Mot 1 sur 3'), findsOneWidget);
@@ -383,6 +398,9 @@ void main() {
     await t.enterText(find.byType(TextField), 'wrong');
     await choose('Valider ce mot');
     expect(find.text('Mot 1 sur 3'), findsOneWidget);
+    // A wrong word is told in the colour of « try again », not of success.
+    expect(find.byKey(const ValueKey('moscow-retry')), findsOneWidget);
+    expect(find.byKey(const ValueKey('moscow-ok')), findsNothing);
     await choose('Mots');
     for (final s in a.ru.split(' ')) {
       await t.tap(find.widgetWithText(FilledButton, s).last);
@@ -390,6 +408,16 @@ void main() {
     }
     await choose('Valider');
     expect(CityBook(store).done, {10});
+    // The mission ends on its own screen, with what it gave.
+    expect(find.text('Mission terminée'), findsOneWidget);
+    expect(find.text('+${a.reward} ₽'), findsOneWidget);
+    expect(find.text('+30 XP'), findsOneWidget);
+    // A first mission opens a district: it used to open without a word.
+    expect(find.text('Ouvert · ${zones[3]}'), findsOneWidget);
+    expect(find.text(a.ru), findsOneWidget);
+    expect(find.text('Continuer la balade'), findsOneWidget);
+    await t.tap(find.byTooltip('Carnet').last);
+    await frames(t);
     await choose('Missions');
     expect(find.text(a.title), findsNothing);
     await choose('Terminées');
@@ -423,14 +451,14 @@ void main() {
     expect(book.zone, 8);
     expect(book.light, CityBook(book.store).light);
     expect(book.active, isNull);
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
   });
   testWidgets('Visit two neighborhoods, try an interior, start a named business and serve a local order', (t) async {
     final app = await enter(t);
     final store = app.read(learnerStoreProvider);
     final world = t.widget<StreetStage>(find.byType(StreetStage).first).world!;
     Future<void> choose(String label) async {
-      final f = find.text(label).last;
+      final f = named(label).last;
       await t.ensureVisible(f);
       await t.tap(f);
       await frames(t);
@@ -476,7 +504,12 @@ void main() {
       await choose(t1);
     }
     expect(world.trick, 'jump');
-    await choose('Repartir');
+    // A trick steps back from the close-up so Ryzhik is in view, and the
+    // outcome is said on the street instead of in the sheet that just closed.
+    expect(find.byTooltip('Repartir'), findsNothing);
+    expect(find.byKey(const ValueKey('moscow-notice')), findsOneWidget);
+    expect(find.textContaining('Un saut de joie'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
     await choose('Carnet');
     await choose('Mes projets');
     await choose('Café des étangs');
@@ -633,6 +666,9 @@ void main() {
     await press(t, 'Acheter et équiper · 180 ₽');
     expect(CityBook(store).collection, contains(3));
     expect(CityBook(store).balance, 85);
+    // What is worn says so. The stall used to offer to equip it again.
+    expect(find.text('Équipé'), findsOneWidget);
+    expect(find.textContaining('Équiper'), findsNothing);
     await close();
     await press(t, 'Carnet');
     await press(t, 'Mes projets');
@@ -646,7 +682,7 @@ void main() {
     await press(t, 'Carnet');
     final book = t.widget<CityJournal>(find.byType(CityJournal)).book;
     await press(t, 'Missions');
-    expect(find.text('360 histoire(s)'), findsOneWidget);
+    expect(find.text('360 histoires'), findsOneWidget);
     await press(t, 'C1');
     expect(book.band, 0);
     await t.enterText(find.byType(TextField).last, adventures[128].ru);
@@ -669,7 +705,7 @@ void main() {
     expect(find.textContaining('Revenez dans 2 jours'), findsOneWidget);
     expect(CityBook(b.store).paused[10], 2);
     await press(t, 'Continuer la balade');
-    expect(find.text('Quitter'), findsOneWidget);
+    expect(find.byTooltip('Quitter'), findsOneWidget);
     expect(daysUntilReset(DateTime.utc(2027), DateTime.utc(2026, 12, 31, 23, 59)), 1);
   });
 

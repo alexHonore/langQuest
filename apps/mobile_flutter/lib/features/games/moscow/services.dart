@@ -37,7 +37,7 @@ extension _Services on _Journal {
       action(answer, () {
         if (answer != t.$4) {
           gloss = true;
-          refresh('Écoutez à nouveau ou aidez-vous de la traduction.');
+          retry('Écoutez à nouveau ou aidez-vous de la traduction.');
           return;
         }
         success();
@@ -110,8 +110,11 @@ extension _Services on _Journal {
         box([
           Icon([Icons.checkroom, Icons.sports_baseball, Icons.backpack, Icons.theater_comedy][i - 2], size: 46, color: _main),
           title(perks[i], size: 18),
-          if (b.collection.contains(i))
-            action('Déjà acheté · Équiper', () => equip(i), icon: Icons.check_circle)
+          if (b.collection.contains(i) && equipped(i))
+            // Already worn: say so. The button used to offer it again.
+            gain('Équipé', Icons.check_circle, const Color(0xffdef8ed), const Color(0xff075947))
+          else if (b.collection.contains(i))
+            action('Équiper', () => equip(i), icon: Icons.checkroom)
           else if (b.balance < prices[i])
             desc('Prix ${prices[i]} ₽ · Il manque ${prices[i] - b.balance} ₽')
           else

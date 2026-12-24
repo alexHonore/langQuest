@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/content/content_bundle.dart';
 import 'preferences.dart';
 import 'furnishings.dart';
+import 'script.dart';
 part 'catalogue.dart';
 part 'city.dart';
 
@@ -67,6 +68,9 @@ enum Neighbor {
 
 /// World positions use metres, with Offset.dy along the promenade (Z).
 const cafe = Rect.fromLTRB(-8, 6, -2, 14);
+// Where a body stops at the café: its walls and plinth are drawn up to half
+// a metre outside [cafe], which is the room itself.
+const cafeWalls = Rect.fromLTRB(-8.3, 5.35, -1.2, 14.7);
 const pond = Rect.fromLTRB(3.6, 8, 8.2, 17);
 const stall = Rect.fromLTRB(2.65, 4.9, 5.35, 6.65);
 const metro = Rect.fromLTRB(-2, 19, 1.6, 22);
@@ -86,9 +90,15 @@ const trees = [
   Offset(6, -3),
   Offset(9, -.7),
   Offset(-.25, -5),
+  // The row of birches along the eastern houses.
+  Offset(9.56, 8.2),
+  Offset(9.56, 10.89),
+  Offset(9.56, 13.58),
+  Offset(9.56, 16.27),
 ];
 const lamps = [Offset(-1.14, 3.5), Offset(3.14, 7), Offset(3.1, 16.7), Offset(-1.5, 13), Offset(-6.4, -1), Offset(5, -3), Offset(9, 11.3), Offset(-5.5, 20.5)];
 const tables = [Offset(-3.7, 3.7), Offset(-5.8, 2.35)];
+const planters = [Offset(-2.243, 5.313), Offset(-4.94, 5.23), Offset(-2.5, 2.63), Offset(-1.68, 8.61)];
 
 double angleDelta(double target, double current) => (target - current + math.pi) % (2 * math.pi) - math.pi;
 
@@ -100,6 +110,15 @@ class Walker {
   int next = 0;
   double pause = 0;
 
+  /// A resident on a round stops for a player who comes close. They used to
+  /// stop only at arm's length, so they walked off while still on offer to
+  /// talk to, and the talk button changed name on the way to pressing it.
+  static const halt = 2.6;
+
+  void face(double dt, Offset player) {
+    yaw += angleDelta(math.atan2(player.dx - pos.dx, player.dy - pos.dy), yaw) * math.min(1, dt * 7);
+  }
+
   void patrol(double dt, Offset player) {
     if (path.isEmpty) return;
     final delta = path[next] - pos;
@@ -108,10 +127,11 @@ class Walker {
       pause = 1.7;
       return;
     }
-    if (pause > 0 || (player - pos).distance < 1.65) {
+    final near = (player - pos).distance < halt;
+    if (pause > 0 || near) {
       pause -= dt;
       stride = 0;
-      if ((player - pos).distance < 1.65) yaw += angleDelta(math.atan2(player.dx - pos.dx, player.dy - pos.dy), yaw) * math.min(1, dt * 7);
+      if (near) face(dt, player);
       return;
     }
     yaw += angleDelta(math.atan2(delta.dx, delta.dy), yaw) * math.min(1, dt * 8);
@@ -164,12 +184,21 @@ class Neighborhood extends ChangeNotifier {
   double trickStart = 0;
   List<int> shops = const [0, 0, 0];
   List<String> signs = const ['', '', ''];
+
+  /// Whether the learner reads Russian in Latin letters first (the app's
+  /// choice for the course): shop signs and street names are then painted in
+  /// those letters. A sign has room for one writing only.
+  bool latin = false;
+  String sign(String text) => latin ? romanize(text) : text;
   int festival = 0;
   int decoration = 0;
   Offset? treasure;
   String object = '';
   Neighbor? leader;
   Offset? destination;
+  // The resident the running mission needs next. They stay where they are
+  // until the player arrives: the arrow used to chase someone on a round.
+  Neighbor? awaited;
   bool get guiding => leader != null && destination != null;
   double get north => zone == 1
       ? 21.6
@@ -216,11 +245,19 @@ class Neighborhood extends ChangeNotifier {
   }
 
   void _visit(int next, {bool interior = false, Neighbor? visitor, int? edgeFrom, HomeLayout? room}) {
+    final from = player.pos, view = yaw;
+    final out = inside && flat == null && !interior && room == null && next == zone;
+    // Going in by the door: remember the spot, to come back out on it.
+    if (interior && room == null && !inside && next == zone && entering) {
+      _doorstep = (from, view);
+    } else if (!out && !(inside && interior)) {
+      _doorstep = null;
+    }
     _neutral();
     _reverseView = _blend = 0;
     framing.value = 0;
     engaged = talking = false;
-    focus = leader = null;
+    focus = leader = awaited = _chosen = null;
     destination = treasure = null;
     trick = '';
     zone = next;
@@ -233,7 +270,9 @@ class Neighborhood extends ChangeNotifier {
     limits.clear();
     shopsHere = interior ? [] : StreetShop.values.where((s) => s.zone == next).toList();
     for (final shop in shopsHere) {
-      if (shop.side) limits.add(Rect.fromCenter(center: shop.pos, width: 1.4, height: 2.66));
+      // A doorway with its frame is longer than a booth.
+      final doorway = shop == StreetShop.home || shop == StreetShop.furniture;
+      if (shop.side) limits.add(Rect.fromCenter(center: shop.pos, width: 1.4, height: doorway ? 3.5 : 2.66));
     }
     yaw = player.yaw = 0;
     player.pos = Offset.zero;
@@ -312,7 +351,10 @@ class Neighborhood extends ChangeNotifier {
             radius: .48,
           ),
         );
-        if (zone == 2) limits.add(Rect.fromCenter(center: Offset(d * 2.8, 8.5), width: 2.36, height: 7.15));
+        // The slabs start at the front of the two booths, not behind it.
+        if (zone == 2) limits.add(Rect.fromLTRB(d * 2.8 - 1.18, 4.5, d * 2.8 + 1.18, 12.075));
+        // One stall is turned and its corner reaches into the aisle.
+        if (zone == 2 && d > 0) limits.add(const Rect.fromLTRB(1.3, 6.5, 1.7, 8));
         if (zone == 8 || zone == 4) limits.add(Rect.fromCenter(center: Offset((orbit ? 2.89 : 3.09) * d, orbit ? 5.54 : 2.13), width: 1.12, height: 2.28));
       }
       if (zone == 4) limits.add(const Rect.fromLTRB(.85, 5.56, 3.45, 8));
@@ -324,17 +366,62 @@ class Neighborhood extends ChangeNotifier {
       ..clear()
       ..addAll(people.keys);
     if (edgeFrom != null && !inside) {
-      player.pos = [Offset(0, south + 1.56), Offset(west + 1.65, -.5), Offset(0, north - 1.54), Offset(east - 1.65, -.5)][edgeFrom];
-      if (!_clear(player.pos)) player.pos = Offset.zero;
-      yaw = player.yaw = edgeFrom * math.pi / 2;
+      // Arrive on the side walked in from, as far along it as on leaving.
+      final x = from.dx.clamp(west + 1.65, east - 1.65), y = from.dy.clamp(south + 1.56, north - 1.54);
+      player.pos = _stand([Offset(x, south + 1.56), Offset(west + 1.65, y), Offset(x, north - 1.54), Offset(east - 1.65, y)][edgeFrom]);
+      // The walker keeps going the same way and the view does not turn: it
+      // used to swing round to follow, which put the camera inside the
+      // venue for anyone walking down the street towards it.
+      player.yaw = edgeFrom * math.pi / 2;
+      yaw = view;
+    } else if (out) {
+      // Back on the street in front of the door, seen as on the way in, and
+      // not in the middle of the district.
+      final (spot, seen) = _doorstep ?? (door - const Offset(0, 1.3), 0.0);
+      player.pos = _stand(spot);
+      player.yaw = math.pi;
+      yaw = seen;
+      _doorstep = null;
     }
   }
 
+  (Offset, double)? _doorstep;
+
+  // What the scene draws only some of the time: the learner's own stall, the
+  // premiere poster, and the ropes along the cinema's red carpet.
+  List<Rect> get sometimes {
+    if (inside || (zone != 0 && zone != 6)) return const [];
+    if (zone == 6) return shops[1] > 0 ? const [Rect.fromLTRB(-6.4, 6.05, -2.85, 7.2)] : const [];
+    return [
+      if (shops[2] > 0) const Rect.fromLTRB(-6.4, 6.05, -3, 7.2),
+      if (poster.isNotEmpty) const Rect.fromLTRB(1.9, 5.3, 4.45, 5.95),
+      if (lighting == 2 || weather == 2) ...const [Rect.fromLTRB(-.88, 3.65, -.28, 7.2), Rect.fromLTRB(1.38, 3.65, 1.98, 7.2)],
+    ];
+  }
+
+  /// The nearest place to stand around [p], away from the residents. Nobody
+  /// arrives inside a wall, and a stall built where the player stands lets go.
+  Offset _stand(Offset p) {
+    bool free(Offset q) => _clear(q) && people.values.every((w) => (w.pos - q).distance > .75);
+    if (free(p)) return p;
+    for (double r = .2; r < 8; r += .2) {
+      for (int i = 0; i < 16; i++) {
+        final q = p + Offset.fromDirection(i * math.pi / 8, r);
+        if (free(q)) return q;
+      }
+    }
+    return p;
+  }
+
+  /// Whether a body may stand at [p]: inside the district and in nothing solid.
+  bool canStand(Offset p) => _clear(p);
+
   bool _clear(Offset p) {
     if (flat case final home?) return home.canStand(p);
-    if (inside) return p.dx.abs() < 2.95 && p.dy >= -4.9 && p.dy <= -.95;
+    // The counter's front is 1.2 m short of the back wall.
+    if (inside) return p.dx.abs() < 2.95 && p.dy >= -4.9 && p.dy <= -1.45;
     if (zone == 1 && limits.isEmpty) return clear(p);
-    return p.dx >= west && p.dx <= east && p.dy >= south && p.dy <= north && !limits.any((r) => r.contains(p));
+    return p.dx >= west && p.dx <= east && p.dy >= south && p.dy <= north && !limits.any((r) => r.contains(p)) && !sometimes.any((r) => r.contains(p));
   }
 
   // Leave a little space between the two actors when travelling via the map.
@@ -386,11 +473,18 @@ class Neighborhood extends ChangeNotifier {
     ]),
   };
   static final obstacles = <Rect>[
-    for (final r in [cafe, stall, pond, metro]) r.inflate(.3),
-    for (final p in benches) Rect.fromCenter(center: p, width: 1.16, height: 2.36),
+    cafeWalls,
+    for (final r in [stall, pond, metro]) r.inflate(.3),
+    for (final p in benches)
+      if (p != benches[2]) Rect.fromCenter(center: p, width: 1.16, height: 2.36),
+    // The third bench faces the path at an angle: two steps follow its seat.
+    const Rect.fromLTRB(-5.9, 16.2, -4.6, 17.45),
+    const Rect.fromLTRB(-4.6, 16.6, -3.5, 17.7),
     for (final p in trees) Rect.fromCircle(center: p, radius: .45),
     for (final p in lamps) Rect.fromCircle(center: p, radius: .41),
-    for (final p in tables) Rect.fromCircle(center: p, radius: .97),
+    // A table with its two chairs is wide and shallow.
+    for (final p in tables) Rect.fromCenter(center: p, width: 2.1, height: 1.3),
+    for (final p in planters) Rect.fromCircle(center: p, radius: .42),
   ];
   double time = 0, yaw = 0;
   bool reduced = false;
@@ -401,7 +495,10 @@ class Neighborhood extends ChangeNotifier {
   static const deadZone = 6.0, _walkTravel = 44.0 / 1.6;
   static const _runStart = 90.0, _fullRun = 150.0;
   static const _turnSpeed = 1.92 * 1.10;
+  /// A drag this long starts to run. The thumb ring shows the change.
+  static const runFrom = _runStart;
   Offset? _origin;
+  Offset? get origin => _origin;
   Offset _stick = Offset.zero;
   double _tilt = 0, _run = 0, _turnRate = 0, _reverseView = 0;
   bool get walking => _tilt > 0;
@@ -421,7 +518,7 @@ class Neighborhood extends ChangeNotifier {
     _neutral();
   }
 
-  void drag(Offset at, {bool digital = false}) {
+  void drag(Offset at, {bool digital = false, bool run = false}) {
     if (_origin == null || engaged) return;
     final v = at - _origin!;
     final radius = v.distance;
@@ -433,7 +530,7 @@ class Neighborhood extends ChangeNotifier {
     // Only the inner range responds to sensitivity. Keep a comfortable
     // walking zone at every setting, and ease into a run on longer drags.
     _tilt = digital ? 1 : ((radius - deadZone) / _walkTravel * (movement.sensitivity / 100)).clamp(0, 1);
-    final t = digital ? 0.0 : ((radius - _runStart) / (_fullRun - _runStart)).clamp(0.0, 1.0);
+    final t = digital ? (run ? 1.0 : 0.0) : ((radius - _runStart) / (_fullRun - _runStart)).clamp(0.0, 1.0);
     _run = t * t * (3 - 2 * t);
   }
 
@@ -514,6 +611,7 @@ class Neighborhood extends ChangeNotifier {
     if (reduced && !moving) return;
     // Integrate missed frames in short steps to keep collisions solid.
     var remaining = delta.clamp(0.0, .15);
+    if (moving && !_clear(player.pos)) player.pos = _stand(player.pos);
     while (remaining > 0) {
       final dt = math.min(remaining, 1 / 60);
       _advance(dt);
@@ -567,7 +665,15 @@ class Neighborhood extends ChangeNotifier {
     _follow(dt);
     if (!reduced) {
       for (final e in people.entries) {
-        if (e.key != focus && e.key != leader) e.value.patrol(dt, player.pos);
+        if (e.key == focus || e.key == leader) continue;
+        // Whoever the talk button names stays to be talked to, and so does
+        // the person a mission is waiting on.
+        if (e.key == awaited || e.key == _chosen) {
+          final w = e.value..stride = 0;
+          if ((player.pos - w.pos).distance < 7) w.face(dt, player.pos);
+        } else {
+          e.value.patrol(dt, player.pos);
+        }
       }
     }
   }
@@ -589,20 +695,26 @@ class Neighborhood extends ChangeNotifier {
 
   static bool _inside(Rect r, double x, double y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 
+  // The resident last on offer. Two people at almost the same distance used
+  // to swap places on the talk button with every step or turn of the head,
+  // and the one it named kept walking until out of reach.
+  Neighbor? _chosen;
   Neighbor? get nearest {
     Neighbor? result;
-    double best = double.infinity;
+    double best = double.infinity, kept = double.infinity;
     for (final e in people.entries) {
       if (!reachable(e.key)) continue;
       final d = e.value.pos - player.pos;
       final a = angleDelta(math.atan2(d.dx, d.dy), yaw).abs();
       final score = d.distance + a * .75;
+      if (e.key == _chosen) kept = score;
       if (score < best) {
         best = score;
         result = e.key;
       }
     }
-    return result;
+    if (kept - best < .45) return _chosen;
+    return _chosen = result;
   }
 }
 

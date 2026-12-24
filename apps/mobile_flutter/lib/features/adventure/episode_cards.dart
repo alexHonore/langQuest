@@ -5,10 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/content/content_models.dart';
 import '../../core/backend/narrator.dart';
 import '../../core/layout/motion.dart';
+import '../../core/services/app_state.dart' show EpisodeCredit;
 import '../../core/services/lesson_speech.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../core/theme/typography.dart';
 import '../../l10n/l10n.dart';
+import '../characters/clay_look.dart';
 import '../learn/learn_content.dart';
 import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
@@ -170,7 +172,7 @@ class EpisodeModel extends StatelessWidget {
           label: Text(l.journeyMore),
           icon: const Icon(LucideIcons.chevronDown, size: 17),
         ),
-        LearnPrimaryButton(color: storyPurple, label: plan.characterName.isEmpty ? l.journeyTrial : l.storyTryWho(partnerName(plan)), icon: LucideIcons.mic, onPressed: start),
+        LearnPrimaryButton(color: storyPurple, label: plan.characterName.isEmpty ? l.journeyTrial : l.storyTryWho(partnerName(plan, script)), icon: LucideIcons.mic, onPressed: start),
       ],
     );
   }
@@ -181,10 +183,13 @@ class EpisodeRecap extends StatelessWidget {
     super.key,
     required this.plan,
     required this.episode,
+    this.script = ScriptDisplay.latinFirst,
     required this.replies,
     required this.report,
-    required this.example,
-    required this.say,
+    this.earned,
+    this.streak = 0,
+    this.number,
+    this.nextLook,
     required this.retry,
     required this.home,
     required this.next,
@@ -193,19 +198,26 @@ class EpisodeRecap extends StatelessWidget {
   });
   final MissionLearnPlan plan;
   final Episode episode;
+  final ScriptDisplay script;
   final List<StoryReply> replies;
   final LessonReview? report;
-  final Expression example;
-  final VoidCallback? say;
+
+  /// What this run has just earned, as chips under the outcome, with the days in a row.
+  final EpisodeCredit? earned;
+  final int streak;
   final VoidCallback retry, home;
+
+  /// The episode that comes next, its place on the route and the face of who is met there.
   final Mission? next;
+  final int? number;
+  final ClayLook? nextLook;
   final VoidCallback? farewell, fullDialogue;
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final small = MediaQuery.sizeOf(context).height < 740;
+    final height = MediaQuery.sizeOf(context).height;
+    final small = height < 740;
     final ending = conversationEnding(narrationWords(plan.source) ?? l, plan, episode, replies);
-    final compact = small || episode.excerpt || replies.length > 2 || episode.farewell.isNotEmpty;
     final alt = episode.turns.last.other?.id == replies.last.line.id;
     final title = replies.last.mode == ReplyMode.deferred
         ? l.reviewReady
@@ -215,128 +227,100 @@ class EpisodeRecap extends StatelessWidget {
             Visit.weekend => alt ? l.journeyRescheduled : l.journeyDeclined,
             null => l.storyWin,
           };
-    final gap = SizedBox(height: small ? 10.0 : 18.0);
+    final gap = SizedBox(height: small ? 8.0 : 14.0);
+    // The exchange as it ended. A long one, or a short screen, keeps the last reply: the whole of it is one tap away.
+    final shown = small || replies.length > 2 || episode.farewell.length > 1 ? [replies.last] : replies;
+    final melo = height < 620
+        ? 0.0
+        : small
+        ? 76.0
+        : (height * .17).clamp(96.0, 160.0);
     return TurnLayout(
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: MeloWidget(state: MeloState.celebrate, courseTrackId: plan.track.id, size: compact ? 54 : 88),
-          ).withMotion(context, (a) => a.scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack, duration: 520.ms)),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: displayStyle(size: small ? 23 : 28, color: inkOf(context)),
-          ),
-          gap,
-          if (episode.farewell.isNotEmpty) ...[
-            Row(
-              children: [
-                Expanded(child: StorySpeaker(partnerName(plan))),
-                IconButton(
-                  tooltip: l.storyAgain,
-                  onPressed: farewell,
-                  icon: Icon(LucideIcons.volume2, color: accentOf(context)),
-                ),
-              ],
+          if (melo > 0)
+            Center(
+              child: MeloWidget(state: replies.last.mode == ReplyMode.deferred ? MeloState.happy : MeloState.celebrate, courseTrackId: plan.track.id, size: melo),
+            ).withMotion(context, (a) => a.scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack, duration: 520.ms)),
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: displayStyle(size: small ? 23 : 28, color: inkOf(context)),
             ),
-            for (final line in episode.farewell) ...[
-              TargetText(expression: line, track: plan.track, fontSize: small ? 17 : 20),
-              Text(plan.shortMeaningOf(line), style: TextStyle(color: mutedOf(context), fontSize: 14)),
-            ],
+          ),
+          if (earned case final earned? when earned.xp > 0 || earned.newCards > 0) ...[gap, EarnedLine(earned, streak: streak)],
+          if (episode.farewell.isEmpty && ending != null) ...[
             gap,
-          ] else if (ending != null) ...[
             Text(
               ending,
               textAlign: TextAlign.center,
-              style: TextStyle(color: inkOf(context), fontSize: small ? 15 : 17, height: 1.3),
+              style: TextStyle(color: mutedOf(context), fontSize: small ? 14 : 15, height: 1.3),
+            ),
+          ],
+          SizedBox(height: small ? 10 : 22),
+          for (final reply in shown) ...[
+            SaidBubble(reply.line, track: plan.track, fontSize: small ? 16 : 17),
+            // How each reply was said: alone and understood in green, to say again in orange, the rest plainly.
+            SaidNote(
+              switch (reply.mode) {
+                ReplyMode.independent => l.storySolo,
+                ReplyMode.helped => l.storyHelped,
+                ReplyMode.model => l.storyRead,
+                ReplyMode.deferred => l.practiceLater,
+                ReplyMode.local => l.storyLocal,
+                ReplyMode.typed => l.storyTyped,
+              },
+              icon: switch (reply.mode) {
+                ReplyMode.independent => LucideIcons.circleCheck,
+                ReplyMode.local => LucideIcons.mic,
+                ReplyMode.typed => LucideIcons.keyboard,
+                ReplyMode.deferred => LucideIcons.history,
+                _ => LucideIcons.lightbulb,
+              },
+              tone: switch (reply.mode) {
+                ReplyMode.independent => StoryTone.good,
+                ReplyMode.deferred => StoryTone.again,
+                _ => StoryTone.plain,
+              },
             ),
             gap,
           ],
-          if (!compact)
-            StoryCard(
-              padding: small ? 12 : 18,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, reply) in replies.indexed) ...[
-                    if (i > 0) Divider(height: small ? 18 : 30),
-                    Row(
-                      children: [
-                        Icon(
-                          switch (reply.mode) {
-                            ReplyMode.independent => LucideIcons.circleCheck,
-                            ReplyMode.local => LucideIcons.mic,
-                            ReplyMode.typed => LucideIcons.keyboard,
-                            _ => LucideIcons.lightbulb,
-                          },
-                          color: reply.mode == ReplyMode.independent ? const Color(0xff13ab86) : accentOf(context),
-                          size: 19,
-                        ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(switch (reply.mode) {
-                            ReplyMode.independent => l.storySolo,
-                            ReplyMode.helped => l.storyHelped,
-                            ReplyMode.model => l.storyRead,
-                            ReplyMode.deferred => l.practiceLater,
-                            ReplyMode.local => l.storyLocal,
-                            ReplyMode.typed => l.storyTyped,
-                          }, style: TextStyle(fontWeight: FontWeight.w600, color: accentOf(context), fontSize: 15)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(plan.shortMeaningOf(reply.line), style: TextStyle(color: inkOf(context), fontSize: 15)),
-                  ],
-                ],
-              ),
-            ),
-          gap,
-          if (report != null)
-            MissionReviewLink(report!)
-          else if (!compact)
-            Container(
-              decoration: BoxDecoration(color: lilacOf(context), borderRadius: BorderRadius.circular(20)),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          replies.any((r) => r.line.id == example.id) ? l.storyKey : l.storyTryOther,
-                          style: TextStyle(fontSize: 15, color: inkOf(context), fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      if (say != null)
-                        IconButton(
-                          tooltip: l.storyAgain,
-                          visualDensity: VisualDensity.compact,
-                          onPressed: say,
-                          icon: Icon(LucideIcons.volume2, color: accentOf(context), size: 20),
-                        ),
-                    ],
-                  ),
-                  TargetText(expression: example, track: plan.track, fontSize: small ? 18 : 21, color: accentOf(context)),
-                  const SizedBox(height: 5),
-                  Text(plan.shortMeaningOf(example), style: TextStyle(color: mutedOf(context), fontSize: 14)),
-                ],
-              ),
-            ),
-          TextButton.icon(
-            icon: const Icon(LucideIcons.messagesSquare, size: 18),
-            label: Text(l.taleDialogue),
-            onPressed: () => dialogueSheet(context, plan, episode.transcript(plan, replies)),
-          ),
+          if (episode.farewell.isNotEmpty) ...[
+            HeardBubble(plan: plan, lines: episode.farewell, fontSize: small ? 15.5 : 16.5, say: farewell == null ? null : (_) => farewell!()),
+            gap,
+          ],
+          if (report != null) MissionReviewLink(report!),
+          if (next case final next?) ...[
+            SizedBox(height: small ? 0 : 6),
+            NextCard(mission: next, title: storyTitle(l, next, plan.source), number: number, look: nextLook),
+          ],
           gap,
         ],
       ),
       actions: [
-        if (fullDialogue != null) TextButton.icon(onPressed: fullDialogue, icon: const Icon(LucideIcons.messagesSquare, size: 18), label: Text(l.firstDialogue)),
-        LearnPrimaryButton(color: storyPurple, label: continuationLabel(l, next, plan.source), onPressed: home, icon: LucideIcons.arrowRight),
-        TextButton.icon(onPressed: retry, icon: const Icon(LucideIcons.rotateCcw, size: 16), label: Text(l.storyRetry)),
+        StoryForward(
+          label: l.practiceNext,
+          onPressed: home,
+          backLabel: l.episodeAgain,
+          back: () => storyWays(
+            context,
+            title: l.storyOptions,
+            ways: [
+              (key: const ValueKey('again-retry'), icon: LucideIcons.rotateCcw, label: l.storyRetry, warm: false, onTap: retry),
+              if (fullDialogue case final full?) (key: const ValueKey('again-full'), icon: LucideIcons.messagesSquare, label: l.firstDialogue, warm: false, onTap: full),
+              (
+                key: const ValueKey('again-script'),
+                icon: LucideIcons.scrollText,
+                label: l.taleDialogue,
+                warm: false,
+                onTap: () => dialogueSheet(context, plan, episode.transcript(plan, replies)),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

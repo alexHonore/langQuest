@@ -18,7 +18,7 @@ const _activities = [
   ['Сначала почта', 'Le facteur reçoit son colis', 'Сначала кафе', 'La livraison arrive chez Dima'],
   ['Сказка', 'Жили-были… Il était une fois…', 'Детектив', 'Часы остановились. Les horloges se sont arrêtées.'],
   ['Полдень', 'Douze coups à midi', 'Полночь', 'Douze coups à minuit'],
-  ['С лисой', 'Écusson renard', 'С китом', 'Écusson baleine'],
+  ['С лисой', 'Un croquis de renard', 'С китом', 'Un croquis de baleine'],
   ['Зелёная полоса', 'Bande verte sur le vélo', 'Синяя полоса', 'Bande bleue sur le vélo'],
   ['Бью влево', 'Tir à gauche', 'Бью вправо', 'Tir à droite'],
   ['Аптека', 'Pharmacie au fond du couloir', 'Приёмная', 'Accueil à droite'],
@@ -51,12 +51,13 @@ const _activities = [
 ];
 
 extension _Life on _Journal {
-  void reward(String memory, {int amount = 25}) {
-    final k = 'visit${who.slot}';
-    final gift = b.memo[k] != memory || b.visits[who.slot + 1] != b.day;
-    final festival = b.atEvent && who == eventHosts[b.zone] && b.events.add(b.zone);
+  // One gift a day from each resident ([CityBook.gift]). [first] names a
+  // reward for something made, which the daily choice must not use up.
+  void reward(String memory, {int amount = 25, String first = 'gift'}) {
+    final gift = b.gift(who, first);
+    final festival = who == eventHosts[b.zone] && b.join(b.zone);
     final sum = (gift ? amount : 0) + (festival ? 45 : 0);
-    b.memo[k] = memory;
+    b.memo['visit${who.slot}'] = memory;
     if (gift || festival) {
       b.earn(who, sum);
     } else {
@@ -65,10 +66,25 @@ extension _Life on _Journal {
     refresh('$memory${sum > 0 ? ' · +$sum ₽' : ''}${festival ? ' · Souvenir de fête !' : ''}');
   }
 
+  /// Whether the festival of this district is on, here, and not joined yet.
+  bool get party => b.atEvent && who == eventHosts[b.zone] && !b.events.contains(b.zone);
+
+  // Joining used to depend on the host's own activity ending in a gift.
+  // Inga's only did by drawing again, which erased the postcard, and
+  // Marina's never did once the postcard was made.
+  void celebrate() {
+    if (who != eventHosts[b.zone] || !b.join(b.zone)) return;
+    b.earn(who, 45);
+    refresh('${eventTitles[b.zone]} · +45 ₽ · Souvenir de fête !');
+  }
+
   void chooseAnimal(String key) {
+    // The same animal again keeps the embroidery and the night postcard.
+    if (b.animal != key) {
+      b.memo.remove('sewn');
+      b.memo.remove('sky');
+    }
     b.memo['animal'] = key;
-    b.memo.remove('sewn');
-    b.memo.remove('sky');
     part = 1;
     reward(key == 'fox' ? 'Ma constellation du renard' : 'Ma constellation de la baleine');
   }
@@ -78,7 +94,7 @@ extension _Life on _Journal {
     b.collection.add(id == 'fox' ? 0 : 1);
     equip(id == 'fox' ? 0 : 1);
     part = 2;
-    reward('Готово! Votre sac est brodé.');
+    reward('Готово! Votre sac est brodé.', first: 'made');
   }
 
   void skyAnswer(String word, {bool assisted = false}) {
@@ -88,7 +104,7 @@ extension _Life on _Journal {
     final basic = nominative.contains(text);
     if (!basic && !(fox ? ['лису', 'lisu', 'lisou', 'lissou'] : ['кита', 'kita']).contains(text)) {
       part = 1;
-      refresh('Marina hésite. Pensez au dessin d’Inga.');
+      retry('Marina hésite. Pensez au dessin d’Inga.');
       return;
     }
     b.memo['sky'] = b.animal;
@@ -100,7 +116,7 @@ extension _Life on _Journal {
         : 'Mot retrouvé sans indice';
     part = 3;
     FocusManager.instance.primaryFocus?.unfocus();
-    reward('Carte postale de nuit', amount: 55);
+    reward('Carte postale de nuit', amount: 55, first: 'made');
   }
 
   List<Widget> stars() {
@@ -194,7 +210,8 @@ extension _Life on _Journal {
       Wrap(
         spacing: 6,
         children: [
-          for (final c in 'киуслат'.split(''))
+          // The letter keys write in the letters the learner reads.
+          for (final c in 'киуслат'.split('').map(w))
             OutlinedButton(
               onPressed: () {
                 input.text += c;
@@ -234,7 +251,7 @@ extension _Life on _Journal {
   void chooseLeisure(int i) {
     final choice = _activities[who.slot][i * 2 + 1];
     if (who == Neighbor.rita && !b.buy(30)) {
-      refresh('Il vous manque quelques roubles.');
+      retry('Il vous manque quelques roubles.');
       return;
     }
     if (who == Neighbor.dima) b.memo['drink'] = i == 0 ? 'tea' : 'coffee';
@@ -243,12 +260,8 @@ extension _Life on _Journal {
     if (who == Neighbor.vera) b.memo['radio'] = choice;
     if (who == Neighbor.yuri) {
       b.memo['tile'] = choice;
-      b.decor++;
-    }
-    if (who == Neighbor.zoya) {
-      widget.prefs.look.outfit = Outfit.coat;
-      widget.prefs.look.scarf = i == 0 ? 3 : 2;
-      unawaited(widget.prefs.save(b.store));
+      // One more creation on show a day, like the gift.
+      if (!b.gifted(who)) b.decor++;
     }
     reward(
       choice,
@@ -258,15 +271,29 @@ extension _Life on _Journal {
           ? 50
           : 25,
     );
-    if (who == Neighbor.timur) go(i == 0 ? 1 : 5);
-    if (who == Neighbor.katya) go(i == 0 ? 0 : 8);
-    if (who == Neighbor.dmitri) go(i == 0 ? 2 : 7);
-    if (who == Neighbor.karim) go(i == 0 ? 5 : 1);
-    if (who == Neighbor.bella) go(5);
-    if (who == Neighbor.boris) go(8);
+    final ride = switch (who) {
+      Neighbor.timur => i == 0 ? 1 : 5,
+      Neighbor.katya => i == 0 ? 0 : 8,
+      Neighbor.dmitri => i == 0 ? 2 : 7,
+      Neighbor.karim => i == 0 ? 5 : 1,
+      Neighbor.bella => 5,
+      Neighbor.boris => 8,
+      _ => null,
+    };
+    if (ride == null) return;
+    // These choices travel straight away. Carry the outcome to the street
+    // unless the destination is locked and the sheet stays open.
+    final outcome = message;
+    if (b.placeLock(ride) == null) widget.announce?.call(outcome);
+    go(ride);
   }
 
-  List<Widget> activity() {
+  List<Widget> activity() => [
+    if (party) action('${eventTitles[b.zone]} · +45 ₽', celebrate, icon: Icons.celebration),
+    ...pastime(),
+  ];
+
+  List<Widget> pastime() {
     if (who == Neighbor.inga || who == Neighbor.zoya && b.animal.isNotEmpty || who == Neighbor.marina && b.memo['sewn'] != null) return stars();
     if (who == Neighbor.alina && world.portrait != null && world.zone == 1) return photography();
     if (who == Neighbor.misha || who == Neighbor.grisha) return jam();
@@ -283,6 +310,8 @@ extension _Life on _Journal {
               world.trick = k;
               world.trickStart = world.time;
               reward(['Une patte amicale', 'Un saut de joie', 'La balle rouge'][j]);
+              // The sheet closes at once: say the reward on the street.
+              widget.announce?.call(message);
               back();
             },
             sub: ['Donne la patte !', 'Saute !', 'Va chercher !'][j],
@@ -320,7 +349,7 @@ extension _Life on _Journal {
               reward('Le décor reprend votre constellation !');
             } else {
               gloss = true;
-              refresh('Quel animal Inga avait-elle dessiné ?');
+              retry('Quel animal Inga avait-elle dessiné ?');
             }
           }, soft: true),
       ],
@@ -330,7 +359,7 @@ extension _Life on _Journal {
       if (who == Neighbor.rita) desc('Une brioche · 30 ₽'),
       if (who == Neighbor.rita && b.memo['visit11'] != null) desc('Comme la dernière fois ? ${b.memo['visit11']}'),
       for (final j in [0, 1]) line(options[2 * j], Icons.chat_bubble_outline, () => chooseLeisure(j), sub: gloss || guided ? options[2 * j + 1] : null),
-      if (who == Neighbor.yuri) desc('${b.decor} créations exposées à la foire.'),
+      if (who == Neighbor.yuri) desc('${count(b.decor, 'création')} ${b.decor > 1 ? 'exposées' : 'exposée'} à la foire.'),
       if (who == Neighbor.rita && b.memo['credit'] != null) desc(b.memo['credit']!),
       if (who == Neighbor.lev && b.memo['ending'] != null) desc('Séance du soir · ${b.memo['ending']}'),
       if (partners.contains(who))

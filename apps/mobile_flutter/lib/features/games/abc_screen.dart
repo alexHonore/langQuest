@@ -27,6 +27,9 @@ import 'abc_round.dart';
 import 'abc_words.dart';
 import 'game_pool.dart';
 
+/// The name of an ABC set, as its picture is titled.
+String abcTopicName(AppLocalizations l, AbcTopic t) => _title(l, t);
+
 String _title(AppLocalizations l, AbcTopic t) => switch (t) {
   AbcTopic.numbers => l.abcNumbers,
   AbcTopic.colors => l.abcColors,

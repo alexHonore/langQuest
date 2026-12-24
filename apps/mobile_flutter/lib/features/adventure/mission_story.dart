@@ -252,7 +252,7 @@ class _StoryOpeningState extends ConsumerState<StoryOpening> {
     final story = _story;
     final course = app.activeCourse!;
     final number = app.learner.journey!.itinerary(course).indexWhere((m) => m.key == plan.mission.key) + 1;
-    final name = partnerName(plan);
+    final name = partnerName(plan, app.scriptDisplay);
     final role = roleIn(app.content, plan.character?.key, '', plan.source);
     final chapter = app.content.chapterOf(plan.mission)?.titleIn(plan.source);
     final heading = widget.basics ? l.firstBasicsTitle : storyTitle(l, plan.mission, plan.source);

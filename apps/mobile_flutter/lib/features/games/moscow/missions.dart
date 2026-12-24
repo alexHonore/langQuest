@@ -6,7 +6,7 @@ extension _Adventures on _Journal {
     final state =
         lock ??
         (b.active == a
-            ? 'En cours · Étape ${b.step + 1}/4'
+            ? 'En cours · Étape ${math.min(b.step + 1, 3)}/3'
             : b.done.contains(a.id)
             ? 'Terminée'
             : b.paused.containsKey(a.id)
@@ -120,7 +120,7 @@ extension _Adventures on _Journal {
           ],
         ),
       ],
-      cap('${list.length} histoire(s)'),
+      cap(count(list.length, 'histoire')),
       if (list.isEmpty)
         desc(
           [
@@ -151,7 +151,7 @@ extension _Adventures on _Journal {
       hero(
         a.subtitle,
         a.title,
-        '${a.who.label} · ${zones[a.zone]}\n${done ? 'Rejouer pour le plaisir · solde et choix conservés' : '+${a.reward} ₽  ·  +${30 + a.band * 10} XP'}',
+        '${a.who.label} · ${zones[a.zone]}\n${done ? 'Rejouer pour le plaisir · solde et choix conservés' : '+${a.reward} ₽  ·  +${30 + a.band * 10} XP${missionGifts[a.id] == null ? '' : '  ·  ${perks[missionGifts[a.id]!]}'}'}',
       ),
       if (a.arc >= 0 && prev != null && !active) box([cap('Auparavant · ${prev.title}'), desc(prev.fr)]),
       if (b.missionLock(a) case final reason?) ...[
@@ -165,7 +165,7 @@ extension _Adventures on _Journal {
               ? 'Suivez votre guide sur place.'
               : 'Relevez le défi du quartier.'}',
         ),
-        if (b.active != null) desc('L’histoire en cours sera mise en pause.'),
+        if (b.active != null) desc(b.replay ? 'La mission rejouée s’arrêtera : une partie rejouée n’est pas gardée.' : 'L’histoire en cours sera mise en pause.'),
         action(
           done
               ? 'Rejouer'
@@ -183,7 +183,7 @@ extension _Adventures on _Journal {
           icon: Icons.play_arrow_rounded,
         ),
       ] else ...[
-        cap('Étape ${step + 1} sur 4'),
+        cap('Étape ${math.min(step + 1, 3)} sur 3'),
         if (!here || !world.people.containsKey(a.who))
           action('Aller à ${zones[a.zone]}', () => go(a.zone), icon: Icons.tram_rounded)
         else if (step == 0 && near)
@@ -192,30 +192,23 @@ extension _Adventures on _Journal {
           desc(a.follow ? 'Suivez ${a.who.label}. Votre guide vous attend si vous prenez du retard.' : a.action),
           action('Retour au quartier', back),
         ] else if (step == 2 && near)
-          action('Relever le défi', () => open(Panel.play))
+          action('Répondre à ${a.who.label}', () => open(Panel.play), icon: Icons.forum_outlined)
         else if (step == 3)
-          action('Terminer', () => complete())
+          action('Terminer la mission', () => complete(), icon: Icons.check)
         else if (!b.known(a.who))
           action('Chercher ${a.who.label} à pied', back, icon: Icons.directions_walk)
         else
           action('Retrouver ${a.who.label}', () => go(a.zone, to: a.who), icon: Icons.near_me),
         action(
-          b.marker ? 'Masquer le repère' : 'Afficher un repère',
+          b.replay ? 'Arrêter de rejouer' : 'Mettre en pause',
           () {
-            b.marker = !b.marker;
-            back();
-          },
-          soft: true,
-          icon: Icons.explore_rounded,
-        ),
-        action(
-          'Mettre en pause',
-          () {
+            final again = b.replay;
             b.pause();
+            widget.announce?.call(again ? '« ${a.title} » : partie rejouée arrêtée.' : '« ${a.title} » est en pause. Reprenez-la dans Carnet, Missions.');
             back();
           },
           soft: true,
-          icon: Icons.pause_rounded,
+          icon: b.replay ? Icons.stop_rounded : Icons.pause_rounded,
         ),
       ],
       if (a.arc >= 0) ...[
@@ -236,7 +229,7 @@ extension _Adventures on _Journal {
       if (answer != a.correct) {
         b.assisted = true;
         gloss = true;
-        refresh('Écoutez à nouveau et vérifiez le sens de la phrase.');
+        retry('Écoutez à nouveau et vérifiez le sens de la phrase.');
         return;
       }
       b.advance();
@@ -252,7 +245,7 @@ extension _Adventures on _Journal {
   }
 
   void setupWords(Adventure a) {
-    final words = a.ru.split(' ').where((w) => spokenWords(w).isNotEmpty).toList();
+    final words = missionWords(a.ru);
     final int length = widget.prefs.level == 1 ? 1 : (words.length / 7).ceil().clamp(1, 20);
     pieces = [for (int i = 0; i < words.length; i += length) words.sublist(i, math.min(words.length, i + length)).join(' ')];
     shuffled = List.generate(pieces.length, (i) => i)..shuffle(rng);
@@ -269,10 +262,9 @@ extension _Adventures on _Journal {
     final options = [word, if (other != null) pieces[other]];
     void attempt(String value) {
       if (index != picks.length || done) return;
-      final text = spokenWords(value);
-      if (text != spokenWords(word) && text != spokenWords(romanize(word))) {
+      if (!saysRussian(value, word)) {
         if (page == Panel.play) b.assisted = true;
-        refresh('Encore une fois !');
+        retry('Encore une fois !');
         return;
       }
       if (page == Panel.play) b.assisted = true;
@@ -290,7 +282,7 @@ extension _Adventures on _Journal {
       ] else ...[
         cap('Mot ${index + 1} sur ${pieces.length}'),
         LinearProgressIndicator(value: index / pieces.length),
-        box([title(word, size: 22), if (widget.prefs.latin) desc(romanize(word))]),
+        box(written(word, size: 22, heading: true)),
         if (variant == 0)
           for (final s in index.isEven == swap ? options : options.reversed) action(s, () => attempt(s), soft: true, icon: Icons.touch_app_outlined)
         else ...[field('Un mot en russe ou en latin', done: () => attempt(input.text)), action('Valider ce mot', () => attempt(input.text), icon: Icons.check)],
@@ -307,7 +299,8 @@ extension _Adventures on _Journal {
             ),
             if (page == Panel.play)
               TextButton.icon(
-                onPressed: () => go(a.zone, to: a.who, practice: cityPhrase(a.ru, a.fr)),
+                // Speaking goes on from the word reached here.
+                onPressed: () => go(a.zone, to: a.who, practice: cityPhrase(a.ru, a.fr), done: picks.length),
                 icon: const Icon(Icons.mic),
                 label: const Text('Parler'),
               ),
@@ -320,14 +313,14 @@ extension _Adventures on _Journal {
   Widget sentence(Adventure a, VoidCallback ok) {
     if (widget.prefs.level == 1) return firstSentence(a, ok);
     void verify(String answer) {
-      if (spokenWords(answer) == spokenWords(a.ru) || spokenWords(answer) == spokenWords(romanize(a.ru))) {
+      if (saysRussian(answer, a.ru)) {
         ok();
         return;
       }
       b.assisted = true;
       gloss = true;
       picks.clear();
-      refresh('Presque ! Comparez avec le modèle et réessayez.');
+      retry('Presque ! Comparez avec le modèle et réessayez.');
     }
 
     return stack([
@@ -335,7 +328,7 @@ extension _Adventures on _Journal {
       if (gloss) prompt(a.ru, a.fr, reveal: true),
       if (variant == 0) ...[
         box([
-          Text(picks.isEmpty ? 'Replacez les mots dans l’ordre.' : picks.map((i) => pieces[i]).join(' '), style: const TextStyle(color: ink, fontSize: 17)),
+          Text(picks.isEmpty ? 'Replacez les mots dans l’ordre.' : w(picks.map((i) => pieces[i]).join(' ')), style: const TextStyle(color: ink, fontSize: 17)),
         ]),
         Wrap(
           spacing: 6,
@@ -349,7 +342,7 @@ extension _Adventures on _Journal {
                         picks.add(i);
                         refresh();
                       },
-                child: Text(pieces[i], style: const TextStyle(fontSize: 16)),
+                child: Text(w(pieces[i]), style: const TextStyle(fontSize: 16)),
               ),
           ],
         ),
@@ -445,7 +438,7 @@ extension _Adventures on _Journal {
         }, size: 18),
         box([
           Text(
-            seq.map((i) => options[i]).join('  ·  '),
+            w(seq.map((i) => options[i]).join('  ·  ')),
             style: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           if (gloss) desc(seq.map((i) => targets[i]).join('  ·  ')),
@@ -458,7 +451,7 @@ extension _Adventures on _Journal {
               if (i != seq[picks.length]) {
                 picks.clear();
                 gloss = true;
-                refresh('Recommencez la suite.');
+                retry('Recommencez la suite.');
                 return;
               }
               picks.add(i);
@@ -486,7 +479,7 @@ extension _Adventures on _Journal {
               next();
             } else {
               gloss = true;
-              refresh('Vérifiez la quantité.');
+              retry('Vérifiez la quantité.');
             }
           }, soft: true),
       ];
@@ -500,7 +493,7 @@ extension _Adventures on _Journal {
             if (n == a.who) {
               next();
             } else {
-              refresh('Cet indice intéresse ${a.who.label}.');
+              retry('Cet indice intéresse ${a.who.label}.');
             }
           }, sub: n.profile.job),
       ];
@@ -517,7 +510,7 @@ extension _Adventures on _Journal {
               next();
             } else {
               gloss = true;
-              refresh('Écoutez la différence.');
+              retry('Écoutez la différence.');
             }
           }),
         TextButton(
@@ -544,23 +537,122 @@ extension _Adventures on _Journal {
     ];
   }
 
-  void complete([String? ending]) {
+  /// Closes the running mission and keeps what it gave for the closing
+  /// screen. False while the film still needs its ending chosen.
+  bool settle([String? ending]) {
     final a = selected!;
-    if (a.id == 129 && ending == null && !b.replay) {
-      open(Panel.ending);
-      return;
-    }
-    final prior = b.band;
-    final reward = b.finish(ending: ending);
+    if (a.id == 129 && ending == null && !b.replay) return false;
+    final prior = b.band, before = b.xp;
+    final item = missionGifts[a.id];
+    final owned = item != null && b.collection.contains(item);
+    // What was closed before: a district or a door a mission opens used to
+    // open without a word.
+    final closed = [
+      for (int z = 0; z < zones.length; z++)
+        if (b.placeLock(z) != null) z,
+    ];
+    final shut = [
+      for (int z = 0; z < zones.length; z++)
+        if (b.doorLock(z) != null) z,
+    ];
+    final rubles = b.finish(ending: ending);
+    final first = b.xp > before;
     final follow = adventures.where((m) => m.arc == a.arc && a.arc >= 0 && m.episode == a.episode + 1 && !b.done.contains(m.id)).firstOrNull;
-    open(
-      Panel.journal,
-      feedback: reward == 0
-          ? 'Relecture terminée · progression préservée'
-          : b.band > prior
-          ? 'Niveau ${bands[b.band]} débloqué ! · +$reward ₽'
-          : '${a.title} · +$reward ₽${follow == null || b.missionLock(follow) != null ? '' : ' · Suite disponible · ${follow.title}'}',
+    outcome = (
+      story: a,
+      rubles: rubles,
+      points: b.xp - before,
+      level: b.band > prior,
+      next: follow != null && b.missionLock(follow) == null ? follow : b.suggestions.firstOrNull,
+      item: first ? item : null,
+      refund: first && owned ? prices[item] : 0,
+      opened: [
+        for (final z in closed)
+          if (b.placeLock(z) == null) zones[z],
+        for (final z in shut)
+          if (b.doorLock(z) == null && b.placeLock(z) == null) venues[z],
+      ],
     );
+    return true;
+  }
+
+  // A mission used to end on the notebook menu, with its reward in one thin
+  // line above eleven rows of text. Give the ending a screen of its own.
+  void complete([String? ending]) => open(settle(ending) ? Panel.reward : Panel.ending);
+
+  Widget gain(String text, IconData icon, Color back, Color front) => DecoratedBox(
+    decoration: BoxDecoration(color: back, borderRadius: BorderRadius.circular(30)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: front),
+          const SizedBox(width: 6),
+          Text(
+            w(text),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: front),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  List<Widget> finale() {
+    final o = outcome;
+    if (o == null) return home();
+    final a = o.story, replayed = o.rubles == 0 && o.points == 0;
+    final top = b.band == bands.length - 1;
+    return [
+      Row(
+        children: [
+          const MeloWidget(state: MeloState.celebrate, size: 76),
+          const SizedBox(width: 6),
+          Expanded(
+            child: stack([
+              cap(replayed ? 'Rejouée pour le plaisir' : 'Bravo !'),
+              title(a.title, size: 22),
+              desc('${a.who.label} · ${zones[a.zone]}'),
+            ], gap: 3),
+          ),
+        ],
+      ),
+      if (!replayed)
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            gain('+${o.rubles} ₽', Icons.payments_outlined, const Color(0xffffe3a3), const Color(0xff764505)),
+            gain('+${o.points} XP', Icons.bolt_rounded, const Color(0xffe7e3fc), _main),
+            if (o.level) gain('Niveau ${bands[b.band]}', Icons.emoji_events_rounded, const Color(0xffd5f5e8), const Color(0xff075947)),
+            if (o.item case final item?)
+              gain(
+                o.refund > 0 ? '${perks[item]} · déjà à vous, +${o.refund} ₽' : perks[item],
+                Icons.card_giftcard_rounded,
+                const Color(0xffffe3a3),
+                const Color(0xff764505),
+              ),
+            for (final place in o.opened) gain('Ouvert · $place', Icons.lock_open_rounded, const Color(0xffd5f5e8), const Color(0xff075947)),
+          ],
+        ),
+      if (!replayed)
+        box([
+          cap(o.level ? 'Niveau ${bands[b.band]} débloqué !' : b.progress),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: top ? b.levelCount / 72 : b.levelCount / CityBook.threshold,
+              minHeight: 8,
+              color: const Color(0xff35c98a),
+              backgroundColor: const Color(0xffe8e6ee),
+            ),
+          ),
+        ]),
+      cap('Votre phrase'),
+      prompt(a.ru, a.fr, reveal: true),
+      action('Continuer la balade', back, icon: Icons.directions_walk_rounded),
+      if (o.next case final next?) ...[cap(next.arc >= 0 && next.arc == a.arc ? 'La suite' : 'Ensuite'), missionCard(next)],
+    ];
   }
 
   List<Widget> ending() => [
@@ -574,7 +666,8 @@ extension _Adventures on _Journal {
       cap('Nouvelle rencontre · ${a.who.label}'),
       sentence(a, () {
         b.learn(a, independent: widget.prefs.level != 1 && variant == 1 && !gloss);
-        open(Panel.album, feedback: 'Bien joué ! Cette phrase reviendra dans quelques jours.');
+        final days = (b.due[a.id] ?? b.day + 1) - b.day;
+        open(Panel.album, feedback: 'Bien joué ! Cette phrase reviendra ${days <= 1 ? 'demain' : 'dans $days jours'}.');
       }),
     ];
   }

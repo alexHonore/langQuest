@@ -22,7 +22,7 @@ extension _HomeActions on _MoscowScreenState {
     menu = true;
     _updateTicker();
     final result = await Navigator.of(context)
-        .push<HomeLayout>(MaterialPageRoute(builder: (_) => store ? FurnitureStore(book, prefs.look, level: prefs.level) : HomeEditor(book, world.flat!)));
+        .push<HomeLayout>(MaterialPageRoute(builder: (_) => store ? FurnitureStore(book, prefs.look, level: prefs.level, script: prefs.script) : HomeEditor(book, world.flat!, script: prefs.script)));
     if (!mounted) return;
     if (result != null && !store) {
       book.saveRoom(result);
@@ -30,6 +30,7 @@ extension _HomeActions on _MoscowScreenState {
     }
     menu = false;
     _repaintHome();
+    _refocus();
   }
 
   void _interact(Fixture f) {
@@ -91,7 +92,7 @@ extension _HomeActions on _MoscowScreenState {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                 child: Text(
-                  sentence.replaceFirst(' · ', '\n'),
+                  cityLabel(prefs.script, sentence).replaceFirst(' · ', '\n'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                 ),
@@ -131,7 +132,7 @@ extension _HomeActions on _MoscowScreenState {
               FilledButton.icon(
                 onPressed: () => _interact(item),
                 icon: Icon(item == Fixture.walls ? Icons.curtains : item.icon),
-                label: Text(world.resting != null ? 'Встать · Se lever' : labels[item]!),
+                label: Text(cityLabel(prefs.script, world.resting != null ? 'Встать · Se lever' : labels[item]!)),
               ),
             TextButton.icon(
               style: TextButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink),
@@ -168,11 +169,11 @@ extension _HomeActions on _MoscowScreenState {
                 const SizedBox(width: 14),
                 Transform.rotate(
                   angle: heading,
-                  child: const Icon(Icons.navigation_rounded, color: Color(0xffffde8e)),
+                  child: const Icon(Icons.arrow_upward_rounded, color: Color(0xffffde8e)),
                 ),
                 const SizedBox(width: 7),
                 Text(
-                  '${shop.sign} · ${remaining.ceil()} m',
+                  '${cityLabel(prefs.script, shop.sign)} · ${remaining.ceil()} m',
                   style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 IconButton(

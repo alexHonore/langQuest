@@ -105,7 +105,7 @@ class _Frame extends Projection {
           _post(p + dir * d, .06, 1, 2.32, 0x763821);
         }
         flush();
-        sign(canvas, camera, center - dir * 1.12, center + dir * 1.12, 2.75, .58, shop.sign, 0x251d50);
+        sign(canvas, camera, center - dir * 1.12, center + dir * 1.12, 2.75, .58, world.sign(shop.sign), 0x251d50);
       }, obstructs: true);
     }
     flush();
@@ -162,7 +162,7 @@ class _Frame extends Projection {
           Offset(2.78, y - .23),
           3.9,
           .61,
-          const ['ИСКРА', 'КАФЕ', 'КНИГИ', 'АТЕЛЬЕ', 'ПЛАНЕТАРИЙ', 'ВОКЗАЛ', 'МАСТЕРСКАЯ', 'СПОРТ', 'ТЕПЛОХОД'][z],
+          world.sign(const ['ИСКРА', 'КАФЕ', 'КНИГИ', 'АТЕЛЬЕ', 'ПЛАНЕТАРИЙ', 'ВОКЗАЛ', 'МАСТЕРСКАЯ', 'СПОРТ', 'ТЕПЛОХОД'][z]),
           ivory,
         );
       });
@@ -374,7 +374,7 @@ class _Frame extends Projection {
     if (!front) return;
     panel(0, 3.01, length.toDouble(), .09, 0xd99d50);
     flush();
-    sign(canvas, camera, p(4.18), p(5.87), 3.80, .67, 'КАФЕ', 0xffcf70);
+    sign(canvas, camera, p(4.18), p(5.87), 3.80, .67, world.sign('КАФЕ'), 0xffcf70);
     for (int j = 0; j < 14; j++) {
       final left = p(j * 6 / 14), right = p((j + 1) * 6 / 14);
       const out = Offset(0, -1);
@@ -515,7 +515,7 @@ class _Frame extends Projection {
     box(const Rect.fromLTWH(-2.1, 19.46, 3.8, .18), 2.86, 3.02, green);
     flush();
     const a = Offset(-1.14, 19.42), b = Offset(.74, 19.42);
-    sign(canvas, camera, camera.cos > 0 ? a : b, camera.cos > 0 ? b : a, 4.57, 1.93, 'М', 0xe53326);
+    sign(canvas, camera, camera.cos > 0 ? a : b, camera.cos > 0 ? b : a, 4.57, 1.93, world.sign('М'), 0xe53326);
   }
 
   void _human(Neighbor? who, Walker w) {

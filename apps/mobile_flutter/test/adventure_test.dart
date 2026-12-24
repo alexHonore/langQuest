@@ -12,6 +12,7 @@ import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/content/content_source.dart';
 import 'package:langquest_mobile/core/content/script_display.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
+import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
@@ -22,10 +23,12 @@ import 'package:langquest_mobile/features/adventure/beginner_screen.dart';
 import 'package:langquest_mobile/features/adventure/episode.dart';
 import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/story_stage.dart';
+import 'package:langquest_mobile/features/adventure/story_widgets.dart';
 import 'package:langquest_mobile/features/adventure/mission_story.dart';
 import 'package:langquest_mobile/core/backend/narrator.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
+import 'package:langquest_mobile/features/onboarding/arrival_screen.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -252,14 +255,23 @@ void main() {
     }
   });
 
-  testWidgets('new-v welcome offers the three speaker forms and saves the choice', (t) async {
+  testWidgets('new-v welcome is one button; the three speaker forms are offered with the first name and the choice is saved', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(await testApp(adventure: true));
     await frames(t);
     final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
-    for (final label in ['Féminin', 'Masculin', 'Par défaut', 'Choisir un cours']) {
+    expect(find.text('Choisir un cours').hitTestable(), findsOneWidget);
+    for (final label in ['Féminin', 'Masculin', 'Par défaut']) {
+      expect(find.text(label), findsNothing, reason: '$label is asked with the first name, not on the first screen');
+    }
+    // The course is chosen: the name step asks the form too.
+    c.read(appStateProvider.notifier).enroll('russian', 'fr');
+    c.read(appRouterProvider).go(arrivalRoute(state: c.read(appStateProvider), firstRun: true, next: '/'));
+    await frames(t);
+    expect(find.byType(ArrivalScreen), findsOneWidget);
+    for (final label in ['Féminin', 'Masculin', 'Par défaut']) {
       expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
     }
     await t.tap(find.text('Féminin'));
@@ -304,17 +316,22 @@ void main() {
     await completeWords(t, 'foundations');
     expect(find.textContaining('Dobryy'), findsOneWidget);
     expect(find.textContaining('Kapuchino'), findsNothing);
-    await tap('Je l’ai dit sans micro');
+    await tap('Sans micro');
+    expect(find.text('Bien joué !'), findsOneWidget);
     expect(find.textContaining('plus grande que la table'), findsOneWidget);
     router.go('/');
     await frames(t);
-    await tap('Continuer pas à pas');
+    // Left half-way: Home's one button continues, and Melo asks the same.
+    expect(find.text('LES BASES'), findsOneWidget);
+    expect(find.text('On continue ?'), findsOneWidget);
+    await tap('Continuer');
     expect(find.text('Spasibo!'), findsOneWidget);
-    for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
+    // The first lesson names every control: the two voices, and the three ways to answer in one row.
+    for (final label in ['Réécouter', 'Lentement', 'Écrire', 'Maintenir pour parler', 'Sans micro']) {
       expect(find.text(label), findsOneWidget);
     }
-    await tap('Je l’ai dit sans micro');
-    await tap('Reconnaître à l’oreille');
+    await tap('Sans micro');
+    await tap('Suivant');
     await tap('Merci !');
     expect(find.text('On le dit en arrivant.'), findsOneWidget);
     expect(c.read(appStateProvider).learner.journey!.needsBasics, isTrue);
@@ -322,15 +339,34 @@ void main() {
     final learner = c.read(appStateProvider).learner;
     expect(learner.journey!.needsBasics, isFalse);
     expect(learner.journey!.episodesPractised, 0);
-    expect(learner.xpByDay, isEmpty);
-    await tap('Commander au café');
+    // The basics count: a step's XP (so the day is active), and both phrases come back in review. Said with the
+    // model in view, they start as still being learned. No mission is completed by it.
+    expect(learner.xpByDay.values, [XpAmounts.stepCompleted]);
+    final basics = c.read(appStateProvider).progress;
+    expect(basics.cards.keys, hasLength(2));
+    expect(basics.cards.keys, contains('beginner/russian-thanks'));
+    expect(basics.cards.values.map((card) => card.state), everyElement(CardState.learning));
+    expect(basics.stops, isEmpty);
+    // The last screen says so, in chips, shows both phrases again and names the episode that comes next.
+    expect(find.text('+5 XP'), findsOneWidget);
+    expect(find.text('+2 phrases'), findsOneWidget);
+    expect(find.text('1 jour'), findsOneWidget);
+    expect(find.textContaining('Dobryy'), findsOneWidget);
+    expect(find.text('Spasibo!'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ensuite · Épisode 1. Commander au café'), findsOneWidget);
+    expect(find.byTooltip('Revoir les bases'), findsOneWidget);
+    await tap('Continuer');
     await completeWords(t, 'cafe_order_drink');
-    for (final label in ['Maintenir pour parler', 'Réécouter', 'Lentement', 'Écrire plutôt']) {
+    // Past the first lesson the two voices are icons; the three ways to answer keep their word.
+    for (final label in ['Réécouter', 'Lentement']) {
       expect(find.text(label), findsNothing);
-    }
-    for (final label in ['Réécouter', 'Lentement', 'Écrire plutôt']) {
       expect(find.byTooltip(label), findsOneWidget);
     }
+    for (final label in ['Écrire', 'Maintenir pour parler', 'Sans micro']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.byTooltip('Écrire plutôt'), findsOneWidget);
+    expect(find.byTooltip('Je l’ai dit sans micro'), findsOneWidget);
     expect(find.text('Kapuchino'), findsOneWidget);
     expect(find.textContaining('pozhaluysta'), findsNothing);
   });
@@ -424,7 +460,7 @@ void main() {
     final gesture = await t.startGesture(t.getCenter(find.byKey(const ValueKey('round-microphone'))));
     await frames(t);
     expect(find.text('Relâchez pour envoyer'), findsOneWidget);
-    expect(find.text('Passer à la phrase'), findsNothing);
+    expect(find.text('Suivant'), findsNothing);
     expect(checker.checked, isEmpty);
     await gesture.up();
     await frames(t);
@@ -432,26 +468,38 @@ void main() {
     expect(checker.checked.single.$2.excerpt, 'Чай');
     expect(checker.checked.single.$2.missionKey, isNull);
     expect(find.text('Compris !'), findsOneWidget);
-    expect(find.text('Passer à la phrase'), findsOneWidget);
+    expect(find.text('Suivant'), findsOneWidget);
+    expect(find.byTooltip('Répéter encore'), findsOneWidget);
     router.go('/');
     await frames(t);
     router.go('/episode/$key');
     await frames(t);
     expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
     expect(find.textContaining('Dobryy'), findsNothing);
-    await t.tap(find.text('Je l’ai dit sans micro'));
+    await t.tap(find.text('Sans micro'));
     await frames(t);
-    await t.tap(find.text('Essayer en situation'));
+    await t.tap(find.text('Suivant'));
     await frames(t);
     expect(find.textContaining('Dobryy'), findsOneWidget);
     expect(find.text('Chay, pozhaluysta.'), findsOneWidget);
-    await t.tap(find.text('Je l’ai dit sans micro'));
+    await t.tap(find.text('Sans micro'));
     await frames(t);
     expect(find.textContaining("bol'shoy"), findsNothing);
     expect(find.text('Votre boisson est prête !'), findsOneWidget);
     expect(find.textContaining('sur la soucoupe'), findsOneWidget);
     expect(c.read(appStateProvider).learner.journey!.independent, isEmpty);
-    expect(c.read(appStateProvider).learner.xpByDay, isEmpty);
+    // The guided café is a finished episode: its XP, and the word and the order in review. Not the mission.
+    final cafe = c.read(appStateProvider);
+    expect(cafe.learner.xpTotal, XpAmounts.episodeCompleted);
+    expect(cafe.progress.cards.keys, containsAll(['beginner/russian-tea-word', 'beginner/russian-tea-order']));
+    expect(cafe.progress.isMissionCompleted(key), isFalse);
+    expect(find.text('+15 XP'), findsOneWidget);
+    expect(find.text('+2 phrases'), findsOneWidget);
+    // The end screen has two buttons: go on, or go back over the episode (from memory, or as a whole dialogue).
+    expect(find.text('Continuer'), findsOneWidget);
+    await t.tap(find.byTooltip('Rejouer cet épisode'));
+    await frames(t);
+    expect(find.text('Essayer de mémoire'), findsOneWidget);
     await t.tap(find.text('Essayer le dialogue complet'));
     await frames(t);
     expect(find.byType(BeginnerScreen), findsNothing);
@@ -459,7 +507,7 @@ void main() {
     expect(find.textContaining('Dobryy'), findsOneWidget);
   });
 
-  testWidgets('a beginner who already visited can find the easier café from Home', (t) async {
+  testWidgets('a beginner who already visited can find the easier café from the pathway', (t) async {
     await t.pumpWidget(await testApp(adventure: true));
     final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
     c.read(appStateProvider.notifier)
@@ -468,7 +516,15 @@ void main() {
       ..setJourney(path.visit('episode/russian_cafe_order_drink'));
     c.read(appRouterProvider).go('/');
     await frames(t);
-    await t.tap(find.text('Au café · Pas à pas'));
+    // Home keeps to the next thing to do. The café already visited is one tap away, in the pathway: it is played
+    // again step by step.
+    await t.tap(find.byKey(const ValueKey('home-path')));
+    await frames(t);
+    expect(find.bySemanticsLabel('Rejouer : Commander au café'), findsOneWidget);
+    await t.tap(find.text('Commander au café'));
+    await frames(t);
+    expect(find.byKey(const ValueKey('again-ear')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('again-scene')));
     await frames(t);
     await t.tap(find.text('Entrer dans la scène'));
     await frames(t);
@@ -518,7 +574,11 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.done);
     await frames(t);
     expect(find.text("Vam malen'kiy ili bol'shoy?"), findsOneWidget);
-    await t.tap(find.text('Afficher les réponses'));
+    // The three ways to answer stand in one row, each with its word.
+    for (final label in ['Écrire', 'Maintenir pour parler', 'Réponses']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await t.tap(find.byTooltip('Afficher les réponses'));
     await frames(t);
     await t.tap(find.text('S’entraîner en silence').last);
     await frames(t);
@@ -527,9 +587,17 @@ void main() {
     expect(state.learner.journey!.independent, isEmpty);
     expect(state.learner.journey!.visits, contains('episode/$key'));
     expect(state.progress.isMissionCompleted(key), isFalse);
-    expect(state.learner.xpByDay, isEmpty);
+    // An episode earns its own XP and puts the order, a line of the course, in review. The cup size is improvised
+    // for this visit: it has no recording to come back to, so it gets no card.
+    expect(state.learner.xpByDay.values, [XpAmounts.episodeCompleted]);
+    expect(state.progress.cards.keys.single, 'russian_ch1:$key:request_drink_variant_7');
+    expect(state.progress.cards.values.single.state, CardState.learning);
+    expect(find.text('+15 XP'), findsOneWidget);
+    expect(find.text('+1 phrase'), findsOneWidget);
     expect(find.textContaining('À suivre'), findsNothing);
-    await t.tap(find.text('Continuer · Les présentations'));
+    // The purple button just says Continue: the card above it names the episode that comes next.
+    expect(find.bySemanticsLabel('Ensuite · Épisode 2. Faire connaissance'), findsOneWidget);
+    await t.tap(find.text('Continuer'));
     await frames(t);
     expect(find.text('Faire connaissance'), findsOneWidget);
     expect(find.byType(StoryOpening), findsOneWidget);
@@ -541,27 +609,28 @@ void main() {
       await frames(t);
     }
 
-    const spoken = 'Je l’ai dit sans micro';
+    const spoken = 'Sans micro';
     for (final action in [
-      'Entrer dans la scène',
-      'Passer',
-      spoken,
-      'Essayer en situation',
-      spoken,
-      'Continuer · Les directions',
       'Entrer dans la scène',
       'Passer',
       spoken,
       'Suivant',
       spoken,
-      'Essayer en situation',
+      'Continuer',
+      'Entrer dans la scène',
+      'Passer',
+      spoken,
+      'Suivant',
+      spoken,
+      'Suivant',
       spoken,
     ]) {
       await tap(action);
     }
     expect(find.text('Voir mon bilan'), findsNothing);
     expect(find.textContaining('À suivre'), findsNothing);
-    await tap('Continuer au marché');
+    expect(find.bySemanticsLabel('Ensuite · Épisode 4. Au marché'), findsOneWidget);
+    await tap('Continuer');
     expect(find.text('Au marché'), findsOneWidget);
     expect(find.byType(StoryOpening), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -596,34 +665,61 @@ void main() {
     await frames(t);
     final narration = players.singleWhere((p) => p.played.any((p) => p.endsWith('russian-greet_and_introduce.mp3')));
     expect(narration.playing, isTrue);
-    await t.tap(find.byTooltip('Couper l’ambiance sonore'));
-    await frames(t);
-    expect(c.read(appStateProvider).learner.placeSounds, isFalse);
-    expect(find.byTooltip('Remettre l’ambiance sonore'), findsOneWidget);
+    // One button holds the sound: a switch for all of it, and one for the background of the place.
+    Future<void> sheet(Future<void> Function() inside) async {
+      await t.tap(find.byTooltip('Son'));
+      await frames(t);
+      await inside();
+      await t.tapAt(const Offset(12, 12));
+      await frames(t);
+      expect(find.byKey(const ValueKey('story-sound')), findsNothing);
+    }
+
+    bool on(String key) => t.widget<SwitchListTile>(find.byKey(ValueKey(key))).value;
+    await sheet(() async {
+      expect(find.text('Son de l’épisode'), findsOneWidget);
+      expect(on('story-sound'), isTrue);
+      expect(on('story-ambience'), isTrue);
+      await t.tap(find.byKey(const ValueKey('story-ambience')));
+      await frames(t);
+      expect(c.read(appStateProvider).learner.placeSounds, isFalse);
+      expect(on('story-ambience'), isFalse);
+    });
     await t.tap(find.byTooltip('Arrêter le récit'));
     await frames(t);
     expect(narration.playing, isFalse);
     await t.tap(find.byTooltip('Réécouter le récit'));
     await frames(t);
     expect(narration.playing, isTrue);
-    await t.tap(find.byTooltip('Couper le son'));
-    await frames(t);
+    await sheet(() async {
+      await t.tap(find.byKey(const ValueKey('story-sound')));
+      await frames(t);
+      expect(on('story-sound'), isFalse);
+      // With the sound off there is no background to choose.
+      expect(find.byKey(const ValueKey('story-ambience')), findsNothing);
+    });
     await t.tap(find.text('Entrer dans la scène'));
     await frames(t);
     expect(narration.playing, isFalse);
-    expect(find.byTooltip('Activer le son'), findsOneWidget);
+    // The scene opens muted, as it was left.
+    await sheet(() async => expect(on('story-sound'), isFalse));
     expect(episode.turns.length, greaterThan(4));
     for (final turn in episode.turns) {
       for (final cue in turn.cues) {
         expect(find.text(cue.romanization ?? cue.text), findsOneWidget, reason: cue.key);
       }
-      await t.tap(find.text('Afficher les réponses'));
+      await t.tap(find.byTooltip('Afficher les réponses'));
       await frames(t);
       await t.tap(find.text('S’entraîner en silence').last);
       await frames(t);
     }
     expect(find.byType(EpisodeRecap), findsOneWidget);
     expect(find.text(plan.shortMeaningOf(episode.farewell.last)), findsOneWidget);
+    // The goodbye is a bubble with its voice; the whole exchange is behind the square button.
+    expect(find.byType(HeardBubble), findsOneWidget);
+    await t.tap(find.byTooltip('Rejouer cet épisode'));
+    await frames(t);
+    expect(find.text('Réessayer sans indice'), findsOneWidget);
     await t.tap(find.text('Revoir l’échange'));
     await frames(t);
     expect(find.text('Voir le dialogue'), findsOneWidget);

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { buildApartment, entrance } from './apartment.js';
 import { district } from './district.js';
-import { group, canvasMap, Shapes, disposeGeometry } from './shapes.js';
+import { group, canvasMap, Shapes, disposeGeometry, writeSigns } from './shapes.js';
 import { historic, riverside, panel, fitting } from './landmarks.js';
 import { badge } from './pins.js';
 const navy = 0x213053,
@@ -250,6 +250,7 @@ export function clearCity(city, mat, shadow) {
   city.root.removeFromParent();
 }
 export function buildCity(scene, mat, shadow, sun, white, rim, state) {
+  writeSigns(state.latin);
   if (state.room) return buildApartment(scene, mat, sun, white, state);
   const z = state.zone ?? 1,
     root = new T.Scene(),

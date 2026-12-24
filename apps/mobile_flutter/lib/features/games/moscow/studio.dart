@@ -5,7 +5,7 @@ extension _Studio on _Journal {
     void pose(int index) {
       final raw = world.portrait?.call(index);
       if (raw == null || raw.isEmpty) {
-        refresh('Photo indisponible. Essayez une autre pose.');
+        retry('Photo indisponible. Essayez une autre pose.');
         return;
       }
       variant = index;

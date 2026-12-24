@@ -55,7 +55,10 @@ class StreetConversation extends ConsumerStatefulWidget {
     this.familiar = false,
     this.usual,
     this.practice,
+    this.done = 0,
+    this.keyboard = false,
     this.onTurn,
+    this.onLeave,
   });
   final Neighbor person;
   final Course course;
@@ -66,7 +69,14 @@ class StreetConversation extends ConsumerStatefulWidget {
   final bool familiar;
   final String? usual;
   final Phrase? practice;
+  // Words of [practice] already produced in the Carnet before speaking.
+  final int done;
+  // The on-screen keyboard is up. The screen says so: its Scaffold hides the
+  // inset from everything below it, so this was always read as false here.
+  final bool keyboard;
   final void Function(String? drink, bool assisted)? onTurn;
+  // Ends the encounter and returns to the walk.
+  final VoidCallback? onLeave;
   @override
   ConsumerState<StreetConversation> createState() => StreetConversationState();
 }
@@ -74,7 +84,7 @@ class StreetConversation extends ConsumerStatefulWidget {
 class StreetConversationState extends ConsumerState<StreetConversation> {
   late StreetDialogue dialogue = _newDialogue();
   StreetDialogue _newDialogue() =>
-      StreetDialogue(widget.person, widget.course, level: level, familiar: widget.familiar, usual: widget.usual, practice: widget.practice);
+      StreetDialogue(widget.person, widget.course, level: level, familiar: widget.familiar, usual: widget.usual, practice: widget.practice)..resume(widget.done);
   late final SpeechService speech;
   ClipPlayer? get player => widget.player;
   bool get autoVoice => widget.prefs.autoVoice ?? ref.read(appStateProvider).learner.readAloud;
@@ -143,13 +153,21 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     unawaited(speech.stop());
   }
 
-  void resumePrompt() {
-    if (!locked && !finished) _autoplay();
+  // A line cut short or never started because a sheet was in front.
+  bool unheard = false;
+
+  /// Speaks the current line after a sheet has closed, if it changed what
+  /// is said ([changed]) or covered a line the learner has not heard yet.
+  void resumePrompt({bool changed = true}) {
+    if (!locked && !finished && (changed || unheard)) _autoplay();
   }
 
   bool openSettings() {
-    if (!locked) setState(_stop);
-    return !locked;
+    if (locked) return false;
+    final cut = talking || waitingForVoice;
+    setState(_stop);
+    unheard = unheard || cut;
+    return true;
   }
 
   @override
@@ -184,9 +202,11 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   }
 
   void _autoplay() {
-    if (autoVoice && !recording && ModalRoute.isCurrentOf(context) != false) {
-      unawaited(_say(prompt, npc: true, automatic: true));
-    }
+    if (!autoVoice || recording) return;
+    // Behind a sheet, keep the line for when the sheet closes. It used to be
+    // dropped, and the reply stayed silent until « Réécouter ».
+    unheard = ModalRoute.isCurrentOf(context) == false;
+    if (!unheard) unawaited(_say(prompt, npc: true, automatic: true));
   }
 
   Future<void> _say(Phrase phrase, {bool npc = false, bool slow = false, bool automatic = false}) async {
@@ -208,7 +228,11 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             : asset != null
             ? bundled!.location.clip(asset).toString()
             : null);
-    final publicLine = phrase != guestReply && phrase != guestSuggestion && !(dialogue.segmented && !npc);
+    // A signed-in live reply is the model's own text. The city voice only
+    // reads the game's fixed lines and refused such a request, so a reply
+    // that came without sound ended in a red « Audio indisponible ».
+    final liveReply = npc && liveLine != null && phrase.audio == null;
+    final publicLine = !liveReply && phrase != guestReply && phrase != guestSuggestion && !(dialogue.segmented && !npc);
     final cityVoice = url == null && phrase.audio == null && phrase.id == null && publicLine ? ref.read(courseSpeechProvider) : null;
     final audio = url != null || phrase.audio != null || cityVoice != null ? player : voice?.server?.player;
     progress.value = 0;
@@ -253,6 +277,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       }
       if (voice?.canSay(expressionId: phrase.id) == true) {
         await voice!.say(text: phrase.ru, expressionId: phrase.id, slow: slow);
+      } else if (liveReply && automatic) {
+        // This reply came as text only. Reading goes on without an error.
       } else if (mounted && id == playId) {
         _error('Audio indisponible. Réessayez ou continuez par écrit.');
       }
@@ -335,7 +361,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         } else if (level == 5 && widget.practice == null) {
           await _guestTurn(guest, words, take != null);
         } else {
-          _localAnswer(words, spoken: true);
+          // Typed words were not heard by anyone. Do not caption them so.
+          _localAnswer(words, spoken: take != null);
         }
       } else if (take == null) {
         _localAnswer(input.text.trim());
@@ -544,7 +571,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
   }
 
   Widget _action(TakeRecorder Function()? create, _VoiceUse use) {
-    if (finished) return PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again);
+    // The exchange is over. Lead back to the walk: starting again was the
+    // only button, and it read as the way on.
+    if (finished) {
+      return widget.onLeave == null
+          ? PrimaryAction(LucideIcons.rotateCcw, 'Recommencer', press: _again)
+          : PrimaryAction(LucideIcons.footprints, 'Continuer la balade', press: widget.onLeave);
+    }
     if (busy) {
       return const Center(
         child: Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator()),
@@ -579,6 +612,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       create: create,
       local: use == _VoiceUse.local,
       error: _error,
+      // No microphone, or no permission: the message asked to choose
+      // « Écrire », which is not always on screen. Open the field instead.
+      unavailable: () => setState(() => typing = true),
       recording: (value) {
         if (value) _stop();
         setState(() {
@@ -593,6 +629,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
 
   Widget _model(Phrase line, {bool showFrench = true}) {
     final voice = ref.watch(lineVoiceNowProvider('ru-RU'));
+    final written = cityLine(widget.prefs.script, line.ru, line.latin);
     final available =
         ((line.word != null ||
                 line.clip != null ||
@@ -616,11 +653,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                line.ru,
+                written.lead,
                 style: const TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700, height: 1.25),
               ),
-              if (widget.prefs.latin && line.latin.isNotEmpty && (level != 1 || line.ru != prompt.ru || preview != null))
-                Text(line.latin, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
+              // The bubble above already carries both writings of a line the
+              // learner only has to repeat.
+              if (written.under case final under? when level != 1 || line.ru != prompt.ru || preview != null)
+                Text(under, style: const TextStyle(fontSize: 14, color: Color(0xff615d74))),
               if (showFrench && line.fr.isNotEmpty)
                 Text(
                   line.fr,
@@ -659,7 +698,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
             3 || 4 => exchange.goal,
             _ => online ? 'Une idée de réponse' : 'Dialogue local limité',
           };
-    final words = answer.ru.replaceAll(RegExp('[!?.,…]'), '').split(' ').where((s) => s.length > 2).toList();
+    // The first and last words of the answer, in the letters the learner reads.
+    final lead = cityLine(widget.prefs.script, answer.ru, answer.latin).lead;
+    final words = lead.replaceAll(RegExp('[!?.,…]'), '').split(' ').where((s) => s.length > 2).toList();
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
       child: Column(
@@ -672,7 +713,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
           ),
           if (level == 3 && !full)
             Text(
-              words.length < 2 ? answer.ru : '${words.first}  ·  ${words.last}',
+              words.length < 2 ? lead : '${words.first}  ·  ${words.last}',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: ink),
             ),
           if (hint && guestSuggestion != null) ...[
@@ -714,7 +755,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      r.phrase.ru,
+                                      cityLine(widget.prefs.script, r.phrase.ru, r.phrase.latin).lead,
                                       style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w600),
                                     ),
                                     if (level == 2 || choice == i && (hint || translated)) Text(r.phrase.fr, style: const TextStyle(color: ink, fontSize: 14)),
@@ -774,6 +815,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       spacing: 6,
       children: [
         if (_showTranslation) tool(LucideIcons.languages, translated ? 'Masquer' : 'Traduire', () => _help(true)),
+        if (finished && widget.onLeave != null) tool(LucideIcons.rotateCcw, 'Recommencer', _again),
         if (!finished && level > 1) tool(LucideIcons.lightbulb, hint ? 'Fermer' : 'Indice', () => _help(false)),
         if (!finished && mic && preview == null)
           tool(typing ? LucideIcons.mic : LucideIcons.keyboard, typing ? 'Parler' : 'Écrire', () {
@@ -796,7 +838,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     final mic = online && server != null && !server.voiceConversation ? null : create;
     final local = !online && checker == null && guest == null;
     final keeps = guest == null && (online ? ref.watch(accountProvider).lastReport?.keepsRecordings ?? false : checker?.keepsRecordings ?? false);
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final keyboard = widget.keyboard;
     final pad = MediaQuery.paddingOf(context);
     final guide = !finished && (level <= 2 || !busy && !recording && (hint || preview != null || (!online && !keyboard)));
     final voiceUse = guest != null
@@ -808,23 +850,30 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         : _VoiceUse.online;
     // Resolve the course voice even when the learner does not need a guide.
     ref.watch(lineVoiceNowProvider('ru-RU'));
+    // A live reply that came as text only has nothing to play again.
+    final silent = liveLine != null && liveLine!.audioUrl == null && prompt.audio == null;
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth, h = box.maxHeight;
         final wide = w > h * 1.12;
         final bottom = math.max(pad.bottom, keyboard ? 7.0 : 16.0);
         final width = math.min(430.0, wide ? math.max(310.0, w * .46) : w - 28);
-        final maxHeight = math.max(80.0, h * (wide ? .49 : .41) - bottom);
-        final icons = h > 325 && (_showTranslation || mic != null && preview == null) && (level == 1 || !locked);
+        // With the keyboard up the street is hidden anyway: give the room to
+        // the word being typed. It was squeezed to a strip above the field.
+        final maxHeight = math.max(80.0, h * (keyboard ? .66 : wide ? .49 : .41) - bottom);
+        final icons = h > 325 && !keyboard && (_showTranslation || mic != null && preview == null) && (level == 1 || !locked);
+        // Without that row, keep the way to the keyboard or the microphone:
+        // on a short screen a refused microphone left no way to answer.
+        final swap = !icons && !keyboard && !finished && !busy && !recording && mic != null && preview == null;
         final caption =
             message ??
             (recording || busy
                 ? null
                 : finished && level == 1
-                ? 'Bravo !'
+                ? 'Bravo ! Vous avez terminé cet échange.'
                 : heard == null
                 ? null
-                : 'Entendu  « $heard »');
+                : 'Entendu  « ${cityLabel(widget.prefs.script, heard!)} »');
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -834,11 +883,12 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                 person: widget.person,
                 line: prompt,
                 translated: translated,
-                latin: widget.prefs.latin,
+                script: widget.prefs.script,
                 speaking: talking,
                 pending: waitingForVoice,
                 slow: slowVoice,
                 progress: progress,
+                voiced: !silent,
                 replay: locked ? null : () => _say(prompt, npc: true),
                 slower: locked ? null : () => _say(prompt, npc: true, slow: true),
               ),
@@ -880,7 +930,21 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
                       ),
                     if (icons) ...[const SizedBox(height: 6), _tools(mic != null, width)],
                     const SizedBox(height: 7),
-                    _action(mic, voiceUse),
+                    if (swap)
+                      Row(
+                        children: [
+                          Expanded(child: _action(mic, voiceUse)),
+                          const SizedBox(width: 7),
+                          IconButton.filled(
+                            tooltip: typing ? 'Parler' : 'Écrire',
+                            style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: ink, minimumSize: const Size.square(48)),
+                            icon: Icon(typing ? LucideIcons.mic : LucideIcons.keyboard, size: 21),
+                            onPressed: () => setState(() => typing = !typing),
+                          ),
+                        ],
+                      )
+                    else
+                      _action(mic, voiceUse),
                   ],
                 ),
               ),

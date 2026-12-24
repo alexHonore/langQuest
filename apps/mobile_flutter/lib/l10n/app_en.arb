@@ -456,7 +456,7 @@
   "yourDataBody": "Everything is saved on this device only. There is no account in this version.",
   "resetAll": "Reset all progress",
   "resetAllTitle": "Reset all progress?",
-  "resetAllBody": "All courses, reviews, XP and calls on this device are deleted.",
+  "resetAllBody": "All courses, reviews, XP and calls on this device are deleted, along with your city in Balade à Moscou.",
   "resetConfirm": "Reset",
   "activeCourse": "Active",
   "openSourceLicenses": "Open-source licenses",
@@ -1934,5 +1934,282 @@
   "labTry": "Try it",
   "labReplay": "Retry missed sounds",
   "labIpa": "Target sound in the International Phonetic Alphabet",
-  "labNote": "These examples are just one way of speaking in each region. Synthetic voices may vary."
+  "labNote": "These examples are just one way of speaking in each region. Synthetic voices may vary.",
+  "episodesPlayed": "Episodes played",
+  "gamesAfterEpisodes": "Phrase games open once you have practised four phrases in your episodes.",
+  "episodeEarnedXp": "+{xp} XP",
+  "@episodeEarnedXp": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeEarnedPhrases": "{count, plural, =1{1 phrase added to your reviews} other{{count} phrases added to your reviews}}",
+  "@episodeEarnedPhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReviseTitle": "Review",
+  "homeHello": "Hello!",
+  "homeStartNudge": "Shall we start?",
+  "homeContinueNudge": "Shall we carry on?",
+  "homeStart": "Start",
+  "homeContinue": "Continue",
+  "homeStartWhat": "Start: {title}",
+  "@homeStartWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeContinueWhat": "Continue: {title}",
+  "@homeContinueWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homePhrases": "{count, plural, =1{1 phrase} other{{count} phrases}}",
+  "@homePhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDue": "{count} to review",
+  "@homeDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePath": "Pathway",
+  "homePathPlayed": "{done, plural, =1{1 episode played out of {total}} other{{done} episodes played out of {total}}}",
+  "@homePathPlayed": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pathReplayWhat": "Replay: {title}",
+  "@pathReplayWhat": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pathDraftBadge": "AI · not reviewed",
+  "pathDraftMore": "{notice} Find out more",
+  "@pathDraftMore": {
+    "placeholders": {
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
+  "pathGotIt": "Got it",
+  "homeWeak": "{count} to say again",
+  "@homeWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pathByEar": "By ear",
+  "storySound": "Sound",
+  "storySoundAll": "Episode sound",
+  "storyStepOf": "Step {step} of {total}",
+  "@storyStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "firstNoMicShort": "No mic",
+  "writeShort": "Write",
+  "skipShort": "Skip",
+  "choicesShort": "Answers",
+  "episodeEarnedShort": "{count, plural, =1{+1 phrase} other{+{count} phrases}}",
+  "@episodeEarnedShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakShort": "{count, plural, =1{1 day} other{{count} days}}",
+  "@streakShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextUp": "Next · Episode {number}",
+  "@nextUp": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeAgain": "Replay this episode",
+  "storyOptions": "Ways to replay",
+  "nextOnly": "Next",
+  "reviewAgainShort": "Again",
+  "reviewAnswerShort": "Answer",
+  "reviewCardOf": "Phrase {step} of {total}",
+  "@reviewCardOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streakInARow": "in a row",
+  "streakPausedShort": "Streak paused",
+  "dayPractised": "{day}: practised",
+  "@dayPractised": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "episodesTitle": "Episodes",
+  "chapterOfTotal": "Chapter {number} of {total}",
+  "@chapterOfTotal": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "xpCount": "{xp} XP",
+  "@xpCount": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMore": "More details",
+  "progressPhrases": "{count, plural, =1{1 phrase already!} other{{count} phrases already!}}",
+  "@progressPhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressStart": "Your story starts here.",
+  "progressGoodWeek": "A good week, {name}.",
+  "@progressGoodWeek": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGoodWeekPlain": "A good week.",
+  "progressBackAtIt": "Back at it?",
+  "progressGoal": "Goal: {goal}",
+  "@progressGoal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "phrasesLearning": "{count} in progress",
+  "@phrasesLearning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phrasesSolid": "{count} solid",
+  "@phrasesSolid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesUnlockSoon": "{count, plural, =1{1 more phrase: {games} new games!} other{{count} more phrases: {games} new games!}}",
+  "@gamesUnlockSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
+  },
+  "audioLessonNumber": "Lesson {number}",
+  "@audioLessonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "audioLessonShort": "{phrases, plural, =1{1 phrase} other{{phrases} phrases}} · {minutes} min",
+  "@audioLessonShort": {
+    "placeholders": {
+      "phrases": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "audioMixRecallShort": "From memory",
+  "audioMixAllShort": "Listen to all",
+  "audioListenTo": "Listen: {title}",
+  "@audioListenTo": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "audioVoiceNoteAi": "The lessons are read by an AI voice.",
+  "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice.",
+  "welcomeShort": "Real situations. Always free."
 }

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Shapes, canvasMap, group, shade } from './shapes.js';
+import { Shapes, canvasMap, group, shade, sign } from './shapes.js';
 
 const pi = Math.PI;
 const cream = 0xffedc5,
@@ -39,6 +39,7 @@ export function district(scene, mat, shadow, zone = 1) {
   let seed = 331;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const obstacles = [],
+    crowns = [],
     facades = [];
   function prop(x, north, radius, rotation = 0) {
     const base = group(scene, x, 0, -north);
@@ -229,9 +230,10 @@ export function district(scene, mat, shadow, zone = 1) {
         c.font = 'bold 127px serif';
         c.textAlign = 'center';
         c.fillStyle = '#9b5215';
-        c.fillText('КАФЕ', 322, 120);
+        // A fifth letter would not fit: the width is fixed.
+        c.fillText(sign('КАФЕ'), 322, 120, 610);
         c.fillStyle = '#ffe078';
-        c.fillText('КАФЕ', 320, 114);
+        c.fillText(sign('КАФЕ'), 320, 114, 610);
       });
       const sign = new T.Mesh(
         new T.PlaneGeometry(2.69, 0.56),
@@ -263,7 +265,8 @@ export function district(scene, mat, shadow, zone = 1) {
   }
   function tree(x, n) {
     const trunk = prop(x, n, 0.66),
-      s = new Shapes(mat);
+      s = new Shapes(mat),
+      leaves = new Shapes(mat);
     // Vary the crown height without changing collision centres.
     trunk.scale.y = n === 1.05 ? 1.225 : 0.94 + 0.13 * Math.cos(x + n);
     const radius = n === 1.05 ? 0.91 : 1;
@@ -292,7 +295,7 @@ export function district(scene, mat, shadow, zone = 1) {
     for (let j = 0; j < 10; j++) {
       const a = j * 2.4,
         r = j > 6 ? 0.63 : 1.18;
-      s.facet(
+      leaves.facet(
         [0xffb300, 0xff9308, 0xffce0a, 0xfc7e00, 0xffc314][j % 5],
         Math.cos(a) * r * radius,
         4.068 + rand() * 0.62 + (j > 6 ? 0.91 : 0),
@@ -305,6 +308,7 @@ export function district(scene, mat, shadow, zone = 1) {
       );
     }
     s.create(trunk);
+    crowns.push({ base: trunk, mesh: leaves.create(trunk) });
     shade(trunk, shadow, 0, 0, 1.31, 1);
   }
   if (zone === 1) {
@@ -524,6 +528,11 @@ export function district(scene, mat, shadow, zone = 1) {
         blocks(x, z, player, radius + 0.22) ||
         (partner && blocks(x, z, partner, radius + 0.26))
       );
+    }
+    // The camera travels at crown height. Hide the leaves it would be inside
+    // of, so a facet never fills the screen. The trunk and shadow stay.
+    for (const { base, mesh } of crowns) {
+      mesh.visible = Math.hypot(cx - base.position.x, cz + base.position.z) > 2.6;
     }
     // Hide an individual canopy support if it crosses Valentina's face.
     for (const post of posts) {
