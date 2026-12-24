@@ -592,6 +592,42 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('one level up, a reply with no first words to show is said alone: understood, it counts as known', (t) async {
+    final checker = FakeChecker([]);
+    final c = await _app(t, journey: const Journey(level: StartingLevel.basics, goal: Goal.everyday), checker: checker);
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    final turns = Episode.of(c.read(learnPlanProvider(_greet))!, complete: true)!.turns;
+    final starter = find.byKey(const ValueKey('reply-starter'));
+
+    // The short scene is one reply of one word: there are no first words to show, so nothing helped.
+    await _go(t, c, '/episode/$_greet');
+    await _tap(t, find.text('Entrer dans la scène'));
+    await _next(t);
+    expect(find.byKey(const ValueKey('reply-goal')), findsOneWidget);
+    expect(starter, findsNothing);
+    checker.verdicts.add(_understood);
+    await _say(t);
+    await _next(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(path().independent, {turns.first.model.id});
+    expect(path().support, isEmpty);
+
+    // In the conversation, that reply comes back the same way; a new one of several words shows its first words,
+    // and counts as said with help.
+    await _tap(t, find.byKey(const ValueKey('story-forward')));
+    await _next(t);
+    expect(starter, findsNothing);
+    checker.verdicts.add(_understood);
+    await _say(t);
+    await _next(t);
+    expect(starter, findsOneWidget);
+    checker.verdicts.add(_understood);
+    await _say(t);
+    await _next(t);
+    expect(path().independent, {turns.first.model.id});
+    expect(path().support, {turns[1].model.id});
+  });
+
   testWidgets('a conversation keeps the same row, one line of progress and the same end', (t) async {
     final semantics = t.ensureSemantics();
     final c = await _app(t, journey: _played);

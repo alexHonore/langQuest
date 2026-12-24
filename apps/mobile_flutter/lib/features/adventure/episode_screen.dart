@@ -222,11 +222,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   void _resetTurn(MissionLearnPlan plan, Episode episode) {
     _chosenReply = null;
     _verified = null;
-    final path = ref.read(appStateProvider).learner.journey;
+    final app = ref.read(appStateProvider);
+    final path = app.learner.journey;
     final line = _index == 0 ? (_selected ?? episode.turns.first.model) : episode.turns[_index].model;
     final shown = !_byEar && path != null && path.showModel && !_known(path, plan, line);
     _hint = shown && path.isBeginner;
-    _starter = shown && path.quickVocabulary;
+    // A reply of one word, or about the learner, has no first words to show: nothing helps it.
+    _starter = shown && path.quickVocabulary && replyStarter(line, app.scriptDisplay) != null;
     _translated = false;
     _helped = _hint || _starter;
     _responding = false;
