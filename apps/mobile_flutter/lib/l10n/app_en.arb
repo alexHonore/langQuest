@@ -2210,5 +2210,6 @@
     }
   },
   "audioVoiceNoteAi": "The lessons are read by an AI voice.",
-  "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice."
+  "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice.",
+  "welcomeShort": "Real situations. Always free."
 }

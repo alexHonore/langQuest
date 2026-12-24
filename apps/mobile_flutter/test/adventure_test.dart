@@ -28,6 +28,7 @@ import 'package:langquest_mobile/features/adventure/mission_story.dart';
 import 'package:langquest_mobile/core/backend/narrator.dart';
 import 'package:langquest_mobile/features/learn/learn_content.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
+import 'package:langquest_mobile/features/onboarding/arrival_screen.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -254,14 +255,23 @@ void main() {
     }
   });
 
-  testWidgets('new-v welcome offers the three speaker forms and saves the choice', (t) async {
+  testWidgets('new-v welcome is one button; the three speaker forms are offered with the first name and the choice is saved', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(await testApp(adventure: true));
     await frames(t);
     final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
-    for (final label in ['Féminin', 'Masculin', 'Par défaut', 'Choisir un cours']) {
+    expect(find.text('Choisir un cours').hitTestable(), findsOneWidget);
+    for (final label in ['Féminin', 'Masculin', 'Par défaut']) {
+      expect(find.text(label), findsNothing, reason: '$label is asked with the first name, not on the first screen');
+    }
+    // The course is chosen: the name step asks the form too.
+    c.read(appStateProvider.notifier).enroll('russian', 'fr');
+    c.read(appRouterProvider).go(arrivalRoute(state: c.read(appStateProvider), firstRun: true, next: '/'));
+    await frames(t);
+    expect(find.byType(ArrivalScreen), findsOneWidget);
+    for (final label in ['Féminin', 'Masculin', 'Par défaut']) {
       expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
     }
     await t.tap(find.text('Féminin'));

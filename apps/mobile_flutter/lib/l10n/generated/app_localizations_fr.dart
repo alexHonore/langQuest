@@ -3818,4 +3818,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audioVoiceNoteDevice => 'Les leçons sont lues par la voix de synthèse de votre appareil.';
+
+  @override
+  String get welcomeShort => 'De vraies situations. Toujours gratuit.';
 }

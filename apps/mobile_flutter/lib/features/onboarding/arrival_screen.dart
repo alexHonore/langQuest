@@ -14,6 +14,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/glass.dart';
 import '../../core/theme/script_fonts.dart';
 import '../../l10n/l10n.dart';
+import '../account/display_settings.dart';
 import '../learn/learn_widgets.dart';
 import '../mascot/melo_model.dart';
 import '../mascot/melo_widget.dart';
@@ -190,6 +191,30 @@ class _ArrivalScreenState extends ConsumerState<ArrivalScreen> {
                               ],
                             );
                           },
+                        ),
+                      ),
+                    ],
+                    // Adventure learners are asked here, with their name, which form they speak about themselves in
+                    // (their first screen no longer asks).
+                    if (widget.askName && appState.learner.adventure) ...[
+                      SizedBox(height: compact ? 8 : 16),
+                      SurfaceCard(
+                        padding: EdgeInsets.all(compact ? 10 : 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.speakerFormTitle,
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: colors.textPrimary),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            const SpeakerFormSegments(),
+                            const SizedBox(height: 8),
+                            Text(l10n.speakerFormHelp, style: TextStyle(fontSize: 13, height: 1.4, color: colors.textMuted)),
+                          ],
                         ),
                       ),
                     ],

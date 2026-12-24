@@ -181,7 +181,6 @@ class SpeakerFormPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final form = ref.watch(appStateProvider.select((s) => s.learner.speakerForm));
     final l10n = context.l10n;
     return Column(
       children: [
@@ -189,27 +188,39 @@ class SpeakerFormPicker extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(l10n.speakerFormHelp, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 10),
-        SegmentedButton<SpeakerForm>(
-          style: ref.watch(appStateProvider.select((s) => s.learner.adventure)) ? SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)) : null,
-          segments: [
-            ButtonSegment(
-              value: SpeakerForm.course,
-              label: Text(l10n.speakerCourse, textAlign: TextAlign.center),
-            ),
-            ButtonSegment(
-              value: SpeakerForm.masculine,
-              label: Text(l10n.speakerMale, textAlign: TextAlign.center),
-            ),
-            ButtonSegment(
-              value: SpeakerForm.feminine,
-              label: Text(l10n.speakerFemale, textAlign: TextAlign.center),
-            ),
-          ],
-          selected: {form},
-          showSelectedIcon: false,
-          onSelectionChanged: (value) => ref.read(appStateProvider.notifier).setSpeakerForm(value.first),
+        const SpeakerFormSegments(),
+      ],
+    );
+  }
+}
+
+/// The three forms a learner can speak about themselves in, as one control (the course's own, masculine, feminine).
+class SpeakerFormSegments extends ConsumerWidget {
+  const SpeakerFormSegments({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final form = ref.watch(appStateProvider.select((s) => s.learner.speakerForm));
+    final l10n = context.l10n;
+    return SegmentedButton<SpeakerForm>(
+      style: ref.watch(appStateProvider.select((s) => s.learner.adventure)) ? SegmentedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)) : null,
+      segments: [
+        ButtonSegment(
+          value: SpeakerForm.course,
+          label: Text(l10n.speakerCourse, textAlign: TextAlign.center),
+        ),
+        ButtonSegment(
+          value: SpeakerForm.masculine,
+          label: Text(l10n.speakerMale, textAlign: TextAlign.center),
+        ),
+        ButtonSegment(
+          value: SpeakerForm.feminine,
+          label: Text(l10n.speakerFemale, textAlign: TextAlign.center),
         ),
       ],
+      selected: {form},
+      showSelectedIcon: false,
+      onSelectionChanged: (value) => ref.read(appStateProvider.notifier).setSpeakerForm(value.first),
     );
   }
 }

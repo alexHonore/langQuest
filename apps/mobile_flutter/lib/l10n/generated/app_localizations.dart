@@ -6697,6 +6697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The lessons are read by your device’s synthetic voice.'**
   String get audioVoiceNoteDevice;
+
+  /// No description provided for @welcomeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Real situations. Always free.'**
+  String get welcomeShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

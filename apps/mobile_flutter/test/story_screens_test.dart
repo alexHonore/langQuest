@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
+import 'package:langquest_mobile/core/content/content_models.dart' show SpeakerForm;
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/learning/srs.dart';
@@ -31,6 +32,8 @@ import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/learn/mission_path_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
 import 'package:langquest_mobile/features/mascot/melo_widget.dart';
+import 'package:langquest_mobile/features/onboarding/arrival_screen.dart';
+import 'package:langquest_mobile/features/onboarding/welcome_screen.dart';
 import 'package:langquest_mobile/features/progress/progress_screen.dart';
 import 'package:langquest_mobile/main.dart';
 import 'package:langquest_mobile/navigation/app_router.dart';
@@ -871,6 +874,140 @@ void main() {
       ], isEmpty, reason: 'cut short at $size');
       await _fits(t, 'Écouter, $size');
     }
+    semantics.dispose();
+  });
+
+  testWidgets('Bienvenue is Melo, one line and one purple button; the language is a switch of two letters', (t) async {
+    final semantics = t.ensureSemantics();
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    c.read(appStateProvider.notifier).setReduceMotion(true);
+    await _frames(t);
+    final page = find.byType(WelcomeScreen);
+    bool selected(String name) => t.widget<Semantics>(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == name)).properties.selected!;
+
+    expect(find.text('Apprenez une langue en la pratiquant'), findsOneWidget);
+    expect(find.text('De vraies situations. Toujours gratuit.'), findsOneWidget);
+    expect(find.descendant(of: page, matching: find.byType(MeloWidget)), findsOneWidget);
+    // Nothing else to read and nothing to answer yet: three texts and a switch.
+    expect(find.descendant(of: page, matching: find.byType(Text)), findsNWidgets(5), reason: 'the title, the line, the button, FR and EN');
+    expect(find.text('Quelle forme utilisez-vous ?'), findsNothing, reason: 'asked with the first name');
+    expect(find.descendant(of: page, matching: find.byType(SegmentedButton<String>)), findsNothing);
+    expect(
+      find.descendant(of: page, matching: find.byWidgetPredicate((w) => w is TactileButton && w.color == storyPurple)),
+      findsOneWidget,
+      reason: 'one screen, one action',
+    );
+
+    // The language: two letters each, the whole name for a screen reader, and a tap switches the app.
+    expect(t.getTopLeft(find.text('FR')).dx, lessThan(t.getTopLeft(find.text('EN')).dx));
+    expect(find.bySemanticsLabel('Langue de l’application'), findsOneWidget);
+    expect(selected('Français'), isTrue);
+    expect(selected('English'), isFalse);
+    await _fits(t, 'Bienvenue');
+    await _tap(t, find.byKey(const ValueKey('language-en')));
+    expect(c.read(appStateProvider).uiLanguage, 'en');
+    expect(find.text('Learn a language by using it'), findsOneWidget);
+    expect(find.text('Real situations. Always free.'), findsOneWidget);
+    expect(find.text('Choose a course'), findsOneWidget);
+    expect(find.bySemanticsLabel('App language'), findsOneWidget);
+    expect(selected('English'), isTrue);
+    expect(t.getTopLeft(find.text('FR')).dx, lessThan(t.getTopLeft(find.text('EN')).dx), reason: 'the letters keep their places');
+    await _tap(t, find.byKey(const ValueKey('language-fr')));
+    expect(find.text('Choisir un cours'), findsOneWidget);
+
+    await _tap(t, find.text('Choisir un cours'));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/welcome/courses');
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Bienvenue on the smallest phone, at twice the text size, in the dark and without Melo', (t) async {
+    final semantics = t.ensureSemantics();
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    final app = c.read(appStateProvider.notifier)..setReduceMotion(true);
+    await _frames(t);
+    final page = find.byType(WelcomeScreen);
+    Future<void> whole(String when) async {
+      expect([
+        for (final text in find.descendant(of: page, matching: find.byType(Text)).evaluate())
+          if ((text.renderObject! as RenderParagraph).didExceedMaxLines) (text.widget as Text).data,
+      ], isEmpty, reason: 'cut short, $when');
+      expect(find.text('Choisir un cours').hitTestable(), findsOneWidget, reason: when);
+      await _fits(t, 'Bienvenue, $when');
+    }
+
+    await whole('320 by 568');
+    // One line under the title where the phone allows it.
+    t.view.physicalSize = const Size(390, 844);
+    await _frames(t);
+    expect(t.getSize(find.text('De vraies situations. Toujours gratuit.')).height, lessThan(30));
+    t.view.physicalSize = const Size(320, 568);
+    app.setDarkMode(true);
+    await _frames(t);
+    await whole('in the dark');
+    app.setMascot(false);
+    await _frames(t);
+    expect(find.descendant(of: page, matching: find.byType(DecoratedBox)).evaluate().where((e) => (e.widget as DecoratedBox).decoration is BoxDecoration && ((e.widget as DecoratedBox).decoration as BoxDecoration).shape == BoxShape.circle), isEmpty, reason: 'no empty disc where Melo stood');
+    await whole('without Melo');
+    app.setMascot(true);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    await _frames(t);
+    // The page scrolls rather than overflow; the button is reached by scrolling.
+    expect(t.takeException(), isNull, reason: 'twice the text size');
+    await t.ensureVisible(find.text('Choisir un cours'));
+    await _frames(t);
+    await _tap(t, find.text('Choisir un cours'));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/welcome/courses');
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('the name step of a first run asks the form too, under the first name, and saves it', (t) async {
+    final semantics = t.ensureSemantics();
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(await testApp(adventure: true));
+    final c = ProviderScope.containerOf(t.element(find.byType(LangQuestApp)));
+    final app = c.read(appStateProvider.notifier)
+      ..setReduceMotion(true)
+      ..enroll('russian', 'fr');
+    c.read(appRouterProvider).go(arrivalRoute(state: c.read(appStateProvider), firstRun: true, next: '/'));
+    await _frames(t);
+    final name = t.getTopLeft(find.text('Comment vous appelez-vous ?')).dy;
+    final form = t.getTopLeft(find.text('Quelle forme utilisez-vous ?')).dy;
+    final script = t.getTopLeft(find.text('Comment l’écrire ?')).dy;
+    expect(name, lessThan(form));
+    expect(form, lessThan(script));
+    expect(find.text('Ce choix règle les accords des phrases où vous parlez de vous.'), findsOneWidget);
+    await _fits(t, 'the name step');
+    await _tap(t, find.text('Masculin'));
+    expect(c.read(appStateProvider).learner.speakerForm, SpeakerForm.masculine);
+    await t.enterText(find.byType(TextField), 'Alex');
+    await _frames(t);
+    await _tap(t, find.text('C’est parti'));
+    expect(c.read(appStateProvider).learner.firstName, 'Alex');
+    expect(c.read(appStateProvider).learner.speakerForm, SpeakerForm.masculine);
+    expect(c.read(appRouterProvider).state.matchedLocation, '/journey');
+
+    // A course added later asks only what is new (how it is written): the form was answered once.
+    app.enroll('arabic-moroccan', 'fr');
+    c.read(appRouterProvider).go(arrivalRoute(state: c.read(appStateProvider), firstRun: false, next: '/'));
+    await _frames(t);
+    if (find.byType(ArrivalScreen).evaluate().isNotEmpty) {
+      expect(find.text('Quelle forme utilisez-vous ?'), findsNothing);
+      expect(find.text('Comment vous appelez-vous ?'), findsNothing);
+    }
+    expect(t.takeException(), isNull);
     semantics.dispose();
   });
 }
