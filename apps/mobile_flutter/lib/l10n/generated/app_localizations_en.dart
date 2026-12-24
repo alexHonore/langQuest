@@ -3722,4 +3722,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String phrasesSolid(int count) {
     return '$count solid';
   }
+
+  @override
+  String gamesUnlockSoon(int count, int games) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more phrases: $games new games!', one: '1 more phrase: $games new games!');
+    return '$_temp0';
+  }
 }

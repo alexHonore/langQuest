@@ -101,11 +101,13 @@ void main() {
       ..setReduceMotion(true)
       ..enroll('russian', 'fr')
       ..setJourney(_path);
+    final semantics = t.ensureSemantics();
     final router = c.read(appRouterProvider)..go('/play');
     await frames(t);
     expect(t.getCenter(find.text('Les ABC')).dy, t.getCenter(find.text('Accent Lab')).dy);
-    expect(find.text('0 / 30'), findsOneWidget);
-    expect(find.text('0 / 12'), findsOneWidget);
+    // The tiles show a picture and a name; how far along each is, is read out.
+    expect(find.bySemanticsLabel('Les ABC. 0 mots sur 30. Nombres'), findsOneWidget);
+    expect(find.bySemanticsLabel('Accent Lab. Entraînez-vous à former les sons. 0 / 12'), findsOneWidget);
     final stats = c.read(gameStatsProvider.notifier);
     for (final group in AbcTopic.numbers.groups.indexed) {
       stats.finishAbc('russian|fr', AbcTopic.numbers, group.$1, 5);
@@ -113,8 +115,8 @@ void main() {
     final lab = c.read(appStateProvider).lab!;
     learner.updateAccentLab('russian|fr', lab.locale, practised: lab.keyFor(lab.sounds.first));
     await frames(t);
-    expect(find.text('11 / 30'), findsOneWidget);
-    expect(find.text('1 / 12'), findsOneWidget);
+    expect(find.bySemanticsLabel('Les ABC. 11 mots sur 30. Jours de la semaine'), findsOneWidget);
+    expect(find.bySemanticsLabel('Accent Lab. Entraînez-vous à former les sons. 1 / 12'), findsOneWidget);
     await t.tap(find.text('Les ABC'));
     await frames(t);
     expect(router.state.matchedLocation, '/play/abc/days');
@@ -123,6 +125,7 @@ void main() {
     await t.tap(find.text('Accent Lab'));
     await frames(t);
     expect(router.state.matchedLocation, '/play/accents');
+    semantics.dispose();
   });
 
   testWidgets('day one Play has ABCs, left/right is playable and finishing it unlocks no mission', (t) async {
@@ -172,7 +175,8 @@ void main() {
     await tap(find.text('Série suivante'));
     expect(find.text('вверх'), findsOneWidget);
     await tap(find.byTooltip('Fermer'));
-    expect(find.text('2 / 4'), findsOneWidget);
+    // Back on Play, the tile's line has moved; how far along the set is, is read out, not written.
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Directions. 2 mots sur 4'), findsOneWidget);
     for (final title in ['Nombres', 'Jours de la semaine', 'Couleurs']) {
       await tap(find.text(title));
       expect(find.byType(TargetText), findsWidgets);

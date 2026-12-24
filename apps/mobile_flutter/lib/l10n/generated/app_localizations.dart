@@ -6643,6 +6643,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} solid'**
   String phrasesSolid(int count);
+
+  /// No description provided for @gamesUnlockSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more phrase: {games} new games!} other{{count} more phrases: {games} new games!}}'**
+  String gamesUnlockSoon(int count, int games);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

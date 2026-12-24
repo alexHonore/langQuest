@@ -2160,5 +2160,16 @@
         "type": "int"
       }
     }
+  },
+  "gamesUnlockSoon": "{count, plural, =1{1 more phrase: {games} new games!} other{{count} more phrases: {games} new games!}}",
+  "@gamesUnlockSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "games": {
+        "type": "int"
+      }
+    }
   }
 }

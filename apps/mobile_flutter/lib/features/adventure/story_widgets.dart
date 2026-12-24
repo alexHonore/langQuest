@@ -495,7 +495,18 @@ class StoryTip extends StatelessWidget {
 /// Melo with a few words in a bubble beside it: a title and, under it, one short line. The caller draws it only
 /// while the mascot is on: without Melo there is nobody to say them.
 class MeloBubble extends StatelessWidget {
-  const MeloBubble({super.key, required this.title, this.line, this.state = MeloState.welcome, this.trackId, this.size = 108, this.lift = 20, this.titleLines = 1, this.bubbleKey});
+  const MeloBubble({
+    super.key,
+    required this.title,
+    this.line,
+    this.state = MeloState.welcome,
+    this.trackId,
+    this.size = 108,
+    this.lift = 20,
+    this.titleLines = 1,
+    this.quiet = false,
+    this.bubbleKey,
+  });
 
   final String title;
   final String? line;
@@ -505,6 +516,9 @@ class MeloBubble extends StatelessWidget {
   /// Melo's height, and how far above the ground the bubble floats.
   final double size, lift;
   final int titleLines;
+
+  /// A hint in passing, in small letters, instead of a greeting.
+  final bool quiet;
   final Key? bubbleKey;
 
   @override
@@ -521,7 +535,7 @@ class MeloBubble extends StatelessWidget {
           child: Container(
             key: bubbleKey,
             margin: EdgeInsets.only(bottom: lift),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: quiet ? const EdgeInsets.symmetric(horizontal: 14, vertical: 10) : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: colors.surface,
               border: Border.all(color: colors.border),
@@ -536,7 +550,12 @@ class MeloBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: displayStyle(size: 18, color: inkOf(context))),
+                Text(
+                  title,
+                  maxLines: titleLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: quiet ? TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3, color: colors.textSecondary) : displayStyle(size: 18, color: inkOf(context)),
+                ),
                 if (line case final line?) ...[
                   const SizedBox(height: 2),
                   Text(

@@ -3774,4 +3774,15 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count solides', one: '1 solide', zero: '0 solide');
     return '$_temp0';
   }
+
+  @override
+  String gamesUnlockSoon(int count, int games) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count phrases : $games nouveaux jeux !',
+      one: 'Encore 1 phrase : $games nouveaux jeux !',
+    );
+    return '$_temp0';
+  }
 }

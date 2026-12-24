@@ -1,14 +1,16 @@
 // The simplified Adventure screens, as the learner meets them: Home with one purple action, the pathway that holds
 // every replay, three ways to answer that never change place, a verdict in a few words, an end screen with what
-// was earned, what was said and what comes next, a review of one card and three grades, and progress as a streak
-// and two numbers.
+// was earned, what was said and what comes next, a review of one card and three grades, progress as a streak
+// and two numbers, and everything to play as a picture and a name.
 @TestOn('vm')
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:langquest_mobile/core/audio/clip_player_provider.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
 import 'package:langquest_mobile/core/learning/journey.dart';
@@ -20,6 +22,10 @@ import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/journey_screen.dart';
 import 'package:langquest_mobile/features/adventure/pathway_screen.dart';
 import 'package:langquest_mobile/features/adventure/story_widgets.dart';
+import 'package:langquest_mobile/features/games/abc_words.dart';
+import 'package:langquest_mobile/features/games/game_pool.dart';
+import 'package:langquest_mobile/features/games/games_hub_screen.dart';
+import 'package:langquest_mobile/features/games/moscow/game_card.dart';
 import 'package:langquest_mobile/features/learn/learn_widgets.dart';
 import 'package:langquest_mobile/features/learn/mission_path_screen.dart';
 import 'package:langquest_mobile/features/learn/record_take.dart';
@@ -607,6 +613,142 @@ void main() {
     expect(find.descendant(of: screen, matching: find.byType(MeloWidget)), findsNothing);
     expect(find.text('Votre histoire commence ici.'), findsNothing, reason: 'without Melo there is nobody to say it');
     expect(find.text('0 jour'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Jouer is the city on top and a picture for each game; Melo says what is still to unlock', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, journey: _basics);
+    final app = c.read(appStateProvider.notifier);
+    final course = c.read(appStateProvider).activeCourse!;
+    final router = c.read(appRouterProvider);
+    await _go(t, c, '/play');
+    final screen = find.byType(GamesHubScreen);
+    Finder on(Finder what) => find.descendant(of: screen, matching: what);
+
+    // The tab's name, the open-world game, then six pictures two by two.
+    expect(on(find.text('Jouer')), findsOneWidget);
+    expect(find.byType(MoscowGameCard), findsOneWidget);
+    const names = ['Les ABC', 'Accent Lab', 'Nombres', 'Jours de la semaine', 'Couleurs', 'Directions'];
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    for (var i = 0; i < names.length; i += 2) {
+      final left = t.getRect(find.bySemanticsLabel(RegExp('^${names[i]}\\.'))), right = t.getRect(find.bySemanticsLabel(RegExp('^${names[i + 1]}\\.')));
+      expect(left.top, right.top, reason: names[i]);
+      expect(left.size, right.size, reason: names[i]);
+      expect(left.right, lessThan(right.left));
+    }
+    // A name and a picture: the counts are read out, not written, and nothing explains the tab.
+    expect(find.bySemanticsLabel('Les ABC. 0 mots sur 30. Nombres'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nombres. 0 mots sur 11'), findsOneWidget);
+    expect(find.bySemanticsLabel('Accent Lab. Entraînez-vous à former les sons. 0 / 12'), findsOneWidget);
+    expect(find.textContaining(' / '), findsNothing);
+    expect(find.textContaining('mots sur'), findsNothing);
+    expect(find.text('Jeux de conversation'), findsNothing);
+    expect(find.textContaining('Les jeux de phrases s’ouvrent'), findsNothing);
+    expect(on(find.byType(LinearProgressIndicator)), findsNothing, reason: 'nothing is started');
+
+    // The phrase games are not drawn before they can be played: Melo says how many phrases are missing.
+    expect(c.read(gamePoolProvider), isEmpty);
+    expect(find.text('Paires de lanternes'), findsNothing);
+    expect(find.text('Encore 4 phrases : 2 nouveaux jeux !'), findsOneWidget);
+    expect(on(find.byType(MeloWidget)), findsOneWidget);
+    await _fits(t, 'Jouer, nothing practised');
+
+    // A set that is started draws its line; a finished one gets its tick, and the ABC tile moves on to the next.
+    final stats = c.read(gameStatsProvider.notifier);
+    for (final (group, _) in AbcTopic.numbers.groups.indexed) {
+      stats.finishAbc(course.id, AbcTopic.numbers, group, 5);
+    }
+    stats.finishAbc(course.id, AbcTopic.days, 0, 5);
+    await _frames(t);
+    expect(find.bySemanticsLabel('Nombres. 11 mots sur 11'), findsOneWidget);
+    expect(find.bySemanticsLabel('Les ABC. 14 mots sur 30. Jours de la semaine'), findsOneWidget);
+    expect(on(find.byType(LinearProgressIndicator)), findsNWidgets(2), reason: 'Les ABC and the days are under way');
+    expect(on(find.byIcon(LucideIcons.check)), findsOneWidget, reason: 'the numbers are done');
+    await _tap(t, find.text('Les ABC'));
+    expect(router.state.matchedLocation, '/play/abc/days');
+    await _go(t, c, '/play');
+
+    // Three phrases practised: one more to go.
+    final lines = [for (final e in course.missions.firstWhere((m) => m.key == _cafe).learnerExpressions.take(2)) e.id];
+    app
+      ..completeEpisode(Journey.basicsKey, {'beginner/russian-thanks': ReviewRating.hard})
+      ..completeEpisode(_cafe, {lines[0]: ReviewRating.hard, lines[1]: ReviewRating.good});
+    await _frames(t);
+    expect(c.read(gamePoolProvider), hasLength(3));
+    expect(find.text('Encore 1 phrase : 2 nouveaux jeux !'), findsOneWidget);
+    expect(find.text('Paires de lanternes'), findsNothing);
+
+    // Without Melo the hint stands on its own.
+    app.setMascot(false);
+    await _frames(t);
+    expect(on(find.byType(MeloWidget)), findsNothing);
+    expect(find.text('Encore 1 phrase : 2 nouveaux jeux !'), findsOneWidget);
+    app.setMascot(true);
+
+    // With enough phrases the games are there, as a row of lanterns, and the hint has nothing left to say.
+    for (final m in c.read(appStateProvider).learner.journey!.itinerary(course).where((m) => m.key != _cafe).take(2)) {
+      app.completeEpisode(m.key, {for (final e in m.learnerExpressions.take(2)) e.id: ReviewRating.good});
+    }
+    await _frames(t);
+    expect(c.read(gamePoolProvider).length, greaterThanOrEqualTo(minGamePhrases));
+    expect(find.byKey(const ValueKey('play-hint')), findsNothing);
+    for (final name in ['Paires de lanternes', 'Du tac au tac']) {
+      expect(find.text(name), findsOneWidget, reason: name);
+      expect(find.bySemanticsLabel(RegExp('^$name\\. ')), findsOneWidget, reason: 'what the game asks is read out');
+    }
+    expect(find.textContaining('Chaque phrase et son sens'), findsNothing, reason: 'the pitch is not written under the lantern');
+    expect(t.getCenter(find.text('Paires de lanternes')).dx, lessThan(t.getCenter(find.text('Du tac au tac')).dx), reason: 'side by side');
+    await _fits(t, 'Jouer, games unlocked');
+    await _tap(t, find.text('Du tac au tac'));
+    expect(router.state.matchedLocation, '/play/quick');
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Jouer is one page on every phone, before and after the phrase games open, and every name is whole', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, size: const Size(320, 568), journey: _basics);
+    final app = c.read(appStateProvider.notifier);
+    final course = c.read(appStateProvider).activeCourse!;
+    const sizes = [Size(320, 568), Size(360, 640), Size(393, 790), Size(390, 844)];
+    Future<void> onePage(String when) async {
+      for (final size in sizes) {
+        t.view.physicalSize = size;
+        await _go(t, c, '/');
+        await _go(t, c, '/play');
+        for (final scroll in t.stateList<ScrollableState>(find.descendant(of: find.byType(GamesHubScreen), matching: find.byType(Scrollable)))) {
+          expect(scroll.position.maxScrollExtent, lessThan(.5), reason: '$when, $size: nothing to scroll');
+        }
+        for (final name in find.descendant(of: find.byType(GamesHubScreen), matching: find.byType(Text)).evaluate()) {
+          expect((name.renderObject! as RenderParagraph).didExceedMaxLines, isFalse, reason: '$when, $size: ${(name.widget as Text).data}');
+        }
+        expect(t.takeException(), isNull, reason: '$when, $size');
+      }
+    }
+
+    await onePage('nothing practised');
+    t.view.physicalSize = sizes.first;
+    await _go(t, c, '/play');
+    expect(t.getRect(find.bySemanticsLabel(RegExp(r'^Nombres\.'))).size, t.getRect(find.bySemanticsLabel(RegExp(r'^Jours de la semaine\.'))).size);
+    await _fits(t, 'Jouer, 320 wide');
+
+    app.completeEpisode(Journey.basicsKey, {'beginner/russian-thanks': ReviewRating.hard});
+    for (final m in c.read(appStateProvider).learner.journey!.itinerary(course).take(4)) {
+      app.completeEpisode(m.key, {for (final e in m.learnerExpressions.take(2)) e.id: ReviewRating.good});
+    }
+    await _frames(t);
+    expect(find.byKey(const ValueKey('play-lanterns')), findsOneWidget);
+    await onePage('every game open');
+
+    t.view.physicalSize = sizes.first;
+    await _go(t, c, '/play');
+    await _fits(t, 'Jouer, 320 wide, every game open');
+    await _tap(t, find.text('Directions'));
+    expect(c.read(appRouterProvider).state.matchedLocation, '/play/abc/directions');
     expect(t.takeException(), isNull);
     semantics.dispose();
   });

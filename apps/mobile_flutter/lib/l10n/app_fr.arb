@@ -1093,5 +1093,6 @@
   "progressBackAtIt": "On s’y remet ?",
   "progressGoal": "Objectif : {goal}",
   "phrasesLearning": "{count} en cours",
-  "phrasesSolid": "{count, plural, =0{0 solide} =1{1 solide} other{{count} solides}}"
+  "phrasesSolid": "{count, plural, =0{0 solide} =1{1 solide} other{{count} solides}}",
+  "gamesUnlockSoon": "{count, plural, =1{Encore 1 phrase : {games} nouveaux jeux !} other{Encore {count} phrases : {games} nouveaux jeux !}}"
 }
