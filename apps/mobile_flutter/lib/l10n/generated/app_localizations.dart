@@ -6703,6 +6703,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Real situations. Always free.'**
   String get welcomeShort;
+
+  /// No description provided for @storyTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get storyTalk;
+
+  /// No description provided for @talkWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation with {name}'**
+  String talkWith(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

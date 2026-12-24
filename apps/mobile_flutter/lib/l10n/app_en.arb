@@ -2211,5 +2211,14 @@
   },
   "audioVoiceNoteAi": "The lessons are read by an AI voice.",
   "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice.",
-  "welcomeShort": "Real situations. Always free."
+  "welcomeShort": "Real situations. Always free.",
+  "storyTalk": "Conversation",
+  "talkWith": "Conversation with {name}",
+  "@talkWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

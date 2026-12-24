@@ -537,7 +537,11 @@ class _EpisodeRow extends ConsumerWidget {
         ],
       ),
       title: title,
-      caption: stand == _Stand.redo ? l.journeyFocus : null,
+      caption: stand == _Stand.redo
+          ? l.journeyFocus
+          : stand == _Stand.now && story.talk
+          ? talkTitle(l, plan, ref.watch(appStateProvider.select((s) => s.scriptDisplay)))
+          : null,
       stand: stand,
       label: switch (stand) {
         _Stand.now => story.fresh ? l.homeStartWhat(title) : l.homeContinueWhat(title),

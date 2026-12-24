@@ -32,6 +32,9 @@ class Journey {
   bool get startsInDialogue => level == StartingLevel.conversational || directConversation;
   bool started(String key) => !visits.contains('first/$key/done') && visits.any((v) => v.startsWith('first/$key/'));
 
+  /// The whole conversation of a scene was held to its end: the step that follows its short scene.
+  bool talked(String key) => visits.contains('talk/$key');
+
   bool guidedOpening(Mission mission) =>
       isBeginner &&
       (guidedCount < 3 ||

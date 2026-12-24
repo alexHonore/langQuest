@@ -3764,4 +3764,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeShort => 'Real situations. Always free.';
+
+  @override
+  String get storyTalk => 'Conversation';
+
+  @override
+  String talkWith(String name) {
+    return 'Conversation with $name';
+  }
 }

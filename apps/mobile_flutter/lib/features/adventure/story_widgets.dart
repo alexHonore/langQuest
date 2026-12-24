@@ -55,6 +55,12 @@ String partnerName(MissionLearnPlan plan, [ScriptDisplay display = ScriptDisplay
   };
 }
 
+/// The name of a scene's whole conversation: who it is held with, in the letters the learner reads.
+String talkTitle(AppLocalizations l, MissionLearnPlan plan, [ScriptDisplay display = ScriptDisplay.latinFirst]) {
+  final name = partnerName(plan, display);
+  return name.isEmpty ? l.storyLesson : l.talkWith(name);
+}
+
 String storyTitle(AppLocalizations l, Mission mission, String source) => switch (mission.blueprintKey) {
   'cafe_order_drink' => l.storyCafe,
   'market_ask_price' => l.storyMarket,

@@ -43,6 +43,7 @@ import 'word_lesson.dart';
 import 'lesson_practice.dart';
 import 'beginner_screen.dart';
 import 'beginner_lesson.dart';
+import 'story_next.dart';
 
 enum _Beat { meet, model, respond, recap }
 
@@ -93,6 +94,7 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
             byEar: widget.byEar,
             initialSound: sound,
             complete: widget.full || (path != null && path.level.index >= StartingLevel.conversational.index),
+            conversation: widget.full && path != null && conversationAfter(plan, path) != null,
           );
     return WordLesson(
       key: ValueKey((missionKey, basics != null, widget.full)),
@@ -110,8 +112,11 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
 }
 
 class _EpisodePlayer extends ConsumerStatefulWidget {
-  const _EpisodePlayer({required this.missionKey, required this.initialSound, required this.complete, this.byEar = false});
+  const _EpisodePlayer({required this.missionKey, required this.initialSound, required this.complete, this.conversation = false, this.byEar = false});
   final bool initialSound, complete;
+
+  /// The scene's whole conversation, played as the step that follows its short scene: it earns its own credit.
+  final bool conversation;
   final String missionKey;
   final bool byEar;
   @override
@@ -260,10 +265,23 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         ReplyMode.local => journey.selfCheck(line.id, matched: true),
         _ => journey,
       };
-      store.setJourney(last ? updated.visit('episode/${plan.mission.key}') : updated);
+      // The whole conversation, gone through to its end, is held: the route moves on to the next scene.
+      final ended = !last
+          ? updated
+          : widget.complete
+          ? updated.visit('episode/${plan.mission.key}').visit('talk/${plan.mission.key}')
+          : updated.visit('episode/${plan.mission.key}');
+      store.setJourney(ended);
     }
     // Reading every reply off the model is a look at the scene, not practice: it earns no XP.
-    if (last) _earned = store.completeEpisode(plan.mission.key, {..._ratings}, silent: _answers.every((reply) => reply.mode == ReplyMode.model));
+    if (last) {
+      _earned = store.completeEpisode(
+        plan.mission.key,
+        {..._ratings},
+        silent: _answers.every((reply) => reply.mode == ReplyMode.model),
+        conversation: widget.conversation,
+      );
+    }
     if (last && !episode.excerpt && !_byEar) {
       _report = _checks.finish(ref, plan.mission);
     } else {
@@ -413,6 +431,9 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final voice = ref.watch(lineVoiceProvider(plan.voiceLocale)).asData?.value;
     final l = context.l10n;
     final next = _beat == _Beat.recap ? nextStory(app, plan.mission) : null;
+    // After a short scene comes its whole conversation, until it has been held once.
+    final path = app.learner.journey;
+    final ahead = _beat == _Beat.recap && !widget.complete && path != null && !path.talked(plan.mission.key) && conversationAfter(plan, path) != null;
     final turn = episode.turns[_index];
     final question = turn.question;
     final model = _index == 0 ? (_selected ?? turn.model) : turn.model;
@@ -538,12 +559,13 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
             null => null,
             final who => lookOf(who, trackId: plan.track.id),
           },
-          fullDialogue: !episode.excerpt
+          fullDialogue: !episode.excerpt && !ahead
               ? null
               : () {
                   _stop();
                   context.replace('/episode/${plan.mission.key}?full=1&continued=1${_sound ? '' : '&muted=1'}');
                 },
+          talk: ahead,
           farewell: episode.farewell.isEmpty ? null : () => _sayLines(plan, episode.farewell, replay: true),
           home: () {
             _stop();

@@ -248,7 +248,14 @@ class _StoryHome extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            (story.basics ? l10n.firstBasicsTitle : l10n.storyAct(story.missions.indexOf(episode) + 1)).toUpperCase(),
+                            (story.basics
+                                    ? l10n.firstBasicsTitle
+                                    : story.talk
+                                    ? '${l10n.storyAct(story.missions.indexOf(episode) + 1)} · ${l10n.storyTalk}'
+                                    : l10n.storyAct(story.missions.indexOf(episode) + 1))
+                                .toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: eyebrowStyle(accentOf(context), size: 12),
                           ),
                           const SizedBox(height: 4),

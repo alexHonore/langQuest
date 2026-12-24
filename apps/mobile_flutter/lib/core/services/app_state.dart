@@ -353,8 +353,10 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   /// enters spaced review with the rating its answer earned ([ratingsByExpressionId]; existing schedules are left as
   /// they are), and the visit earns XP: [XpAmounts.episodeCompleted] the first time (a step's worth for the basics),
   /// a step's worth once a day for a replay, and nothing when every reply was only read from the model ([silent]).
-  /// The mission itself is not completed: only its full dialogue does that ([completeMission]).
-  EpisodeCredit completeEpisode(String episodeKey, Map<String, ReviewRating> ratingsByExpressionId, {bool silent = false}) {
+  /// The scene's whole conversation, held as the step after its short scene ([conversation]), is counted apart: it
+  /// earns its own first time, on the very day the short scene did.
+  /// The mission itself is not completed: only its Mission stop does that ([completeMission]).
+  EpisodeCredit completeEpisode(String episodeKey, Map<String, ReviewRating> ratingsByExpressionId, {bool silent = false, bool conversation = false}) {
     final course = state.activeCourse;
     final basics = episodeKey == Journey.basicsKey;
     if (!state.learner.adventure || course == null || (!basics && course.indexOfMission(episodeKey) < 0)) return (xp: 0, newCards: 0);
@@ -366,14 +368,15 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
           e.key: _scheduler.review(ReviewCard.fresh(e.key, now.toUtc()), e.value, now.toUtc()).card,
     };
     final today = dayKey(now);
-    final last = progress.episodeXpDay[episodeKey];
+    final counted = conversation && !basics ? 'talk/$episodeKey' : episodeKey;
+    final last = progress.episodeXpDay[counted];
     final xp = silent || last == today
         ? 0
         : last == null && !basics
         ? XpAmounts.episodeCompleted
         : XpAmounts.stepCompleted;
     var updated = progress.withCards(newCards);
-    if (xp > 0) updated = updated.withEpisodeXp(episodeKey, today);
+    if (xp > 0) updated = updated.withEpisodeXp(counted, today);
     if (xp > 0 || newCards.isNotEmpty) _update(state.learner.withCourse(course.id, updated).withXp(xp, now));
     return (xp: xp, newCards: newCards.length);
   }

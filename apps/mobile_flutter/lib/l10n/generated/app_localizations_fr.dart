@@ -3821,4 +3821,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get welcomeShort => 'De vraies situations. Toujours gratuit.';
+
+  @override
+  String get storyTalk => 'Conversation';
+
+  @override
+  String talkWith(String name) {
+    return 'Conversation avec $name';
+  }
 }

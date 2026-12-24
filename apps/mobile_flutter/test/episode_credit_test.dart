@@ -18,6 +18,7 @@ import 'package:langquest_mobile/core/services/learner_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/adventure/beginner_lesson.dart';
 import 'package:langquest_mobile/features/adventure/practised_phrases.dart';
+import 'package:langquest_mobile/features/adventure/story_next.dart';
 import 'package:langquest_mobile/features/games/game_pool.dart';
 import 'package:langquest_mobile/features/learn/learn_providers.dart';
 import 'package:langquest_mobile/main.dart';
@@ -70,6 +71,55 @@ void main() {
     final saved = c.read(learnerStoreProvider).load().progressOf('russian|fr');
     expect(saved.episodeXpDay, {Journey.basicsKey: dayKey(testNow), _cafe: dayKey(clock.now)});
     expect(saved.cards.keys, unorderedEquals(lines));
+  });
+
+  test('the whole conversation is counted apart from its short scene: its own first time, then once a day', () async {
+    final clock = TestClock();
+    final (c, n, lines) = await learner(clock);
+    AppState state() => c.read(appStateProvider);
+
+    // The short scene, then its conversation on the same day: an episode's XP each.
+    expect(n.completeEpisode(_cafe, {lines[0]: ReviewRating.hard}), (xp: XpAmounts.episodeCompleted, newCards: 1));
+    expect(
+      n.completeEpisode(_cafe, {lines[0]: ReviewRating.hard, lines[1]: ReviewRating.hard}, conversation: true),
+      (xp: XpAmounts.episodeCompleted, newCards: 1),
+    );
+    expect(state().learner.xpTotal, 2 * XpAmounts.episodeCompleted);
+    expect(state().progress.isMissionCompleted(_cafe), isFalse);
+
+    // Again the same day: practice, and nothing more for either.
+    expect(n.completeEpisode(_cafe, {lines[1]: ReviewRating.hard}, conversation: true), (xp: 0, newCards: 0));
+    expect(n.completeEpisode(_cafe, {lines[0]: ReviewRating.hard}), (xp: 0, newCards: 0));
+
+    // Read off the model to its end, a conversation earns nothing and keeps its first time for a real try.
+    const greet = 'russian_greet_and_introduce';
+    expect(n.completeEpisode(greet, {}, silent: true, conversation: true), (xp: 0, newCards: 0));
+    expect(n.completeEpisode(greet, {}, conversation: true), (xp: XpAmounts.episodeCompleted, newCards: 0));
+
+    // Another day: held again, it is worth a step.
+    clock.advance(const Duration(days: 1));
+    expect(n.completeEpisode(_cafe, {lines[2]: ReviewRating.hard}, conversation: true), (xp: XpAmounts.stepCompleted, newCards: 1));
+    final saved = c.read(learnerStoreProvider).load().progressOf('russian|fr');
+    expect(saved.episodeXpDay, {_cafe: dayKey(testNow), 'talk/$_cafe': dayKey(clock.now), 'talk/$greet': dayKey(testNow)});
+  });
+
+  test('the conversation is a step of its own wherever it has more to say than the short scene', () async {
+    final (c, _, _) = await learner(TestClock());
+    const taxi = 'russian_take_taxi';
+    const basics = Journey(level: StartingLevel.basics, goal: Goal.everyday);
+    const fluent = Journey(level: StartingLevel.conversational, goal: Goal.everyday);
+    int? turns(String key, Journey path) => conversationAfter(c.read(learnPlanProvider(key))!, path)?.turns.length;
+
+    // A beginner's step-by-step café is followed by the two replies at the counter.
+    expect(turns(_cafe, _beginner), 2);
+    // One level up, the café's short scene already is that conversation: nothing is left to hold.
+    expect(turns(_cafe, basics), isNull);
+    // A scene played as an excerpt of a reply or two is followed by all of it.
+    expect(turns(taxi, basics), greaterThan(2));
+    expect(turns(taxi, _beginner), greaterThan(2));
+    // An independent speaker plays the whole scene from the start.
+    expect(turns(taxi, fluent), isNull);
+    expect(turns(_cafe, fluent), isNull);
   });
 
   test('said alone starts as known and comes back later than the rest; an existing schedule is left alone', () async {

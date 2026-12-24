@@ -31,6 +31,7 @@ import 'drink.dart';
 import 'mission_story.dart';
 import 'meaning_check.dart';
 import 'episode.dart';
+import 'story_next.dart';
 import 'story_stage.dart';
 import 'story_widgets.dart';
 import 'turn_layout.dart';
@@ -317,6 +318,9 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
     final key = _plan.mission.blueprintKey;
     final reaction = _done ? _reaction : null;
     final next = _done && _last && !_basics ? nextStory(app, _plan.mission) : null;
+    // After the lesson comes the scene's whole conversation, until it has been held once.
+    final path = app.learner.journey;
+    final ahead = _done && _last && !_basics && path != null && !path.talked(_plan.mission.key) && conversationAfter(_plan, path) != null;
     final step = _step;
     final model = step.model;
     final quiz = step.task == BeginnerTask.recognize;
@@ -383,12 +387,19 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
         ? (height * (other == null && !small ? .22 : .15)).clamp(78.0, 190.0)
         : (height * (other == null ? (small ? .24 : .28) : (small ? .17 : .23))).clamp(80.0, 233.0);
     void home() => context.go('/');
+    void full() {
+      _stop();
+      context.replace('/episode/${_plan.mission.key}?full=1&continued=1${_sound ? '' : '&muted=1'}');
+    }
+
     void advance() {
       if (!_last) {
         _start(_index + 1);
       } else if (_basics) {
         _stop();
         context.replace('/episode/${_plan.mission.key}?continued=1${_sound ? '' : '&muted=1'}');
+      } else if (ahead) {
+        full();
       } else {
         _stop();
         continueStory(context, next, sound: _sound);
@@ -420,10 +431,6 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
           : step.task == BeginnerTask.word
           ? (l.firstNext, StoryTone.good)
           : (l.firstPractised, StoryTone.good);
-      void full() {
-        _stop();
-        context.replace('/episode/${_plan.mission.key}?full=1&continued=1${_sound ? '' : '&muted=1'}');
-      }
 
       // The phrase of the step: what to do with it, how it is written, what it means, and its voice.
       Widget phrase() => Container(
@@ -629,7 +636,10 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
             if (heard(face: true) case final reply?) ...[SizedBox(height: gap), reply],
             SizedBox(height: gap),
           ],
-          if (upcoming != null) ...[
+          if (ahead) ...[
+            SizedBox(height: small ? 0 : 8),
+            NextCard(mission: _plan.mission, title: talkTitle(l, _plan, app.scriptDisplay), look: look),
+          ] else if (upcoming != null) ...[
             SizedBox(height: small ? 0 : 8),
             NextCard(
               mission: upcoming,
@@ -641,13 +651,14 @@ class _BeginnerScreenState extends ConsumerState<BeginnerScreen> {
         ];
       }
 
-      // Going back over the end of an episode: from memory, or the whole dialogue. One way is a button, more a sheet.
+      // Going back over the end of an episode: from memory, or the whole dialogue once it is no longer the way
+      // forward. One way is a button, more a sheet.
       final again = <StoryWayOf>[
         if (quiz)
           (key: const ValueKey('again-basics'), icon: LucideIcons.rotateCcw, label: l.firstReview, warm: false, onTap: () => _start(0))
         else ...[
           (key: const ValueKey('again-memory'), icon: LucideIcons.brain, label: l.firstMemory, warm: false, onTap: () => _start(_index, recall: true)),
-          if (!_basics) (key: const ValueKey('again-full'), icon: LucideIcons.messagesSquare, label: l.firstDialogue, warm: false, onTap: full),
+          if (!_basics && !ahead) (key: const ValueKey('again-full'), icon: LucideIcons.messagesSquare, label: l.firstDialogue, warm: false, onTap: full),
         ],
       ];
       return Scaffold(

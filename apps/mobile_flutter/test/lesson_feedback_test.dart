@@ -217,7 +217,7 @@ void main() {
     expect(find.textContaining('À suivre'), findsNothing);
     expect(find.text('Compris !'), findsOneWidget);
     expect(find.text('Continuer'), findsOneWidget);
-    expect(find.bySemanticsLabel('Ensuite · Épisode 2. Faire connaissance'), findsOneWidget);
+    expect(find.bySemanticsLabel('Ensuite. Conversation avec Dima'), findsOneWidget);
     expect(c.read(lessonHistoryProvider), isEmpty);
     expect(t.takeException(), isNull);
   });
@@ -340,7 +340,9 @@ void main() {
     expect(find.text('Suivant'), findsNothing);
     expect(reporter.calls, isEmpty);
     expect(c.read(lessonHistoryProvider), isEmpty);
-    // Home says a scene is worth saying again; the pathway says which one.
+    // Home says a scene is worth saying again; the pathway says which one. (Its conversation is held here: until
+    // then the scene is the step to open now, and its phrase is said again there first.)
+    c.read(appStateProvider.notifier).setJourney(c.read(appStateProvider).learner.journey!.visit('talk/$_cafe'));
     c.read(appRouterProvider).go('/');
     await frames(t);
     expect(find.text('1 à reprendre'), findsOneWidget);
