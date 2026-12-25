@@ -57,6 +57,35 @@ describe('Moscow reservations', () => {
       });
     }
   });
+  it('prices and records a chat reply by who is asked for it: OpenRouter when the game names it, else Cloudflare', async () => {
+    const reserve = await setup();
+    expect(await reserve({ route: 'openrouter' })).toEqual({ status: 204 });
+    expect(await reserve()).toEqual({ status: 204 });
+    // A route this API does not know is priced as the task always was, never refused.
+    expect(await reserve({ route: 'elsewhere' })).toEqual({ status: 204 });
+    const [first, safetyNet, unknown] = h.db.rows('ai_requests');
+    // 1500 characters: 750 input tokens, and the whole 210-token reply.
+    expect(first).toMatchObject({
+      task: 'character_dialogue',
+      provider: 'openrouter',
+      model: 'openai/gpt-6-luna',
+    });
+    expect(first!.estimated_cost_usd).toBeCloseTo((750 * 0.1 + 210 * 0.5) / 1e6, 9);
+    for (const row of [safetyNet, unknown]) {
+      expect(row).toMatchObject({
+        task: 'character_dialogue',
+        provider: 'cloudflare',
+        model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      });
+      expect(row!.estimated_cost_usd).toBeCloseTo((750 * 0.293 + 210 * 2.253) / 1e6, 9);
+    }
+    // The route is a chat matter only.
+    expect(await reserve({ task: 'voice', route: 'openrouter' })).toEqual({ status: 204 });
+    expect(h.db.rows('ai_requests').at(-1)).toMatchObject({
+      task: 'speech_recognition',
+      provider: 'cloudflare',
+    });
+  });
   it.each(['account', 'global', 'device', 'users', 'devices'])(
     'halts at the Studio %s request cap and returns the reset',
     async (scope) => {

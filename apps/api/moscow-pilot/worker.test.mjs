@@ -12,7 +12,53 @@ const sample = {
   hintFr: 'Et quel âge a-t-il ?',
 };
 
+// No test reaches the network. What the Worker asks of OpenRouter comes to
+// this stand-in, which refuses unless a test scripts an answer (`asked`).
+const network = [];
+// What the Worker tells its own log, kept out of the test output.
+const warned = [];
+console.warn = (...words) => warned.push(words.join(' '));
+const refuse = () => new Response('{"error":{"message":"offline in tests"}}', { status: 503 });
+let asked = refuse;
+globalThis.fetch = async (url, init) => {
+  network.push({
+    url: String(url),
+    headers: init?.headers ?? {},
+    body: JSON.parse(init?.body ?? 'null'),
+    signal: init?.signal,
+  });
+  return asked(String(url), init);
+};
+
+// A chat answer as OpenRouter streams it: a comment while it starts, the text
+// in pieces, a last chunk with the usage, the end mark.
+const streamed = (text, last = { finish_reason: 'stop' }) => {
+  const size = Math.ceil(text.length / 4) || 1;
+  const pieces = [];
+  for (let i = 0; i < text.length; i += size) pieces.push(text.slice(i, i + size));
+  const chunk = (delta, more = {}) =>
+    'data: ' +
+    JSON.stringify({
+      id: 'gen-1',
+      model: 'openai/gpt-6-luna',
+      choices: [{ index: 0, delta, ...more }],
+    }) +
+    '\n\n';
+  return new Response(
+    ': OPENROUTER PROCESSING\n\n' +
+      pieces.map((piece) => chunk({ role: 'assistant', content: piece })).join('') +
+      chunk({ content: '' }, last).replace(
+        '}\n\n',
+        ',"usage":{"prompt_tokens":700,"completion_tokens":80}}\n\n',
+      ) +
+      'data: [DONE]\n\n',
+    { headers: { 'Content-Type': 'text/event-stream' } },
+  );
+};
+
 function fixture() {
+  network.length = warned.length = 0;
+  asked = refuse;
   const calls = [];
   const storage = new Map();
   const bindings = { BUDGET: { reserve: async () => ({ status: 204 }) } };
@@ -47,7 +93,7 @@ function fixture() {
       }),
       env,
     );
-  return { env, post, storage, calls };
+  return { env, post, storage, calls, network };
 }
 
 test('a guest conversation uses bounded context and persists aggregate counts only', async () => {
@@ -376,6 +422,206 @@ test('a reply that is not JSON in any other way is still asked again once, then 
   const result = await post('/chat', { person: 'olga', words: 'Привет!' });
   assert.deepEqual(await result.json(), sample);
   assert.equal(storage.get('/chat').count, 2);
+});
+
+test('with its key the game asks OpenRouter first: GPT 6 Luna, no hidden thinking, the five keys enforced', async () => {
+  const { env, post, calls, network, storage } = fixture();
+  env.OPENROUTER_API_KEY = 'key-of-the-worker';
+  const reserved = [];
+  env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+  asked = () => streamed(JSON.stringify(sample));
+  const history = [
+    { actor: 'user', text: 'Здравствуйте!' },
+    { actor: 'npc', text: 'Здравствуйте! Это Рыжик.' },
+  ];
+  const response = await post('/chat', {
+    person: 'olga',
+    words: 'Как зовут вашу собаку?',
+    history,
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), sample);
+  // One request, to OpenRouter's chat route, with the Worker's own key and
+  // nothing that names the app or the learner.
+  assert.equal(network.length, 1);
+  const [{ url, headers, body, signal }] = network;
+  assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+  assert.deepEqual(headers, {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer key-of-the-worker',
+  });
+  assert.ok(signal instanceof AbortSignal, 'the attempt has a time limit');
+  // The request tried on the real API.
+  assert.equal(body.model, 'openai/gpt-6-luna');
+  assert.deepEqual(body.reasoning, { effort: 'none' });
+  assert.equal(body.stream, true);
+  assert.equal(body.temperature, 0.28);
+  assert.equal(body.max_tokens, 210);
+  assert.deepEqual(body.response_format, {
+    type: 'json_schema',
+    json_schema: {
+      name: 'moscow_reply',
+      strict: true,
+      schema: {
+        type: 'object',
+        properties: {
+          ru: { type: 'string' },
+          fr: { type: 'string' },
+          latin: { type: 'string' },
+          hint: { type: 'string' },
+          hintFr: { type: 'string' },
+        },
+        required: ['ru', 'fr', 'latin', 'hint', 'hintFr'],
+        additionalProperties: false,
+      },
+    },
+  });
+  assert.deepEqual(Object.keys(body).sort(), [
+    'max_tokens',
+    'messages',
+    'model',
+    'reasoning',
+    'response_format',
+    'stream',
+    'temperature',
+  ]);
+  // The same prompt and bounded history Cloudflare's model would get.
+  assert.equal(body.messages.length, 4);
+  assert.match(body.messages[0].content, /Рыжик/);
+  assert.deepEqual(body.messages.slice(1), [
+    { role: 'user', content: 'Здравствуйте!' },
+    { role: 'assistant', content: 'Здравствуйте! Это Рыжик.' },
+    { role: 'user', content: 'Как зовут вашу собаку?' },
+  ]);
+  // Cloudflare's model is not asked, and the attempt is recorded as OpenRouter's.
+  assert.equal(calls.length, 0);
+  assert.equal(reserved.length, 1);
+  assert.equal(reserved[0].task, 'chat');
+  assert.equal(reserved[0].route, 'openrouter');
+  assert.equal(
+    reserved[0].units,
+    body.messages.reduce((n, m) => n + m.content.length, 0),
+  );
+  assert.equal(storage.get('/chat').count, 1);
+});
+
+test('without the key nothing is asked of OpenRouter and the attempt names no route', async () => {
+  const { env, post, calls, network } = fixture();
+  const reserved = [];
+  env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+  for (const key of [undefined, '']) {
+    env.OPENROUTER_API_KEY = key;
+    assert.equal((await post('/chat', { person: 'olga', words: 'Привет' })).status, 200);
+  }
+  assert.equal(network.length, 0);
+  assert.equal(calls.length, 2);
+  for (const request of reserved) assert.equal(Object.hasOwn(request, 'route'), false);
+});
+
+test('the safety net: whatever OpenRouter does wrong, Cloudflare writes the reply', async () => {
+  const cut = JSON.stringify(sample).slice(0, 40);
+  const failures = {
+    'status 402': () => new Response('{"error":{"code":402}}', { status: 402 }),
+    'status 429': () => new Response('{"error":{"code":429}}', { status: 429 }),
+    'status 502': () => new Response('upstream', { status: 502 }),
+    'status 302': () =>
+      new Response(null, { status: 302, headers: { Location: 'https://elsewhere.example' } }),
+    connection: () => {
+      throw new TypeError('fetch failed');
+    },
+    'too slow': () => {
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    },
+    'error in the stream': () =>
+      new Response(
+        'data: {"choices":[{"delta":{"content":"{\\"ru\\":"}}]}\n\ndata: {"error":{"code":502,"message":"overloaded"},"choices":[{"delta":{"content":""},"finish_reason":"error"}]}\n\n',
+      ),
+    // Cut at the token limit, empty, or not a chat answer at all.
+    'cut or not JSON': () => streamed(cut, { finish_reason: 'length' }),
+    'cut or not JSON ': () => streamed(''),
+    'cut or not JSON  ': () => new Response('<html>busy</html>'),
+    'not the reply object': () => streamed('["ru","fr"]'),
+  };
+  for (const [name, answer] of Object.entries(failures)) {
+    const { env, post, calls, network, storage } = fixture();
+    env.OPENROUTER_API_KEY = 'key-of-the-worker';
+    const reserved = [];
+    env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+    asked = answer;
+    const response = await post('/chat', { person: 'olga', words: 'Как зовут вашу собаку?' });
+    assert.equal(response.status, 200, name);
+    assert.deepEqual(await response.json(), sample, name);
+    assert.equal(network.length, 1, name);
+    // The same messages, to the model the game always had.
+    assert.equal(calls.length, 1, name);
+    assert.equal(calls[0].name, '@cf/meta/llama-3.3-70b-instruct-fp8-fast', name);
+    assert.deepEqual(calls[0].data.messages, network[0].body.messages, name);
+    // Two paid attempts, each authorized and recorded as what it is, in the
+    // one place this reply holds in the allowance all learners share.
+    assert.deepEqual(
+      reserved.map((r) => [r.task, r.route, r.units]),
+      [
+        ['chat', 'openrouter', reserved[0].units],
+        ['chat', undefined, reserved[0].units],
+      ],
+      name,
+    );
+    assert.equal(storage.get('/chat').count, 1, name);
+    // The Worker's log says why, and nothing of the conversation.
+    assert.deepEqual(warned, [
+      'chat: no reply from OpenRouter (' + name.trim() + '), Cloudflare writes it',
+    ]);
+  }
+});
+
+test('an answer OpenRouter sends in one piece is read too', async () => {
+  const { env, post, calls } = fixture();
+  env.OPENROUTER_API_KEY = 'key-of-the-worker';
+  asked = () =>
+    Response.json({
+      choices: [{ message: { role: 'assistant', content: JSON.stringify(sample) } }],
+    });
+  const response = await post('/chat', { person: 'olga', words: 'Как зовут вашу собаку?' });
+  assert.deepEqual(await response.json(), sample);
+  assert.equal(calls.length, 0);
+});
+
+test('the safety net is a paid attempt: a budget that says no stops it', async () => {
+  const { env, post, calls } = fixture();
+  env.OPENROUTER_API_KEY = 'key-of-the-worker';
+  let attempts = 0;
+  env.BUDGET.reserve = async () => (attempts++ ? exhausted : { status: 204 });
+  const response = await post('/chat', { person: 'olga', words: 'Привет' });
+  assert.equal(response.status, 429);
+  assert.deepEqual((await response.json()).error.details, exhausted.details);
+  assert.equal(attempts, 2);
+  assert.equal(calls.length, 0);
+});
+
+test('a reply from OpenRouter passes the same checks: mixed languages are asked again once, then refused', async () => {
+  const { env, post, calls, network, storage } = fixture();
+  env.OPENROUTER_API_KEY = 'key-of-the-worker';
+  const reserved = [];
+  env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+  const mixed = { ...sample, ru: 'His name is Рыжик.' };
+  const answers = [mixed, sample];
+  asked = () => streamed(JSON.stringify(answers.shift()));
+  const good = await post('/chat', { person: 'olga', words: 'Как зовут вашу собаку?' });
+  assert.equal(good.status, 200);
+  assert.deepEqual(await good.json(), sample);
+  assert.equal(network.length, 2);
+  assert.deepEqual(
+    reserved.map((r) => r.route),
+    ['openrouter', 'openrouter'],
+  );
+  assert.equal(storage.get('/chat').count, 2);
+  // Twice wrong: refused, and nothing mixed is taught or sent to the voice.
+  asked = () => streamed(JSON.stringify({ ...sample, hint: '' }));
+  const bad = await post('/chat', { person: 'olga', words: 'Как зовут вашу собаку?' });
+  assert.equal(bad.status, 503);
+  assert.deepEqual(await bad.json(), { error: 'empty' });
+  assert.equal(network.length, 4);
+  assert.equal(calls.length, 0);
 });
 
 test('all district residents are registered on the guest service', async () => {

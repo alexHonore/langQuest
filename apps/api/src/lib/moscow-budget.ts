@@ -14,6 +14,8 @@ type Reservation = {
   preview: boolean;
   task: 'chat' | 'voice' | 'speech' | 'usage';
   units: number;
+  /** Who is asked for a chat reply: `openrouter` when the game Worker asks OpenRouter; left out, Cloudflare's model. */
+  route?: string;
 };
 
 const prices = new PricingTable();
@@ -21,12 +23,24 @@ const log = createLogger('warn', { service: 'moscow-budget' });
 
 // The game Worker supplies lengths only. Never forward a prompt, an audio
 // sample or a client-selected price. Estimate speech as in Studio's clipPrice.
-function estimate(task: Reservation['task'], units: number) {
+function estimate(task: Reservation['task'], units: number, route?: string) {
   if (!Number.isSafeInteger(units) || units <= 0 || units > 660000) throw Error('invalid length');
   switch (task) {
     case 'chat':
       // Approximate two Russian characters per input token and budget the
       // full 210-token reply. Rates in USD per million input/output tokens.
+      if (route === 'openrouter') {
+        // The model the game Worker asks first (`first.model` in its worker.mjs).
+        const model = 'openai/gpt-6-luna';
+        const cost = prices.estimateChat(model, Math.ceil(units / 2), 210);
+        if (!cost) throw Error('unknown chat model');
+        return {
+          task: 'character_dialogue',
+          provider: 'openrouter',
+          model,
+          estimated_cost_usd: cost,
+        } as const;
+      }
       return {
         task: 'character_dialogue',
         provider: 'cloudflare',
@@ -70,7 +84,7 @@ export async function reserveMoscow(
 ) {
   try {
     const { service, config } = shared;
-    const { token, installation, task, units } = request;
+    const { token, installation, task, units, route } = request;
     const actor = token ? await verifier.verify(token) : null;
     if (!actor && !request.preview) return { status: 401 };
     // All anonymous, isolated preview traffic shares a single device limit.
@@ -87,7 +101,7 @@ export async function reserveMoscow(
     if ((await deviceAccess(service, tag.installation)).blocked) return { status: 403 };
     const userId = actor?.userId ?? null;
     const staff = userId ? (await resolveRoles(service, userId)).length > 0 : false;
-    const charge = task === 'usage' ? null : estimate(task, units);
+    const charge = task === 'usage' ? null : estimate(task, units, route);
     const budget = await learnerAiBudget({
       service,
       log,
