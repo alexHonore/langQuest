@@ -101,6 +101,11 @@ Rules:
 - Response envelope: success `{ "ok": true, "data": ... }`; failure `{ "ok": false, "error": { "code": "...", "message": "...", "details"?: ... } }`.
   Error codes live in `@langquest/contracts` (`ApiErrorCode`). HTTP status mirrors the code class.
 - All request/response bodies are validated with Zod schemas from `@langquest/contracts`.
+- One answer is not a single envelope: a conversation turn asked with `stream: true` comes as server-sent events
+  (`heard`, `line`, `turn`, `audio`, `error`, `done`: `ConversationTurnStreamEventSchema`), so the app shows the
+  reply's text before its voice exists. What `turn` carries is the recorded turn, the same body as the JSON answer;
+  `error` carries the envelope's error. Without the flag, and for whatever is settled without the character (a
+  refusal, a replay, a take without speech), the route answers the usual envelope: a client reads by content type.
 - Idempotency: progress sync and XP use client event UUIDs; duplicates return the original result.
 - Never return provider secrets or raw prompts to clients.
 
@@ -123,6 +128,15 @@ Rules:
 - Pronunciation numeric scores only from a capable acoustic assessor; otherwise `numericScore: null`,
   `assessmentMode: 'reference-comparison'`, `confidence: 'limited'`.
 - Two roles per conversation: character agent (fast, in-dialect) and evaluator (async, structured observations).
+- A reply a learner is waiting on asks for no hidden thinking: the character agent passes
+  `reasoningEffort: 'none'` (`CALL_REASONING_EFFORT`). The value is a wish, not a setting of the route: a profile's
+  own `params.reasoningEffort` wins, and the client sends it only to models listed in
+  `packages/ai/src/openrouter/reasoning.ts` (others refuse it and the request would fall to the next model). Add a
+  model to that list only after the pair answered on the live API. Evaluation, content and benchmarks keep each
+  model's default.
+- The character agent reads its reply while it is written (`onDraft`, `onLine`): the voice of the line starts before
+  the rest of the JSON exists, and the line is shown once the language guard passed it. Nothing a learner sees or
+  hears skips the guard; what is recorded is the whole, validated reply.
 
 ## 6. Mobile / admin UX conventions
 - Mobile tabs: Home, Missions, Play, Speak, Audio, Progress (Speak and Audio only where they can be used; Play always, leading to the first lesson until there is something to play with). Every screen shows active course + its source language with an edit affordance.

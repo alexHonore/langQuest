@@ -13,6 +13,10 @@
 Written 2026-10-20 from the repository at that date. Requirement R-11-05: "Provider disclosure: third-party AI
 processors, data regions and actual retention policies".
 
+Added 2026-12-25: the Balade à Moscou game Worker (`apps/api/moscow-pilot`, deployed as `langquest-moscow-pilot`),
+which this inventory did not cover: its conversation replies and spoken lines (§3.1), the model that writes the
+replies (§3.2) and its Cloudflare Workers AI calls (§3.4). No policy page was read again on that date.
+
 ## 1. Method
 
 - **Code search**:
@@ -74,6 +78,8 @@ processors, data regions and actual retention policies".
 | Mission evaluation / meaning assessment (`packages/ai/src/semantic/meaning.ts`) | The learner's answer text and the expected intent |
 | `POST /v1/speech/synthesize`, character voice | Character text only (no learner content) |
 | `POST /v1/speech/pronunciation-assess` (reference-comparison mode) | The learner's clip for STT against a published reference |
+| Balade à Moscou, free conversation: `/chat` of the game Worker (`apps/api/moscow-pilot/worker.mjs`), which holds its own `OPENROUTER_API_KEY` | The learner's words (typed, or the transcript of their take), up to five previous lines of the exchange, the resident's role, the learner's level and the wording of up to 22 published course lines they have said (ids from the app, wording from the Worker's copy of the course). No `user` field, account id or device id. Asked of `openai/gpt-6-luna` first; when OpenRouter gives no reply in time, the same messages go to Cloudflare Workers AI (§3.4). The Worker deployed before this change sends them to Cloudflare only. |
+| Balade à Moscou, spoken lines: `/turn-audio` of the game Worker (`apps/api/moscow-pilot/speech.mjs`) | The Russian reply or suggestion that `/chat` wrote, for `google/gemini-3.8-flash-tts` (generated text, no learner recording) |
 
 **Identifiers:** the reasoner sends `user: <pseudonym>`, where the pseudonym is
 `pseudonymizeLearnerId(userId, LEARNER_PSEUDONYM_SALT)` (`apps/api/src/services/ai.ts`; `packages/telemetry/src/privacy.ts`).
@@ -95,6 +101,7 @@ upstream is therefore decided per request, not by LangQuest. For text tasks the 
 |---|---|---|---|
 | `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5` | character dialogue, learner evaluation, scene planning, source explanation, meaning assessment, language-quality check, content generation | **`Azure`** (5 rows with an upstream recorded; 6 earlier rows have none) | Anthropic itself, when it is the upstream: "we automatically delete inputs and outputs on our backend within 30 days of receipt or generation". Exceptions: longer-retention services, agreements, Usage Policy enforcement (flagged content "for up to 2 years") and law ([Anthropic privacy center](https://privacy.claude.com/en/articles/7996866-how-long-does-anthropic-store-my-organizations-data), updated 2026-07-01, read 2026-10-20). **When the upstream is Microsoft Azure, as observed: Azure's terms for hosted Claude models apply. Region and retention to confirm.** |
 | `google/gemini-3.8-flash`, `google/gemini-3.5-flash-lite`, `google/gemini-3.5-transcribe`, `google/gemini-3.8-flash-lite-tts` | dialogue and evaluation fallbacks, meaning assessment, language-quality check, STT, TTS | `Google` (1 row) | Gemini API paid services: Google "doesn't use your prompts … or responses to improve our products"; it "logs prompts and responses for a limited period of time, solely for detecting and preventing violations"; data "may be stored transiently or cached in any country in which Google or its agents maintain facilities" ([Gemini API terms](https://ai.google.dev/gemini-api/terms), last modified 2026-04-28, read 2026-10-20). Whether OpenRouter's "Google" upstream is AI Studio or Vertex AI: to confirm. The length of the abuse-logging period: to confirm. |
+| `openai/gpt-6-luna` | character dialogue (the default for calls since 2026-11-11, `docs/provider-matrix/dialogue-models-2026-11-11.md`); Balade à Moscou replies | `OpenAI` (all 9 answered requests of the 2026-12-25 speed test) | OpenAI's API policy when OpenAI is the host: region and retention **to confirm** (not read for this draft) |
 | `deepseek/deepseek-v4.1-flash` | fallback for dialogue, evaluation, meaning, scene planning, explanation | not observed | Depends on which host OpenRouter picks. If DeepSeek itself: its privacy policy says "we directly collect, process and store your Personal Data in People's Republic of China" and keeps inputs "for as long as you have an account" ([DeepSeek privacy policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), last updated 2026-02-10, read 2026-10-20). That is the consumer policy; the API terms are to confirm. **Counsel flag: possible transfer of learner text to the PRC on fallback.** |
 | `openai/whisper-large-v3` | STT, transcription alignment | not recorded (speech) | Inference host chosen by OpenRouter: **to confirm**. OpenAI's API policy applies only if OpenAI is the host. |
 | `elevenlabs/scribe-v2`, `elevenlabs/eleven-flash-v2.5`, `elevenlabs/eleven-v3` | STT and alignment fallbacks, TTS | not recorded | ElevenLabs' privacy policy says personal information "will be transferred to the United States for storage". It does not cover data processed through business customers, whose contracts govern ([ElevenLabs privacy policy](https://elevenlabs.io/privacy-policy), updated 2026-10-09, read 2026-10-20). Through OpenRouter, the OpenRouter–ElevenLabs terms apply: to confirm. Training on API inputs under those terms: to confirm. |
@@ -133,6 +140,7 @@ specific AWS region rather than a general region grouping when there are data-re
 | Workers (API) | Every request: the bearer token (verified, then forwarded to Supabase), bodies including learner audio clips, and the client IP. The app derives `clientKey = sha256(ip \| anon-key prefix)` for rate limiting; the raw IP is not stored by LangQuest. | `apps/api/src/app.ts` |
 | Workers Logs (`[observability] enabled = true`) | Structured log lines with learner text redacted; invocation metadata | `apps/api/wrangler.toml`, `middleware/logging.ts` |
 | R2 (`MEDIA`, S3 credentials); not enabled | Opt-in learner recordings (`opt_in_30_days`, `opt_in_until_deleted`; `apps/api/src/routes/speech/speech.ts`), TTS cache, course media | `apps/api/src/services/r2.ts`, `apps/jobs/src/r2.ts` |
+| Workers AI, from the game Worker (binding `AI`) | The learner's recorded take (mono WAV) for transcription (`@cf/openai/whisper-large-v3-turbo`, `/voice`). Conversation context (the same messages as the OpenRouter row in §3.1) for `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, only when OpenRouter gave no reply or the Worker has no key. Region and retention of Workers AI inputs: **to confirm** | `apps/api/moscow-pilot/worker.mjs` |
 | KV (`RATE_LIMIT`, `IDEMPOTENCY`); not created | Rate-limit buckets keyed by hashed client key or user id. **The idempotency cache stores replayed response bodies**, which can contain learner data, for its TTL. | `apps/api/src/middleware/{rate-limit,idempotency}.ts` |
 
 ### 3.5 Microsoft Azure AI Speech (not configured)
