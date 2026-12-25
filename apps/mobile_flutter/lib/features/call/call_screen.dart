@@ -161,6 +161,9 @@ class CallScreen extends ConsumerStatefulWidget {
 class _CallScreenState extends ConsumerState<CallScreen> {
   CallSession? _session;
   ClipPlayer? _player;
+
+  /// Counts the requests to say a line and to be quiet: a voice that arrives after a later one is not played.
+  int _voiceAsk = 0;
   StreamSubscription<double>? _playerLevels;
   StreamSubscription<double>? _playerProgress;
   final _voiceLevel = ValueNotifier<double>(0);
@@ -277,7 +280,11 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     previous?.dispose();
     // The character builds on what this learner already says: the lines of the mission called about first.
     final brief = ref.read(appStateProvider).brief(focus: topic.missionKey);
-    final session = CallSession(api: api, course: course, missionId: topic.missionId, characterId: topic.characterId, brief: brief, voice: voice)..addListener(_onSession);
+    // The character's line shows as soon as the server has it, unless this learner reads it in Latin letters: those
+    // come with the rest of the reply, a moment later.
+    final earlyLine = !(topic.track.usesRomanization && ref.read(appStateProvider).learner.scriptFor(topic.track.id).latinLeads);
+    final session = CallSession(api: api, course: course, missionId: topic.missionId, characterId: topic.characterId, brief: brief, voice: voice, earlyLine: earlyLine)
+      ..addListener(_onSession);
     _clock?.cancel();
     _clock = null;
     setState(() {
@@ -290,10 +297,18 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     if (opening != null && mounted) unawaited(_play(opening));
   }
 
+  /// Says a line. A reply whose text came first is said when its voice arrives, unless the learner has moved on by
+  /// then (speaking, a new turn, another line asked for, the end of the call).
   Future<void> _play(CallLine line) async {
-    final url = line.audioUrl;
     final player = _player;
-    if (url == null || player == null || !mounted) return;
+    if (player == null || !mounted) return;
+    final asked = ++_voiceAsk;
+    var url = line.audioUrl;
+    if (url == null && line.voicePending) {
+      url = await line.voice;
+      if (!mounted || asked != _voiceAsk || _recording || _session?.phase != CallPhase.active) return;
+    }
+    if (url == null) return;
     _voiceProgress.value = 0;
     setState(() => _speakingId = line.id);
     final slower = ref.read(appStateProvider).learner.adventure && line.respondsTo == 'slower';
@@ -302,6 +317,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   }
 
   void _stopVoice() {
+    _voiceAsk++;
     _player?.stop();
     if (_speakingId != null) setState(() => _speakingId = null);
   }
@@ -477,8 +493,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   /// Repeat: the last line again from this device (free); asked of the character when there is no audio.
   void _repeat() {
     final last = _session?.lastCharacterLine;
-    if (last?.audioUrl != null && _player != null) {
-      unawaited(_play(last!));
+    if (last != null && (last.audioUrl != null || last.voicePending) && _player != null) {
+      unawaited(_play(last));
     } else {
       unawaited(_command('repeat'));
     }

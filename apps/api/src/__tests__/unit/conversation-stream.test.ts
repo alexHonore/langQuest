@@ -291,4 +291,23 @@ describe('a turn answered text first (stream)', () => {
     expect(turnsOf(f, 'character')).toHaveLength(1);
     await f.h.flush();
   });
+
+  it('the web app, on another origin, can read the stream: it carries the cross-origin headers of every answer', async () => {
+    f = await setup();
+    const sessionId = seedSession(f);
+    const origin = 'https://admin.example.test';
+    const res = await f.h.ctx.app.request(`/v1/ai/conversation/${sessionId}/turn`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${f.token}`, 'content-type': 'application/json', origin },
+      body: JSON.stringify({ ...typed('Bonjour'), stream: true }),
+    });
+    expect(res.headers.get('content-type')).toContain(CONVERSATION_TURN_STREAM_CONTENT_TYPE);
+    expect(res.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(res.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(res.headers.get('x-request-id')).toBeTruthy();
+    // Proxies must not hold the events back or rewrite them.
+    expect(res.headers.get('cache-control')).toBe('no-cache, no-transform');
+    expect(await res.text()).toContain('event: done');
+    await f.h.flush();
+  });
 });

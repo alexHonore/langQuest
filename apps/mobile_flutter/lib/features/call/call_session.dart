@@ -107,11 +107,31 @@ class CallLine {
   /// The character's stage direction (`greeting`, `confusion`, `friendly_success`…): the portrait shows it.
   final String expression;
 
-  /// The line's synthesized audio (`data:` URL), when the session speaks.
-  final String? audioUrl;
+  /// The line's synthesized audio (`data:` URL), when the session speaks. A reply that comes text first has none
+  /// yet: it is set when its voice arrives ([voice]).
+  String? audioUrl;
 
   /// The help the line answers (`hint`, `slower`, `translate`…), if any.
   final String? respondsTo;
+
+  Completer<String?>? _voice;
+
+  /// The line is shown and its voice is still on its way.
+  bool get voicePending => _voice != null && !_voice!.isCompleted;
+
+  /// The line's audio once it is known: [audioUrl], or null when the line has none.
+  Future<String?> get voice => _voice?.future ?? Future.value(audioUrl);
+
+  void _expectVoice() => _voice = Completer<String?>();
+
+  /// The awaited voice came ([url]) or will not come (null). False when nothing was awaited.
+  bool _voiceArrived(String? url) {
+    final waiting = _voice;
+    if (waiting == null || waiting.isCompleted) return false;
+    audioUrl = url;
+    waiting.complete(url);
+    return true;
+  }
 }
 
 class CallObjective {
@@ -172,6 +192,7 @@ class CallSession extends ChangeNotifier {
     this.scope,
     this.brief,
     required this.voice,
+    this.earlyLine = true,
     String Function()? newId,
     DateTime Function()? now,
   }) : _newId = newId ?? randomUuid,
@@ -193,6 +214,10 @@ class CallSession extends ChangeNotifier {
 
   /// Spoken (push to talk, the character's voice) or written only.
   final bool voice;
+
+  /// Show the character's line as soon as the server has it, before the rest of its reply (the Latin letters, the
+  /// translation, the goals): on unless the learner reads the line in Latin letters, which come with the rest.
+  final bool earlyLine;
   final String Function() _newId;
   final DateTime Function() _now;
 
@@ -337,8 +362,10 @@ class CallSession extends ChangeNotifier {
       return true;
     }
     if (!_canTurn) return false;
+    // The answer is only read (its translation goes under the line): no voice is made for it.
     final reply = await _turn(null, {
       'input': {'kind': 'command', 'command': 'translate'},
+      'voice': false,
     }, addReply: false);
     final gloss = reply?.gloss;
     if (gloss == null) return false;
@@ -359,7 +386,10 @@ class CallSession extends ChangeNotifier {
 
   bool get _canTurn => phase == CallPhase.active && !thinking && _sessionId != null;
 
-  Future<CallLine?> _turn(CallLine? mine, Map<String, Object?> body, {bool addReply = true}) async {
+  /// One turn. The future completes with the character's reply as soon as the whole reply is there: its voice can
+  /// come after it, into the line ([CallLine.voice]). A reply that is only read ([addReply] false) is asked for in
+  /// one piece.
+  Future<CallLine?> _turn(CallLine? mine, Map<String, Object?> body, {bool addReply = true}) {
     thinking = true;
     notice = null;
     if (mine != null) lines.add(mine);
@@ -370,10 +400,74 @@ class CallSession extends ChangeNotifier {
       'clientState': {'state': 'listening', 'lastSeq': _lastSeq, 'lastCharacterTurnId': _lastCharacterTurnId},
       'learnerPhrases': ?brief?.phrases,
     };
-    Map<String, Object?>? data;
+    final answered = Completer<CallLine?>();
+    unawaited(_follow(request, mine, addReply, answered));
+    return answered.future;
+  }
+
+  /// Follows a turn's answer to its end: what was heard, the line, the whole reply ([answered]), its voice. A turn
+  /// still in flight on the server (409) or a connection dropped before the reply came is asked again with the same
+  /// `clientTurnId`, which the server answers with the one reply it made.
+  Future<void> _follow(Map<String, Object?> request, CallLine? mine, bool addReply, Completer<CallLine?> answered) async {
+    // The character's line, on screen before its whole reply.
+    CallLine? early;
+    CallLine? reply;
+    void dropEarly() {
+      if (early != null) lines.remove(early);
+      early = null;
+    }
+
     try {
-      data = await _send(request);
+      for (var attempt = 0; ; attempt++) {
+        try {
+          final steps = addReply
+              ? api.conversationTurnEvents(_sessionId!, request)
+              : Stream.fromFuture(api.conversationTurn(_sessionId!, request)).map((data) => TurnEvent('turn', data));
+          await for (final step in steps) {
+            switch (step.name) {
+              case 'heard':
+                final text = _map(step.data['learnerTranscript'])['text'];
+                if (mine == null || answered.isCompleted || text is! String || text.trim().isEmpty) break;
+                mine
+                  ..text = text.trim()
+                  ..pending = false;
+                _changed();
+              case 'line':
+                final text = step.data['text'];
+                if (!earlyLine || answered.isCompleted || text is! String || text.trim().isEmpty) break;
+                final shown = CallLine.character(id: early?.id ?? _newId(), text: text.trim());
+                final at = early == null ? -1 : lines.indexOf(early!);
+                if (at < 0) {
+                  lines.add(shown);
+                } else {
+                  lines[at] = shown;
+                }
+                early = shown;
+                _changed();
+              case 'turn':
+                if (answered.isCompleted) break;
+                reply = _settle(step.data, mine, addReply, early);
+                early = null;
+                answered.complete(reply);
+              case 'audio':
+                final url = _audioUrl(_map(step.data['audio']));
+                if (reply?._voiceArrived(url) ?? false) _changed();
+            }
+          }
+          break;
+        } on ApiException catch (e) {
+          // The reply is there: only its voice was lost.
+          if (answered.isCompleted) break;
+          final inFlight = e.code == 'turn_in_progress' && attempt < 4;
+          final dropped = e.status == 0 && attempt < 1;
+          if (!inFlight && !dropped) rethrow;
+          final wait = (e.details['retryAfterSeconds'] as num?)?.toInt() ?? 2;
+          await Future<void>.delayed(Duration(seconds: wait.clamp(1, 10)));
+        }
+      }
+      if (!answered.isCompleted) throw ApiException(0, 'network', 'the answer held no reply');
     } on ApiException catch (e) {
+      dropEarly();
       if (mine != null) lines.remove(mine);
       thinking = false;
       if (scope?['kind'] == 'moscow' && e.aiRestsUntil != null) {
@@ -387,13 +481,27 @@ class CallSession extends ChangeNotifier {
         notice = CallNotice.turnFailed;
       }
       _changed();
-      return null;
+      answered.complete(null);
+    } catch (error, stack) {
+      // Anything else is the caller's to see, as when the turn was one request: its future never stays open.
+      if (answered.isCompleted) rethrow;
+      dropEarly();
+      answered.completeError(error, stack);
+    } finally {
+      // The answer ended without a voice for this line: it stays a written one.
+      if (reply?._voiceArrived(null) ?? false) _changed();
     }
+  }
+
+  /// The whole reply of a turn: the session's state, what was heard, the goals, the character's line (which takes
+  /// the place of the [early] one). Null when the character did not answer.
+  CallLine? _settle(Map<String, Object?> data, CallLine? mine, bool addReply, CallLine? early) {
     thinking = false;
     _readState(_map(data['session']));
     final speech = _map(data['speech']);
     if (speech['speechDetected'] == false) {
       // Nothing was heard: no learner line, no reply, nothing sent to the character.
+      if (early != null) lines.remove(early);
       if (mine != null) lines.remove(mine);
       notice = CallNotice.noSpeech;
       _changed();
@@ -407,26 +515,23 @@ class CallSession extends ChangeNotifier {
       if (mine.text == null) lines.remove(mine);
     }
     _markObjectives(data['objectivesCompleted'], done: true);
-    final reply = data['characterTurn'] is Map ? _characterLine(_map(data['characterTurn'])) : null;
-    if (reply != null && addReply) lines.add(reply);
+    final turn = data['characterTurn'] is Map ? _map(data['characterTurn']) : null;
+    // The early line keeps its place and its id: the screen goes on with the same bubble.
+    final reply = turn == null ? null : _characterLine(turn, id: early?.id);
+    final at = early == null ? -1 : lines.indexOf(early);
+    if (reply != null && addReply) {
+      if (at < 0) {
+        lines.add(reply);
+      } else {
+        lines[at] = reply;
+      }
+      // Text first: the voice of a spoken reply follows, unless the answer ends without one.
+      if (voice && reply.audioUrl == null && data['replayed'] != true) reply._expectVoice();
+    } else if (at >= 0) {
+      lines.removeAt(at);
+    }
     _changed();
     return reply;
-  }
-
-  /// One turn request; a turn still in flight on the server (409) or a dropped connection is retried with the same
-  /// `clientTurnId`, which the server answers with the one reply it made.
-  Future<Map<String, Object?>> _send(Map<String, Object?> request) async {
-    for (var attempt = 0; ; attempt++) {
-      try {
-        return await api.conversationTurn(_sessionId!, request);
-      } on ApiException catch (e) {
-        final inFlight = e.code == 'turn_in_progress' && attempt < 4;
-        final dropped = e.status == 0 && attempt < 1;
-        if (!inFlight && !dropped) rethrow;
-        final wait = (e.details['retryAfterSeconds'] as num?)?.toInt() ?? 2;
-        await Future<void>.delayed(Duration(seconds: wait.clamp(1, 10)));
-      }
-    }
   }
 
   /// Hangs up; the server's evaluation of the conversation becomes [summary].
@@ -504,24 +609,28 @@ class CallSession extends ChangeNotifier {
     }
   }
 
-  CallLine? _characterLine(Map<String, Object?> turn) {
+  CallLine? _characterLine(Map<String, Object?> turn, {String? id}) {
     final text = turn['text'];
     if (text is! String || text.trim().isEmpty) return null;
     _markObjectives(turn['tentativeObjectiveIds'], done: false);
     if (turn['endsConversation'] == true) _characterEnded = true;
-    final audio = _map(turn['audio']);
-    // A `data:audio/wav` URL holding raw PCM (Darija's voice) gets its WAV header, or the browser plays nothing.
-    final url = audio['url'] is String ? playableTurnAudio(audio['url'] as String, durationMs: (audio['durationMs'] as num?)?.toInt()) : null;
     String? optional(Object? v) => v is String && v.trim().isNotEmpty ? v.trim() : null;
     return CallLine.character(
-      id: '${turn['turnId'] ?? _newId()}',
+      id: id ?? '${turn['turnId'] ?? _newId()}',
       text: text.trim(),
       transliteration: optional(turn['transliteration']),
       gloss: optional(turn['sourceGloss']),
       expression: optional(turn['expression']) ?? 'talking',
-      audioUrl: voice && url is String && url.isNotEmpty ? url : null,
+      audioUrl: _audioUrl(_map(turn['audio'])),
       respondsTo: optional(turn['respondsToCommand']),
     );
+  }
+
+  /// What the player can play of a turn's `audio` (null: none, or a session that does not speak).
+  String? _audioUrl(Map<String, Object?> audio) {
+    // A `data:audio/wav` URL holding raw PCM (Darija's voice) gets its WAV header, or the browser plays nothing.
+    final url = audio['url'] is String ? playableTurnAudio(audio['url'] as String, durationMs: (audio['durationMs'] as num?)?.toInt()) : null;
+    return voice && url is String && url.isNotEmpty ? url : null;
   }
 
   static Map<String, Object?> _map(Object? v) => v is Map ? v.cast<String, Object?>() : const {};

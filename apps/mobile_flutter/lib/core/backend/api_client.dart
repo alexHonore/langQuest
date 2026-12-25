@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -29,6 +30,16 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($status $code: $message)';
+}
+
+/// One step of a conversation turn answered text first ([LangQuestApi.conversationTurnEvents]).
+@immutable
+class TurnEvent {
+  const TurnEvent(this.name, [this.data = const {}]);
+
+  /// `heard`, `line`, `turn`, `audio` or `done`.
+  final String name;
+  final Map<String, Object?> data;
 }
 
 /// The learner routes of the LangQuest API Worker (`apps/api`, contracts in `packages/contracts`) this app uses.
@@ -293,6 +304,89 @@ class LangQuestApi {
   Future<Map<String, Object?>> conversationTurn(String sessionId, Map<String, Object?> body) async =>
       _object(await _send('POST', '/v1/ai/conversation/$sessionId/turn', body, aiTimeout));
 
+  /// The same turn, asked for text first (`stream: true`): the steps of the answer as they arrive, so the character's
+  /// line is on screen before its voice exists. `heard` (what the server understood of a spoken take), `line` (the
+  /// character's line, as soon as it is written), `turn` (the whole answer of [conversationTurn], its voice still to
+  /// come), `audio` (that voice, or `audio: null` when it could not be made), `done`.
+  ///
+  /// A server that answers in one piece gives `turn`, then `done`: an older server, and any turn settled without the
+  /// character (a replay, a take without speech). Errors are thrown as [ApiException], whether the server refused the
+  /// request or failed after it began to answer; an answer that stops before `done` is a network error (status 0).
+  Stream<TurnEvent> conversationTurnEvents(String sessionId, Map<String, Object?> body) async* {
+    final request = await _request('POST', '/v1/ai/conversation/$sessionId/turn', {...body, 'stream': true});
+    final http.StreamedResponse res;
+    try {
+      res = await _client.send(request).timeout(aiTimeout);
+    } catch (e) {
+      throw ApiException(0, 'network', '$e');
+    }
+    if (!(res.headers['content-type'] ?? '').contains('text/event-stream')) {
+      final http.Response whole;
+      try {
+        whole = await http.Response.fromStream(res).timeout(aiTimeout);
+      } catch (e) {
+        throw ApiException(0, 'network', '$e');
+      }
+      yield TurnEvent('turn', _object(_decode(whole)));
+      yield const TurnEvent('done');
+      return;
+    }
+    var ended = false;
+    try {
+      await for (final event in serverSentEvents(res.stream).timeout(turnEventGap)) {
+        if (event.name == 'error') {
+          final details = event.data['details'] is Map ? (event.data['details'] as Map).cast<String, Object?>() : const <String, Object?>{};
+          throw ApiException((event.data['status'] as num?)?.toInt() ?? 500, '${event.data['code'] ?? 'internal'}', '${event.data['message'] ?? ''}', details);
+        }
+        yield event;
+        if (event.name == 'done') {
+          ended = true;
+          break;
+        }
+      }
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(0, 'network', '$e');
+    }
+    if (!ended) throw ApiException(0, 'network', 'the answer stopped before its end');
+  }
+
+  /// The events of a `text/event-stream` body: each one's name (`event:`) and JSON object (`data:`). Comment lines
+  /// (a keep-alive) and events whose data is not a JSON object are skipped.
+  @visibleForTesting
+  static Stream<TurnEvent> serverSentEvents(Stream<List<int>> bytes) async* {
+    String? name;
+    final data = StringBuffer();
+    await for (final line in bytes.transform(utf8.decoder).transform(const LineSplitter())) {
+      if (line.isEmpty) {
+        if (data.isNotEmpty) {
+          Object? json;
+          try {
+            json = jsonDecode(data.toString());
+          } catch (_) {
+            json = null;
+          }
+          if (json is Map) yield TurnEvent(name ?? 'message', json.cast<String, Object?>());
+        }
+        name = null;
+        data.clear();
+        continue;
+      }
+      if (line.startsWith(':')) continue;
+      final colon = line.indexOf(':');
+      final field = colon < 0 ? line : line.substring(0, colon);
+      var value = colon < 0 ? '' : line.substring(colon + 1);
+      if (value.startsWith(' ')) value = value.substring(1);
+      if (field == 'event') {
+        name = value;
+      } else if (field == 'data') {
+        if (data.isNotEmpty) data.write('\n');
+        data.write(value);
+      }
+    }
+  }
+
   /// `POST /v1/ai/conversation/:id/end` — hangs up: the server evaluates the conversation (objectives met, up to two
   /// corrections, a summary), awards XP and schedules reviews. Replaying an ended session shows its stored outcome.
   Future<Map<String, Object?>> endConversation(
@@ -323,7 +417,10 @@ class LangQuestApi {
   /// A mission's report listens to all its takes in one call: longer than one take.
   static const reportTimeout = Duration(seconds: 70);
 
-  Future<Object?> _send(String method, String path, [Map<String, Object?>? body, Duration timeout = const Duration(seconds: 20)]) async {
+  /// The longest silence inside a turn answered text first, between two of its steps (the voice is the slow one).
+  static const turnEventGap = Duration(seconds: 40);
+
+  Future<http.Request> _request(String method, String path, Map<String, Object?>? body) async {
     final token = await accessToken();
     final request = http.Request(method, Uri.parse('$baseUrl$path'))
       ..headers.addAll({
@@ -333,12 +430,22 @@ class LangQuestApi {
         if (token != null && installationId != null) 'X-Installation-Id': installationId!,
       });
     if (body != null) request.body = jsonEncode(body);
+    return request;
+  }
+
+  Future<Object?> _send(String method, String path, [Map<String, Object?>? body, Duration timeout = const Duration(seconds: 20)]) async {
+    final request = await _request(method, path, body);
     http.Response res;
     try {
       res = await http.Response.fromStream(await _client.send(request).timeout(timeout));
     } catch (e) {
       throw ApiException(0, 'network', '$e');
     }
+    return _decode(res);
+  }
+
+  /// The `data` of an answer in the API's envelope, or its error as an [ApiException].
+  static Object? _decode(http.Response res) {
     Object? json;
     try {
       json = jsonDecode(res.body);

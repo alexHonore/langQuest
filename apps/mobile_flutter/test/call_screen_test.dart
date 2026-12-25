@@ -2,6 +2,8 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -246,6 +248,53 @@ void main() {
     await t.tap(find.byTooltip('Envoyer'));
     await settle(t, 1500);
     expect(server.turnBodies().single['learnerPhrases'], phrases);
+  });
+
+  testWidgets('a reply is read before it is heard: its text shows at once, its voice is said when it arrives', (t) async {
+    final server = FakeConversationServer(turns: [const ScriptedTurn(heard: 'Hola, me llamo Alex', reply: '¡Encantado, Alex!')], streams: true)
+      ..holdTurn = Completer<void>()
+      ..holdVoice = Completer<void>();
+    final player = FakeClipPlayer(instant: true);
+    await pump(t, server: server, player: player);
+    await tapLabel(t, 'Call', ms: 1500);
+    expect(player.played, hasLength(1), reason: 'the opening line');
+    await tapLabel(t, 'Talk');
+    await tapLabel(t, 'Send', ms: 1500);
+    // What was heard and the character's line are on screen while the rest of the reply is still being written.
+    expect(find.text('Hola, me llamo Alex'), findsOneWidget);
+    expect(find.text('¡Encantado, Alex!'), findsOneWidget);
+    server.holdTurn!.complete();
+    await settle(t);
+    expect(find.text('¡Encantado, Alex!'), findsOneWidget, reason: 'the same line, once');
+    expect(find.text('Your turn: tap the microphone and answer'), findsOneWidget, reason: 'the learner can answer before the voice is there');
+    expect(player.played, hasLength(1), reason: 'nothing to say yet');
+    server.holdVoice!.complete();
+    await settle(t);
+    expect(player.played, hasLength(2));
+    expect(player.played.last, 'data:audio/mpeg;base64,AAAA3');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a voice that arrives after the learner has started to answer is not said over them', (t) async {
+    final server = FakeConversationServer(
+      turns: [const ScriptedTurn(heard: 'Hola', reply: '¡Encantado!'), const ScriptedTurn(heard: 'Me llamo Alex', reply: '¡Qué bien, Alex!')],
+      streams: true,
+    )..holdVoice = Completer<void>();
+    final player = FakeClipPlayer(instant: true);
+    await pump(t, server: server, player: player);
+    await tapLabel(t, 'Call', ms: 1500);
+    await tapLabel(t, 'Talk');
+    await tapLabel(t, 'Send', ms: 1500);
+    expect(find.text('¡Encantado!'), findsOneWidget);
+    // The learner answers at once; the first reply's voice arrives while they speak.
+    await tapLabel(t, 'Talk');
+    server.holdVoice!.complete();
+    await settle(t);
+    expect(player.played, hasLength(1), reason: 'only the opening line was said');
+    await tapLabel(t, 'Send', ms: 1500);
+    expect(find.text('¡Qué bien, Alex!'), findsOneWidget);
+    expect(player.played, ['data:audio/mpeg;base64,AAAA1', 'data:audio/mpeg;base64,AAAA5'], reason: 'the second reply is said; the late one never was');
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('without a recorder the call is written: type, send, read the reply', (t) async {
