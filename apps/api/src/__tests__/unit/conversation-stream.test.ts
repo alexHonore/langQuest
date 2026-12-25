@@ -11,6 +11,8 @@
  * - whatever is settled without the character is still one JSON body in the usual envelope;
  * - a failure after the stream began is an `error` event with the code and status the envelope would have had;
  * - nothing reopens a finished session, and a reply another request recorded first is the one sent.
+ * - a client that leaves in the middle (its request is stopped, as at Cloudflare) leaves nothing half done: before
+ *   the reply is written nothing is recorded and the same turn can be asked again; after, the reply stays recorded.
  * - without the flag the answer is the JSON body it always was, voice included.
  */
 import { bytesToBase64, pcm16ToWav } from '@langquest/ai/util';
@@ -69,11 +71,14 @@ interface Answer {
   rest(): Promise<ConversationTurnStreamEvent[]>;
   /** The body of an answer that is not a stream. */
   json(): Promise<unknown>;
+  /** The client goes away: its request is stopped (the platform tells the Worker so) and nobody reads any more. */
+  leave(): Promise<void>;
 }
 
 /** Sends a turn and reads the answer as it arrives, like a client that asked for the stream. */
 async function send(f: Fixture, sessionId: string, body: DbRow): Promise<Answer> {
-  const res = await f.h.ctx.app.request(`/v1/ai/conversation/${sessionId}/turn`, { method: 'POST', headers: { authorization: `Bearer ${f.token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const client = new AbortController();
+  const res = await f.h.ctx.app.request(`/v1/ai/conversation/${sessionId}/turn`, { method: 'POST', headers: { authorization: `Bearer ${f.token}`, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: client.signal });
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
@@ -102,7 +107,11 @@ async function send(f: Fixture, sessionId: string, body: DbRow): Promise<Answer>
     for (let r = await reader.read(); !r.done; r = await reader.read()) text += decoder.decode(r.value, { stream: true });
     return JSON.parse(text) as unknown;
   };
-  return { status: res.status, contentType: res.headers.get('content-type') ?? '', next, rest, json };
+  const leave = async () => {
+    client.abort();
+    await reader.cancel().catch(() => {});
+  };
+  return { status: res.status, contentType: res.headers.get('content-type') ?? '', next, rest, json, leave };
 }
 const stream = (f: Fixture, sessionId: string, body: DbRow) => send(f, sessionId, { ...body, stream: true });
 const names = (events: ConversationTurnStreamEvent[]) => events.map((e) => e.event);
@@ -290,6 +299,67 @@ describe('a turn answered text first (stream)', () => {
     expect(dataOf(events, 'turn')).toMatchObject({ replayed: true, characterTurn: { text: 'Bonjour ! Je vous écoute.', audio: null } });
     expect(turnsOf(f, 'character')).toHaveLength(1);
     await f.h.flush();
+  });
+
+  it('a client that leaves while the character is writing: the model is stopped, nothing is recorded, the same turn asked again is answered once', async () => {
+    f = await setup();
+    const sessionId = seedSession(f, VOICE);
+    const turn = typed('Bonjour');
+    const writing = gate();
+    const goOn = gate();
+    let held = false;
+    f.h.openrouter.betweenPieces = async () => {
+      if (held) return;
+      held = true;
+      writing.open();
+      await goOn.opened;
+    };
+    const answer = await stream(f, sessionId, turn);
+    await writing.opened; // the character is in the middle of its reply
+    await answer.leave();
+    goOn.open();
+    await f.h.flush(); // the work kept alive past the response has ended, without an error of its own
+    expect(turnsOf(f, 'character')).toHaveLength(0);
+    expect(turnsOf(f, 'learner')).toHaveLength(1);
+    expect(f.h.openrouter.callsTo('/audio/speech')).toHaveLength(0);
+    expect(sessionOf(f, sessionId).state).not.toBe('finished');
+
+    // The app asks the same turn again (same id): one learner line, one reply, its voice.
+    const again = await (await stream(f, sessionId, turn)).rest();
+    expect(names(again)).toEqual(['line', 'turn', 'audio', 'done']);
+    expect(turnsOf(f, 'learner')).toHaveLength(1);
+    expect(turnsOf(f, 'character')).toEqual([expect.objectContaining({ text: LINE })]);
+    await f.h.flush();
+    expect(f.h.blocked).toEqual([]);
+  });
+
+  it('a client that leaves once the reply is recorded: the reply stays, and asking again gives it back without a second one', async () => {
+    f = await setup();
+    const sessionId = seedSession(f, VOICE);
+    const turn = typed('Bonjour');
+    const voice = gate();
+    const speak = f.h.openrouter.speech;
+    f.h.openrouter.speech = async (req): Promise<ScriptedResponse> => {
+      await voice.opened;
+      return speak(req);
+    };
+    const answer = await stream(f, sessionId, turn);
+    expect((await answer.next())?.event).toBe('line');
+    expect((await answer.next())?.event).toBe('turn'); // recorded; its voice is still being made
+    await answer.leave();
+    voice.open();
+    await f.h.flush();
+    const row = turnsOf(f, 'character')[0]!;
+    expect(row).toMatchObject({ text: LINE, turn_index: 1 });
+    expect(sessionOf(f, sessionId)).toMatchObject({ state: 'listening', turn_count: 2 });
+
+    const again = await stream(f, sessionId, turn);
+    expect(again.contentType).toContain('application/json');
+    expect(await again.json()).toMatchObject({ ok: true, data: { replayed: true, characterTurn: { turnId: row.id, text: LINE } } });
+    expect(turnsOf(f, 'character')).toHaveLength(1);
+    // The character was asked once (it alone is read as a stream; the other requests are the language check's).
+    expect(f.h.openrouter.callsTo('/chat/completions').filter((c) => c.body?.stream === true)).toHaveLength(1);
+    expect(f.h.blocked).toEqual([]);
   });
 
   it('the web app, on another origin, can read the stream: it carries the cross-origin headers of every answer', async () => {
