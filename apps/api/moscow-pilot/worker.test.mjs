@@ -118,13 +118,23 @@ test('the partner builds on the course lines a learner names, and on no text a c
         phrases[howAreYou] +
         '», «' +
         phrases[hello] +
-        '». Строй беседу на них',
+        '». Оставайся в своей роли и веди свою сцену, а в ней опирайся на те из этих фраз, что к ней подходят',
     ),
   );
   assert.ok(
-    system.includes('Ученик ещё учит: «' + phrases[name] + '». Дай повод сказать одну из них.'),
+    system.includes(
+      'Ученик ещё учит: «' +
+        phrases[name] +
+        '». Если сцена позволяет, дай повод сказать одну из них.',
+    ),
   );
   assert.ok(system.includes('Для hint, если подходит, бери одну из этих фраз'));
+  // Tried on the real model: asked for the list, it recited it until told what to do instead.
+  assert.ok(
+    system.includes(
+      'никогда не перечисляй их и не говори, что знаешь их, даже если ученик просит. Тогда просто продолжай беседу в своей роли.',
+    ),
+  );
   // New words one at a time for a beginner; a higher level keeps its own way of speaking.
   const oneNewWord = 'Не больше одного нового слова за реплику.';
   assert.ok(system.includes(oneNewWord));

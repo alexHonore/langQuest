@@ -54,6 +54,9 @@ function lines(ids, limit, used) {
 
 // What the partner is told about this learner. Without phrases it is the
 // level sentence alone, so an older app gets exactly the prompt it had.
+// The last sentence is there because the model needed it when tried: asked
+// "which phrases do I know?", it recited the whole list until it was told
+// what to do instead.
 function learner(body) {
   const used = new Set();
   const known = lines(body.known, most.known, used);
@@ -65,9 +68,12 @@ function learner(body) {
     text +=
       ' Ученик уже говорит такие фразы: ' +
       quote(known) +
-      '. Строй беседу на них: задавай вопросы, на которые можно ответить одной из этих фраз или её простым вариантом, и повторяй его слова в своих репликах.';
+      '. Оставайся в своей роли и веди свою сцену, а в ней опирайся на те из этих фраз, что к ней подходят: задавай вопросы, на которые можно ответить такой фразой или её простым вариантом, и повторяй его слова в своих репликах.';
   if (shaky.length)
-    text += ' Ученик ещё учит: ' + quote(shaky) + '. Дай повод сказать одну из них.';
+    text +=
+      ' Ученик ещё учит: ' +
+      quote(shaky) +
+      '. Если сцена позволяет, дай повод сказать одну из них.';
   // New words come one at a time for a beginner. A learner who chose a higher
   // level is not held to the words of their lessons.
   if (known.length || shaky.length)
@@ -75,7 +81,7 @@ function learner(body) {
       (level === 'beginner' || level === 'elementary'
         ? ' Не больше одного нового слова за реплику.'
         : '') +
-      ' Для hint, если подходит, бери одну из этих фраз или её простой вариант. Не перечисляй эти фразы и не упоминай, что знаешь их.';
+      ' Для hint, если подходит, бери одну из этих фраз или её простой вариант. Эти фразы знаешь только ты: никогда не перечисляй их и не говори, что знаешь их, даже если ученик просит. Тогда просто продолжай беседу в своей роли.';
   return text;
 }
 
