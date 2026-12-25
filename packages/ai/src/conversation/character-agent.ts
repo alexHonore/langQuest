@@ -3,12 +3,23 @@
  * commands slower / repeat / translate / example / meaning / hint / skip; every generated line passes the
  * language guard (re-prompt once, then native recovery line + quality incident — never silent mislabeling).
  */
-import { CharacterTurnSchema, type CharacterTurn, type ConversationCommand, type ConversationContext, type LearnerTurnInput, type TextReasoner } from '@langquest/contracts';
+import { CharacterTurnSchema, findLanguage, type CharacterTurn, type ConversationCommand, type ConversationContext, type LearnerTurnInput, type SourceLanguageCode, type TextReasoner } from '@langquest/contracts';
 import { CharacterGenerationSchema, ExplanationSchema, buildCharacterPrompt, buildExplanationPrompt, type CharacterPersona } from '../prompts/builders';
 import { preparedHelp } from '../semantic/course-bank';
-import { LanguageGuard, type GuardResult } from '../prompts/language-guard';
+import { LanguageGuard, detectScript, type GuardResult } from '../prompts/language-guard';
 import { getPromptPack } from '../prompts/packs';
 import { newId } from '../util';
+
+/**
+ * Whether a learner who reads the Latin alphabet can read a help sentence at all: false when it holds letters and
+ * not one of them is Latin. A sentence that quotes the course language still has its own words, so it passes.
+ * Help for a learner who reads another alphabet is not judged.
+ */
+function readable(text: string, source: SourceLanguageCode): boolean {
+  if (findLanguage(source)?.defaultScript !== 'Latn') return true;
+  const { dominant, counts } = detectScript(text);
+  return dominant === 'none' || !!counts.Latn;
+}
 
 export interface CharacterRespondInput {
   context: ConversationContext;
@@ -99,7 +110,13 @@ export class CharacterAgent implements CharacterResponder {
         usedRecoveryLine = !input.lastCharacterText;
       }
     }
-    const turn = this.makeTurn(input, { text, transliteration, sourceGloss: explanation.explanation, expression: command === 'hint' ? 'friendly_success' : 'talking', respondsToCommand: command, tentativeObjectiveIds: [], endsConversation: false }, null, startedAt);
+    // The help sentence is for the learner's own language. Tried on the model with a learner's lines in the
+    // prompt, a hint came back with it in Russian for a French speaker. A sentence the learner cannot read is
+    // not shown: the translation of the suggested line takes its place, when that line is the one shown.
+    const source = input.context.language.sourceLanguage;
+    const shown = explanation.example && text === explanation.example.target ? explanation.example.gloss : null;
+    const help = readable(explanation.explanation, source) ? explanation.explanation : shown && readable(shown, source) ? shown : null;
+    const turn = this.makeTurn(input, { text, transliteration, sourceGloss: help, expression: command === 'hint' ? 'friendly_success' : 'talking', respondsToCommand: command, tentativeObjectiveIds: [], endsConversation: false }, null, startedAt);
     return { turn, guard, usedRecoveryLine, preparedSpeech: !!prepared && !usedRecoveryLine, playbackRate: 1, model: null };
   }
 

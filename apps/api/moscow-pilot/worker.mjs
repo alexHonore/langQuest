@@ -139,6 +139,23 @@ export class Allowance {
 
 const tidy = (s) => (typeof s === 'string' ? s.trim().slice(0, 300) : '');
 
+// The reply is one flat object with five known keys. Tried on the model with a
+// learner's lines in the prompt, it sometimes lost the quotes around a key:
+// `{ru:"…"` or `… ?,latin":"…"`. The first came back the same on the second
+// attempt, so asking again did not help and the learner got no reply. Both are
+// mended here before anything is asked again. Any other text that is not JSON
+// fails as before.
+const keys = 'ru|fr|latin|hint|hintFr';
+const bare = new RegExp(`(\\{\\s*|"\\s*,\\s*)(${keys})(\\s*:)`, 'g');
+const half = new RegExp(`([^"\\s])\\s*,\\s*(${keys})"(\\s*:)`, 'g');
+function read(text) {
+  const found = text.match(/\{[\s\S]*\}/)?.[0] || '{}';
+  try {
+    return JSON.parse(found);
+  } catch {
+    return JSON.parse(found.replace(bare, '$1"$2"$3').replace(half, '$1","$2"$3'));
+  }
+}
 async function speak(env, actor, gate, body) {
   const instructions =
     roles[body.person] +
@@ -159,10 +176,7 @@ async function speak(env, actor, gate, body) {
     temperature: 0.28,
     max_tokens: 210,
   });
-  const reply =
-    typeof result.response === 'string'
-      ? JSON.parse(result.response.match(/\{[\s\S]*\}/)?.[0] || '{}')
-      : result.response;
+  const reply = typeof result.response === 'string' ? read(result.response) : result.response;
   if (!tidy(reply?.ru) || !tidy(reply?.fr) || !tidy(reply?.hint)) throw Error('empty');
   // A frequent response leaves the proper names in Cyrillic inside otherwise
   // valid French. Transliterate only the names we know from the script.

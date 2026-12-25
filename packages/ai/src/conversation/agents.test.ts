@@ -78,6 +78,38 @@ describe('CharacterAgent', () => {
     expect(hint.turn.respondsToCommand).toBe('hint');
   });
 
+  it('never shows a help sentence the learner cannot read: the translation of the suggested line stands in', async () => {
+    // The first reply is the model's own, word for word, from the trial with a learner's lines in the prompt.
+    const reasoner = new FakeReasoner()
+      .on('source_explanation', { explanation: 'Вы справляетесь отлично, продолжайте в том же духе !', example: { target: 'Всё хорошо, спасибо. А вы где живёте?', transliteration: 'vsyo khorosho, spasibo. A vy gde zhivyotye?', gloss: 'Ça va bien, merci. Et vous, où habitez-vous ?' } })
+      .on('source_explanation', { explanation: 'Она спрашивает, как у вас дела.', example: null })
+      .on('source_explanation', { explanation: 'Скажите так:', example: { target: 'Всё хорошо, спасибо.', transliteration: null, gloss: 'Всё хорошо, спасибо.' } })
+      .on('source_explanation', { explanation: 'Reprenez « Всё хорошо, спасибо. » et ajoutez « А у вас? ».', example: { target: 'Всё хорошо, спасибо. А у вас?', transliteration: null, gloss: 'Ça va bien, merci. Et vous ?' } });
+    const agent = new CharacterAgent({ reasoner });
+    const ctx = conversationContext('russian', 'fr');
+    const ask = (command: 'hint' | 'translate') => agent.respond({ context: ctx, persona, learnerInput: { kind: 'command', command }, lastCharacterText: 'Очень приятно! Как у вас дела?' });
+    const hint = await ask('hint');
+    expect(hint.turn.text).toBe('Всё хорошо, спасибо. А вы где живёте?');
+    expect(hint.turn.sourceGloss).toBe('Ça va bien, merci. Et vous, où habitez-vous ?');
+    // Nothing readable to put in its place: no help sentence, and the line itself is still given.
+    const translate = await ask('translate');
+    expect(translate.turn.text).toBe('Очень приятно! Как у вас дела?');
+    expect(translate.turn.sourceGloss).toBeNull();
+    expect((await ask('hint')).turn.sourceGloss).toBeNull();
+    // The suggested line was refused (not in the course's own letters), so the character's line is shown: the
+    // translation of the refused line is not put under it.
+    const refused = new CharacterAgent({ reasoner: new FakeReasoner().on('source_explanation', { explanation: 'Скажите так:', example: { target: 'Vsyo khorosho, spasibo.', transliteration: null, gloss: 'Ça va bien, merci.' } }) });
+    const kept = await refused.respond({ context: ctx, persona, learnerInput: { kind: 'command', command: 'hint' }, lastCharacterText: 'Очень приятно! Как у вас дела?' });
+    expect(kept.turn.text).toBe('Очень приятно! Как у вас дела?');
+    expect(kept.turn.sourceGloss).toBeNull();
+    // A sentence in the learner's language that quotes the course language is theirs to read.
+    expect((await ask('hint')).turn.sourceGloss).toBe('Reprenez « Всё хорошо, спасибо. » et ajoutez « А у вас? ».');
+    // A learner who reads Cyrillic gets Cyrillic help as before.
+    const russianSpeaker = new CharacterAgent({ reasoner: new FakeReasoner().on('source_explanation', { explanation: 'Она спрашивает, сколько это стоит.', example: null }) });
+    const res = await russianSpeaker.respond({ context: conversationContext('spanish-spain', 'ru'), persona, learnerInput: { kind: 'command', command: 'translate' }, lastCharacterText: '¿Cuánto es?' });
+    expect(res.turn.sourceGloss).toBe('Она спрашивает, сколько это стоит.');
+  });
+
   it('skip moves the scene forward and audio turns without transcripts are rejected', async () => {
     const reasoner = new FakeReasoner().on('character_dialogue', gen('Vale, pasemos a otra cosa. ¿Qué tomas?', { respondsToCommand: null }));
     const agent = new CharacterAgent({ reasoner });

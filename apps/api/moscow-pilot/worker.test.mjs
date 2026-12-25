@@ -305,6 +305,79 @@ test('malformed hints get a single budgeted retry before signing', async () => {
   assert.equal(storage.get('/chat').count, 2);
 });
 
+test('a reply whose keys lost their quotes is read as it is, without asking the model again', async () => {
+  // The three answers are the model's own, word for word, from the trial with a
+  // learner's lines in the prompt. The first came back twice in a row.
+  const broken = [
+    [
+      `{ru:"Сахар вы хотите или без сахара?","fr":"Vous voulez du sucre ou sans sucre ?","latin":"Sakhar vy khoteite ili bez sakharu?","hint":"Без сахара, пожалуйста.","hintFr":"Sans sucre, s'il vous plaît."}`,
+      {
+        ru: 'Сахар вы хотите или без сахара?',
+        fr: 'Vous voulez du sucre ou sans sucre ?',
+        latin: 'Sakhar vy khoteite ili bez sakharu?',
+        hint: 'Без сахара, пожалуйста.',
+        hintFr: "Sans sucre, s'il vous plaît.",
+      },
+    ],
+    [
+      `{"ru":"Добрый день! Что будете пить?","fr":"Bonjour ! Qu'est-ce que vous allez boire ?,latin":"Dobryy den'! Chto budete pit'?","hint":"Я хотел бы капучино, пожалуйста.","hintFr":"Je voudrais un cappuccino, s'il vous plaît."}`,
+      {
+        ru: 'Добрый день! Что будете пить?',
+        fr: "Bonjour ! Qu'est-ce que vous allez boire ?",
+        latin: "Dobryy den'! Chto budete pit'?",
+        hint: 'Я хотел бы капучино, пожалуйста.',
+        hintFr: "Je voudrais un cappuccino, s'il vous plaît.",
+      },
+    ],
+    [
+      `{"ru":"Сто двадцать рублей за килограмм, но могу уступить за сто. Хотите?", "fr":"Cent vingt roubles le kilo, mais je peux faire une réduction à cent. Vous voulez?, latin":"Sto dvadcat' rublej za kilogramm, no mogu ustupit' za sto. Hotite?", "hint":"Давайте за сто, и я возьму.", "hintFr":"Je vais les prendre pour cent."}`,
+      {
+        ru: 'Сто двадцать рублей за килограмм, но могу уступить за сто. Хотите?',
+        fr: 'Cent vingt roubles le kilo, mais je peux faire une réduction à cent. Vous voulez?',
+        latin: "Sto dvadcat' rublej za kilogramm, no mogu ustupit' za sto. Hotite?",
+        hint: 'Давайте за сто, и я возьму.',
+        hintFr: 'Je vais les prendre pour cent.',
+      },
+    ],
+  ];
+  // Only the place of a key is mended: the same word inside a line is left alone.
+  const inside = { ...sample, fr: 'Il dit, hint: « Ryjik », du latin: oui.' };
+  broken.push([JSON.stringify(inside).replace('{"ru":', '{ru:'), inside]);
+  // And a sound reply is never mended at all, whatever its lines hold.
+  const sound = { ...sample, fr: 'Il dit "oui", hint: non.' };
+  broken.push([JSON.stringify(sound), sound]);
+  for (const [answer, expected] of broken) {
+    const { post, env, storage } = fixture();
+    env.AI.run = async () => ({ response: answer });
+    const result = await post('/chat', { person: 'dima', words: 'Маленький, пожалуйста.' });
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), expected);
+    assert.equal(storage.get('/chat').count, 1);
+  }
+});
+
+test('a reply that is not JSON in any other way is still asked again once, then refused', async () => {
+  // A list recited until the output limit: cut off in the middle of a value.
+  const cut =
+    '{"ru":"Вы знаете такие фразы, как «Добрый день!», «Хорошего дня!»","fr":"Vous connaissez';
+  // Mending the keys does not turn text that was never an object into a reply.
+  const prose = 'Конечно! {ru: Сахар?, fr: Du sucre ?}';
+  for (const answer of [cut, prose]) {
+    const { post, env, storage } = fixture();
+    env.AI.run = async () => ({ response: answer });
+    const result = await post('/chat', { person: 'dima', words: 'Маленький, пожалуйста.' });
+    assert.equal(result.status, 503);
+    assert.equal(storage.get('/chat').count, 2);
+  }
+  // And a broken first answer followed by a good one is still served, as before.
+  const { post, env, storage } = fixture();
+  let runs = 0;
+  env.AI.run = async () => ({ response: ++runs === 1 ? prose : JSON.stringify(sample) });
+  const result = await post('/chat', { person: 'olga', words: 'Привет!' });
+  assert.deepEqual(await result.json(), sample);
+  assert.equal(storage.get('/chat').count, 2);
+});
+
 test('all district residents are registered on the guest service', async () => {
   const response = await worker.fetch(new Request('https://api.test/health'), fixture().env);
   assert.equal((await response.json()).residents, 45);
