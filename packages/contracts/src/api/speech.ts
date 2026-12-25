@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { CourseTrackIdSchema, SourceLanguageCodeSchema, VarietyIdSchema } from '../catalog';
 import { CapabilitySchema } from '../ai/capability';
-import { CharacterTurnSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, LearnerTurnInputSchema, ShortLivedSessionSchema } from '../ai/conversation';
+import { CharacterTurnSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, LEARNER_PHRASE_LIMITS, LearnerTurnInputSchema, ShortLivedSessionSchema } from '../ai/conversation';
 import { AudioEncodingSchema, AudioInputSchema, AudioOutputSchema, SpeechEvaluationResultSchema, TranscriptResultSchema } from '../ai/io';
 import { AiTaskNameSchema } from '../ai/model-profile';
 import { ConversationModeSchema, ConversationStateSchema, SpeechRetentionSchema } from '../enums';
@@ -64,6 +64,18 @@ export const ConversationSessionScopeSchema = z.discriminatedUnion('kind', [
 ]);
 export type ConversationSessionScope = z.infer<typeof ConversationSessionScopeSchema>;
 
+/**
+ * Course phrases the learner has already said, named by expression id (§3.2 "level-aware AI partner"): `known` said
+ * alone and understood, `shaky` said with help. Ids only: the server reads each line from the published course of the
+ * enrollment's variety, so nothing the client writes reaches a prompt. Sent with each request rather than stored: it
+ * is what the learner knows now. The most useful ids come first; an id the course does not have is ignored.
+ */
+export const LearnerPhraseIdsSchema = z.object({
+  known: z.array(UuidSchema).max(LEARNER_PHRASE_LIMITS.known).default([]),
+  shaky: z.array(UuidSchema).max(LEARNER_PHRASE_LIMITS.shaky).default([]),
+});
+export type LearnerPhraseIds = z.infer<typeof LearnerPhraseIdsSchema>;
+
 export const ConversationSessionCreateRequestSchema = z
   .object({
     enrollmentId: UuidSchema,
@@ -77,6 +89,8 @@ export const ConversationSessionCreateRequestSchema = z
     speechRetention: SpeechRetentionSchema.optional(),
     /** Optional; when omitted the server derives `mission` from `missionId` or `free`. */
     scope: ConversationSessionScopeSchema.optional(),
+    /** The learner's own phrases, for the opening line (see `LearnerPhraseIdsSchema`). */
+    learnerPhrases: LearnerPhraseIdsSchema.optional(),
   })
   .refine((v) => !v.scope || v.scope.kind !== 'mission' || !v.missionId || v.scope.missionId === v.missionId, { message: 'scope.missionId must match missionId', path: ['scope', 'missionId'] });
 export type ConversationSessionCreateRequest = z.infer<typeof ConversationSessionCreateRequestSchema>;
@@ -134,6 +148,8 @@ export const ConversationTurnRequestSchema = z.object({
   clientState: z.object({ state: ConversationStateSchema, lastSeq: NonNegativeIntSchema, lastCharacterTurnId: UuidSchema.nullable() }),
   /** True when the learner interrupted the character mid-utterance (barge-in). */
   bargeIn: z.boolean().default(false),
+  /** The learner's own phrases, for this reply or hint (see `LearnerPhraseIdsSchema`). */
+  learnerPhrases: LearnerPhraseIdsSchema.optional(),
 });
 export type ConversationTurnRequest = z.infer<typeof ConversationTurnRequestSchema>;
 

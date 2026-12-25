@@ -5475,6 +5475,9 @@
             "$ref": "#/components/schemas/AudioEncoding",
             "default": "opus"
           },
+          "learnerPhrases": {
+            "$ref": "#/components/schemas/LearnerPhraseIds"
+          },
           "missionId": {
             "$ref": "#/components/schemas/Uuid"
           },
@@ -5847,6 +5850,9 @@
           },
           "input": {
             "$ref": "#/components/schemas/LearnerTurnInput"
+          },
+          "learnerPhrases": {
+            "$ref": "#/components/schemas/LearnerPhraseIds"
           },
           "recording": {
             "$ref": "#/components/schemas/RecordingSignals"
@@ -7769,6 +7775,27 @@
           "advanced"
         ],
         "type": "string"
+      },
+      "LearnerPhraseIds": {
+        "properties": {
+          "known": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "shaky": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "maxItems": 6,
+            "type": "array"
+          }
+        },
+        "type": "object"
       },
       "LearnerTurnInput": {
         "oneOf": [

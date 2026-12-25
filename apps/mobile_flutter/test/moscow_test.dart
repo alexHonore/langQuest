@@ -18,8 +18,10 @@ import 'package:langquest_mobile/core/audio/course_speech.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/backend/account.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
+import 'package:langquest_mobile/core/backend/curriculum_ids.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
+import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/call/call_screen.dart';
@@ -1055,6 +1057,21 @@ void main() {
     await send(t, 'Сколько ему лет?');
     final followUp = jsonDecode(utf8.decode(requests.last.bodyBytes)) as Map;
     expect(followUp['history'].last['text'], 'Его зовут Рыжик.');
+    // Once the learner has chosen a level and said lines, Olga is told both: ids only, her own lesson's lines first.
+    String line(String mission, int n) =>
+        testBundle.course('russian', 'fr')!.missions.firstWhere((m) => m.key == mission).expressions.where((e) => e.byLearner).elementAt(n).id;
+    app.read(appStateProvider.notifier).setJourney(
+      const Journey(level: StartingLevel.conversational, goal: Goal.everyday)
+          .observe(line('russian_greet_and_introduce', 0), withoutHelp: true)
+          .observe(line('russian_cafe_order_drink', 0), withoutHelp: true)
+          .observe(line('russian_greet_and_introduce', 1), withoutHelp: false),
+    );
+    await send(t, 'Спасибо!');
+    final briefed = jsonDecode(utf8.decode(requests.last.bodyBytes)) as Map;
+    expect(briefed.keys, unorderedEquals(['words', 'person', 'history', 'level', 'known', 'shaky']));
+    expect(briefed['level'], 'intermediate');
+    expect(briefed['known'], [expressionServerId(line('russian_greet_and_introduce', 0)), expressionServerId(line('russian_cafe_order_drink', 0))]);
+    expect(briefed['shaky'], [expressionServerId(line('russian_greet_and_introduce', 1))]);
     await press(t, 'Repartir');
     expect(find.byTooltip('Quitter'), findsOneWidget);
   });

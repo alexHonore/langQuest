@@ -14,6 +14,7 @@ import '../../../core/backend/moscow_usage.dart';
 import '../../../core/backend/server_voice.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
+import '../../../core/learning/learner_brief.dart';
 import '../../../core/services/app_state.dart';
 import '../../../core/services/learner_store.dart';
 import '../../../core/services/speech_service.dart';
@@ -409,9 +410,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     }
   }
 
+  /// What the resident is told about this learner: the level they chose and the course lines they already say,
+  /// those of this resident's own lesson first.
+  LearnerBrief? get _brief => ref.read(appStateProvider).brief(focus: widget.person.lesson.isEmpty ? null : 'russian_${widget.person.lesson}');
+
   Future<void> _guestTurn(GuestPractice client, String words, bool spoken) async {
     if (history.isEmpty) history.add({'actor': 'npc', 'text': prompt.ru});
-    final next = await client.chat(widget.person, words, history);
+    final next = await client.chat(widget.person, words, history, brief: _brief);
     if (!mounted) return;
     widget.onTurn?.call(null, hint || translated);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -441,6 +446,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         course: course,
         voice: course.voiceConversation && player != null,
         scope: {'kind': 'moscow', 'person': widget.person.name, 'cue': dialogue.tea && dialogue.stage == 'serve' ? 'tea' : dialogue.stage, 'tea': dialogue.tea},
+        brief: _brief,
       );
       await call.start();
       if (!mounted) {

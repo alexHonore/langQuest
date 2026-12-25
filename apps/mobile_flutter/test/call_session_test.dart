@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
+import 'package:langquest_mobile/core/learning/learner_brief.dart';
 import 'package:flutter/painting.dart' show TextDirection;
 import 'package:langquest_mobile/features/call/call_portrait.dart';
 import 'package:langquest_mobile/features/call/call_screen.dart' show directionOf;
@@ -48,6 +49,48 @@ void main() {
     expect(opening.gloss, 'Hi! I’m Pablo. What’s your name?');
     expect(opening.audioUrl, startsWith('data:audio/mpeg;base64,'));
     expect(call.lines, [opening]);
+  });
+
+  test('the lines the learner already says go with the opening and with every turn, as ids only', () async {
+    const brief = LearnerBrief(level: 'elementary', known: ['11111111-1111-5111-8111-111111111111'], shaky: ['22222222-2222-5222-8222-222222222222']);
+    final phrases = {
+      'known': ['11111111-1111-5111-8111-111111111111'],
+      'shaky': ['22222222-2222-5222-8222-222222222222'],
+    };
+    final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+    final call = CallSession(
+      api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: server.client),
+      course: course,
+      missionId: missionId,
+      brief: brief,
+      voice: false,
+      newId: newId,
+    );
+    await call.start();
+    await call.sendText('Hola');
+    await call.sendCommand('hint');
+    final opening = server.bodies['POST /v1/ai/conversation/session']!.single;
+    expect(opening['learnerPhrases'], phrases);
+    expect([for (final turn in server.turnBodies()) turn['learnerPhrases']], [phrases, phrases]);
+    // The level is the account's (the course holds it): a call does not carry it.
+    expect(jsonEncode([opening, ...server.turnBodies()]), isNot(contains('elementary')));
+  });
+
+  test('a learner who has said no line yet, or chose no level, sends nothing more', () async {
+    for (final brief in [const LearnerBrief(level: 'beginner'), null]) {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+      final call = CallSession(
+        api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: server.client),
+        course: course,
+        brief: brief,
+        voice: false,
+        newId: newId,
+      );
+      await call.start();
+      await call.sendText('Hola');
+      expect(server.bodies['POST /v1/ai/conversation/session']!.single.containsKey('learnerPhrases'), isFalse);
+      expect(server.turnBodies().single.containsKey('learnerPhrases'), isFalse);
+    }
   });
 
   test('a written call asks for text only and plays nothing', () async {

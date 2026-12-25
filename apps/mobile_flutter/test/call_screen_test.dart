@@ -14,6 +14,7 @@ import 'package:langquest_mobile/core/backend/account.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/auth_gateway.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
+import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/speaking_stats.dart';
 import 'package:langquest_mobile/features/call/call_portrait.dart';
@@ -215,6 +216,36 @@ void main() {
     expect(find.text('Live calls'), findsOneWidget);
     expect(find.text('1 · 1 min'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('a call tells the character which lines this learner already says: the mission\'s first, then the latest', (t) async {
+    const hola = 'es_es_ch1_arrival_madrid:es_greet_and_introduce:hola';
+    const meLlamo = 'es_es_ch1_arrival_madrid:es_greet_and_introduce:me_llamo';
+    const cafe = 'es_es_ch1_arrival_madrid:es_cafe_order_drink:cafe_con_leche';
+    final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+    final container = await pump(t, server: server, canRecord: false, adventure: true);
+    // No level chosen yet: nothing about the learner goes with a call.
+    await tapLabel(t, 'Commencer la discussion', ms: 1500);
+    expect(server.bodies['POST /v1/ai/conversation/session']!.single.containsKey('learnerPhrases'), isFalse);
+    await tapLabel(t, 'Terminer la discussion', ms: 1500);
+
+    container.read(appStateProvider.notifier).setJourney(
+      const Journey(level: StartingLevel.basics, goal: Goal.everyday).observe(hola, withoutHelp: true).observe(cafe, withoutHelp: true).observe(meLlamo, withoutHelp: false),
+    );
+    container.read(appRouterProvider).go('/');
+    await settle(t);
+    container.read(appRouterProvider).go('/call/$missionKey');
+    await settle(t, 1200);
+    await tapLabel(t, 'Commencer la discussion', ms: 1500);
+    final phrases = {
+      'known': [expressionServerId(hola), expressionServerId(cafe)],
+      'shaky': [expressionServerId(meLlamo)],
+    };
+    expect(server.bodies['POST /v1/ai/conversation/session']!.last['learnerPhrases'], phrases);
+    await t.enterText(find.byType(TextField), 'Hola');
+    await t.tap(find.byTooltip('Envoyer'));
+    await settle(t, 1500);
+    expect(server.turnBodies().single['learnerPhrases'], phrases);
   });
 
   testWidgets('without a recorder the call is written: type, send, read the reply', (t) async {

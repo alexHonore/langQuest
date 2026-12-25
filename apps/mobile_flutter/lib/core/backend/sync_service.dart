@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/content_bundle.dart';
 import '../content/content_models.dart';
+import '../learning/learner_brief.dart';
 import '../services/app_state.dart';
 import 'api_client.dart';
 import 'auth_gateway.dart';
@@ -138,13 +139,21 @@ class SyncService {
     var coursesSent = 0, missionsSent = 0, coursesRestored = 0, missionsRestored = 0, missionsRefused = 0, missionsWaiting = 0;
     final notSaved = <String>[];
 
-    // Server enrollments by course id (track|source), active ones only.
+    // Server enrollments by course id (track|source), active ones only, and the level the account holds for each.
     var me = await api.me();
     final server = <String, String>{};
+    final levels = <String, Object?>{};
     for (final e in (me['enrollments'] as List? ?? const [])) {
       if (e is! Map || e['status'] != 'active') continue;
-      server[courseIdFor('${e['courseTrackId']}', '${e['sourceLanguageCode']}')] = '${e['id']}';
+      final courseId = courseIdFor('${e['courseTrackId']}', '${e['sourceLanguageCode']}');
+      server[courseId] = '${e['id']}';
+      levels[courseId] = e['learnerLevel'];
     }
+    // The level chosen on this device for a course (null where none was chosen), in the server's words.
+    String? chosenLevel(String courseId) => switch (target.current.learner.journeys[courseId]) {
+      final path? => serverLevel(path.level),
+      null => null,
+    };
 
     // 1. Courses of the account this device can teach, added here once their chapters are read (one that cannot be
     // read now is added by a later sync).
@@ -163,8 +172,10 @@ class SyncService {
     for (final enrollment in target.current.learner.enrollments) {
       if (server.containsKey(enrollment.courseId)) continue;
       try {
-        final created = await api.createEnrollment(enrollment.trackId, enrollment.source);
+        final level = chosenLevel(enrollment.courseId);
+        final created = await api.createEnrollment(enrollment.trackId, enrollment.source, level: level);
         server[enrollment.courseId] = '${created['id']}';
+        levels[enrollment.courseId] = created['learnerLevel'] ?? level;
         coursesSent++;
       } on ApiException catch (e) {
         if (e.isTransient) rethrow;
@@ -172,6 +183,19 @@ class SyncService {
       }
     }
     if (!target.current.learner.adventure) await ledger.markSent(user.id, [for (final id in server.keys) SyncLedger.enrollmentKey(id)]);
+
+    // 2b. The level the learner chose here, kept on the account's course: a call pitches the character's language at
+    // it (the server's default is a beginner). Sent only when it differs; a course without a chosen level is left alone.
+    // Never in the way of the rest: a level that could not be saved still differs, so the next sync sends it again.
+    for (final MapEntry(key: courseId, value: enrollmentId) in server.entries) {
+      final level = chosenLevel(courseId);
+      if (level == null || level == levels[courseId]) continue;
+      try {
+        await api.setEnrollmentLevel(enrollmentId, level);
+      } on ApiException catch (e) {
+        debugPrint('sync: the level of $courseId was not saved: ${e.code}');
+      }
+    }
     // The capability snapshots of the courses just created come with the account's next read.
     if (coursesSent > 0) me = await api.me();
 

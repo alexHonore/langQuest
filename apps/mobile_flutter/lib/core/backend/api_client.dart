@@ -89,9 +89,15 @@ class LangQuestApi {
   Future<Map<String, Object?>> testerUnlock(String passcode, {required String uiLocale}) async =>
       _object(await _send('POST', '/v1/tester/unlock', {'passcode': passcode, 'uiLocale': uiLocale}));
 
-  /// `POST /v1/me/enrollments` — 409 `conflict` when the track already has an active enrollment.
-  Future<Map<String, Object?>> createEnrollment(String trackId, String source) async =>
-      _object(await _send('POST', '/v1/me/enrollments', {'courseTrackId': trackId, 'sourceLanguageCode': source}));
+  /// `POST /v1/me/enrollments` — 409 `conflict` when the track already has an active enrollment. [level]: the level
+  /// the learner chose for the course, in the server's words (`serverLevel`); the server's default is a beginner.
+  Future<Map<String, Object?>> createEnrollment(String trackId, String source, {String? level}) async =>
+      _object(await _send('POST', '/v1/me/enrollments', {'courseTrackId': trackId, 'sourceLanguageCode': source, 'learnerLevel': ?level}));
+
+  /// `PATCH /v1/me/enrollments/:id` — the learner's level on a course: calls pitch the character's language at it.
+  Future<void> setEnrollmentLevel(String enrollmentId, String level) async {
+    await _send('PATCH', '/v1/me/enrollments/$enrollmentId', {'learnerLevel': level});
+  }
 
   Future<Map<String, Object?>> missionDetail(String missionId, {required String source, required String enrollmentId}) async =>
       _object(await _send('GET', '/v1/missions/$missionId?source=$source&enrollmentId=$enrollmentId'));
@@ -241,6 +247,7 @@ class LangQuestApi {
     String? missionId,
     String? characterId,
     Map<String, Object?>? scope,
+    Map<String, Object>? learnerPhrases,
     required bool voice,
   }) async => _object(
     await _send('POST', '/v1/ai/conversation/session', {
@@ -248,6 +255,7 @@ class LangQuestApi {
       'missionId': ?missionId,
       'characterId': ?characterId,
       'scope': ?scope,
+      'learnerPhrases': ?learnerPhrases,
       'clientSessionId': clientSessionId,
       'mode': voice ? 'push_to_talk' : 'text_only',
       'inputEncoding': isNativeMobile ? 'wav' : 'webm_opus',

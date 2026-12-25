@@ -45,6 +45,19 @@ export const isTerminalConversationState = (state: ConversationState): boolean =
 // Session configuration
 // ---------------------------------------------------------------------------
 
+/** How many of the learner's own course phrases a prompt may carry, and how long one may be (§8.3: compact). */
+export const LEARNER_PHRASE_LIMITS = { known: 16, shaky: 6, chars: 120 } as const;
+
+/**
+ * Course phrases this learner has already said (§3.2 "level-aware AI partner"), as the published course writes them.
+ * `known`: said alone and understood. `shaky`: said with help, still being learned.
+ */
+export const LearnerPhrasesSchema = z.object({
+  known: z.array(z.string().min(1).max(LEARNER_PHRASE_LIMITS.chars)).max(LEARNER_PHRASE_LIMITS.known),
+  shaky: z.array(z.string().min(1).max(LEARNER_PHRASE_LIMITS.chars)).max(LEARNER_PHRASE_LIMITS.shaky),
+});
+export type LearnerPhrases = z.infer<typeof LearnerPhrasesSchema>;
+
 /** Compact, safe context handed to the character agent (§8.3): no full transcripts. */
 export const ConversationContextSchema = z.object({
   language: LanguageContextSchema,
@@ -59,6 +72,8 @@ export const ConversationContextSchema = z.object({
   register: RegisterSchema,
   /** Character relationship memory snippet (consented). */
   relationshipSummary: z.string().max(1000).nullable(),
+  /** The learner's own phrases to build on. Course text the server resolved from ids, never client prose. */
+  learnerPhrases: LearnerPhrasesSchema.optional(),
 });
 export type ConversationContext = z.infer<typeof ConversationContextSchema>;
 

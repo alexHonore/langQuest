@@ -275,7 +275,9 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     final previous = _session;
     previous?.removeListener(_onSession);
     previous?.dispose();
-    final session = CallSession(api: api, course: course, missionId: topic.missionId, characterId: topic.characterId, voice: voice)..addListener(_onSession);
+    // The character builds on what this learner already says: the lines of the mission called about first.
+    final brief = ref.read(appStateProvider).brief(focus: topic.missionKey);
+    final session = CallSession(api: api, course: course, missionId: topic.missionId, characterId: topic.characterId, brief: brief, voice: voice)..addListener(_onSession);
     _clock?.cancel();
     _clock = null;
     setState(() {

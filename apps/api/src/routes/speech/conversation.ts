@@ -32,7 +32,7 @@ import { CancelledError, createCancellationToken } from '@langquest/ai/realtime/
 import { scriptedLine } from '@langquest/ai/semantic/course-bank';
 import { signSessionTicket } from '@langquest/ai/realtime/tickets';
 import { applySpeechScreening, normalizeForScreening, speechDetectionOf } from '@langquest/ai/speech/speech-detection';
-import { ConversationEndRequestSchema, ConversationEndResponseSchema, ConversationSessionCreateRequestSchema, ConversationSessionCreateResponseSchema, ConversationTurnRequestSchema, ConversationTurnResponseSchema, UuidSchema, emptyEvaluatorOutput, unsupportedCapability, type AudioInput, type Capability, type CharacterTurn, type ConversationSessionScope, type ConversationTurnAudio, type EvaluatorOutput, type LearnerTurnInput, type NoSpeechReason, type ShortLivedSession, type SpeechDetection, type SpeechRetention } from '@langquest/contracts';
+import { ConversationEndRequestSchema, ConversationEndResponseSchema, ConversationSessionCreateRequestSchema, ConversationSessionCreateResponseSchema, ConversationTurnRequestSchema, ConversationTurnResponseSchema, UuidSchema, emptyEvaluatorOutput, unsupportedCapability, type AudioInput, type Capability, type CharacterTurn, type ConversationSessionScope, type ConversationTurnAudio, type EvaluatorOutput, type LearnerPhraseIds, type LearnerTurnInput, type NoSpeechReason, type ShortLivedSession, type SpeechDetection, type SpeechRetention } from '@langquest/contracts';
 import { DbError } from '@langquest/db/errors';
 import type { Row } from '@langquest/db/types';
 import { sha256Hex } from '@langquest/telemetry/privacy';
@@ -42,7 +42,7 @@ import { AI_TIMEOUT_MS } from '../../app';
 import { problem, respondErr, respondOk } from '../../http/envelope';
 import { parseBody, parseParams } from '../../http/validate';
 import { moscowVisit } from '../../lib/moscow';
-import { attachAudio, audioLessonScene, buildContext, CharacterRefSchema, currentSession, evaluateSession, EVALUATE_EVERY_TURNS, existingSkillReviews, hasForbiddenControlChars, isCreditedLearnerTurn, listTurns, loadOwnedSession, MAX_LEARNER_TEXT_CHARS, MAX_SESSION_MS, normaliseLearnerText, objectivesFromMission, personaFor, recentWeaknesses, refreshSummary, relationshipSummary, resolveCharacterRef, scenarioFit, sessionScope, sessionState, storedEvaluatorOutput, syntheticVoiceOf, updateOpenSession, voiceConfig, type AudioLessonScene, type CharacterRow, type SessionRow } from '../../lib/conversation';
+import { attachAudio, audioLessonScene, buildContext, CharacterRefSchema, currentSession, evaluateSession, EVALUATE_EVERY_TURNS, existingSkillReviews, hasForbiddenControlChars, isCreditedLearnerTurn, learnerPhrases, listTurns, loadOwnedSession, MAX_LEARNER_TEXT_CHARS, MAX_SESSION_MS, normaliseLearnerText, objectivesFromMission, personaFor, recentWeaknesses, refreshSummary, relationshipSummary, resolveCharacterRef, scenarioFit, sessionScope, sessionState, storedEvaluatorOutput, syntheticVoiceOf, updateOpenSession, voiceConfig, type AudioLessonScene, type CharacterRow, type SessionRow } from '../../lib/conversation';
 import { assertAiAvailable } from '../../lib/ai-budget';
 import { parsePrivacy } from '../../lib/dto';
 import { languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
@@ -172,7 +172,11 @@ async function loadBundle(s: RequestServices, sessionId: string): Promise<Sessio
   return { session, enrollment, character, mission, scenario, scope, lesson };
 }
 
-async function contextFor(s: RequestServices, b: SessionBundle) {
+/**
+ * `phraseIds`: the learner's own course phrases as this request names them (create and turn; the evaluator and the
+ * summary do not need them). Their text is read from the course of the enrollment's variety, never taken from the client.
+ */
+async function contextFor(s: RequestServices, b: SessionBundle, phraseIds?: LearnerPhraseIds) {
   const { db, principal } = s.requireUser();
   const uiLocale = await loadUiLocale(db, principal.userId);
   const language = languageContextFor(b.enrollment, uiLocale);
@@ -181,9 +185,9 @@ async function contextFor(s: RequestServices, b: SessionBundle) {
   if (b.scope?.kind === 'audio_lesson' && !b.lesson) throw problem.notFound('Audio lesson');
   const visit = b.scope?.kind === 'moscow' ? moscowVisit(b.scope) : null;
   const sceneFacts = visit?.facts ?? b.lesson?.facts ?? null;
-  const [weaknesses, relationship] = await Promise.all([recentWeaknesses(s, b.enrollment.id), visit ? null : relationshipSummary(db, b.character.id, b.enrollment.id)]);
+  const [weaknesses, relationship, phrases] = await Promise.all([recentWeaknesses(s, b.enrollment.id), visit ? null : relationshipSummary(db, b.character.id, b.enrollment.id), learnerPhrases(s, varietyOf(b.enrollment), phraseIds)]);
   const objectives = objectivesFromMission(b.mission, b.enrollment.source_language_code, b.session.objectives_completed);
-  const context = buildContext({ language, session: b.session, character: b.character, scenario: b.scenario, objectives, weaknesses, relationship, sceneFacts });
+  const context = buildContext({ language, session: b.session, character: b.character, scenario: b.scenario, objectives, weaknesses, relationship, phrases, sceneFacts });
   const persona = personaFor(b.character);
   return { context, persona: visit ? { ...persona, name: visit.name, role: visit.role, region: 'Moscow', personality: 'Warm, patient, curious' } : persona, objectives };
 }
@@ -294,7 +298,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
     }
 
     const ai = await s.ai(session.id);
-    const { context, persona, objectives } = await contextFor(s, { session, enrollment, character, mission, scenario, scope, lesson });
+    const { context, persona, objectives } = await contextFor(s, { session, enrollment, character, mission, scenario, scope, lesson }, body.learnerPhrases);
     const config = voiceConfig({ session, context, enrollment, character, inputEncoding: body.inputEncoding });
     const capabilities = await capabilitiesFor(ai, config.locale, config.voiceId, config.interruptible);
     let provider: ShortLivedSession;
@@ -429,7 +433,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
     if (b.scope?.kind === 'moscow') assertAiAvailable(await s.aiBudget());
 
     const ai = await s.ai(session.id);
-    const { context, persona } = await contextFor(s, b);
+    const { context, persona } = await contextFor(s, b, body.learnerPhrases);
     const config = voiceConfig({ session, context, enrollment: b.enrollment, character: b.character, inputEncoding: 'opus' });
     let audio: AudioInput | undefined = turnAudio;
     const inlineClip = audio?.source === 'inline' ? audio : null;

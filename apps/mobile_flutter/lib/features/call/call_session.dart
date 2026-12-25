@@ -8,6 +8,7 @@ import '../../core/audio/wav.dart';
 import '../../core/backend/api_client.dart';
 import '../../core/backend/curriculum_ids.dart';
 import '../../core/backend/server_course.dart';
+import '../../core/learning/learner_brief.dart';
 
 enum CallPhase {
   /// Not started: the learner taps Call (the session costs model calls, so it never starts by itself).
@@ -169,6 +170,7 @@ class CallSession extends ChangeNotifier {
     this.missionId,
     this.characterId,
     this.scope,
+    this.brief,
     required this.voice,
     String Function()? newId,
     DateTime Function()? now,
@@ -184,6 +186,10 @@ class CallSession extends ChangeNotifier {
   /// The character called (`characters.id`); null lets the server pick the mission's.
   final String? characterId;
   final Map<String, Object?>? scope;
+
+  /// The course lines this learner already says, by id: sent with the opening and with each turn, so the character
+  /// builds on them and a hint offers one of them. The server keeps none of it.
+  final LearnerBrief? brief;
 
   /// Spoken (push to talk, the character's voice) or written only.
   final bool voice;
@@ -250,6 +256,7 @@ class CallSession extends ChangeNotifier {
         missionId: missionId,
         characterId: characterId,
         scope: scope,
+        learnerPhrases: brief?.phrases,
         voice: voice,
       );
     } on ApiException catch (e) {
@@ -361,6 +368,7 @@ class CallSession extends ChangeNotifier {
       'clientTurnId': _newId(),
       ...body,
       'clientState': {'state': 'listening', 'lastSeq': _lastSeq, 'lastCharacterTurnId': _lastCharacterTurnId},
+      'learnerPhrases': ?brief?.phrases,
     };
     Map<String, Object?>? data;
     try {

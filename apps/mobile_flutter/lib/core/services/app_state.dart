@@ -13,6 +13,7 @@ import '../content/learner_name.dart';
 import '../content/speaker_forms.dart';
 import '../learning/srs.dart';
 import '../learning/journey.dart';
+import '../learning/learner_brief.dart';
 import '../theme/accents.dart';
 import '../theme/colors.dart';
 import 'learner_state.dart';
@@ -58,6 +59,14 @@ class AppState {
   Course? get activeCourse {
     final e = learner.activeEnrollment;
     return e == null ? null : content.course(e.trackId, e.source);
+  }
+
+  /// What a conversation partner is told about this learner on the active course ([LearnerBrief]); null where the
+  /// course has no journey (no level was chosen). [focus]: the scene the conversation is about.
+  LearnerBrief? brief({String? focus}) {
+    final course = activeCourse;
+    final path = learner.journey;
+    return course == null || path == null ? null : LearnerBrief.of(path, course, focus: focus);
   }
 
   String? get activeTrackId => activeCourse?.track.id;
@@ -170,7 +179,10 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   void setJourney(Journey journey) {
     final course = state.activeCourse;
     if (!state.learner.adventure || course == null) return;
+    final level = state.learner.journeys[course.id]?.level;
     _update(state.learner.copyWith(journeys: {...state.learner.journeys, course.id: journey}));
+    // The account keeps the level too (calls pitch the partner's language at it): a new choice is sent.
+    if (level != journey.level) _accountChanged();
   }
 
   void setUiLanguage(String code) {

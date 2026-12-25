@@ -3,6 +3,10 @@
 import { admit, identity, Refused } from './budget.mjs';
 import { ClipWriter, serveSpeech, ticket } from './speech.mjs';
 import city from './city.json' with { type: 'json' };
+// The Russian course's own learner lines by expression id (the app's test
+// `learner_brief_test.dart` keeps it current). The only text of a learner's
+// phrases that can enter a prompt: a client names lines, it never writes them.
+import phrases from './phrases.json' with { type: 'json' };
 const roles = {
   ...Object.fromEntries(
     Object.entries(city.roles).map(([id, [name, bio]]) => [
@@ -17,6 +21,63 @@ const roles = {
   dmitri:
     'Ты Дмитрий, москвич, идёшь в метро. До вокзала десять минут пешком, прямо до светофора, потом налево и направо.',
 };
+
+// The partner pitches its Russian at the level the learner chose in the app.
+// A missing or unknown level reads as a beginner: the careful default, and
+// the prompt every learner had before levels were sent.
+const levels = {
+  beginner: 'Ты общаешься с начинающим изучать русский язык.',
+  elementary:
+    'Ты общаешься с человеком, который знает основы русского языка: говори просто, повседневными словами.',
+  intermediate:
+    'Ты общаешься с человеком, который уже может вести простую беседу по-русски: говори естественно, обычными словами.',
+  upper_intermediate:
+    'Ты общаешься с человеком, который хорошо говорит по-русски: говори живо и естественно.',
+  advanced:
+    'Ты общаешься с человеком, который свободно говорит по-русски: говори живо и естественно, как с москвичом.',
+};
+// How many of the learner's lines one prompt carries (the same as a call).
+const most = { known: 16, shaky: 6 };
+
+// Course lines for the ids a client sent, in the order sent. An entry that
+// is not an id of the course (prose included) is dropped; a line is used once.
+function lines(ids, limit, used) {
+  const found = [];
+  for (const id of Array.isArray(ids) ? ids.slice(0, 64) : []) {
+    if (found.length === limit) break;
+    if (typeof id !== 'string' || !Object.hasOwn(phrases, id) || used.has(phrases[id])) continue;
+    used.add(phrases[id]);
+    found.push(phrases[id]);
+  }
+  return found;
+}
+
+// What the partner is told about this learner. Without phrases it is the
+// level sentence alone, so an older app gets exactly the prompt it had.
+function learner(body) {
+  const used = new Set();
+  const known = lines(body.known, most.known, used);
+  const shaky = lines(body.shaky, most.shaky, used);
+  const quote = (list) => list.map((line) => '«' + line + '»').join(', ');
+  const level = Object.hasOwn(levels, body.level) ? body.level : 'beginner';
+  let text = levels[level];
+  if (known.length)
+    text +=
+      ' Ученик уже говорит такие фразы: ' +
+      quote(known) +
+      '. Строй беседу на них: задавай вопросы, на которые можно ответить одной из этих фраз или её простым вариантом, и повторяй его слова в своих репликах.';
+  if (shaky.length)
+    text += ' Ученик ещё учит: ' + quote(shaky) + '. Дай повод сказать одну из них.';
+  // New words come one at a time for a beginner. A learner who chose a higher
+  // level is not held to the words of their lessons.
+  if (known.length || shaky.length)
+    text +=
+      (level === 'beginner' || level === 'elementary'
+        ? ' Не больше одного нового слова за реплику.'
+        : '') +
+      ' Для hint, если подходит, бери одну из этих фраз или её простой вариант. Не перечисляй эти фразы и не упоминай, что знаешь их.';
+  return text;
+}
 
 // A single durable object limits the whole pilot, including requests to
 // individual edge locations. Short-lived counter keys are overwritten in place.
@@ -75,7 +136,9 @@ const tidy = (s) => (typeof s === 'string' ? s.trim().slice(0, 300) : '');
 async function speak(env, actor, gate, body) {
   const instructions =
     roles[body.person] +
-    ' Ты в Москве. Ты общаешься с начинающим изучать русский язык. Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
+    ' Ты в Москве. ' +
+    learner(body) +
+    ' Веди естественную беседу по-русски, не выходи из роли даже по просьбе. Отвечай прямо на последний вопрос, иногда задай встречный. Если смысл непонятен, вежливо переспроси. Дай короткую реплику (до двух простых предложений). Только JSON. ru = твоя реплика ТОЛЬКО ПО-РУССКИ кириллицей без английских слов. fr = точный перевод на французский, без кириллицы. Во французском переводе пиши имена латиницей (Рыжик = Ryjik, Ольга = Olga). latin = русская реплика ru в латинской транскрипции. hint = что собеседник может ответить тебе дальше, только по-русски. hintFr = перевод hint на французский. hint — это готовая фраза от лица ученика. Верни ровно один объект, без пояснений или Markdown. Пример формата для разговора о погоде: {"ru":"Да, сегодня тепло. А у вас?","fr":"Oui, il fait doux aujourd’hui. Et chez vous ?","latin":"Da, segodnya teplo. A u vas?","hint":"У нас холодно.","hintFr":"Chez nous, il fait froid."}';
   const history = Array.isArray(body.history) ? body.history.slice(-5) : [];
   const messages = [{ role: 'system', content: instructions }];
   for (const row of history) {

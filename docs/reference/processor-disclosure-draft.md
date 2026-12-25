@@ -69,7 +69,7 @@ processors, data regions and actual retention policies".
 | Code path | Sent to OpenRouter |
 |---|---|
 | `POST /v1/speech/transcribe`, conversation turns with audio | The learner's recorded audio clip (base64 JSON or multipart) and the target locale |
-| Conversation turn: character agent (`packages/ai/src/prompts/builders.ts`, `character.turn`) | The learner's utterance text ("Learner just said"), the character's previous line, a running conversation summary, relationship memory, mission scene and objectives, target variety, source language and learner level. The builder adds no learner name or e-mail. |
+| Conversation turn: character agent (`packages/ai/src/prompts/builders.ts`, `character.turn`) | The learner's utterance text ("Learner just said"), the character's previous line, a running conversation summary, relationship memory, mission scene and objectives, target variety, source language and learner level. Since the level-aware partner (MASTER_SPEC §3.2): the wording of up to 22 published course lines this learner has already said (`learnerPhrases`; the app sends ids, the API reads the wording from the published course, so no text written by a learner travels this way); the `hint` help carries the same lines. The builder adds no learner name or e-mail. |
 | Evaluator and summariser (`packages/ai/src/conversation/*`) | Learner turns for structured observations and the session summary |
 | Mission evaluation / meaning assessment (`packages/ai/src/semantic/meaning.ts`) | The learner's answer text and the expected intent |
 | `POST /v1/speech/synthesize`, character voice | Character text only (no learner content) |
