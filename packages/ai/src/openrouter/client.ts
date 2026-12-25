@@ -5,12 +5,17 @@
  *   client-side sequential fallback: OpenRouter rejects an unknown or endpoint-incompatible model id up
  *   front with HTTP 400 (verified live 2026-10-14), so the client drops that id and retries the rest.
  * - Bounded retries with exponential backoff on 408/429/5xx and timeouts (AbortController).
+ * - `reasoningEffort` (thinking off for a call reply) goes only to models known to accept it: the request that
+ *   carries it names those models alone and is tried once; when it fails, the usual request follows (`./reasoning`).
+ * - `onContent` reads the answer while it is written (`stream: true`); the result is the same as without it.
  * - Usage → cost estimate via `PricingTable`; the provider-reported `usage.cost` wins when present.
  * - Learner text is redacted from every log line; every call carries a request id.
  * - `audio.transcriptions` (JSON base64 and multipart), `audio.speech` (bytes + mime), `models.list`.
  */
+import type { ReasoningEffort } from '@langquest/contracts';
 import { newId, sleepMs, bytesToBase64 } from '../util';
 import { PricingTable, type ModelCatalogEntry } from './pricing';
+import { modelsAccepting } from './reasoning';
 import { redactChatRequest, redactErrorMessage } from './redact';
 
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
@@ -96,6 +101,12 @@ export interface ChatCompletionRequest {
   temperature?: number;
   /** Bound hidden reasoning on short structured checks, only for supported models. */
   shortCheck?: boolean;
+  /**
+   * How much the model thinks before it answers (`none`: not at all, the answer starts at once). Sent only while the
+   * model at the head of the list is known to accept the value, in a request that names only such models; any other
+   * model, and the request that follows a refusal, keeps the model's own default. Ignored on a short check.
+   */
+  reasoningEffort?: ReasoningEffort;
   maxTokens?: number;
   topP?: number;
   stop?: readonly string[];
@@ -113,6 +124,12 @@ export interface CallOptions {
   requestId?: string;
   /** Free-form tags for logs (task name, trace id). Never learner text. */
   tags?: Record<string, string>;
+  /**
+   * Chat completions only: read the answer while the model writes it. Called with all the text of the current
+   * request so far, each time it grows; a retry or a fallback starts again from a shorter text. The result is the
+   * same as without it (content, usage and cost come from the stream's last events).
+   */
+  onContent?: (soFar: string) => void;
 }
 
 export interface TokenUsage {
@@ -137,6 +154,10 @@ export interface ChatCompletionResult {
   /** Index in the *original* `models` array of the model that answered. */
   fallbackIndex: number;
   attempts: number;
+  /** The `reasoning.effort` the answering request carried; null or absent when it carried none. */
+  reasoningEffort?: ReasoningEffort | null;
+  /** With `onContent`: when the first text of the answering request arrived, in ms from the start of the call. */
+  firstContentMs?: number | null;
 }
 
 export interface TranscriptionRequest {
@@ -235,6 +256,16 @@ interface RawErrorBody {
   message?: string;
 }
 
+/** The fields of a chat completion body the client reads (the same whether it came whole or as a stream). */
+interface ChatCompletionBody {
+  id?: string;
+  model?: string;
+  provider?: string;
+  choices?: Array<{ message?: { content?: string | null }; finish_reason?: string | null }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number; prompt_tokens_details?: { cached_tokens?: number } };
+  error?: { message?: string; code?: number | string };
+}
+
 const INVALID_MODEL_PATTERNS = [
   /^(\S+) is not a valid model ID/i,
   /^(\S+) is an? [\w-]+ model and cannot be used with/i,
@@ -315,6 +346,8 @@ export class OpenRouterClient {
     let candidates = [...original];
     let retries = 0;
     let attempts = 0;
+    // Dropped for the rest of the call once a request that carried it was refused: the usual request follows.
+    let effort = req.shortCheck ? undefined : req.reasoningEffort;
     const startedAt = Date.now();
 
     this.logger.info('openrouter.chat.request', { requestId, ...options.tags, ...redactChatRequest(req) });
@@ -324,7 +357,11 @@ export class OpenRouterClient {
       attempts += 1;
       // OpenRouter refuses a `models` array longer than three ("'models' array must have 3 items or fewer"): send the
       // first three; the rest stay queued and slide in when a head model is dropped below.
-      const sent = candidates.slice(0, OPENROUTER_MAX_MODELS);
+      // A request that carries a reasoning effort names only the head models that accept it: OpenRouter would hand
+      // the same body to the next model of the list, and a model that must think refuses `none`.
+      const accepting = effort ? modelsAccepting(candidates, effort) : 0;
+      const sent = candidates.slice(0, Math.min(accepting || OPENROUTER_MAX_MODELS, OPENROUTER_MAX_MODELS));
+      const sentEffort = accepting > 0 ? (effort ?? null) : null;
       const body: Record<string, unknown> = {
         messages: req.messages,
         ...(sent.length > 1 ? { models: sent } : { model: sent[0] }),
@@ -333,6 +370,7 @@ export class OpenRouterClient {
         // smallest supported effort. Recheck after a client-side model fallback.
         ...(req.shortCheck && sent[0] === 'google/gemini-3.8-flash'
           ? { reasoning: { effort: 'low', exclude: true } } : {}),
+        ...(sentEffort ? { reasoning: { effort: sentEffort } } : {}),
         ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
         ...(req.maxTokens !== undefined ? { max_tokens: req.maxTokens } : {}),
         ...(req.topP !== undefined ? { top_p: req.topP } : {}),
@@ -340,17 +378,17 @@ export class OpenRouterClient {
         ...(req.seed !== undefined ? { seed: req.seed } : {}),
         ...(req.provider ? { provider: req.provider } : {}),
         ...(req.user ? { user: req.user } : {}),
+        ...(options.onContent ? { stream: true } : {}),
       };
       try {
-        const { json, headers } = await this.postJson('/chat/completions', body, requestId, options);
-        const data = json as {
-          id?: string;
-          model?: string;
-          provider?: string;
-          choices?: Array<{ message?: { content?: string | null }; finish_reason?: string | null }>;
-          usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number; prompt_tokens_details?: { cached_tokens?: number } };
-          error?: { message?: string; code?: number | string };
-        };
+        let firstContentMs: number | null = null;
+        const { json, headers } = options.onContent
+          ? await this.postStream('/chat/completions', body, requestId, options, (soFar) => {
+              firstContentMs ??= Date.now() - startedAt;
+              options.onContent?.(soFar);
+            })
+          : await this.postJson('/chat/completions', body, requestId, options);
+        const data = json as ChatCompletionBody;
         if (data.error) throw classifyError(Number(data.error.code) || 500, { error: data.error }, requestId);
         const model = data.model ?? candidates[0] ?? original[0] ?? 'unknown';
         const content = data.choices?.[0]?.message?.content ?? '';
@@ -372,8 +410,10 @@ export class OpenRouterClient {
           latencyMs: Date.now() - startedAt,
           fallbackIndex,
           attempts,
+          reasoningEffort: sentEffort,
+          firstContentMs,
         };
-        this.logger.info('openrouter.chat.response', { requestId, model, provider: result.provider, latencyMs: result.latencyMs, inputTokens, outputTokens, estimatedCostUsd: estimated, fallbackIndex, attempts });
+        this.logger.info('openrouter.chat.response', { requestId, model, provider: result.provider, latencyMs: result.latencyMs, firstContentMs, reasoningEffort: sentEffort, inputTokens, outputTokens, estimatedCostUsd: estimated, fallbackIndex, attempts });
         return result;
       } catch (error) {
         const err = error instanceof OpenRouterError ? error : new OpenRouterError('network', (error as Error)?.message ?? 'network error', { requestId, cause: error });
@@ -386,6 +426,16 @@ export class OpenRouterClient {
           this.logger.warn('openrouter.chat.fallback', { requestId, dropped, remaining: candidates, reason: err.kind });
           if (candidates.length > 0) continue;
           throw err;
+        }
+        // The request that carried a reasoning effort is tried once. Whatever went wrong with it, the usual request
+        // follows at once: the same models with their fallbacks, each thinking as it does by default, so OpenRouter
+        // can answer from the next model itself. It stands for the retry of the failed attempt when that one could
+        // be retried. Not after a refusal the usual request would meet as well (the key, the credit, the body size).
+        if (sentEffort && !['auth', 'insufficient_credits', 'payload_too_large'].includes(err.kind)) {
+          effort = undefined;
+          if (err.retryable && retries < maxRetries) retries += 1;
+          this.logger.warn('openrouter.chat.reasoning_dropped', { requestId, effort: sentEffort, kind: err.kind, status: err.status });
+          continue;
         }
         if (err.retryable && retries < maxRetries) {
           retries += 1;
@@ -634,6 +684,93 @@ export class OpenRouterClient {
     }
     if (!res.ok) throw classifyError(res.status, json as RawErrorBody, requestId);
     return { json, headers: res.headers };
+  }
+
+  /**
+   * A chat completion read while it is written (`stream: true`, server-sent events). `onContent` gets the whole text
+   * so far each time it grows. Resolves with the same body a plain request returns, rebuilt from the events: the id,
+   * the answering model and provider, the text, why it stopped, and the usage OpenRouter sends in its last event.
+   * A refusal before the stream starts arrives as an HTTP error like any other; a provider failing midway sends an
+   * event with `error`, classified the same way. A stream that ends without saying why it stopped was cut.
+   */
+  private async postStream(path: string, body: unknown, requestId: string, options: CallOptions, onContent: (soFar: string) => void): Promise<{ json: ChatCompletionBody; headers: Headers }> {
+    // `withResponse` reports whatever its reader throws as a network failure, so the reader returns what it found
+    // and the refusals are raised here, classified.
+    const outcome = await this.withResponse('POST', path, JSON.stringify(body), { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, requestId, options, async (res) => {
+      if (!res.ok || !res.body) return { headers: res.headers, refused: { status: res.ok ? 502 : res.status, text: await res.text() } };
+      const out: ChatCompletionBody = {};
+      let content = '';
+      let finishReason: string | null = null;
+      let failure: OpenRouterError | null = null;
+      const read = (line: string): void => {
+        // Comment lines (": OPENROUTER PROCESSING") keep the connection open while the model starts.
+        if (failure || !line.startsWith('data:')) return;
+        const data = line.slice(5).trim();
+        if (!data || data === '[DONE]') return;
+        let event: ChatCompletionBody & { choices?: Array<{ delta?: { content?: string | null }; finish_reason?: string | null }> };
+        try {
+          event = JSON.parse(data) as typeof event;
+        } catch {
+          return; // a broken event is not the answer; the ending below says whether the stream completed
+        }
+        if (event.error) {
+          failure = classifyError(Number(event.error.code) || 502, { error: event.error }, requestId);
+          return;
+        }
+        out.id ??= event.id;
+        out.model = event.model ?? out.model;
+        out.provider = event.provider ?? out.provider;
+        if (event.usage) out.usage = event.usage;
+        const choice = event.choices?.[0];
+        if (!choice) return;
+        if (choice.finish_reason) finishReason = choice.finish_reason;
+        const piece = choice.delta?.content;
+        if (typeof piece === 'string' && piece) {
+          content += piece;
+          try {
+            onContent(content);
+          } catch (error) {
+            // A listener that fails must not look like a failed answer (it would be asked, and paid, again).
+            this.logger.warn('openrouter.chat.listener_failed', { requestId, message: redactErrorMessage((error as Error)?.message ?? 'listener failed') });
+          }
+        }
+      };
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      try {
+        while (!failure) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let cut: number;
+          while ((cut = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, cut).trimEnd();
+            buffer = buffer.slice(cut + 1);
+            read(line);
+          }
+        }
+        read((buffer + decoder.decode()).trimEnd());
+      } finally {
+        // An error event, or an abort: nothing more of this answer is read.
+        await reader.cancel().catch(() => {});
+      }
+      out.choices = [{ message: { content }, finish_reason: finishReason }];
+      return { headers: res.headers, json: out, failure: failure as OpenRouterError | null, finished: finishReason !== null };
+    });
+    if ('refused' in outcome && outcome.refused) {
+      const { status, text } = outcome.refused;
+      let parsed: RawErrorBody | string = text;
+      try {
+        parsed = text ? (JSON.parse(text) as RawErrorBody) : text;
+      } catch {
+        // not JSON: classified from the status and the raw text
+      }
+      throw classifyError(status, parsed, requestId);
+    }
+    if (outcome.failure) throw outcome.failure;
+    if (!outcome.finished) throw new OpenRouterError('network', 'The answer stream ended before the model finished', { requestId });
+    return { json: outcome.json, headers: outcome.headers };
   }
 
   private async postForm(path: string, form: FormData, requestId: string, options: CallOptions): Promise<{ json: unknown; headers: Headers }> {

@@ -7,7 +7,7 @@ import type { LanguageContext } from '../language-context';
 import type { Capability, PronunciationFeature } from './capability';
 import type { AudioInput, AudioOutput, PronunciationInput, PronunciationResult, TranscriptResult } from './io';
 import type { ShortLivedSession, VoiceSessionConfig } from './conversation';
-import type { AiTaskName } from './model-profile';
+import type { AiTaskName, ReasoningEffort } from './model-profile';
 
 /** A prompt handed to the text reasoner. Learner-personal content stays out of cacheable parts. */
 export interface Prompt {
@@ -30,6 +30,19 @@ export interface TextReasonerOptions {
   timeoutMs?: number;
   /** Trace id propagated to `ai_requests`. */
   traceId?: string;
+  /**
+   * How much hidden thinking this call needs (`none`: the answer starts at once). Asked by a caller a learner is
+   * waiting on. The profile's own `params.reasoningEffort` wins over it, and the value only reaches a model known to
+   * accept it; otherwise the model thinks as it does by default.
+   */
+  reasoningEffort?: ReasoningEffort;
+  /**
+   * Called while the model writes, each time with everything it has written so far in the current attempt (raw
+   * output, not yet checked against the schema). A new attempt (a repair, a retry) starts again from a shorter text.
+   * The value `generateStructured` returns is the only checked one. A reasoner that cannot read an answer while it
+   * is written never calls this.
+   */
+  onPartialText?: (soFar: string) => void;
 }
 
 /** All text-based language reasoning goes through here (OpenRouter-backed). */

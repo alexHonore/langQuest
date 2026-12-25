@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { OpenRouterClient, OpenRouterError, classifyError } from './client';
 import { PricingTable } from './pricing';
 import { redactChatRequest, redactErrorMessage } from './redact';
-import { chatResponse, jsonResponse, mockFetch } from '../test-support/fakes';
+import { acceptsReasoningEffort, modelsAccepting } from './reasoning';
+import { chatResponse, jsonResponse, mockFetch, sseResponse, streamedChatEvents } from '../test-support/fakes';
 import { base64ToBytes, bytesToBase64, fnv1a64Hex, mp3DurationMs, pcm16DurationMs, pcm16ToWav, redactPii, sha256Hex } from '../util';
 
 const noSleep = async () => {};
@@ -162,6 +163,247 @@ describe('OpenRouterClient.chatCompletions', () => {
     const res = await client.chatCompletions({ models: ['anthropic/claude-haiku-5.5'], messages: [{ role: 'user', content: 'x' }] });
     expect(res.usage.reportedCostUsd).toBeNull();
     expect(res.estimatedCostUsd).toBeCloseTo(0.0006, 6);
+  });
+});
+
+const LUNA = 'openai/gpt-6-luna';
+const HAIKU = 'anthropic/claude-haiku-5.5';
+const SONNET = 'anthropic/claude-sonnet-5.5';
+const GEMINI = 'google/gemini-3.8-flash';
+const ask = [{ role: 'user' as const, content: 'x' }];
+const bodyOf = (call: { body: unknown } | undefined) => call?.body as Record<string, unknown>;
+
+describe('reasoning effort (thinking off)', () => {
+  it('knows which models accept which value, and counts only the head of a list', () => {
+    expect(acceptsReasoningEffort(LUNA, 'none')).toBe(true);
+    expect(acceptsReasoningEffort(HAIKU, 'none')).toBe(true);
+    // Mandatory thinkers in OpenRouter's catalog: they refuse `none`.
+    expect(acceptsReasoningEffort(SONNET, 'none')).toBe(false);
+    expect(acceptsReasoningEffort(GEMINI, 'none')).toBe(false);
+    // A value nobody tried on the live API is not sent, even to a model that takes another one.
+    expect(acceptsReasoningEffort(LUNA, 'low')).toBe(false);
+    expect(modelsAccepting([LUNA, SONNET, GEMINI], 'none')).toBe(1);
+    expect(modelsAccepting([LUNA, HAIKU, SONNET], 'none')).toBe(2);
+    expect(modelsAccepting([SONNET, LUNA], 'none')).toBe(0);
+    expect(modelsAccepting([], 'none')).toBe(0);
+  });
+
+  it('sends the value in a request that names only the models accepting it', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse('ok', LUNA) }]);
+    const res = await client.chatCompletions({ models: [LUNA, SONNET, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(calls).toHaveLength(1);
+    expect(bodyOf(calls[0]).reasoning).toEqual({ effort: 'none' });
+    // Sonnet and Gemini must think: OpenRouter would hand them the same body, so they are not in this request.
+    expect(bodyOf(calls[0]).model).toBe(LUNA);
+    expect(bodyOf(calls[0]).models).toBeUndefined();
+    expect(res.reasoningEffort).toBe('none');
+    expect(res.fallbackIndex).toBe(0);
+  });
+
+  it('keeps several leading models when each accepts the value', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse('ok', HAIKU) }]);
+    const res = await client.chatCompletions({ models: [LUNA, HAIKU, SONNET], messages: ask, reasoningEffort: 'none' });
+    expect(bodyOf(calls[0]).models).toEqual([LUNA, HAIKU]);
+    expect(bodyOf(calls[0]).reasoning).toEqual({ effort: 'none' });
+    expect(res.fallbackIndex).toBe(1);
+  });
+
+  it('leaves the value out when the first model does not accept it: the request is the usual one', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse('ok', SONNET) }]);
+    const res = await client.chatCompletions({ models: [SONNET, LUNA], messages: ask, reasoningEffort: 'none' });
+    expect(bodyOf(calls[0])).not.toHaveProperty('reasoning');
+    expect(bodyOf(calls[0]).models).toEqual([SONNET, LUNA]);
+    expect(res.reasoningEffort).toBeNull();
+  });
+
+  it('never sends it on a short check (that request has its own rule)', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse('{}', LUNA) }]);
+    await client.chatCompletions({ models: [LUNA], messages: ask, shortCheck: true, reasoningEffort: 'none' });
+    expect(bodyOf(calls[0])).not.toHaveProperty('reasoning');
+  });
+
+  it('when the fast model is down, sends the usual request at once, so OpenRouter can answer from a fallback', async () => {
+    let n = 0;
+    const sleeps: number[] = [];
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) === 1 ? jsonResponse({ error: { message: 'overloaded', code: 503 } }, 503) : chatResponse('ok', SONNET)) }], { maxRetries: 1, sleep: async (ms) => void sleeps.push(ms) });
+    const res = await client.chatCompletions({ models: [LUNA, SONNET, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(calls).toHaveLength(2);
+    expect(bodyOf(calls[0]).model).toBe(LUNA);
+    expect(bodyOf(calls[0]).reasoning).toEqual({ effort: 'none' });
+    expect(bodyOf(calls[1]).models).toEqual([LUNA, SONNET, GEMINI]);
+    expect(bodyOf(calls[1])).not.toHaveProperty('reasoning');
+    // No waiting in between: the second request names other models.
+    expect(sleeps).toEqual([]);
+    expect(res.model).toBe(SONNET);
+    expect(res.fallbackIndex).toBe(1);
+    expect(res.reasoningEffort).toBeNull();
+  });
+
+  it('counts the usual request as the retry of the failed one: no more requests than before in an outage', async () => {
+    let n = 0;
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) <= 2 ? jsonResponse({ error: { message: 'overloaded', code: 503 } }, 503) : chatResponse('ok', GEMINI)) }], { maxRetries: 1 });
+    const res = await client.chatCompletions({ models: [LUNA, SONNET, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(calls.map((c) => bodyOf(c).models ?? bodyOf(c).model)).toEqual([LUNA, [LUNA, SONNET, GEMINI], [SONNET, GEMINI]]);
+    expect(calls.map((c) => 'reasoning' in bodyOf(c))).toEqual([true, false, false]);
+    expect(res.model).toBe(GEMINI);
+    expect(res.fallbackIndex).toBe(2);
+  });
+
+  it('still sends the usual request when no retry is allowed (it is what would have been sent in the first place)', async () => {
+    let n = 0;
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) === 1 ? jsonResponse({ error: { message: 'rate limited', code: 429 } }, 429) : chatResponse('ok', LUNA)) }], { maxRetries: 0 });
+    const res = await client.chatCompletions({ models: [LUNA, SONNET, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(calls).toHaveLength(2);
+    expect(bodyOf(calls[1]).models).toEqual([LUNA, SONNET, GEMINI]);
+    expect(res.attempts).toBe(2);
+  });
+
+  it('when the value itself is refused, sends the usual request once: never less reliable than before', async () => {
+    let n = 0;
+    const warnings: Array<{ event: string; data?: Record<string, unknown> }> = [];
+    const logger = { debug: () => {}, info: () => {}, warn: (event: string, data?: Record<string, unknown>) => void warnings.push({ event, data }), error: () => {} };
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) === 1 ? jsonResponse({ error: { message: 'Reasoning is mandatory for this endpoint and cannot be disabled.', code: 400 } }, 400) : chatResponse('ok', LUNA)) }], { logger });
+    const res = await client.chatCompletions({ models: [LUNA, SONNET, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(calls).toHaveLength(2);
+    expect(bodyOf(calls[0]).reasoning).toEqual({ effort: 'none' });
+    expect(bodyOf(calls[1])).not.toHaveProperty('reasoning');
+    expect(bodyOf(calls[1]).models).toEqual([LUNA, SONNET, GEMINI]);
+    expect(res.reasoningEffort).toBeNull();
+    expect(res.attempts).toBe(2);
+    expect(warnings.map((w) => w.event)).toContain('openrouter.chat.reasoning_dropped');
+    expect(warnings.find((w) => w.event === 'openrouter.chat.reasoning_dropped')?.data).toMatchObject({ effort: 'none', kind: 'bad_request', status: 400 });
+  });
+
+  it('does not send a second request after a refusal the usual request would meet as well', async () => {
+    for (const [status, kind] of [[401, 'auth'], [402, 'insufficient_credits'], [413, 'payload_too_large']] as const) {
+      const { client, calls } = makeClient([{ match: () => true, respond: () => jsonResponse({ error: { message: 'refused', code: status } }, status) }]);
+      await expect(client.chatCompletions({ models: [LUNA, SONNET], messages: ask, reasoningEffort: 'none' })).rejects.toMatchObject({ kind });
+      expect(calls).toHaveLength(1);
+    }
+  });
+
+  it('drops an unknown first model as before and still sends the value to the next one that accepts it', async () => {
+    let n = 0;
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) === 1 ? jsonResponse({ error: { message: 'openai/gpt-6-luna is not a valid model ID', code: 400 } }, 400) : chatResponse('ok', HAIKU)) }]);
+    const res = await client.chatCompletions({ models: [LUNA, HAIKU, GEMINI], messages: ask, reasoningEffort: 'none' });
+    expect(bodyOf(calls[0]).models).toEqual([LUNA, HAIKU]);
+    expect(bodyOf(calls[1]).model).toBe(HAIKU);
+    expect(bodyOf(calls[1]).reasoning).toEqual({ effort: 'none' });
+    expect(res.fallbackIndex).toBe(1);
+  });
+});
+
+describe('reading an answer while it is written (stream)', () => {
+  const pieces = ['{"text":"Прив', 'ет! Как', ' дела?","transliteration":null', '}'];
+  const whole = pieces.join('');
+
+  it('asks for a stream, hands over the growing text, and returns the same result as a plain request', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => sseResponse(streamedChatEvents(pieces)) }]);
+    const seen: string[] = [];
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask, reasoningEffort: 'none' }, { onContent: (soFar) => void seen.push(soFar) });
+    expect(bodyOf(calls[0]).stream).toBe(true);
+    expect(calls[0]?.headers.Accept).toBe('text/event-stream');
+    expect(seen).toEqual([pieces[0], pieces[0]! + pieces[1]!, pieces[0]! + pieces[1]! + pieces[2]!, whole]);
+    expect(res.content).toBe(whole);
+    expect(res.finishReason).toBe('stop');
+    expect(res.model).toBe(LUNA);
+    expect(res.provider).toBe('TestProvider');
+    expect(res.generationId).toBe('gen-stream');
+    expect(res.usage).toMatchObject({ inputTokens: 100, outputTokens: 20, reportedCostUsd: 0.00005 });
+    expect(res.estimatedCostUsd).toBe(0.00005);
+    expect(res.firstContentMs).not.toBeNull();
+    expect(res.reasoningEffort).toBe('none');
+  });
+
+  it('does not ask for a stream when nobody reads it', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse('ok', LUNA) }]);
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask });
+    expect(bodyOf(calls[0])).not.toHaveProperty('stream');
+    expect(res.firstContentMs).toBeNull();
+  });
+
+  it('rebuilds the text whatever the network chunks are (a cut inside a line, inside a Cyrillic letter)', async () => {
+    const body = streamedChatEvents(pieces);
+    const bytes = new TextEncoder().encode(body);
+    // Every third byte: most cuts fall inside an event, many inside a two-byte Cyrillic letter.
+    const cuts = Array.from({ length: Math.floor(bytes.length / 3) }, (_, i) => (i + 1) * 3);
+    const { client } = makeClient([{ match: () => true, respond: () => sseResponse(body, cuts) }]);
+    const seen: string[] = [];
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: (soFar) => void seen.push(soFar) });
+    expect(res.content).toBe(whole);
+    expect(seen.at(-1)).toBe(whole);
+    expect(seen.every((text) => whole.startsWith(text))).toBe(true);
+    expect(JSON.parse(res.content)).toEqual({ text: 'Привет! Как дела?', transliteration: null });
+  });
+
+  it('reads a stream that ends without a last line break or a [DONE] line', async () => {
+    const body = streamedChatEvents(pieces).replace(/\ndata: \[DONE\]\n$/, '').trimEnd();
+    const { client } = makeClient([{ match: () => true, respond: () => sseResponse(body) }]);
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: () => {} });
+    expect(res.content).toBe(whole);
+    expect(res.finishReason).toBe('stop');
+  });
+
+  it('treats a provider failing midway like any failed request: classified, retried from the start', async () => {
+    let n = 0;
+    const broken = `${streamedChatEvents(pieces.slice(0, 2), LUNA, { finishReason: null })}\ndata: ${JSON.stringify({ id: 'gen-stream', error: { code: 502, message: 'Provider disconnected' }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] })}\n\n`;
+    const { client, calls } = makeClient([{ match: () => true, respond: () => sseResponse((n += 1) === 1 ? broken : streamedChatEvents(pieces)) }], { maxRetries: 1 });
+    const seen: string[] = [];
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: (soFar) => void seen.push(soFar) });
+    expect(calls).toHaveLength(2);
+    expect(res.content).toBe(whole);
+    expect(res.attempts).toBe(2);
+    // The second request starts again from a shorter text.
+    expect(seen.slice(0, 3)).toEqual([pieces[0], pieces[0]! + pieces[1]!, pieces[0]]);
+  });
+
+  it('does not take a cut stream for an answer', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => sseResponse(streamedChatEvents(pieces.slice(0, 2), LUNA, { finishReason: null })) }], { maxRetries: 0 });
+    await expect(client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: () => {} })).rejects.toMatchObject({ kind: 'network', retryable: true });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('classifies a refusal that comes before the stream starts (no credit left)', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => jsonResponse({ error: { message: 'This request requires more credits', code: 402 } }, 402) }]);
+    await expect(client.chatCompletions({ models: [LUNA, SONNET], messages: ask, reasoningEffort: 'none' }, { onContent: () => {} })).rejects.toMatchObject({ kind: 'insufficient_credits', status: 402 });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('falls back to the usual request, still as a stream, when the value is refused', async () => {
+    let n = 0;
+    const { client, calls } = makeClient([{ match: () => true, respond: () => ((n += 1) === 1 ? jsonResponse({ error: { message: 'unsupported parameter: reasoning', code: 400 } }, 400) : sseResponse(streamedChatEvents(pieces, SONNET))) }]);
+    const res = await client.chatCompletions({ models: [LUNA, SONNET], messages: ask, reasoningEffort: 'none' }, { onContent: () => {} });
+    expect(bodyOf(calls[1])).not.toHaveProperty('reasoning');
+    expect(bodyOf(calls[1]).stream).toBe(true);
+    expect(bodyOf(calls[1]).models).toEqual([LUNA, SONNET]);
+    expect(res.model).toBe(SONNET);
+    expect(res.fallbackIndex).toBe(1);
+  });
+
+  it('keeps the answer when the listener fails (the request is not paid twice)', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => sseResponse(streamedChatEvents(pieces)) }]);
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: () => { throw new Error('listener broke'); } });
+    expect(calls).toHaveLength(1);
+    expect(res.content).toBe(whole);
+  });
+
+  it('keeps the deadline while the body is read: a stream that stalls is a timeout', async () => {
+    let requests = 0;
+    const client = new OpenRouterClient({
+      apiKey: 'k', sleep: noSleep, maxRetries: 0, fetch: async (_url, init) => {
+        requests += 1;
+        return new Response(new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(streamedChatEvents(pieces.slice(0, 1), LUNA, { finishReason: null })));
+            init?.signal?.addEventListener('abort', () => controller.error(new Error('interrupted')));
+          },
+        }), { headers: { 'content-type': 'text/event-stream' } });
+      },
+    });
+    const seen: string[] = [];
+    await expect(client.chatCompletions({ models: [LUNA], messages: ask }, { timeoutMs: 20, onContent: (soFar) => void seen.push(soFar) })).rejects.toMatchObject({ kind: 'timeout' });
+    expect(seen).toEqual([pieces[0]]);
+    expect(requests).toBe(1);
   });
 });
 

@@ -5,7 +5,7 @@ import { OpenRouterClient } from './openrouter/client';
 import { MemoryAiRequestSink, OpenRouterTextReasoner, StructuredOutputError, extractJson, isStrictCompatible, toResponseFormat } from './reasoner';
 import { ModelProfileRegistry, defaultProfileId } from './profiles';
 import { ModelProfileSchema } from '@langquest/contracts';
-import { chatResponse, ctxFor, jsonResponse, mockFetch } from './test-support/fakes';
+import { chatResponse, ctxFor, jsonResponse, mockFetch, sseResponse, streamedChatEvents } from './test-support/fakes';
 
 const prompt = { system: 'sys', user: 'say hi', templateId: 'test.prompt', templateVersion: '1' };
 const Schema = z.object({ reply: z.string(), variety: z.enum(['ary', 'arb']) });
@@ -142,6 +142,82 @@ describe('OpenRouterTextReasoner', () => {
     const { reasoner, calls } = setup(() => chatResponse('{"reply":"x","variety":"arb"}'));
     await reasoner.generateStructured('scene_planning', ctxFor('arabic-msa', 'en'), prompt, Schema, { modelOverride: 'google/gemini-3.8-flash' });
     expect((calls[0]?.body as { models: string[] }).models[0]).toBe('google/gemini-3.8-flash');
+  });
+});
+
+describe('thinking setting and reading an answer while it is written', () => {
+  const LUNA = 'openai/gpt-6-luna';
+  const ok = '{"reply":"Привет!","variety":"arb"}';
+  const russian = ctxFor('russian', 'fr');
+
+  it('sends no reasoning setting unless the caller asks for one', async () => {
+    const { reasoner, sink, calls } = setup(() => chatResponse(ok, LUNA));
+    await reasoner.generateStructured('character_dialogue', russian, prompt, Schema);
+    const body = calls[0]?.body as Record<string, unknown>;
+    expect(body).not.toHaveProperty('reasoning');
+    expect(body).not.toHaveProperty('stream');
+    expect(body.models).toEqual([LUNA, 'anthropic/claude-sonnet-5.5', 'google/gemini-3.8-flash']);
+    expect(sink.records[0]?.redactedLog).toMatchObject({ reasoningEffort: null });
+  });
+
+  it('a caller a learner waits on asks for none: sent to the model that accepts it, in a request of its own', async () => {
+    const { reasoner, sink, calls } = setup(() => chatResponse(ok, LUNA));
+    await reasoner.generateStructured('character_dialogue', russian, prompt, Schema, { reasoningEffort: 'none' });
+    const body = calls[0]?.body as Record<string, unknown>;
+    expect(body.reasoning).toEqual({ effort: 'none' });
+    expect(body.model).toBe(LUNA);
+    expect(body.models).toBeUndefined();
+    expect(sink.records[0]).toMatchObject({ model: LUNA, success: true });
+    expect(sink.records[0]?.redactedLog).toMatchObject({ reasoningEffort: 'none' });
+  });
+
+  it('the same for a hint, on the hint model', async () => {
+    const { reasoner, calls } = setup(() => chatResponse(ok));
+    await reasoner.generateStructured('source_explanation', russian, prompt, Schema, { reasoningEffort: 'none' });
+    const body = calls[0]?.body as Record<string, unknown>;
+    expect(body.reasoning).toEqual({ effort: 'none' });
+    expect(body.model).toBe('anthropic/claude-haiku-5.5');
+  });
+
+  it('leaves a model that has to think as it is (a variety whose calls run on Sonnet)', async () => {
+    const { reasoner, sink, calls } = setup(() => chatResponse('{"reply":"صباح الخير","variety":"ary"}'));
+    await reasoner.generateStructured('character_dialogue', ctxFor('arabic-moroccan'), prompt, Schema, { reasoningEffort: 'none' });
+    const body = calls[0]?.body as Record<string, unknown>;
+    expect(body).not.toHaveProperty('reasoning');
+    expect(body.models).toEqual(['anthropic/claude-sonnet-5.5', LUNA, 'google/gemini-3.8-flash']);
+    expect(sink.records[0]?.redactedLog).toMatchObject({ reasoningEffort: null });
+  });
+
+  it('a profile row overrules the caller: thinking can be given back to a task without a deploy', async () => {
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/chat/completions'), respond: () => chatResponse(ok, LUNA) }]);
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {}, requestIdFactory: () => 'req' });
+    const profiles = new ModelProfileRegistry();
+    const base = profiles.resolve({ task: 'character_dialogue', targetVariety: russian.targetVariety, sourceLanguage: 'fr' });
+    const dbRow = ModelProfileSchema.parse({ ...base, resolvedSource: undefined, id: 'cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd', params: { ...base.params, reasoningEffort: 'medium' } });
+    await profiles.refresh({ load: async () => [dbRow] });
+    const reasoner = new OpenRouterTextReasoner({ client, profiles });
+    await reasoner.generateStructured('character_dialogue', russian, prompt, Schema, { reasoningEffort: 'none' });
+    const body = calls[0]?.body as Record<string, unknown>;
+    // "medium" was not tried on the live API, so it is not sent either: the model thinks as it does by default.
+    expect(body).not.toHaveProperty('reasoning');
+    expect(body.models).toEqual([LUNA, 'anthropic/claude-sonnet-5.5', 'google/gemini-3.8-flash']);
+  });
+
+  it('hands the raw text over while it is written, and starts again for the repair attempt', async () => {
+    const first = ['{"reply":"При', 'вет!","variety":"klingon"}'];
+    const second = ['{"reply":"Привет!",', '"variety":"arb"}'];
+    const { reasoner, sink, calls } = setup((n) => sseResponse(streamedChatEvents(n === 1 ? first : second, LUNA)));
+    const seen: string[] = [];
+    const out = await reasoner.generateStructured('character_dialogue', russian, prompt, Schema, { reasoningEffort: 'none', onPartialText: (soFar) => void seen.push(soFar) });
+    expect(out).toEqual({ reply: 'Привет!', variety: 'arb' });
+    expect(calls).toHaveLength(2);
+    expect((calls[0]?.body as Record<string, unknown>).stream).toBe(true);
+    expect((calls[1]?.body as Record<string, unknown>).stream).toBe(true);
+    expect(seen).toEqual([first[0], first.join(''), second[0], second.join('')]);
+    // Usage and cost come from the stream's last event, so the ledger is as complete as for a plain request.
+    expect(sink.records).toHaveLength(2);
+    expect(sink.records[1]).toMatchObject({ success: true, inputTokens: 100, outputTokens: 20, estimatedCostUsd: 0.00005 });
+    expect(sink.records[1]?.redactedLog).toHaveProperty('firstContentMs');
   });
 });
 
