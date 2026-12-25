@@ -103,6 +103,27 @@ void main() {
     expect(saved.episodeXpDay, {_cafe: dayKey(testNow), 'talk/$_cafe': dayKey(clock.now), 'talk/$greet': dayKey(testNow)});
   });
 
+  test('a conversation said again from memory is counted apart too: its first time back, then once a day', () async {
+    final clock = TestClock();
+    final (c, n, lines) = await learner(clock);
+    final said = {lines[0]: ReviewRating.good, lines[1]: ReviewRating.good};
+
+    // Held, then said again from memory: an episode's XP each, and no card twice.
+    expect(n.completeEpisode(_cafe, said, conversation: true), (xp: XpAmounts.episodeCompleted, newCards: 2));
+    expect(n.completeEpisode(_cafe, said, conversation: true, again: true), (xp: XpAmounts.episodeCompleted, newCards: 0));
+    expect(n.completeEpisode(_cafe, said, conversation: true, again: true), (xp: 0, newCards: 0));
+    // Read off the model, coming back earns nothing and keeps its first time.
+    const greet = 'russian_greet_and_introduce';
+    expect(n.completeEpisode(greet, {}, silent: true, conversation: true, again: true), (xp: 0, newCards: 0));
+    expect(n.completeEpisode(greet, {}, conversation: true, again: true), (xp: XpAmounts.episodeCompleted, newCards: 0));
+
+    // Another day: said again once more, it is worth a step.
+    clock.advance(const Duration(days: 1));
+    expect(n.completeEpisode(_cafe, said, conversation: true, again: true), (xp: XpAmounts.stepCompleted, newCards: 0));
+    final saved = c.read(learnerStoreProvider).load().progressOf('russian|fr');
+    expect(saved.episodeXpDay, {'talk/$_cafe': dayKey(testNow), 'again/$_cafe': dayKey(clock.now), 'again/$greet': dayKey(testNow)});
+  });
+
   test('the conversation is a step of its own wherever it has more to say than the short scene', () async {
     final (c, _, _) = await learner(TestClock());
     const taxi = 'russian_take_taxi';

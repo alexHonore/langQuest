@@ -350,7 +350,7 @@ class _StoryProgressState extends ConsumerState<_StoryProgress> {
       for (final chapter in course.chapters)
         if (chapter.missions.isNotEmpty) (chapter: chapter, missions: [...chapter.missions]..sort((a, b) => at(a).compareTo(at(b)))),
     ]..sort((a, b) => at(a.missions.first).compareTo(at(b.missions.first)));
-    final current = story == null ? null : chapters.where((c) => c.missions.any((m) => m.key == story.episode.key)).firstOrNull;
+    final current = story == null ? null : chapters.where((c) => c.missions.any((m) => m.key == story.reached.key)).firstOrNull;
     final done = story == null ? widget.episodes : course.missions.where(played).length;
     final total = course.missions.length;
 
@@ -703,7 +703,7 @@ class _StoryProgressState extends ConsumerState<_StoryProgress> {
                                 const side = 38.0, least = 10.0;
                                 // As many scenes as the row holds, around the one being played.
                                 final room = ((box.maxWidth + least) / (side + least)).floor().clamp(1, current.missions.length);
-                                final here = current.missions.indexWhere((m) => m.key == story.episode.key);
+                                final here = current.missions.indexWhere((m) => m.key == story.reached.key);
                                 final first = (here - room + 2).clamp(0, current.missions.length - room);
                                 final shown = current.missions.sublist(first, first + room);
                                 return Row(
@@ -717,7 +717,7 @@ class _StoryProgressState extends ConsumerState<_StoryProgress> {
                                           clipBehavior: Clip.none,
                                           children: [
                                             Container(
-                                              foregroundDecoration: m.key == story.episode.key && !story.basics
+                                              foregroundDecoration: m.key == story.reached.key && !story.basics
                                                   ? BoxDecoration(
                                                       borderRadius: BorderRadius.circular(11),
                                                       border: Border.all(color: storyPurple, width: 2.5, strokeAlign: BorderSide.strokeAlignOutside),

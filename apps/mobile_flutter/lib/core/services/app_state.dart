@@ -354,9 +354,16 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
   /// they are), and the visit earns XP: [XpAmounts.episodeCompleted] the first time (a step's worth for the basics),
   /// a step's worth once a day for a replay, and nothing when every reply was only read from the model ([silent]).
   /// The scene's whole conversation, held as the step after its short scene ([conversation]), is counted apart: it
-  /// earns its own first time, on the very day the short scene did.
+  /// earns its own first time, on the very day the short scene did. So is that conversation said again from memory
+  /// some scenes later ([again]): its first time back is a step of the route too.
   /// The mission itself is not completed: only its Mission stop does that ([completeMission]).
-  EpisodeCredit completeEpisode(String episodeKey, Map<String, ReviewRating> ratingsByExpressionId, {bool silent = false, bool conversation = false}) {
+  EpisodeCredit completeEpisode(
+    String episodeKey,
+    Map<String, ReviewRating> ratingsByExpressionId, {
+    bool silent = false,
+    bool conversation = false,
+    bool again = false,
+  }) {
     final course = state.activeCourse;
     final basics = episodeKey == Journey.basicsKey;
     if (!state.learner.adventure || course == null || (!basics && course.indexOfMission(episodeKey) < 0)) return (xp: 0, newCards: 0);
@@ -368,7 +375,13 @@ class AppStateNotifier extends Notifier<AppState> implements RestoreTarget {
           e.key: _scheduler.review(ReviewCard.fresh(e.key, now.toUtc()), e.value, now.toUtc()).card,
     };
     final today = dayKey(now);
-    final counted = conversation && !basics ? 'talk/$episodeKey' : episodeKey;
+    final counted = basics
+        ? episodeKey
+        : again
+        ? 'again/$episodeKey'
+        : conversation
+        ? 'talk/$episodeKey'
+        : episodeKey;
     final last = progress.episodeXpDay[counted];
     final xp = silent || last == today
         ? 0

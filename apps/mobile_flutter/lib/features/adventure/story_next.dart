@@ -9,6 +9,9 @@ import '../learn/learn_providers.dart';
 import 'beginner_lesson.dart';
 import 'episode.dart';
 
+/// How many conversations are held before an earlier one comes back to be said from memory.
+const memoryPace = 2;
+
 /// Where an Adventure learner stands in the story: the episode Home's one button opens, and what is worth saying
 /// again. Home and the pathway read the same answer, so the two never disagree about what comes next.
 class StoryNext {
@@ -17,6 +20,7 @@ class StoryNext {
     required this.missions,
     required this.seen,
     required this.episode,
+    required this.reached,
     required this.plan,
     required this.weak,
     required this.foundations,
@@ -26,6 +30,7 @@ class StoryNext {
     required this.inProgress,
     required this.complete,
     this.talk = false,
+    this.again = false,
   });
 
   final Journey path;
@@ -39,6 +44,10 @@ class StoryNext {
   /// The episode to open now, and its plan (null while its content is not there).
   final Mission episode;
   final MissionLearnPlan? plan;
+
+  /// The scene the route has reached. It is [episode], except while an earlier conversation comes back ([again]):
+  /// the route still stands at the scene that follows.
+  final Mission reached;
 
   /// The scenes holding a phrase that needed help: worth saying again. The scene whose conversation is the step to
   /// open now is left out: it is said again there first.
@@ -61,6 +70,10 @@ class StoryNext {
   /// open now, before the next scene.
   final bool talk;
 
+  /// [episode]'s conversation was held some scenes ago and comes back now, to be said from memory. The learner can
+  /// pass on it: the next scene is then the step to open.
+  final bool again;
+
   bool get hasBasics => foundations != null;
 
   /// Nothing has been opened yet: the learner starts, rather than continues.
@@ -71,11 +84,12 @@ class StoryNext {
   /// Home's one button.
   String get launch => basics
       ? introductory
-      : talk
+      : talk || again
       ? conversationOf(episode)
       : routeOf(episode, plan);
 
-  /// The scene's whole conversation with its character: the step that follows the short scene.
+  /// The scene's whole conversation with its character: the step that follows the short scene. Once held, the same
+  /// way in asks every reply from memory.
   String conversationOf(Mission mission) => '/episode/${mission.key}?full=1';
 
   /// An episode of the route, as a scene to play or play again.
@@ -97,7 +111,7 @@ class StoryNext {
     final plan = this.plan;
     if (basics) return foundations?.steps.map((s) => s.model.id).toSet().length;
     if (plan == null) return null;
-    if (talk) return Episode.of(plan, complete: true)?.turns.length;
+    if (talk || again) return Episode.of(plan, complete: true)?.turns.length;
     if (guided) {
       final lesson = BeginnerLesson.of(plan);
       if (lesson != null) return lesson.steps.map((s) => s.model.id).toSet().length;
@@ -145,17 +159,53 @@ StoryNext? storyNext(WidgetRef ref, AppState app, Course course) {
     return scene != null && conversationAfter(scene, path) != null;
   }
 
+  // The conversations held, oldest first, and how many of them since one last came back from memory or was passed.
+  final held = <String>[];
+  var since = 0;
+  for (final visit in path.visits) {
+    if (visit.startsWith('talk/')) {
+      held.add(visit.substring(5));
+      since++;
+    } else if (visit.startsWith('again/') || visit.startsWith('skip/')) {
+      since = 0;
+    }
+  }
+  // The conversation just held, with nothing since, is too fresh to be a test of memory.
+  final fresh = since > 0 ? held.last : null;
+  // The oldest conversation worth saying again: held, never brought back, with a reply the learner has not yet said
+  // alone and been understood.
+  Mission? earlier() {
+    for (final key in held) {
+      if (key == fresh || path.revisited(key)) continue;
+      final mission = missions.where((m) => m.key == key).firstOrNull;
+      final scene = mission == null ? null : ref.watch(learnPlanProvider(key));
+      final whole = scene == null ? null : conversationAfter(scene, path);
+      if (whole != null && !whole.turns.every((turn) => turn.replies.any((line) => path.independent.contains(line.id)))) return mission;
+    }
+    return null;
+  }
+
   final latest = played.isEmpty ? null : missions.where((m) => m.key == played.last).firstOrNull;
-  final pending = basics
-      ? null
-      : latest != null && unheld(latest)
-      ? latest
-      : upcoming == null
-      ? missions.where(unheld).firstOrNull
-      : null;
-  final episode = basics ? missions.first : pending ?? upcoming ?? app.nextMission(course) ?? missions.first;
-  final talk = pending != null;
-  final guided = !talk && path.guidedOpening(episode);
+  // What comes before a new scene: the conversation of the scene played last, then, every [memoryPace]
+  // conversations, an earlier one to say again. At the end of the route, what is left of both comes one by one.
+  ({Mission mission, bool again})? between() {
+    if (basics) return null;
+    if (latest != null && unheld(latest)) return (mission: latest, again: false);
+    if (since >= memoryPace) {
+      if (earlier() case final back?) return (mission: back, again: true);
+    }
+    if (upcoming != null) return null;
+    if (missions.where(unheld).firstOrNull case final left?) return (mission: left, again: false);
+    if (earlier() case final back?) return (mission: back, again: true);
+    return null;
+  }
+
+  final step = between();
+  final reached = basics ? missions.first : upcoming ?? app.nextMission(course) ?? missions.first;
+  final again = step?.again ?? false;
+  final talk = step != null && !again;
+  final episode = step?.mission ?? reached;
+  final guided = step == null && path.guidedOpening(episode);
   // Short beginner excerpts have their own ids, outside the mission's
   // full expressions. They count as that scene's phrases, too.
   bool needsPractice(BeginnerLesson? lesson) => lesson?.steps.any((s) => path.support.contains(s.model.id)) ?? false;
@@ -171,12 +221,13 @@ StoryNext? storyNext(WidgetRef ref, AppState app, Course course) {
     missions: missions,
     seen: seen,
     episode: episode,
+    reached: again ? reached : episode,
     plan: ref.watch(learnPlanProvider(episode.key)),
     weak: path.support.isEmpty
         ? const {}
         : {
             for (final m in missions.where(needsReview))
-              if (!talk || m.key != episode.key) m.key,
+              if (step == null || m.key != episode.key) m.key,
           },
     foundations: foundations,
     basics: basics,
@@ -185,5 +236,6 @@ StoryNext? storyNext(WidgetRef ref, AppState app, Course course) {
     inProgress: basics ? path.started(Journey.basicsKey) : guided && path.started(episode.key),
     complete: path.level.index >= StartingLevel.conversational.index,
     talk: talk,
+    again: again,
   );
 }

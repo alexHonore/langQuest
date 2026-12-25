@@ -554,6 +554,8 @@ class _EpisodeRow extends ConsumerWidget {
           ? l.journeyFocus
           : stand == _Stand.now && story.talk
           ? talkTitle(l, plan, ref.watch(appStateProvider.select((s) => s.scriptDisplay)))
+          : stand == _Stand.now && story.again
+          ? l.storyMemory
           : null,
       stand: stand,
       label: switch (stand) {

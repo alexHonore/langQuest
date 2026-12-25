@@ -6715,6 +6715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conversation with {name}'**
   String talkWith(String name);
+
+  /// Marks a conversation already held that comes back to be said without its model replies. Short: it follows the episode number on one line.
+  ///
+  /// In en, this message translates to:
+  /// **'From memory'**
+  String get storyMemory;
+
+  /// Melo's few words on Home when a conversation already held comes back to be said from memory. Six words at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember this one?'**
+  String get homeMemoryNudge;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

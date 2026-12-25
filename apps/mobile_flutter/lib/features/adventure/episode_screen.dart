@@ -66,6 +66,10 @@ class EpisodeScreen extends ConsumerStatefulWidget {
 class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
   bool? _enteredWithSound;
 
+  /// The conversation was already held when this screen opened: it comes back to be said from memory. Decided
+  /// once, on arrival: the last reply of a first conversation marks it held before its ending is shown.
+  bool? _again;
+
   @override
   Widget build(BuildContext context) {
     final missionKey = widget.missionKey;
@@ -74,9 +78,11 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
     if (plan == null || plan.exchanges.isEmpty) return const MissionUnavailable();
     final basics = widget.basics && path != null ? BeginnerLesson.foundations(ref.watch(appStateProvider).activeCourse!) : null;
     final guided = basics != null || (!widget.full && path != null && path.guidedOpening(plan.mission));
-    // A checkpoint and a by-ear drill both resume at the line itself.
+    // A checkpoint and a by-ear drill both resume at the line itself. So does a conversation that comes back: its
+    // scene was set the first time.
     final resume = guided && path != null && path.started(basics?.missionKey ?? missionKey);
-    if (resume || widget.byEar || widget.continued) _enteredWithSound ??= !widget.muted;
+    final again = _again ??= widget.full && path != null && path.talked(missionKey) && conversationAfter(plan, path) != null;
+    if (resume || widget.byEar || widget.continued || again) _enteredWithSound ??= !widget.muted;
     if (_enteredWithSound == null && path != null) {
       return StoryOpening(
         plan: plan,
@@ -95,7 +101,10 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
             initialSound: sound,
             complete: widget.full || (path != null && path.level.index >= StartingLevel.conversational.index),
             conversation: widget.full && path != null && conversationAfter(plan, path) != null,
+            again: again,
           );
+    // A test of memory: the words of the scene are not gone over again just before it.
+    if (again) return player;
     return WordLesson(
       key: ValueKey((missionKey, basics != null, widget.full)),
       missionKey: missionKey,
@@ -112,11 +121,22 @@ class _EpisodeEntryState extends ConsumerState<EpisodeScreen> {
 }
 
 class _EpisodePlayer extends ConsumerStatefulWidget {
-  const _EpisodePlayer({required this.missionKey, required this.initialSound, required this.complete, this.conversation = false, this.byEar = false});
+  const _EpisodePlayer({
+    required this.missionKey,
+    required this.initialSound,
+    required this.complete,
+    this.conversation = false,
+    this.again = false,
+    this.byEar = false,
+  });
   final bool initialSound, complete;
 
   /// The scene's whole conversation, played as the step that follows its short scene: it earns its own credit.
   final bool conversation;
+
+  /// That conversation, held on an earlier visit, comes back to be said from memory: it starts at once, no reply
+  /// shows its model first, and its first time through counts as a step of the route.
+  final bool again;
   final String missionKey;
   final bool byEar;
   @override
@@ -153,7 +173,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     _ambience = AmbienceController(ref.read(ambienceLoopFactoryProvider));
     _speech = ref.read(speechServiceProvider);
     final direct = ref.read(appStateProvider).learner.journey?.startsInDialogue ?? false;
-    _beat = widget.byEar || direct ? _Beat.respond : _Beat.meet;
+    _beat = widget.byEar || direct || widget.again ? _Beat.respond : _Beat.meet;
     if (_beat == _Beat.respond) _lead = 0;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -161,7 +181,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       if (plan == null) return;
       _room(plan);
       final first = Episode.of(plan, complete: widget.complete)!.turns.first;
-      if (_beat != _Beat.respond || !willPrepare(context, ref, plan, first.model)) _sayLines(plan, first.cues);
+      if (_beat != _Beat.respond || !_prepares(plan, first.model)) _sayLines(plan, first.cues);
     });
   }
 
@@ -212,6 +232,10 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     }
   }
 
+  /// A new line is taught on a card of its own before its turn. Not in a conversation that comes back: each of
+  /// its lines was met the first time, and the card would show the reply about to be asked from memory.
+  bool _prepares(MissionLearnPlan plan, Expression line) => !widget.again && willPrepare(context, ref, plan, line);
+
   /// A reply the learner has already said, in a scene or in this one's first lesson, is asked from memory.
   bool _known(Journey path, MissionLearnPlan plan, Expression line) =>
       path.said(line.id) ||
@@ -225,7 +249,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
     final app = ref.read(appStateProvider);
     final path = app.learner.journey;
     final line = _index == 0 ? (_selected ?? episode.turns.first.model) : episode.turns[_index].model;
-    final shown = !_byEar && path != null && path.showModel && !_known(path, plan, line);
+    final shown = !_byEar && !widget.again && path != null && path.showModel && !_known(path, plan, line);
     _hint = shown && path.isBeginner;
     // A reply of one word, or about the learner, has no first words to show: nothing helps it.
     _starter = shown && path.quickVocabulary && replyStarter(line, app.scriptDisplay) != null;
@@ -251,7 +275,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
       _resetTurn(plan, episode);
     });
     _room(plan);
-    if (!willPrepare(context, ref, plan, _selected ?? episode.turns.first.model)) _sayLines(plan, episode.turns.first.cues);
+    if (!_prepares(plan, _selected ?? episode.turns.first.model)) _sayLines(plan, episode.turns.first.cues);
   }
 
   Future<void> _answer(MissionLearnPlan plan, Episode episode, Expression line, ReplyMode mode) async {
@@ -276,13 +300,14 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         ReplyMode.local => journey.selfCheck(line.id, matched: true),
         _ => journey,
       };
-      // The whole conversation, gone through to its end, is held: the route moves on to the next scene.
+      // The whole conversation, gone through to its end, is held: the route moves on to the next scene. Gone
+      // through again later, it has come back from memory: the route does not bring it back a second time.
       final ended = !last
           ? updated
           : widget.complete
           ? updated.visit('episode/${plan.mission.key}').visit('talk/${plan.mission.key}')
           : updated.visit('episode/${plan.mission.key}');
-      store.setJourney(ended);
+      store.setJourney(last && widget.again ? ended.visit('again/${plan.mission.key}') : ended);
     }
     // Reading every reply off the model is a look at the scene, not practice: it earns no XP.
     if (last) {
@@ -291,6 +316,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         {..._ratings},
         silent: _answers.every((reply) => reply.mode == ReplyMode.model),
         conversation: widget.conversation,
+        again: widget.again,
       );
     }
     if (last && !episode.excerpt && !_byEar) {
@@ -317,7 +343,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
         narrateReaction(ref, conversationEnding(narrationWords(plan.source) ?? context.l10n, plan, episode, _answers));
       }
     } else {
-      if (!willPrepare(context, ref, plan, episode.turns[_index].model)) _sayLines(plan, episode.turns[_index].cues);
+      if (!_prepares(plan, episode.turns[_index].model)) _sayLines(plan, episode.turns[_index].cues);
     }
   }
 
@@ -629,7 +655,7 @@ class _EpisodeScreenState extends ConsumerState<_EpisodePlayer> {
   Widget _conversation(BuildContext context, MissionLearnPlan plan, Episode episode, LineVoice? voice, Expression target, double height, AppState app) {
     final turn = episode.turns[_index];
     final l = context.l10n;
-    if (!_responding && !_pending && _verified == null) {
+    if (!widget.again && !_responding && !_pending && _verified == null) {
       final check = prepareExpression(
         context,
         ref,

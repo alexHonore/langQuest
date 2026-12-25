@@ -3829,4 +3829,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String talkWith(String name) {
     return 'Conversation avec $name';
   }
+
+  @override
+  String get storyMemory => 'De mémoire';
+
+  @override
+  String get homeMemoryNudge => 'On s’en souvient ?';
 }

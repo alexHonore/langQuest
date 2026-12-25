@@ -26,6 +26,7 @@ import 'package:langquest_mobile/features/adventure/episode_cards.dart';
 import 'package:langquest_mobile/features/adventure/episode_screen.dart';
 import 'package:langquest_mobile/features/adventure/journey_screen.dart';
 import 'package:langquest_mobile/features/adventure/pathway_screen.dart';
+import 'package:langquest_mobile/features/adventure/story_next.dart';
 import 'package:langquest_mobile/features/adventure/story_widgets.dart';
 import 'package:langquest_mobile/features/audio/audio_screens.dart';
 import 'package:langquest_mobile/features/games/abc_words.dart';
@@ -56,6 +57,9 @@ final _played = _basics.visit('episode/$_cafe');
 final _talked = _played.visit('talk/$_cafe');
 
 const _greet = 'russian_greet_and_introduce';
+
+/// The first two scenes of the route with their conversations held: Dima's at the café, then Olga's.
+final _two = _talked.visit('episode/$_greet').visit('talk/$_greet');
 
 const _missed = SpeechVerdict(SpeechVerdictKind.notUnderstood, heard: 'Чай');
 const _understood = SpeechVerdict(SpeechVerdictKind.understood);
@@ -288,7 +292,9 @@ void main() {
     expect(find.byType(PathwayScreen), findsNothing);
     expect(find.byType(EpisodeScreen), findsOneWidget);
     expect(find.byType(BeginnerScreen), findsNothing);
-    expect(find.text('Entrer dans la scène'), findsOneWidget);
+    // Held before, it starts in the dialogue: the first reply is asked at once.
+    expect(find.text('Entrer dans la scène'), findsNothing);
+    expect(find.byKey(const ValueKey('reply-goal')), findsOneWidget);
     semantics.dispose();
   });
 
@@ -568,7 +574,6 @@ void main() {
     expect(find.text('Conversation avec Olga'), findsOneWidget);
     await _fits(t, 'pathway, a scene to say again');
     await _tap(t, find.byKey(const ValueKey('again-talk')));
-    await _tap(t, find.text('Entrer dans la scène'));
 
     // This time every reply was said before: each one is asked from memory.
     for (final (i, _) in turns.indexed) {
@@ -588,8 +593,226 @@ void main() {
     expect(find.byType(EpisodeRecap), findsOneWidget);
     expect(path().support, {turns.first.model.id});
     expect(path().independent, {for (final turn in turns.skip(1)) turn.model.id});
+    expect(path().visits, contains('again/$_greet'));
     expect(checker.verdicts, isEmpty);
     semantics.dispose();
+  });
+
+  testWidgets('after two conversations the first one comes back: Home offers it from memory, with a way to pass', (t) async {
+    final semantics = t.ensureSemantics();
+    final c = await _app(t, journey: _talked);
+    final app = c.read(appStateProvider.notifier);
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    final route = _talked.itinerary(c.read(appStateProvider).activeCourse!);
+    final main = find.byKey(const ValueKey('home-continue'));
+    final skip = find.byKey(const ValueKey('home-skip'));
+    await _go(t, c, '/');
+
+    // One conversation held: the route goes on to the next scene.
+    expect(find.text('ÉPISODE 2'), findsOneWidget);
+    expect(skip, findsNothing);
+
+    // Two: the first comes back before the third scene, and the one just held does not.
+    app.setJourney(_two);
+    await _frames(t);
+    expect(find.text('ÉPISODE 1 · DE MÉMOIRE'), findsOneWidget);
+    expect(find.text('On s’en souvient ?'), findsOneWidget);
+    expect(find.bySemanticsLabel('Continuer : Commander au café'), findsOneWidget);
+    expect(find.byTooltip('Passer'), findsOneWidget);
+    expect(find.byType(TactileButton), findsOneWidget);
+    await _fits(t, 'Home, a conversation that comes back');
+    // The square button stands before the purple one, which keeps its place and its height.
+    expect(t.getCenter(skip).dx, lessThan(t.getTopLeft(main).dx));
+    expect(t.getCenter(skip).dy, closeTo(t.getCenter(main).dy, 3));
+    for (final size in const [Size(320, 568), Size(360, 640)]) {
+      t.view.physicalSize = size;
+      await _frames(t);
+      expect(skip.hitTestable(), findsOneWidget, reason: '$size');
+      expect(main.hitTestable(), findsOneWidget, reason: '$size');
+      expect(t.getSize(skip).shortestSide, greaterThanOrEqualTo(48), reason: '$size');
+      expect(find.byKey(const ValueKey('home-path')).hitTestable(), findsOneWidget, reason: '$size');
+      expect(t.takeException(), isNull, reason: '$size');
+    }
+    t.view.physicalSize = const Size(390, 844);
+
+    // The pathway says the same: that row is the one to do now.
+    await _go(t, c, '/missions');
+    expect(find.bySemanticsLabel('Continuer : Commander au café'), findsOneWidget);
+    expect(find.text('De mémoire'), findsOneWidget);
+    await _fits(t, 'pathway, a conversation that comes back');
+
+    // Passed: the next scene takes its place at once.
+    await _go(t, c, '/');
+    await _tap(t, skip);
+    expect(find.text('ÉPISODE 3'), findsOneWidget);
+    expect(find.text('On continue ?'), findsOneWidget);
+    expect(skip, findsNothing);
+    expect(path().visits, contains('skip/$_cafe'));
+
+    // Two conversations later the next oldest comes back, not the one passed.
+    app.setJourney([for (final m in route.skip(2).take(2)) m.key].fold(path(), (j, key) => j.visit('episode/$key').visit('talk/$key')));
+    await _frames(t);
+    expect(find.text('ÉPISODE 2 · DE MÉMOIRE'), findsOneWidget);
+
+    // A conversation whose every reply was said alone and understood has nothing left to prove: it does not come back.
+    final olga = Episode.of(c.read(learnPlanProvider(_greet))!, complete: true)!.turns;
+    app.setJourney(Journey(level: path().level, goal: path().goal, visits: path().visits, independent: {for (final turn in olga) turn.model.id}));
+    await _frames(t);
+    expect(find.text('ÉPISODE 3 · DE MÉMOIRE'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a conversation that comes back starts in the dialogue, asks every reply from memory and counts once as a step', (t) async {
+    final checker = FakeChecker([]);
+    final c = await _app(t, journey: _two, checker: checker);
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    final turns = Episode.of(c.read(learnPlanProvider(_cafe))!, complete: true)!.turns;
+    final mic = find.byKey(const ValueKey('round-microphone'));
+    await _go(t, c, '/');
+    await _tap(t, find.byKey(const ValueKey('home-continue')));
+
+    // No opening, no words to go over, no card that would show the reply: Dima speaks, and the learner answers.
+    expect(find.byType(EpisodeScreen), findsOneWidget);
+    expect(find.text('Entrer dans la scène'), findsNothing);
+    expect(find.text('Les mots de la scène'), findsNothing);
+    expect(find.byKey(const ValueKey('learn-expression')), findsNothing);
+    for (final (i, turn) in turns.indexed) {
+      expect(mic, findsOneWidget, reason: 'reply $i');
+      expect(find.byKey(const ValueKey('reply-goal')), findsOneWidget, reason: 'reply $i');
+      expect(find.text(turn.model.romanization!), findsNothing, reason: 'reply $i');
+      checker.verdicts.add(_understood);
+      await _say(t);
+      await _next(t);
+    }
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(find.text('+15 XP'), findsOneWidget);
+    expect(path().visits, contains('again/$_cafe'));
+    expect(path().independent, {for (final turn in turns) turn.model.id});
+    expect(c.read(appStateProvider).learner.xpTotal, XpAmounts.episodeCompleted);
+
+    // The route goes on with the third scene, and does not bring that conversation back.
+    await _go(t, c, '/');
+    expect(find.text('ÉPISODE 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-skip')), findsNothing);
+  });
+
+  testWidgets('one level up, a conversation comes back the same way: no first words, the meaning alone', (t) async {
+    const level = Journey(level: StartingLevel.basics, goal: Goal.everyday);
+    final checker = FakeChecker([]);
+    final c = await _app(t, journey: level, checker: checker);
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    final route = level.itinerary(c.read(appStateProvider).activeCourse!);
+    bool apart(String key) => conversationAfter(c.read(learnPlanProvider(key))!, level) != null;
+    // At this level the first scene of the route is short enough to be its own conversation: nothing of it is held
+    // apart, so nothing of it comes back. The two scenes after it each have a conversation.
+    expect([for (final m in route.take(3)) apart(m.key)], [false, true, true]);
+    final back = route[1].key;
+    c.read(appStateProvider.notifier).setJourney(
+      route.skip(1).take(2).fold(level.visit('episode/${route.first.key}'), (j, m) => j.visit('episode/${m.key}').visit('talk/${m.key}')),
+    );
+    await _go(t, c, '/');
+    expect(find.text('ÉPISODE 2 · DE MÉMOIRE'), findsOneWidget);
+    await _tap(t, find.byKey(const ValueKey('home-continue')));
+
+    final turns = Episode.of(c.read(learnPlanProvider(back))!, complete: true)!.turns;
+    expect(turns.length, greaterThan(2));
+    expect(find.text('Entrer dans la scène'), findsNothing);
+    for (final (i, _) in turns.indexed) {
+      expect(find.byKey(const ValueKey('round-microphone')), findsOneWidget, reason: 'reply $i');
+      expect(find.byKey(const ValueKey('reply-goal')), findsOneWidget, reason: 'reply $i');
+      expect(find.byKey(const ValueKey('reply-starter')), findsNothing, reason: 'reply $i');
+      checker.verdicts.add(_understood);
+      await _say(t);
+      await _next(t);
+    }
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(path().visits, contains('again/$back'));
+    expect(path().independent, {for (final turn in turns) turn.model.id});
+  });
+
+  testWidgets('trying a first conversation again on the spot is not that conversation coming back; opening it again is', (t) async {
+    final c = await _app(t, journey: _played, checker: FakeChecker(List.filled(12, _understood, growable: true)));
+    Journey path() => c.read(appStateProvider).learner.journey!;
+    int xp() => c.read(appStateProvider).learner.xpTotal;
+    await _go(t, c, '/episode/$_cafe?full=1&continued=1');
+    await _hold(t);
+    expect(path().talked(_cafe), isTrue);
+    await _tap(t, find.byKey(const ValueKey('story-back')));
+    await _tap(t, find.byKey(const ValueKey('again-retry')));
+    await _hold(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(path().revisited(_cafe), isFalse);
+    expect(xp(), XpAmounts.episodeCompleted);
+
+    // Left and opened again, even on the same day, it has come back: its first time is counted on its own.
+    await _go(t, c, '/missions');
+    await _go(t, c, '/episode/$_cafe?full=1');
+    expect(find.text('Entrer dans la scène'), findsNothing);
+    await _hold(t);
+    expect(find.byType(EpisodeRecap), findsOneWidget);
+    expect(path().revisited(_cafe), isTrue);
+    expect(xp(), 2 * XpAmounts.episodeCompleted);
+  });
+
+  testWidgets('at the end of the route the conversations left come back one by one; Progress stays on the scene reached', (t) async {
+    final c = await _app(t, journey: _basics);
+    final app = c.read(appStateProvider.notifier);
+    final route = _basics.itinerary(c.read(appStateProvider).activeCourse!);
+    final talks = [
+      for (final m in route)
+        if (conversationAfter(c.read(learnPlanProvider(m.key))!, _basics) != null) m,
+    ];
+    expect(talks.length, greaterThan(10));
+    Journey held(Iterable<String> keys, Journey from) => keys.fold(from, (j, key) => j.visit('episode/$key').visit('talk/$key'));
+    Journey back(Iterable<String> keys, Journey from) => keys.fold(from, (j, key) => j.visit('again/$key'));
+    String memory(String key) => 'ÉPISODE ${route.indexWhere((m) => m.key == key) + 1} · DE MÉMOIRE';
+    final all = held([for (final m in route) m.key], _basics);
+    final early = talks[3].key, last = talks.last.key;
+    await _go(t, c, '/');
+
+    // Every scene played, every conversation held, and all but two have come back: the older of the two is next.
+    final rest = back([for (final m in talks) if (m.key != early && m.key != last) m.key], all);
+    app.setJourney(rest);
+    await _frames(t);
+    expect(find.text(memory(early)), findsOneWidget);
+    // Then the last one of the route: something has happened since it was held.
+    app.setJourney(rest.visit('again/$early'));
+    await _frames(t);
+    expect(find.text(memory(last)), findsOneWidget);
+    // Then nothing is left to bring back.
+    app.setJourney(rest.visit('again/$early').visit('skip/$last'));
+    await _frames(t);
+    expect(find.textContaining('DE MÉMOIRE'), findsNothing);
+    expect(find.byKey(const ValueKey('home-skip')), findsNothing);
+
+    // Held last with nothing since, a conversation is too fresh to be a test of memory.
+    final before = [for (final m in talks.take(talks.length - 1)) m.key];
+    app.setJourney(held([last], back(before, held([for (final m in route) if (m.key != last) m.key], _basics))));
+    await _frames(t);
+    expect(find.textContaining('DE MÉMOIRE'), findsNothing);
+
+    // Mid-route, the conversation that comes back is from the first chapter while the route has reached the second:
+    // Progress shows the chapter reached.
+    final first = c.read(appStateProvider).activeCourse!.chapters.firstWhere((ch) => ch.missions.any((m) => m.key == route.first.key));
+    final played = route.takeWhile((m) => first.missions.any((other) => other.key == m.key)).toList();
+    expect(played.length, greaterThan(2));
+    expect(played.length, lessThan(route.length));
+    app.setJourney(held([for (final m in played) m.key], _basics));
+    await _frames(t);
+    expect(find.text(memory(route.first.key)), findsOneWidget);
+    await _go(t, c, '/progress');
+    expect(find.text('Chapitre 2 sur 4'), findsOneWidget);
+  });
+
+  testWidgets('an independent speaker, whose scenes already are whole conversations, is not sent back to one', (t) async {
+    const fluent = Journey(level: StartingLevel.conversational, goal: Goal.everyday);
+    final c = await _app(t, journey: fluent);
+    final route = fluent.itinerary(c.read(appStateProvider).activeCourse!);
+    c.read(appStateProvider.notifier).setJourney([for (final m in route.take(3)) m.key].fold(fluent, (j, key) => j.visit('episode/$key').visit('talk/$key')));
+    await _go(t, c, '/');
+    expect(find.text('ÉPISODE 4'), findsOneWidget);
+    expect(find.textContaining('DE MÉMOIRE'), findsNothing);
+    expect(find.byKey(const ValueKey('home-skip')), findsNothing);
   });
 
   testWidgets('one level up, a reply with no first words to show is said alone: understood, it counts as known', (t) async {

@@ -734,33 +734,44 @@ class StoryForward extends StatelessWidget {
   final IconData backIcon;
 
   @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (back != null) ...[
+        StorySquare(key: const ValueKey('story-back'), icon: backIcon, label: backLabel, onPressed: back),
+        const SizedBox(width: 12),
+      ],
+      Expanded(
+        child: TactileButton(key: const ValueKey('story-forward'), label: label, icon: icon, color: storyPurple, height: 60, onPressed: onPressed),
+      ),
+    ],
+  );
+}
+
+/// The square button that stands before the purple one: the other thing to do here, as an icon. Its name is for a
+/// screen reader and a long press.
+class StorySquare extends StatelessWidget {
+  const StorySquare({super.key, required this.icon, required this.label, required this.onPressed});
+  final IconData icon;
+  final String? label;
+  final VoidCallback? onPressed;
+
+  @override
   Widget build(BuildContext context) {
     final night = nightOf(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (back != null) ...[
-          IconButton(
-            key: const ValueKey('story-back'),
-            tooltip: backLabel,
-            onPressed: back,
-            icon: Icon(backIcon, size: 22),
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(56),
-              foregroundColor: night ? const Color(0xfff4f2ff) : const Color(0xff5443d9),
-              backgroundColor: night ? const Color(0xff221f37) : Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(width: 1.5, color: night ? const Color(0xff37334f) : const Color(0xffe4e1f0)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
-        Expanded(
-          child: TactileButton(key: const ValueKey('story-forward'), label: label, icon: icon, color: storyPurple, height: 60, onPressed: onPressed),
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 22),
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(56),
+        foregroundColor: night ? const Color(0xfff4f2ff) : const Color(0xff5443d9),
+        backgroundColor: night ? const Color(0xff221f37) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(width: 1.5, color: night ? const Color(0xff37334f) : const Color(0xffe4e1f0)),
         ),
-      ],
+      ),
     );
   }
 }

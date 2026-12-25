@@ -3772,4 +3772,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String talkWith(String name) {
     return 'Conversation with $name';
   }
+
+  @override
+  String get storyMemory => 'From memory';
+
+  @override
+  String get homeMemoryNudge => 'Remember this one?';
 }
