@@ -32,6 +32,16 @@ class Journey {
   bool get startsInDialogue => level == StartingLevel.conversational || directConversation;
   bool started(String key) => !visits.contains('first/$key/done') && visits.any((v) => v.startsWith('first/$key/'));
 
+  /// The whole conversation of a scene was held to its end: the step that follows its short scene.
+  bool talked(String key) => visits.contains('talk/$key');
+
+  /// The conversation of a scene, held earlier, was said again from memory, or the learner chose to pass on it:
+  /// the route does not bring it back a second time.
+  bool revisited(String key) => visits.contains('again/$key') || visits.contains('skip/$key');
+
+  /// The line was already said once in a scene, with its model in view or without it.
+  bool said(String id) => support.contains(id) || independent.contains(id) || visits.contains('self/$id');
+
   bool guidedOpening(Mission mission) =>
       isBeginner &&
       (guidedCount < 3 ||

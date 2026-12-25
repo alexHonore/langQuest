@@ -2211,5 +2211,22 @@
   },
   "audioVoiceNoteAi": "The lessons are read by an AI voice.",
   "audioVoiceNoteDevice": "The lessons are read by your device’s synthetic voice.",
-  "welcomeShort": "Real situations. Always free."
+  "welcomeShort": "Real situations. Always free.",
+  "storyTalk": "Conversation",
+  "talkWith": "Conversation with {name}",
+  "@talkWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storyMemory": "From memory",
+  "@storyMemory": {
+    "description": "Marks a conversation already held that comes back to be said without its model replies. Short: it follows the episode number on one line."
+  },
+  "homeMemoryNudge": "Remember this one?",
+  "@homeMemoryNudge": {
+    "description": "Melo's few words on Home when a conversation already held comes back to be said from memory. Six words at most."
+  }
 }

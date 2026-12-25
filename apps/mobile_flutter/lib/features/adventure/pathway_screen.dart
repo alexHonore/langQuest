@@ -84,14 +84,27 @@ class _PathwayScreenState extends ConsumerState<PathwayScreen> {
     final l = context.l10n;
     final ear = story.byEar(mission, plan);
     final weak = story.weak.contains(mission.key);
+    // Where the conversation is a step of the route, it is also the way to say a scene again: it asks from memory
+    // every reply already said, the ones of the short scene included.
+    final talk = conversationAfter(plan, story.path) != null;
+    final spoken = talk && mission.expressions.any((e) => story.path.support.contains(e.id));
     storyWays(
       context,
       title: title,
       note: weak ? l.journeyFocus : null,
       ways: [
-        (key: const ValueKey('again-scene'), icon: LucideIcons.rotateCcw, label: l.storyReplay, warm: weak && ear == null, onTap: () => context.push(story.routeOf(mission, plan))),
-        if (ear != null) (key: const ValueKey('again-ear'), icon: LucideIcons.ear, label: l.pathByEar, warm: weak, onTap: () => context.push(ear)),
-        (key: const ValueKey('again-whole'), icon: LucideIcons.messagesSquare, label: l.storyLesson, warm: false, onTap: () => context.push(story.whole(mission))),
+        (key: const ValueKey('again-scene'), icon: LucideIcons.rotateCcw, label: l.storyReplay, warm: weak && ear == null && !spoken, onTap: () => context.push(story.routeOf(mission, plan))),
+        if (ear != null) (key: const ValueKey('again-ear'), icon: LucideIcons.ear, label: l.pathByEar, warm: weak && !spoken, onTap: () => context.push(ear)),
+        if (talk)
+          (
+            key: const ValueKey('again-talk'),
+            icon: LucideIcons.messagesSquare,
+            label: talkTitle(l, plan, ref.read(appStateProvider).scriptDisplay),
+            warm: spoken,
+            onTap: () => context.push(story.conversationOf(mission)),
+          )
+        else
+          (key: const ValueKey('again-whole'), icon: LucideIcons.messagesSquare, label: l.storyLesson, warm: false, onTap: () => context.push(story.whole(mission))),
       ],
     );
   }
@@ -537,7 +550,13 @@ class _EpisodeRow extends ConsumerWidget {
         ],
       ),
       title: title,
-      caption: stand == _Stand.redo ? l.journeyFocus : null,
+      caption: stand == _Stand.redo
+          ? l.journeyFocus
+          : stand == _Stand.now && story.talk
+          ? talkTitle(l, plan, ref.watch(appStateProvider.select((s) => s.scriptDisplay)))
+          : stand == _Stand.now && story.again
+          ? l.storyMemory
+          : null,
       stand: stand,
       label: switch (stand) {
         _Stand.now => story.fresh ? l.homeStartWhat(title) : l.homeContinueWhat(title),

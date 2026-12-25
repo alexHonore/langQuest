@@ -495,12 +495,12 @@ void main() {
     expect(cafe.progress.isMissionCompleted(key), isFalse);
     expect(find.text('+15 XP'), findsOneWidget);
     expect(find.text('+2 phrases'), findsOneWidget);
-    // The end screen has two buttons: go on, or go back over the episode (from memory, or as a whole dialogue).
-    expect(find.text('Continuer'), findsOneWidget);
-    await t.tap(find.byTooltip('Rejouer cet épisode'));
-    await frames(t);
-    expect(find.text('Essayer de mémoire'), findsOneWidget);
-    await t.tap(find.text('Essayer le dialogue complet'));
+    // The end screen has two buttons: go on to the whole conversation with the same person, or say the order again
+    // from memory.
+    expect(find.text('Conversation avec Dima'), findsOneWidget);
+    expect(find.byTooltip('Essayer de mémoire'), findsOneWidget);
+    expect(find.byTooltip('Rejouer cet épisode'), findsNothing);
+    await t.tap(find.text('Continuer'));
     await frames(t);
     expect(find.byType(BeginnerScreen), findsNothing);
     await completeWords(t, 'cafe_order_drink/full');
@@ -610,21 +610,19 @@ void main() {
     }
 
     const spoken = 'Sans micro';
-    for (final action in [
-      'Entrer dans la scène',
-      'Passer',
-      spoken,
-      'Suivant',
-      spoken,
-      'Continuer',
-      'Entrer dans la scène',
-      'Passer',
-      spoken,
-      'Suivant',
-      spoken,
-      'Suivant',
-      spoken,
-    ]) {
+    for (final action in ['Entrer dans la scène', 'Passer', spoken, 'Suivant', spoken]) {
+      await tap(action);
+    }
+    // After a short scene comes the whole conversation with the same person, before the next place.
+    expect(find.bySemanticsLabel('Ensuite. Conversation avec Olga'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Ensuite · Épisode')), findsNothing);
+    expect(t.takeException(), isNull);
+    // Once that conversation is held (and the next one too), the purple button leads from place to place.
+    final held = c.read(appStateProvider).learner.journey!.visit('talk/russian_greet_and_introduce').visit('talk/russian_ask_directions');
+    c.read(appStateProvider.notifier).setJourney(held);
+    await frames(t);
+    expect(find.bySemanticsLabel(RegExp('^Ensuite · Épisode 3')), findsOneWidget);
+    for (final action in ['Continuer', 'Entrer dans la scène', 'Passer', spoken, 'Suivant', spoken, 'Suivant', spoken]) {
       await tap(action);
     }
     expect(find.text('Voir mon bilan'), findsNothing);

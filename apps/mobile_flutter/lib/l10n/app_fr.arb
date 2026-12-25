@@ -1103,5 +1103,9 @@
   "audioListenTo": "Écouter : {title}",
   "audioVoiceNoteAi": "Les leçons sont lues par une voix IA.",
   "audioVoiceNoteDevice": "Les leçons sont lues par la voix de synthèse de votre appareil.",
-  "welcomeShort": "De vraies situations. Toujours gratuit."
+  "welcomeShort": "De vraies situations. Toujours gratuit.",
+  "storyTalk": "Conversation",
+  "talkWith": "Conversation avec {name}",
+  "storyMemory": "De mémoire",
+  "homeMemoryNudge": "On s’en souvient ?"
 }

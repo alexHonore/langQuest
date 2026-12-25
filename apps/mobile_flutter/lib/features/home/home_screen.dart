@@ -223,7 +223,11 @@ class _StoryHome extends ConsumerWidget {
                 MeloBubble(
                   bubbleKey: const ValueKey('home-greeting'),
                   title: firstName == null || firstName.isEmpty ? l10n.homeHello : l10n.meloHello(firstName),
-                  line: story.fresh ? l10n.homeStartNudge : l10n.homeContinueNudge,
+                  line: story.fresh
+                      ? l10n.homeStartNudge
+                      : story.again
+                      ? l10n.homeMemoryNudge
+                      : l10n.homeContinueNudge,
                   trackId: appState.activeTrackId,
                   size: short ? 80 : 108,
                   lift: short ? 12 : 20,
@@ -248,7 +252,16 @@ class _StoryHome extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            (story.basics ? l10n.firstBasicsTitle : l10n.storyAct(story.missions.indexOf(episode) + 1)).toUpperCase(),
+                            (story.basics
+                                    ? l10n.firstBasicsTitle
+                                    : story.talk
+                                    ? '${l10n.storyAct(story.missions.indexOf(episode) + 1)} · ${l10n.storyTalk}'
+                                    : story.again
+                                    ? '${l10n.storyAct(story.missions.indexOf(episode) + 1)} · ${l10n.storyMemory}'
+                                    : l10n.storyAct(story.missions.indexOf(episode) + 1))
+                                .toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: eyebrowStyle(accentOf(context), size: 12),
                           ),
                           const SizedBox(height: 4),
@@ -291,14 +304,31 @@ class _StoryHome extends ConsumerWidget {
                             ),
                           ],
                           SizedBox(height: short ? 12 : 16),
-                          TactileButton(
-                            key: const ValueKey('home-continue'),
-                            label: story.fresh ? l10n.homeStart : l10n.homeContinue,
-                            semanticLabel: story.fresh ? l10n.homeStartWhat(title) : l10n.homeContinueWhat(title),
-                            icon: LucideIcons.play,
-                            color: storyPurple,
-                            height: 60,
-                            onPressed: () => context.push(story.launch),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // A conversation that comes back from memory can be passed: the next scene takes its place.
+                              if (story.again) ...[
+                                StorySquare(
+                                  key: const ValueKey('home-skip'),
+                                  icon: LucideIcons.skipForward,
+                                  label: l10n.skipShort,
+                                  onPressed: () => ref.read(appStateProvider.notifier).setJourney(story.path.visit('skip/${episode.key}')),
+                                ),
+                                const SizedBox(width: 12),
+                              ],
+                              Expanded(
+                                child: TactileButton(
+                                  key: const ValueKey('home-continue'),
+                                  label: story.fresh ? l10n.homeStart : l10n.homeContinue,
+                                  semanticLabel: story.fresh ? l10n.homeStartWhat(title) : l10n.homeContinueWhat(title),
+                                  icon: LucideIcons.play,
+                                  color: storyPurple,
+                                  height: 60,
+                                  onPressed: () => context.push(story.launch),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

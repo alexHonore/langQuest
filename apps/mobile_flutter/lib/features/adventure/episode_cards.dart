@@ -195,6 +195,7 @@ class EpisodeRecap extends StatelessWidget {
     required this.next,
     required this.farewell,
     required this.fullDialogue,
+    this.talk = false,
   });
   final MissionLearnPlan plan;
   final Episode episode;
@@ -212,9 +213,14 @@ class EpisodeRecap extends StatelessWidget {
   final int? number;
   final ClayLook? nextLook;
   final VoidCallback? farewell, fullDialogue;
+
+  /// The scene's whole conversation is the step that comes next ([fullDialogue] opens it): the card announces it
+  /// and the way forward leads there, before the next episode.
+  final bool talk;
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final conversation = talk ? fullDialogue : null;
     final height = MediaQuery.sizeOf(context).height;
     final small = height < 740;
     final ending = conversationEnding(narrationWords(plan.source) ?? l, plan, episode, replies);
@@ -293,7 +299,10 @@ class EpisodeRecap extends StatelessWidget {
             gap,
           ],
           if (report != null) MissionReviewLink(report!),
-          if (next case final next?) ...[
+          if (conversation != null) ...[
+            SizedBox(height: small ? 0 : 6),
+            NextCard(mission: plan.mission, title: talkTitle(l, plan, script), look: plan.characterLook),
+          ] else if (next case final next?) ...[
             SizedBox(height: small ? 0 : 6),
             NextCard(mission: next, title: storyTitle(l, next, plan.source), number: number, look: nextLook),
           ],
@@ -303,14 +312,16 @@ class EpisodeRecap extends StatelessWidget {
       actions: [
         StoryForward(
           label: l.practiceNext,
-          onPressed: home,
+          onPressed: conversation ?? home,
           backLabel: l.episodeAgain,
           back: () => storyWays(
             context,
             title: l.storyOptions,
             ways: [
               (key: const ValueKey('again-retry'), icon: LucideIcons.rotateCcw, label: l.storyRetry, warm: false, onTap: retry),
-              if (fullDialogue case final full?) (key: const ValueKey('again-full'), icon: LucideIcons.messagesSquare, label: l.firstDialogue, warm: false, onTap: full),
+              // The whole conversation is offered here once it is no longer the way forward.
+              if (fullDialogue case final full? when conversation == null)
+                (key: const ValueKey('again-full'), icon: LucideIcons.messagesSquare, label: l.firstDialogue, warm: false, onTap: full),
               (
                 key: const ValueKey('again-script'),
                 icon: LucideIcons.scrollText,

@@ -127,8 +127,8 @@ class CourseProgress {
   /// The learner chose to finish these missions without recording.
   final Set<String> quietMissions;
 
-  /// The local day ([dayKey]) each Adventure episode last earned XP, by episode key: absent until its first finish,
-  /// then a replay earns once a day.
+  /// The local day ([dayKey]) each Adventure episode last earned XP, by episode key (`talk/<key>` for its whole
+  /// conversation, counted apart): absent until its first finish, then a replay earns once a day.
   final Map<String, String> episodeXpDay;
 
   const CourseProgress({
