@@ -48,6 +48,11 @@ export interface RouteSchemas {
   /** Success statuses the handler can return (default `[200]`); the first one carries the documented payload. */
   success?: readonly number[];
   /**
+   * The route can answer its first success status as server-sent events (`text/event-stream`) instead: the schema
+   * of one event as `{ event, data }` (on the wire, `event:` carries the name and `data:` the JSON).
+   */
+  events?: ContractSchemaName;
+  /**
    * Roles the handler itself requires on top of the route gate (a `roles.includes('<role>')` guard that throws
    * `forbidden`). Documented as `x-langquest-roles`; the gate's own set stays in `x-langquest-gate-roles`.
    */
@@ -90,7 +95,7 @@ export const ROUTE_SCHEMAS: Partial<Record<RouteKey, RouteSchemas>> = {
     success: [201, 200],
     note: 'The handler widens `characterId` to a character reference (`SessionCreateRequestSchema` in apps/api/src/routes/speech/conversation.ts). 200 is the replay of an existing `clientSessionId`.',
   },
-  conversationTurn: { body: 'ConversationTurnRequestSchema', response: 'ConversationTurnResponseSchema', note: 'Idempotent on `clientTurnId`; while the first request runs the API answers 409 `turn_in_progress` with `Retry-After`.' },
+  conversationTurn: { body: 'ConversationTurnRequestSchema', response: 'ConversationTurnResponseSchema', events: 'ConversationTurnStreamEventSchema', note: 'Idempotent on `clientTurnId`; while the first request runs the API answers 409 `turn_in_progress` with `Retry-After`. With `stream: true` in the body, the reply to a fresh turn is `text/event-stream` instead of this JSON body: events `heard`, `line`, `turn` (this response, `characterTurn.audio` null), `audio`, `done`, or `error` (`ConversationTurnStreamEventSchema`). Whatever is settled without the character (a refused request, a replay, a turn in flight, a take without speech) is still this JSON body, so a client that sends the flag reads the answer by its content type.' },
   conversationEnd: { body: 'ConversationEndRequestSchema', response: 'ConversationEndResponseSchema' },
   speechTranscribe: { query: 'TranscribeQuerySchema', body: 'TranscribeRequestSchema', response: 'TranscribeResponseSchema' },
   speechPronunciationAssess: { body: 'PronunciationAssessRequestSchema', response: 'PronunciationAssessResponseSchema', note: 'ADR-006: `numericScore` is null unless the assessment mode is an acoustic assessor.' },
@@ -688,9 +693,13 @@ export function buildOpenApi(options: BuildOptions): JsonObject {
         return;
       }
       const data: Json = r.response ? { $ref: `${COMPONENT_REF}${built.outputId(r.response)}` } : { description: 'Payload schema not mapped yet (add the route to ROUTE_SCHEMAS in scripts/src/generate-openapi.ts).' };
+      const events = i === 0 ? r.entry?.events : undefined;
       responsesObj[String(status)] = {
-        description: i === 0 ? 'Success envelope `{ ok: true, data }`.' : 'Success envelope (alternate status; see the operation description).',
-        content: { 'application/json': { schema: { type: 'object', required: ['ok', 'data'], properties: { ok: { const: true }, data } } } },
+        description: i === 0 ? `Success envelope \`{ ok: true, data }\`${events ? ', or server-sent events when the request asks for them (see the operation description)' : ''}.` : 'Success envelope (alternate status; see the operation description).',
+        content: {
+          'application/json': { schema: { type: 'object', required: ['ok', 'data'], properties: { ok: { const: true }, data } } },
+          ...(events ? { 'text/event-stream': { schema: { $ref: `${COMPONENT_REF}${built.outputId(events)}` } } } : {}),
+        },
       };
     });
     if (effectiveAuth !== 'public' || key === 'mediaStream') responsesObj['401'] = errRef;

@@ -28,18 +28,18 @@
  * evaluator produced; the asynchronous evaluator records nothing once the session is finished. Replaying a finished
  * session shows its stored output again, filtered to the skill registry and the mission's goals, and records nothing.
  */
-import { CancelledError, createCancellationToken } from '@langquest/ai/realtime/pipeline';
+import { CancelledError, createCancellationToken, type CancellationToken, type LatencyHooks, type PipelineReply, type PipelineTurnResult } from '@langquest/ai/realtime/pipeline';
 import { scriptedLine } from '@langquest/ai/semantic/course-bank';
 import { signSessionTicket } from '@langquest/ai/realtime/tickets';
 import { applySpeechScreening, normalizeForScreening, speechDetectionOf } from '@langquest/ai/speech/speech-detection';
-import { ConversationEndRequestSchema, ConversationEndResponseSchema, ConversationSessionCreateRequestSchema, ConversationSessionCreateResponseSchema, ConversationTurnRequestSchema, ConversationTurnResponseSchema, UuidSchema, emptyEvaluatorOutput, unsupportedCapability, type AudioInput, type Capability, type CharacterTurn, type ConversationSessionScope, type ConversationTurnAudio, type EvaluatorOutput, type LearnerPhraseIds, type LearnerTurnInput, type NoSpeechReason, type ShortLivedSession, type SpeechDetection, type SpeechRetention } from '@langquest/contracts';
+import { CONVERSATION_TURN_STREAM_CONTENT_TYPE, ConversationEndRequestSchema, ConversationEndResponseSchema, ConversationSessionCreateRequestSchema, ConversationSessionCreateResponseSchema, ConversationTurnRequestSchema, ConversationTurnResponseSchema, UuidSchema, emptyEvaluatorOutput, unsupportedCapability, type AudioInput, type Capability, type CharacterTurn, type ConversationSessionScope, type ConversationTurnAudio, type ConversationTurnResponse, type ConversationTurnStreamEvent, type EvaluatorOutput, type LearnerPhraseIds, type LearnerTurnInput, type NoSpeechReason, type ShortLivedSession, type SpeechDetection, type SpeechRetention } from '@langquest/contracts';
 import { DbError } from '@langquest/db/errors';
 import type { Row } from '@langquest/db/types';
 import { sha256Hex } from '@langquest/telemetry/privacy';
 import { z } from 'zod';
 import type { DefineRoute } from '../../app';
 import { AI_TIMEOUT_MS } from '../../app';
-import { problem, respondErr, respondOk } from '../../http/envelope';
+import { problem, RequestTimeoutError, respondErr, respondOk, toProblem } from '../../http/envelope';
 import { parseBody, parseParams } from '../../http/validate';
 import { moscowVisit } from '../../lib/moscow';
 import { attachAudio, audioLessonScene, buildContext, CharacterRefSchema, currentSession, evaluateSession, EVALUATE_EVERY_TURNS, existingSkillReviews, hasForbiddenControlChars, isCreditedLearnerTurn, learnerPhrases, listTurns, loadOwnedSession, MAX_LEARNER_TEXT_CHARS, MAX_SESSION_MS, normaliseLearnerText, objectivesFromMission, personaFor, recentWeaknesses, refreshSummary, relationshipSummary, resolveCharacterRef, scenarioFit, sessionScope, sessionState, storedEvaluatorOutput, syntheticVoiceOf, updateOpenSession, voiceConfig, type AudioLessonScene, type CharacterRow, type SessionRow } from '../../lib/conversation';
@@ -48,7 +48,7 @@ import { parsePrivacy } from '../../lib/dto';
 import { languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
 import { awardXp, scheduleReviews, type ScheduledReview } from '../../lib/learning';
 import { sessionTicketSecret } from '../../lib/secrets';
-import { SPEECH_BODY_LIMIT_BYTES } from '../../middleware/security';
+import { combineAbortSignals, SPEECH_BODY_LIMIT_BYTES } from '../../middleware/security';
 import { encodingForMime } from '../../services/ai';
 import type { RequestServices } from '../../services/context';
 import { assertLearnerAudioSource, retainRecording } from './speech';
@@ -367,6 +367,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
   });
 
   define('conversationTurn', { rate: 'ai', timeoutMs: AI_TIMEOUT_MS, bodyLimitBytes: SPEECH_BODY_LIMIT_BYTES, idempotent: false }, async (c) => {
+    const requestStartedAt = Date.now();
     const { id } = parseParams(c, IdParams);
     const body = await parseBody(c, TurnRequestSchema);
     // Same refusal as the speech routes, before anything is read or fetched: no caller-supplied audio URL.
@@ -383,10 +384,11 @@ export function registerConversationRoutes(define: DefineRoute): void {
     const turns = await listTurns(s, session.id);
     const learnerTurn = turns.find((t) => t.client_turn_id === body.clientTurnId);
     let followingCharacter = learnerTurn ? turns.find((t) => t.speaker === 'character' && t.turn_index === learnerTurn.turn_index + 1) : undefined;
-    const replay = (learnerRow: Row<'conversation_turns'>, characterRow: Row<'conversation_turns'>): Response => {
+    const replayData = (learnerRow: Row<'conversation_turns'>, characterRow: Row<'conversation_turns'>): ConversationTurnResponse => {
       const characterTurn: CharacterTurn = { turnId: characterRow.id, characterId: b.character.id, text: characterRow.text ?? '', transliteration: null, sourceGloss: null, expression: 'talking', respondsToCommand: (characterRow.command as CharacterTurn['respondsToCommand']) ?? null, tentativeObjectiveIds: characterRow.goals, audio: null, endsConversation: false, model: null, latencyMs: characterRow.latency_ms };
-      return respondOk(c, ConversationTurnResponseSchema.parse({ session: sessionState(session, learnerRow.id, characterRow.id), learnerTranscript: learnerRow.text ? { text: learnerRow.text, confidence: learnerRow.confidence } : null, characterTurn: characterTurn.text ? characterTurn : null, replayed: true, evaluationPending: false, objectivesCompleted: session.objectives_completed }));
+      return ConversationTurnResponseSchema.parse({ session: sessionState(session, learnerRow.id, characterRow.id), learnerTranscript: learnerRow.text ? { text: learnerRow.text, confidence: learnerRow.confidence } : null, characterTurn: characterTurn.text ? characterTurn : null, replayed: true, evaluationPending: false, objectivesCompleted: session.objectives_completed });
     };
+    const replay = (learnerRow: Row<'conversation_turns'>, characterRow: Row<'conversation_turns'>): Response => respondOk(c, replayData(learnerRow, characterRow));
     if (learnerTurn && followingCharacter) return replay(learnerTurn, followingCharacter);
     if (learnerTurn && !followingCharacter) {
       // The first request for this clientTurnId may still be running (client retried before the server budget
@@ -479,86 +481,204 @@ export function registerConversationRoutes(define: DefineRoute): void {
     }
     if (body.bargeIn) s.log.info('conversation.barge_in', { sessionId: session.id, interrupted: lastCharacter?.id ?? null });
 
-    // Cancellation: client disconnect AND the route timeout (both feed `s.signal`), so no provider work outlives the response.
-    const token = createCancellationToken(s.signal ?? c.req.raw.signal);
+    const answered = learnerRow;
+    // `voice: false`: the client will not play this reply (it reads the translation it asked for), so none is made.
+    const textOnly = session.pipeline === 'text_only' || body.voice === false;
     const started = Date.now();
-    let result;
-    try {
-      result = await ai.pipeline.runTurn({ config, persona, learnerInput, audio: learnerInput.kind === 'audio' ? audio : undefined, lastCharacterText: lastCharacter?.text ?? null, token, traceId: s.requestId, textOnly: session.pipeline === 'text_only' });
-    } catch (error) {
-      if (error instanceof CancelledError) throw problem.precondition('Turn cancelled');
-      throw error;
-    }
-    // The verdict the route reached (its own transcription), else the pipeline's (an audio turn's transcript hint, or
-    // its no-speech outcome): every response carries it, the turn that produced no character reply included.
-    const speech: SpeechDetection | null = speechVerdict ?? result.speech ?? null;
-    if (result.cancelled || !result.turn) {
+    const runPipeline = (token: CancellationToken, hooks?: LatencyHooks) =>
+      ai.pipeline.runTurn({ config, persona, learnerInput, audio: learnerInput.kind === 'audio' ? audio : undefined, lastCharacterText: lastCharacter?.text ?? null, token, traceId: s.requestId, textOnly, hooks });
+    const sentText = learnerText ? { text: learnerText, confidence: learnerInput.kind === 'transcript' ? learnerInput.confidence : null } : null;
+
+    /** The answer for a turn the character did not answer: cancelled, or the pipeline found no speech in it. */
+    const unanswered = async (result: Pick<PipelineTurnResult, 'transcript' | 'speech'>): Promise<ConversationTurnResponse> => {
+      // The verdict the route reached (its own transcription), else the pipeline's (an audio turn's transcript hint,
+      // or its no-speech outcome): every response carries it, the turn that produced no character reply included.
+      const speech: SpeechDetection | null = speechVerdict ?? result.speech ?? null;
       const listening = await updateOpenSession(s, session.id, (current) => ({ state: 'listening', last_seq: current.last_seq + 1 }));
       if (!listening) throw problem.precondition(CONVERSATION_ENDED); // the end won while the pipeline ran: never reopened
       session = listening;
       // The checks above mirror the pipeline's no-speech rules, so this should not happen; if it does, the take is
       // never presented as heard.
-      if (speech && !speech.speechDetected) s.log.warn('conversation.no_speech_after_learner_turn', { sessionId: session.id, reason: speech.reason, learnerTurnId: learnerRow.id });
-      const heard = speech?.speechDetected === false ? null : result.transcript ? { text: result.transcript.text, confidence: result.transcript.confidence } : learnerText && speechVerdict ? { text: learnerText, confidence: learnerInput.kind === 'transcript' ? learnerInput.confidence : null } : null;
-      return respondOk(c, ConversationTurnResponseSchema.parse({ session: sessionState(session, learnerRow.id, lastCharacter?.id ?? null), learnerTranscript: heard, characterTurn: null, replayed: false, evaluationPending: false, objectivesCompleted: session.objectives_completed, ...(speech ? { speech } : {}) }));
-    }
-    // A transcribed take was recorded WITH its sanitised transcript at insert (turns are append-only, so it could not be
-    // added afterwards); the evaluator window reads it from there (retention-bound).
-    // Inline clip: retained under the session's speech retention (§8.6 JSDoc promise of the contract), never when 'none'/'session'.
-    if (inlineClip && sentInput.kind === 'audio') {
-      const learnerRowId = learnerRow.id;
-      s.waitUntil(
-        retainRecording(s, b.enrollment, inlineClip, principal.userId, session.speech_retention as SpeechRetention).then(async (assetId) => {
-          if (assetId) await s.service.from('conversation_turns').update({ audio_asset_id: assetId }).eq('id', learnerRowId);
-        }),
-      );
-    }
-    const turnWithAudio = await attachAudio(s, result.turn, result.audio);
-    // The end may have won while the character was thinking (the client aborts the turn and ends right away): the
-    // late reply is not added to the finished transcript, and the turn is answered as the ended conversation.
-    await assertStillOpen(s, session.id);
-    let charRow: Row<'conversation_turns'>;
-    try {
-      charRow = await insertTurn(s, { session_id: session.id, turn_index: learnerRow.turn_index + 1, speaker: 'character', text: turnWithAudio.text, occurred_at: new Date().toISOString(), latency_ms: Date.now() - started, goals: turnWithAudio.tentativeObjectiveIds, command: turnWithAudio.respondsToCommand });
-    } catch (error) {
-      // A concurrent request for the same clientTurnId already answered this learner turn: return ITS reply.
-      if (error instanceof DbError && error.isUniqueViolation) {
-        const existing = await findCharacterReply(s, session.id, learnerRow.turn_index);
-        if (existing) {
-          s.log.warn('conversation.turn_duplicate_reply_discarded', { sessionId: session.id, clientTurnId: body.clientTurnId });
-          return replay(learnerRow, existing);
-        }
+      if (speech && !speech.speechDetected) s.log.warn('conversation.no_speech_after_learner_turn', { sessionId: session.id, reason: speech.reason, learnerTurnId: answered.id });
+      const heard = speech?.speechDetected === false ? null : result.transcript ? { text: result.transcript.text, confidence: result.transcript.confidence } : speechVerdict ? sentText : null;
+      return ConversationTurnResponseSchema.parse({ session: sessionState(session, answered.id, lastCharacter?.id ?? null), learnerTranscript: heard, characterTurn: null, replayed: false, evaluationPending: false, objectivesCompleted: session.objectives_completed, ...(speech ? { speech } : {}) });
+    };
+
+    /**
+     * Records the character's reply and moves the session on: the body of the answer. `replayed`: a concurrent request
+     * for the same `clientTurnId` had already answered this learner turn; ITS reply is the answer and this one is dropped.
+     */
+    const record = async (reply: Pick<PipelineReply, 'turn' | 'transcript' | 'speech'>): Promise<{ data: ConversationTurnResponse; replayed: boolean }> => {
+      const speech: SpeechDetection | null = speechVerdict ?? reply.speech ?? null;
+      // A transcribed take was recorded WITH its sanitised transcript at insert (turns are append-only, so it could not be
+      // added afterwards); the evaluator window reads it from there (retention-bound).
+      // Inline clip: retained under the session's speech retention (§8.6 JSDoc promise of the contract), never when 'none'/'session'.
+      if (inlineClip && sentInput.kind === 'audio') {
+        s.waitUntil(
+          retainRecording(s, b.enrollment, inlineClip, principal.userId, session.speech_retention as SpeechRetention).then(async (assetId) => {
+            if (assetId) await s.service.from('conversation_turns').update({ audio_asset_id: assetId }).eq('id', answered.id);
+          }),
+        );
       }
-      throw error;
-    }
-    const characterTurn: CharacterTurn = { ...turnWithAudio, turnId: charRow.id, characterId: b.character.id };
-    // `turns` already holds the learner row of an abandoned retry: it is counted once.
-    const answered = learnerRow;
-    const allTurns = [...turns.filter((t) => t.id !== answered.id), answered, charRow];
-    const learnerTurnCount = allTurns.filter((t) => t.speaker === 'learner').length;
-    // Compare-and-set on the row as stored now: never reopens a session the end finished meanwhile (412 as above).
-    const updated = await updateOpenSession(s, session.id, (current) => ({ state: 'listening', last_seq: current.last_seq + 1, turn_count: Math.max(current.turn_count, allTurns.length) }));
-    if (!updated) throw problem.precondition(CONVERSATION_ENDED);
-    session = updated;
-    const evaluationPending = learnerTurnCount % EVALUATE_EVERY_TURNS === 0 && command === null;
-    if (evaluationPending) {
-      const evaluatedSession = session;
-      s.waitUntil(
-        (async () => {
-          try {
-            // Recorded only while the session is still open: once the end has won, its own evaluator decides.
-            await evaluateSession(s, ai, { session: evaluatedSession, enrollment: b.enrollment, context, turns: allTurns, traceId: s.requestId, persist: 'open_session' });
-            if ((await currentSession(s, evaluatedSession.id)).state === 'finished') return;
-            const summary = await refreshSummary(ai, context, evaluatedSession.summary, allTurns, s.requestId);
-            await updateOpenSession(s, evaluatedSession.id, () => ({ summary: summary.turnSummary }));
-          } catch (error) {
-            s.log.error('conversation.async_evaluation_failed', { sessionId: evaluatedSession.id, error });
+      // The end may have won while the character was thinking (the client aborts the turn and ends right away): the
+      // late reply is not added to the finished transcript, and the turn is answered as the ended conversation.
+      await assertStillOpen(s, session.id);
+      let charRow: Row<'conversation_turns'>;
+      try {
+        charRow = await insertTurn(s, { session_id: session.id, turn_index: answered.turn_index + 1, speaker: 'character', text: reply.turn.text, occurred_at: new Date().toISOString(), latency_ms: Date.now() - started, goals: reply.turn.tentativeObjectiveIds, command: reply.turn.respondsToCommand });
+      } catch (error) {
+        // A concurrent request for the same clientTurnId already answered this learner turn: return ITS reply.
+        if (error instanceof DbError && error.isUniqueViolation) {
+          const existing = await findCharacterReply(s, session.id, answered.turn_index);
+          if (existing) {
+            s.log.warn('conversation.turn_duplicate_reply_discarded', { sessionId: session.id, clientTurnId: body.clientTurnId });
+            return { data: replayData(answered, existing), replayed: true };
           }
-        })(),
-      );
+        }
+        throw error;
+      }
+      const characterTurn: CharacterTurn = { ...reply.turn, turnId: charRow.id, characterId: b.character.id };
+      // `turns` already holds the learner row of an abandoned retry: it is counted once.
+      const allTurns = [...turns.filter((t) => t.id !== answered.id), answered, charRow];
+      const learnerTurnCount = allTurns.filter((t) => t.speaker === 'learner').length;
+      // Compare-and-set on the row as stored now: never reopens a session the end finished meanwhile (412 as above).
+      const updated = await updateOpenSession(s, session.id, (current) => ({ state: 'listening', last_seq: current.last_seq + 1, turn_count: Math.max(current.turn_count, allTurns.length) }));
+      if (!updated) throw problem.precondition(CONVERSATION_ENDED);
+      session = updated;
+      const evaluationPending = learnerTurnCount % EVALUATE_EVERY_TURNS === 0 && command === null;
+      if (evaluationPending) {
+        const evaluatedSession = session;
+        s.waitUntil(
+          (async () => {
+            try {
+              // Recorded only while the session is still open: once the end has won, its own evaluator decides.
+              await evaluateSession(s, ai, { session: evaluatedSession, enrollment: b.enrollment, context, turns: allTurns, traceId: s.requestId, persist: 'open_session' });
+              if ((await currentSession(s, evaluatedSession.id)).state === 'finished') return;
+              const summary = await refreshSummary(ai, context, evaluatedSession.summary, allTurns, s.requestId);
+              await updateOpenSession(s, evaluatedSession.id, () => ({ summary: summary.turnSummary }));
+            } catch (error) {
+              s.log.error('conversation.async_evaluation_failed', { sessionId: evaluatedSession.id, error });
+            }
+          })(),
+        );
+      }
+      const data = ConversationTurnResponseSchema.parse({ session: sessionState(session, answered.id, charRow.id), learnerTranscript: reply.transcript ? { text: reply.transcript.text, confidence: reply.transcript.confidence } : sentText, characterTurn, replayed: false, evaluationPending, objectivesCompleted: session.objectives_completed, ...(speech ? { speech } : {}) });
+      return { data, replayed: false };
+    };
+
+    if (!body.stream) {
+      // Cancellation: client disconnect AND the route timeout (both feed `s.signal`), so no provider work outlives the response.
+      const token = createCancellationToken(s.signal ?? c.req.raw.signal);
+      let result;
+      try {
+        result = await runPipeline(token);
+      } catch (error) {
+        if (error instanceof CancelledError) throw problem.precondition('Turn cancelled');
+        throw error;
+      }
+      if (result.cancelled || !result.turn) return respondOk(c, await unanswered(result));
+      const { data, replayed } = await record({ turn: await attachAudio(s, result.turn, result.audio), transcript: result.transcript, speech: result.speech });
+      if (!replayed) s.log.info('conversation.turn', { sessionId: session.id, latency: result.latency, pipeline: session.pipeline, userId: principal.userId });
+      return respondOk(c, data);
     }
-    s.log.info('conversation.turn', { sessionId: session.id, latency: result.latency, pipeline: session.pipeline, userId: principal.userId });
-    return respondOk(c, ConversationTurnResponseSchema.parse({ session: sessionState(session, learnerRow.id, charRow.id), learnerTranscript: result.transcript ? { text: result.transcript.text, confidence: result.transcript.confidence } : learnerText ? { text: learnerText, confidence: learnerInput.kind === 'transcript' ? learnerInput.confidence : null } : null, characterTurn, replayed: false, evaluationPending, objectivesCompleted: session.objectives_completed, ...(speech ? { speech } : {}) }));
+
+    // Text first (`stream: true`). The reply is recorded and sent as soon as it is written; its voice, already being
+    // made since the line was written, follows in an event of its own. Everything above answered as one JSON body.
+    const encoder = new TextEncoder();
+    let sink: ReadableStreamDefaultController<Uint8Array> | null = null;
+    const send = (event: ConversationTurnStreamEvent): void => {
+      try {
+        sink?.enqueue(encoder.encode(`event: ${event.event}\ndata: ${JSON.stringify(event.data)}\n\n`));
+      } catch {
+        sink = null; // the client left
+      }
+    };
+    // The route's time limit stops when this handler returns its response, so the stream keeps the rest of the same
+    // budget itself. `halt` also ends the wait for a voice nobody will get (the reply could not be recorded).
+    const halt = new AbortController();
+    const budgetTimer = setTimeout(() => halt.abort(new RequestTimeoutError(AI_TIMEOUT_MS)), Math.max(1_000, AI_TIMEOUT_MS - (Date.now() - requestStartedAt)));
+    const halted = new Promise<null>((resolve) => halt.signal.addEventListener('abort', () => resolve(null), { once: true }));
+    type Recorded = { data: ConversationTurnResponse; replayed: boolean };
+    const produce = async (): Promise<void> => {
+      // As for the JSON answer, a client that leaves or the time limit stops the provider work (`s.signal`).
+      const token = createCancellationToken(combineAbortSignals(s.signal, halt.signal) ?? halt.signal);
+      let recorded: Promise<Recorded> | null = null;
+      let textMs: number | null = null;
+      try {
+        // What was understood of a spoken take shows before the character answers.
+        if (speechVerdict && sentText) send({ event: 'heard', data: { learnerTranscript: sentText } });
+        const running = runPipeline(token, {
+          onLine: (text) => send({ event: 'line', data: { text } }),
+          onReply: (reply) => {
+            recorded = record(reply).then(
+              (done) => {
+                textMs = Date.now() - started;
+                send({ event: 'turn', data: done.data });
+                if (done.replayed) halt.abort(); // another request answered this turn: its reply stands, no voice here
+                return done;
+              },
+              (error: unknown) => {
+                halt.abort(); // the reply cannot be recorded (the conversation has ended): no use waiting for its voice
+                throw error;
+              },
+            );
+            recorded.catch(() => {}); // awaited below, where a failure ends the stream
+          },
+        });
+        running.catch(() => {}); // may settle after the wait was given up: nothing to report twice
+        let outcome: { result: PipelineTurnResult } | { failure: unknown } | 'halted';
+        try {
+          const result = await Promise.race([running, halted]);
+          outcome = result ? { result } : 'halted';
+        } catch (failure) {
+          outcome = { failure };
+        }
+        const settled = recorded as Promise<Recorded> | null;
+        if (!settled) {
+          // No reply was written: the same outcomes as the JSON answer.
+          if (outcome === 'halted') throw new RequestTimeoutError(AI_TIMEOUT_MS);
+          if ('failure' in outcome) throw outcome.failure instanceof CancelledError ? problem.precondition('Turn cancelled') : outcome.failure;
+          send({ event: 'turn', data: await unanswered(outcome.result) });
+        } else {
+          const { data, replayed } = await settled;
+          const result = outcome !== 'halted' && 'result' in outcome ? outcome.result : null;
+          const turnId = data.characterTurn?.turnId;
+          if (!replayed && !textOnly && turnId) {
+            // The reply is recorded and shown. A voice that failed or came too late leaves the text standing: the
+            // call goes on, where the JSON answer would have lost the whole turn.
+            const voice = result?.turn && result.audio ? (await attachAudio(s, result.turn, result.audio)).audio : null;
+            if (!voice) s.log.warn('conversation.turn_voice_missing', { sessionId: session.id, reason: outcome === 'halted' ? 'time_limit' : 'failure' in outcome ? 'failed' : 'none', ...(outcome !== 'halted' && 'failure' in outcome ? { error: outcome.failure } : {}) });
+            send({ event: 'audio', data: { turnId, audio: voice } });
+          }
+          if (!replayed) s.log.info('conversation.turn', { sessionId: session.id, latency: result?.latency ?? null, pipeline: session.pipeline, userId: principal.userId, stream: true, textMs });
+        }
+        send({ event: 'done', data: {} });
+      } catch (error) {
+        const p = toProblem(error);
+        if (p.code === 'internal') s.log.error('http.unhandled', { error });
+        else s.log.warn('http.problem', { code: p.code, message: p.message });
+        send({ event: 'error', data: { ...p.toFailure(s.requestId).error, status: p.status } });
+      } finally {
+        clearTimeout(budgetTimer);
+        try {
+          sink?.close();
+        } catch {
+          // already closed by the client
+        }
+        sink = null;
+      }
+    };
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        sink = controller;
+        // Kept alive past the response: the reply is recorded whether or not the client is still reading.
+        s.waitUntil(produce());
+      },
+      cancel() {
+        sink = null;
+      },
+    });
+    return new Response(stream, { status: 200, headers: { 'Content-Type': `${CONVERSATION_TURN_STREAM_CONTENT_TYPE}; charset=utf-8`, 'Cache-Control': 'no-cache, no-transform' } });
   });
 
   define('conversationEnd', { rate: 'ai', timeoutMs: AI_TIMEOUT_MS }, async (c) => {

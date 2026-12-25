@@ -344,6 +344,19 @@ describe('reading an answer while it is written (stream)', () => {
     expect(res.finishReason).toBe('stop');
   });
 
+  it('reads an upstream that answers whole all the same: the text is handed over once', async () => {
+    const { client, calls } = makeClient([{ match: () => true, respond: () => chatResponse(whole, LUNA) }]);
+    const seen: string[] = [];
+    const res = await client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: (soFar) => void seen.push(soFar) });
+    expect(bodyOf(calls[0]).stream).toBe(true);
+    expect(seen).toEqual([whole]);
+    expect(res.content).toBe(whole);
+    expect(res.usage).toMatchObject({ inputTokens: 100, outputTokens: 20 });
+    // A whole body that carries an error is the error it would be without a stream.
+    const refused = makeClient([{ match: () => true, respond: () => jsonResponse({ error: { message: 'Provider returned error', code: 429 } }) }], { maxRetries: 0 });
+    await expect(refused.client.chatCompletions({ models: [LUNA], messages: ask }, { onContent: () => {} })).rejects.toMatchObject({ kind: 'rate_limited' });
+  });
+
   it('treats a provider failing midway like any failed request: classified, retried from the start', async () => {
     let n = 0;
     const broken = `${streamedChatEvents(pieces.slice(0, 2), LUNA, { finishReason: null })}\ndata: ${JSON.stringify({ id: 'gen-stream', error: { code: 502, message: 'Provider disconnected' }, choices: [{ delta: { content: '' }, finish_reason: 'error' }] })}\n\n`;

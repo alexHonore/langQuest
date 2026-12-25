@@ -139,9 +139,16 @@ export interface LatencyHooks {
    * Only for a generated reply (not a replayed line or a help answer).
    */
   onLine?(text: string): void;
-  /** The whole reply (line, transliteration, translation, goals), before its voice is ready. Once per answered turn. */
-  onReply?(turn: CharacterTurn, playbackRate: number): void;
+  /**
+   * Everything the result will hold except the voice, as soon as the reply is written: the turn (line,
+   * transliteration, translation, goals; `audio` still null), and what the pipeline made of the learner's take.
+   * Once per answered turn.
+   */
+  onReply?(reply: PipelineReply): void;
 }
+
+/** A turn's reply before its voice is ready (`LatencyHooks.onReply`). */
+export type PipelineReply = Pick<PipelineTurnResult, 'transcript' | 'playbackRate' | 'speech'> & { turn: CharacterTurn };
 
 /** Most voices started on a draft of the line in one turn (a line written again starts a second one). */
 export const MAX_EARLY_VOICES = 2;
@@ -363,7 +370,7 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       sample.fallbackUsed = response.usedRecoveryLine;
       input.hooks?.onLlmComplete?.(sample.llmMs);
       input.token.throwIfCancelled();
-      input.hooks?.onReply?.(response.turn, response.playbackRate);
+      input.hooks?.onReply?.({ transcript, turn: response.turn, playbackRate: response.playbackRate, speech });
 
       // 3. TTS
       if (!speaks) return finish({ transcript, turn: response.turn, audio: null, playbackRate: response.playbackRate, speech });

@@ -264,13 +264,13 @@ describe('PipelineRealtimeProvider: text first, voice started early', () => {
     const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), voice([])), {
       hooks: {
         onLine: (text) => void order.push(`line:${text}`),
-        onReply: (turn, rate) => void order.push(`reply:${turn.text}:${rate}:${turn.audio === null ? 'no voice yet' : 'voice'}`),
+        onReply: ({ turn, playbackRate, speech }) => void order.push(`reply:${turn.text}:${playbackRate}:${turn.audio === null ? 'no voice yet' : 'voice'}:${speech === null ? 'typed' : 'spoken'}`),
         onLlmComplete: () => void order.push('written'),
         onFirstAudio: () => void order.push('voice'),
         onTurnComplete: () => void order.push('done'),
       },
     });
-    expect(order).toEqual(['line:واخا!', 'written', 'reply:واخا!:1:no voice yet', 'voice', 'done']);
+    expect(order).toEqual(['line:واخا!', 'written', 'reply:واخا!:1:no voice yet:typed', 'voice', 'done']);
     expect(res.latency.lineMs).not.toBeNull();
     expect(res.latency.lineMs).toBeLessThanOrEqual(res.latency.totalMs);
   });
@@ -306,7 +306,7 @@ describe('PipelineRealtimeProvider: text first, voice started early', () => {
       },
     };
     const replies: string[] = [];
-    const res = await run(provider(interrupting, voice(voiced, [], [1])), { token, hooks: { onReply: (turn) => void replies.push(turn.text) } });
+    const res = await run(provider(interrupting, voice(voiced, [], [1])), { token, hooks: { onReply: ({ turn }) => void replies.push(turn.text) } });
     expect(res.turn).toBeNull();
     expect(res.audio).toBeNull();
     expect(res.latency).toMatchObject({ cancelled: true, cancelReason: 'barge_in' });

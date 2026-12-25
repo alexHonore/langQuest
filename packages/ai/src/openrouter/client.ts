@@ -692,12 +692,14 @@ export class OpenRouterClient {
    * the answering model and provider, the text, why it stopped, and the usage OpenRouter sends in its last event.
    * A refusal before the stream starts arrives as an HTTP error like any other; a provider failing midway sends an
    * event with `error`, classified the same way. A stream that ends without saying why it stopped was cut.
+   * An upstream that answers with one JSON body all the same is read whole: `onContent` then gets the text once.
    */
   private async postStream(path: string, body: unknown, requestId: string, options: CallOptions, onContent: (soFar: string) => void): Promise<{ json: ChatCompletionBody; headers: Headers }> {
     // `withResponse` reports whatever its reader throws as a network failure, so the reader returns what it found
     // and the refusals are raised here, classified.
     const outcome = await this.withResponse('POST', path, JSON.stringify(body), { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, requestId, options, async (res) => {
       if (!res.ok || !res.body) return { headers: res.headers, refused: { status: res.ok ? 502 : res.status, text: await res.text() } };
+      if ((res.headers.get('content-type') ?? '').includes('application/json')) return { headers: res.headers, whole: await res.text() };
       const out: ChatCompletionBody = {};
       let content = '';
       let finishReason: string | null = null;
@@ -767,6 +769,23 @@ export class OpenRouterClient {
         // not JSON: classified from the status and the raw text
       }
       throw classifyError(status, parsed, requestId);
+    }
+    if ('whole' in outcome && outcome.whole !== undefined) {
+      let json: ChatCompletionBody;
+      try {
+        json = JSON.parse(outcome.whole) as ChatCompletionBody;
+      } catch {
+        throw new OpenRouterError('unknown', 'Non-JSON response from OpenRouter', { status: 200, requestId });
+      }
+      const content = json.choices?.[0]?.message?.content;
+      if (!json.error && typeof content === 'string' && content) {
+        try {
+          onContent(content);
+        } catch (error) {
+          this.logger.warn('openrouter.chat.listener_failed', { requestId, message: redactErrorMessage((error as Error)?.message ?? 'listener failed') });
+        }
+      }
+      return { json, headers: outcome.headers };
     }
     if (outcome.failure) throw outcome.failure;
     if (!outcome.finished) throw new OpenRouterError('network', 'The answer stream ended before the model finished', { requestId });
