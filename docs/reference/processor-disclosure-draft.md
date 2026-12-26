@@ -85,7 +85,7 @@ describes 2026-10-20.
 | Mission evaluation / meaning assessment (`packages/ai/src/semantic/meaning.ts`) | The learner's answer text and the expected intent |
 | `POST /v1/speech/synthesize`, character voice | Character text only (no learner content) |
 | `POST /v1/speech/pronunciation-assess` (reference-comparison mode) | The learner's clip for STT against a published reference |
-| Balade à Moscou and course audio (added 2026-12-25): `/turn-audio` and `/course-audio` of the game Worker (`apps/api/moscow-pilot/speech.mjs`), model `google/gemini-3.8-flash-tts`, with the `OPENROUTER_API_KEY` secret set on that Worker | `/turn-audio`: the Russian reply or suggested answer that the game's model has just written for this learner (300 characters at most, signed by the Worker for one hour), a voice name and fixed reading instructions. This is generated text, not the learner's own words, though it answers them and can repeat them. The audio is returned for the turn and not stored. `/course-audio`: authored course text only (approved Moscow lines, course vocabulary, narration prompts); the rest of the learner app uses this route too. Neither request carries a learner identifier or a `user` field. |
+| Balade à Moscou and course audio (added 2026-12-25): `/turn-audio` and `/course-audio` of the game Worker (`apps/api/moscow-pilot/speech.mjs`), model `google/gemini-3.8-flash-tts`, with that Worker's own `OPENROUTER_API_KEY` secret. Without that secret neither route sends anything to OpenRouter (the Worker answers 503); whether it is set on the deployed Worker: to confirm | `/turn-audio`: the Russian reply or suggested answer that the game's model has just written for this learner (300 characters at most, signed by the Worker for one hour), a voice name and fixed reading instructions. This is generated text, not the learner's own words, though it answers them and can repeat them. The audio is returned for the turn and not stored. `/course-audio`: authored course text only (approved Moscow lines, course vocabulary, narration prompts); the rest of the learner app uses this route too. Neither request carries a learner identifier or a `user` field. |
 
 **Identifiers:** the reasoner sends `user: <pseudonym>`, where the pseudonym is
 `pseudonymizeLearnerId(userId, LEARNER_PSEUDONYM_SALT)` (`apps/api/src/services/ai.ts`; `packages/telemetry/src/privacy.ts`).
@@ -246,13 +246,15 @@ the place to look.
    the Worker runs.
 
 **Pending change, not on `master`.** [Pull request 59](https://github.com/alexHonore/langQuest/pull/59) (open draft,
-read at `820056f2` on 2026-12-25) would change the `/chat` path. The game Worker would send the same messages to
-OpenRouter first (`openai/gpt-6-luna`) and call the Workers AI Llama model only when OpenRouter gives no usable reply.
-The level sentence would follow the level the learner chose in the app. The prompt would also carry the wording of up
-to 22 course lines from the learner's own lessons (16 they already say, 6 they are still learning), resolved from ids
-against `apps/api/moscow-pilot/phrases.json`: the app sends ids, never text. The `/voice` call would not change. None
-of this applies until that pull request is merged and the Worker redeployed. When it is, this section, §3.1 and §3.2
-need the update.
+read at `a4c3b97f` on 2026-12-26) would change the `/chat` path. The game Worker would send the same messages to
+OpenRouter first (`openai/gpt-6-luna`). It would call the Workers AI Llama model only when OpenRouter gives no usable
+reply, when the Worker has no OpenRouter key, or for ten minutes after OpenRouter refuses the key or the account's
+credit. The level sentence would follow the level the learner chose in the app. The prompt would also carry the
+wording of up to 22 course lines from the learner's own lessons (16 they already say, 6 they are still learning),
+resolved from ids against `apps/api/moscow-pilot/phrases.json`: the app sends ids, never text. The Worker would also
+write one log line when OpenRouter gives no reply, with the reason and no conversation text. The `/voice` call would
+not change. None of this applies until that pull request is merged and the Worker redeployed. When it is, this
+section, §3.1 and §3.2 need the update.
 
 ### 3.5 Microsoft Azure AI Speech (not configured)
 
@@ -301,8 +303,8 @@ learner's attempt audio and the reference text. It is enabled only when both `AZ
    Workers AI (added 2026-12-25): which agreement and plan the account is on; that the deployed
    `langquest-moscow-pilot` is the `master` build; that no AI Gateway or log export is attached to it in the dashboard
    (none is set in code); whether the preview origin (`PILOT_ORIGIN`) still serves guests; and whether the game
-   Worker's `OPENROUTER_API_KEY` belongs to the same OpenRouter account as the main API's, because the OpenRouter
-   privacy settings are per account.
+   Worker's `OPENROUTER_API_KEY` secret is set and, if so, whether it belongs to the same OpenRouter account as the
+   main API's, because the OpenRouter privacy settings are per account.
 
 ## 6. Learner-facing disclosure: still to build
 
