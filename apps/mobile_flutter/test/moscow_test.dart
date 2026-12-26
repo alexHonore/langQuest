@@ -18,8 +18,10 @@ import 'package:langquest_mobile/core/audio/course_speech.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/backend/account.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
+import 'package:langquest_mobile/core/backend/curriculum_ids.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
 import 'package:langquest_mobile/core/backend/speech_check.dart';
+import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
 import 'package:langquest_mobile/features/call/call_screen.dart';
@@ -70,6 +72,8 @@ Future<ProviderContainer> enter(
   FakeRecorder Function()? factory,
   FakeClipPlayer? player,
   bool welcome = false,
+  // The live conversation speaks (the server makes a voice for each reply).
+  bool liveVoice = false,
   // How the learner reads Russian. These tests name buttons in Cyrillic, so
   // they choose it; null leaves the app's own default (Latin letters first).
   ScriptDisplay? script = ScriptDisplay.nativeFirst,
@@ -97,7 +101,9 @@ Future<ProviderContainer> enter(
         if (guest != null) moscowGuestProvider.overrideWithValue(guest),
         if (live != null) ...[
           apiProvider.overrideWithValue(LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: live.client)),
-          liveCallCourseProvider.overrideWithValue(const ServerCourse(enrollmentId: 'learner', targetVarietyId: 'ru', liveConversation: true)),
+          liveCallCourseProvider.overrideWithValue(
+            ServerCourse(enrollmentId: 'learner', targetVarietyId: 'ru', liveConversation: true, voiceConversation: liveVoice),
+          ),
         ],
       ],
       child: const LangQuestApp(),
@@ -1055,6 +1061,21 @@ void main() {
     await send(t, 'Сколько ему лет?');
     final followUp = jsonDecode(utf8.decode(requests.last.bodyBytes)) as Map;
     expect(followUp['history'].last['text'], 'Его зовут Рыжик.');
+    // Once the learner has chosen a level and said lines, Olga is told both: ids only, her own lesson's lines first.
+    String line(String mission, int n) =>
+        testBundle.course('russian', 'fr')!.missions.firstWhere((m) => m.key == mission).expressions.where((e) => e.byLearner).elementAt(n).id;
+    app.read(appStateProvider.notifier).setJourney(
+      const Journey(level: StartingLevel.conversational, goal: Goal.everyday)
+          .observe(line('russian_greet_and_introduce', 0), withoutHelp: true)
+          .observe(line('russian_cafe_order_drink', 0), withoutHelp: true)
+          .observe(line('russian_greet_and_introduce', 1), withoutHelp: false),
+    );
+    await send(t, 'Спасибо!');
+    final briefed = jsonDecode(utf8.decode(requests.last.bodyBytes)) as Map;
+    expect(briefed.keys, unorderedEquals(['words', 'person', 'history', 'level', 'known', 'shaky']));
+    expect(briefed['level'], 'intermediate');
+    expect(briefed['known'], [expressionServerId(line('russian_greet_and_introduce', 0)), expressionServerId(line('russian_cafe_order_drink', 0))]);
+    expect(briefed['shaky'], [expressionServerId(line('russian_greet_and_introduce', 1))]);
     await press(t, 'Repartir');
     expect(find.byTooltip('Quitter'), findsOneWidget);
   });
@@ -1076,6 +1097,42 @@ void main() {
     });
     await press(t, 'Repartir');
     expect(live.requests.any((r) => r.endsWith('/end')), isTrue);
+  });
+
+  testWidgets('a live reply is read before it is heard: its voice is said when it arrives', (t) async {
+    final live = FakeConversationServer(turns: const [ScriptedTurn(reply: 'Я часто здесь гуляю.')], streams: true)..holdVoice = Completer<void>();
+    final clips = FakeClipPlayer(instant: true);
+    await enter(t, live: live, liveVoice: true, player: clips);
+    await press(t, 'Parler à Olga');
+    await send(t, 'Здравствуйте!');
+    await freedom(t, 5);
+    await send(t, 'Вы часто здесь гуляете?');
+    // The reply is on screen while its voice is still being made.
+    expect(find.text('Я часто здесь гуляю.'), findsOneWidget);
+    expect(live.turnBodies().single['stream'], isTrue);
+    bool spoken(String url) => url.startsWith('data:audio/mpeg;base64,');
+    expect(clips.played.where(spoken), isEmpty);
+    live.holdVoice!.complete();
+    await frames(t);
+    expect(clips.played.where(spoken), hasLength(1), reason: 'said once, when it arrived');
+    expect(find.textContaining('indisponible'), findsNothing);
+    expect(t.takeException(), isNull);
+    await press(t, 'Repartir');
+  });
+
+  testWidgets('a live reply whose voice could not be made stays a written one, without an error', (t) async {
+    final live = FakeConversationServer(turns: const [ScriptedTurn(reply: 'Я часто здесь гуляю.')], streams: true)..voiceFails = true;
+    final clips = FakeClipPlayer(instant: true);
+    await enter(t, live: live, liveVoice: true, player: clips);
+    await press(t, 'Parler à Olga');
+    await send(t, 'Здравствуйте!');
+    await freedom(t, 5);
+    await send(t, 'Вы часто здесь гуляете?');
+    expect(find.text('Я часто здесь гуляю.'), findsOneWidget);
+    expect(clips.played.where((url) => url.startsWith('data:audio/mpeg;base64,')), isEmpty);
+    expect(find.textContaining('indisponible'), findsNothing);
+    expect(t.takeException(), isNull);
+    await press(t, 'Repartir');
   });
 
   testWidgets('a tap cancels, an unclear take retries and a checked word advances', (t) async {

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/audio/course_speech.dart';
 import '../../../core/audio/take_recorder.dart';
 import '../../../core/backend/moscow_usage.dart';
+import '../../../core/learning/learner_brief.dart';
 import 'dialogue.dart';
 import 'neighborhood.dart';
 
@@ -41,8 +42,14 @@ class GuestPractice {
     return (reply['text'] as String).trim();
   }
 
-  Future<({Phrase reply, Phrase suggestion})> chat(Neighbor person, String words, List<Map<String, String>> history) async {
-    final result = await _post('/chat', {'person': person.name, 'words': words, 'history': history});
+  /// [brief]: the learner's level and the ids of course lines they already say, so the resident builds on them.
+  Future<({Phrase reply, Phrase suggestion})> chat(Neighbor person, String words, List<Map<String, String>> history, {LearnerBrief? brief}) async {
+    final result = await _post('/chat', {
+      'person': person.name,
+      'words': words,
+      'history': history,
+      if (brief != null) ...{'level': brief.level, 'known': brief.known, 'shaky': brief.shaky},
+    });
     // The current two phrases alone retain their private audio. An interrupted
     // tap may reuse a pending request, while a failed request can be retried.
     Phrase phrase(String text, String reading, String gloss, Object? ticket) {

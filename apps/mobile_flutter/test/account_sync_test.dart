@@ -18,6 +18,7 @@ import 'package:langquest_mobile/core/backend/curriculum_ids.dart';
 import 'package:langquest_mobile/core/backend/sync_service.dart';
 import 'package:langquest_mobile/core/content/content_bundle.dart';
 import 'package:langquest_mobile/core/content/content_models.dart';
+import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/learning/srs.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/learner_store.dart';
@@ -121,6 +122,9 @@ class FakeWorker {
   /// Chapters the server's curriculum does not have (yet): their missions answer 404.
   final unknownChapters = <String>{};
 
+  /// Levels this server does not take (422).
+  final refusedLevels = <String>{};
+
   http.Client get client => MockClient((req) async {
     final key = '${req.method} ${req.url.path}';
     requests.add(key);
@@ -177,6 +181,7 @@ class FakeWorker {
         'courseTrackId': body['courseTrackId'],
         'sourceLanguageCode': body['sourceLanguageCode'],
         'targetVarietyId': 'variety-of-${body['courseTrackId']}',
+        'learnerLevel': body['learnerLevel'] ?? 'beginner',
         'status': 'active',
         'capabilities': {
           'liveConversation': {'available': true, 'characterCount': 3, 'mode': 'text_and_voice'},
@@ -186,6 +191,18 @@ class FakeWorker {
       };
       enrollments.add(created);
       return json(ok(created), 201);
+    }
+    if (req.method == 'PATCH' && req.url.path.startsWith('/v1/me/enrollments/')) {
+      final body = jsonDecode(req.body) as Map;
+      if (refusedLevels.contains(body['learnerLevel'])) {
+        return json({
+          'ok': false,
+          'error': {'code': 'validation_failed', 'message': 'unknown level'},
+        }, 422);
+      }
+      final enrollment = enrollments.firstWhere((e) => e['id'] == req.url.pathSegments.last);
+      enrollment['learnerLevel'] = body['learnerLevel'];
+      return json(ok(enrollment));
     }
     if (req.method == 'GET' && req.url.path.startsWith('/v1/missions/')) {
       final missionId = req.url.pathSegments[2];
@@ -251,11 +268,11 @@ void main() {
   late SyncService sync;
   late TestClock clock;
 
-  Future<void> setUpSync({AccountUser? user = const AccountUser(id: 'u-1', email: 'learner@example.test'), ContentBundle? content}) async {
+  Future<void> setUpSync({AccountUser? user = const AccountUser(id: 'u-1', email: 'learner@example.test'), ContentBundle? content, bool adventure = false}) async {
     worker = FakeWorker();
     auth = FakeAuth(user: user);
     clock = TestClock();
-    container = await testContainer(clock: clock, content: content);
+    container = await testContainer(clock: clock, content: content, adventure: adventure);
     final api = LangQuestApi(baseUrl: 'https://api.test', accessToken: auth.accessToken, client: worker.client);
     sync = SyncService(api: api, auth: auth, ledger: SyncLedger(await SharedPreferences.getInstance()), target: container.read(appStateProvider.notifier), now: clock.call);
   }
@@ -482,6 +499,69 @@ void main() {
       app().enroll(spanish, 'en');
       expect((await sync.sync()).coursesSent, 0);
       expect(worker.requests, isEmpty);
+    });
+
+    Iterable<String> levelWrites() => worker.requests.where((r) => r.startsWith('PATCH /v1/me/enrollments/'));
+    void choose(StartingLevel level) => app().setJourney((container.read(appStateProvider).learner.journey ?? Journey(level: level, goal: Goal.everyday)).preferences(level, Goal.everyday, 10));
+
+    test('the level chosen here is kept on the account\'s course: with the course, then again only when it changes', () async {
+      await setUpSync(adventure: true);
+      app().enroll('russian', 'fr');
+      choose(StartingLevel.conversational);
+      await sync.sync();
+      expect(worker.bodies['POST /v1/me/enrollments']!.single, {'courseTrackId': 'russian', 'sourceLanguageCode': 'fr', 'learnerLevel': 'intermediate'});
+      await sync.sync();
+      expect(levelWrites(), isEmpty, reason: 'the account already holds it');
+
+      choose(StartingLevel.expert);
+      await sync.sync();
+      expect(worker.bodies['PATCH /v1/me/enrollments/enr-1']!.single, {'learnerLevel': 'advanced'});
+      expect(worker.enrollments.single['learnerLevel'], 'advanced');
+      await sync.sync();
+      expect(levelWrites(), hasLength(1));
+    });
+
+    test('a course the account held before gets the level; a course with no level chosen is left as it is', () async {
+      await setUpSync(adventure: true);
+      worker.enrollments.addAll([
+        {'id': 'enr-ru', 'courseTrackId': 'russian', 'sourceLanguageCode': 'fr', 'learnerLevel': 'beginner', 'status': 'active'},
+        {'id': 'enr-uk', 'courseTrackId': 'ukrainian', 'sourceLanguageCode': 'fr', 'learnerLevel': 'intermediate', 'status': 'active'},
+      ]);
+      app().enroll('ukrainian', 'fr');
+      app().enroll('russian', 'fr');
+      app().switchCourse('russian|fr');
+      choose(StartingLevel.basics);
+      await sync.sync();
+      expect(worker.requests.where((r) => r.startsWith('POST')), isEmpty);
+      expect(levelWrites(), ['PATCH /v1/me/enrollments/enr-ru']);
+      expect(worker.bodies['PATCH /v1/me/enrollments/enr-ru']!.single, {'learnerLevel': 'elementary'});
+      expect(worker.enrollments.last['learnerLevel'], 'intermediate');
+    });
+
+    test('a level that could not be saved never holds back the rest of a sync, and is sent again by the next one', () async {
+      await setUpSync(adventure: true);
+      app().enroll('russian', 'fr');
+      choose(StartingLevel.basics);
+      await sync.sync();
+      expect(worker.enrollments.single['learnerLevel'], 'elementary');
+
+      // The server refuses the new level (422), then fails on it (500): the sync still ends, with what calls need.
+      choose(StartingLevel.conversational);
+      worker.refusedLevels.add('intermediate');
+      final refused = await sync.sync();
+      expect(refused.courses['russian|fr']?.liveConversation, isTrue);
+      expect(worker.enrollments.single['learnerLevel'], 'elementary');
+      worker.refusedLevels.clear();
+      worker.failNext['PATCH /v1/me/enrollments/enr-1'] = 1;
+      final failed = await sync.sync();
+      expect(failed.courses['russian|fr']?.liveConversation, isTrue);
+      expect(levelWrites(), hasLength(2));
+      expect(worker.enrollments.single['learnerLevel'], 'elementary');
+      await sync.sync();
+      expect(levelWrites(), hasLength(3));
+      expect(worker.enrollments.single['learnerLevel'], 'intermediate');
+      await sync.sync();
+      expect(levelWrites(), hasLength(3), reason: 'saved: nothing more to send');
     });
   });
 

@@ -9,8 +9,8 @@ import { fallbackTurnSummary } from '@langquest/ai/conversation/summariser';
 import type { CharacterPersona, TurnRecord } from '@langquest/ai/prompts/builders';
 import { defaultVoiceFor, findVoice } from '@langquest/ai/speech/voices';
 import { bytesToBase64 } from '@langquest/ai/util';
-import type { AudioOutput, CharacterTurn, ConversationCommand, ConversationContext, ConversationMode, ConversationSessionScope, ConversationSessionState, EvaluatorOutput, LanguageContext, SourceLanguageCode, SpeechRetention, VoiceSessionConfig } from '@langquest/contracts';
-import { ConversationSessionScopeSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, UuidSchema, emptyEvaluatorOutput, getCourseTrack, isCourseTrackId } from '@langquest/contracts';
+import type { AudioOutput, CharacterTurn, ConversationCommand, ConversationContext, ConversationMode, ConversationSessionScope, ConversationSessionState, EvaluatorOutput, LanguageContext, LearnerPhraseIds, LearnerPhrases, SourceLanguageCode, SpeechRetention, VoiceSessionConfig } from '@langquest/contracts';
+import { ConversationSessionScopeSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, LEARNER_PHRASE_LIMITS, UuidSchema, emptyEvaluatorOutput, getCourseTrack, isCourseTrackId } from '@langquest/contracts';
 import type { DbClient as LearnerDb } from '@langquest/db/client';
 import type { CharactersRepository } from '@langquest/db/repositories/characters';
 import { sanitizeForMemory } from '@langquest/curriculum/missions/story';
@@ -240,7 +240,45 @@ export async function relationshipSummary(db: DbClient, characterId: string, enr
   return sanitizeForMemory(res.data.story_summary, 1000);
 }
 
-export function buildContext(input: { language: LanguageContext; session: SessionRow; character: CharacterRow; scenario: Row<'dialogue_scenarios'> | null; objectives: Objective[]; weaknesses: string[]; relationship: string | null; /** Scope-specific facts (e.g. the audio lesson's transcript lines) that replace the scenario/character defaults. */ sceneFacts?: readonly string[] | null }): ConversationContext {
+/**
+ * The learner's own phrases for a prompt (§3.2 "level-aware AI partner"). The client names course expressions by id;
+ * each line is read here from the published course of the enrollment's variety, under the learner's RLS. Nothing the
+ * client wrote reaches the prompt: an id that is unknown, unpublished or of another variety is dropped (dialects are
+ * never substituted), and so is a line too long to be a phrase to build on. The order sent is kept (most useful
+ * first). The partner works without them, so a failed read is logged and answers none instead of failing the turn.
+ */
+export async function learnerPhrases(s: RequestServices, variety: string, ids: LearnerPhraseIds | undefined): Promise<LearnerPhrases | undefined> {
+  const known = [...new Set(ids?.known ?? [])].slice(0, LEARNER_PHRASE_LIMITS.known);
+  const shaky = [...new Set(ids?.shaky ?? [])].filter((id) => !known.includes(id)).slice(0, LEARNER_PHRASE_LIMITS.shaky);
+  if (!known.length && !shaky.length) return undefined;
+  const { db } = s.requireUser();
+  const res = await db.from('expressions').select('id, canonical_text').in('id', [...known, ...shaky]).eq('target_variety_id', variety).eq('state', 'published');
+  if (res.error) {
+    s.log.warn('conversation.learner_phrases_unavailable', { error: res.error.message });
+    return undefined;
+  }
+  const lines = new Map<string, string>();
+  for (const row of res.data ?? []) {
+    const line = normaliseLearnerText(row.canonical_text);
+    if (line && line.length <= LEARNER_PHRASE_LIMITS.chars) lines.set(row.id, line);
+  }
+  // One line once, whichever ids named it; a line said alone is not also listed as still being learned.
+  const seen = new Set<string>();
+  const pick = (list: string[]): string[] => {
+    const out: string[] = [];
+    for (const id of list) {
+      const line = lines.get(id);
+      if (line === undefined || seen.has(line)) continue;
+      seen.add(line);
+      out.push(line);
+    }
+    return out;
+  };
+  const phrases = { known: pick(known), shaky: pick(shaky) };
+  return phrases.known.length || phrases.shaky.length ? phrases : undefined;
+}
+
+export function buildContext(input: { language: LanguageContext; session: SessionRow; character: CharacterRow; scenario: Row<'dialogue_scenarios'> | null; objectives: Objective[]; weaknesses: string[]; relationship: string | null; /** The learner's own course phrases, already resolved ({@link learnerPhrases}). */ phrases?: LearnerPhrases; /** Scope-specific facts (e.g. the audio lesson's transcript lines) that replace the scenario/character defaults. */ sceneFacts?: readonly string[] | null }): ConversationContext {
   const base = input.sceneFacts?.length ? input.sceneFacts : input.scenario?.scene_facts?.length ? input.scenario.scene_facts : input.character.storyline_facts;
   const facts = base.slice(0, 20).map((f) => f.slice(0, 300));
   return {
@@ -255,6 +293,7 @@ export function buildContext(input: { language: LanguageContext; session: Sessio
     turnSummary: (input.session.summary ?? '').slice(0, 2000),
     register: 'neutral',
     relationshipSummary: input.relationship,
+    ...(input.phrases ? { learnerPhrases: input.phrases } : {}),
   };
 }
 

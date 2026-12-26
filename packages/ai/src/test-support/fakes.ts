@@ -47,8 +47,34 @@ export class FakeReasoner implements TextReasoner {
     const list = this.queues.get(task) ?? [];
     const handler = list.length > 1 ? list.shift() : list[0];
     if (!handler) throw new Error(`FakeReasoner: no response scripted for task ${task}`);
-    return schema.parse(handler(prompt, locale));
+    const reply = handler(prompt, locale);
+    // A caller that reads the answer while it is written gets it in pieces, as a model would send it, with a pause
+    // after each piece (so work started on a piece can run before the next one arrives).
+    if (options?.onPartialText) {
+      // An answer whose first request was cut is written again from its start: the reader sees the cut one first.
+      const cut = this.cutFirst;
+      this.cutFirst = null;
+      const answers = cut === null ? [JSON.stringify(reply)] : [JSON.stringify(cut).slice(0, -2), JSON.stringify(reply)];
+      for (const written of answers) {
+        const step = Math.max(1, Math.ceil(written.length / this.pieces));
+        for (let end = step; end < written.length + step; end += step) {
+          options.onPartialText(written.slice(0, end));
+          await this.pause();
+        }
+      }
+    }
+    return schema.parse(reply);
   }
+
+  /** In how many pieces a reply is written for a caller that reads it as it is written. */
+  pieces = 8;
+  /**
+   * The next answer read while it is written is written twice: this one first, cut just before its end (as when the
+   * connection to the model drops and the client asks again by itself), then the scripted one. Used once.
+   */
+  cutFirst: unknown = null;
+  /** What happens between two pieces (tests replace it to let other work finish first). */
+  pause: () => Promise<void> = () => Promise.resolve();
 }
 
 /** Minimal fetch mock that routes by URL substring and records every call. */
@@ -89,6 +115,36 @@ export const jsonResponse = (data: unknown, status = 200, headers: Record<string
 
 export const chatResponse = (content: string, model = 'anthropic/claude-haiku-5.5', extra: Record<string, unknown> = {}) =>
   jsonResponse({ id: 'gen-test', model, provider: 'TestProvider', choices: [{ message: { role: 'assistant', content }, finish_reason: 'stop' }], usage: { prompt_tokens: 100, completion_tokens: 20, cost: 0.00005 }, ...extra });
+
+/**
+ * A streamed chat completion as OpenRouter sends it (`stream: true`): a comment line while the model starts, one
+ * event per piece of text, a last event with why it stopped and the usage, then `[DONE]`. `cuts` are the byte
+ * offsets where the body is split into network chunks (a chunk may end inside a line, or inside a character).
+ */
+export const streamedChatEvents = (pieces: readonly string[], model = 'openai/gpt-6-luna', extra: { finishReason?: string | null; usage?: Record<string, unknown> | null } = {}): string => {
+  const head = { id: 'gen-stream', model, provider: 'TestProvider', object: 'chat.completion.chunk' };
+  const lines = [': OPENROUTER PROCESSING', ''];
+  for (const piece of pieces) lines.push(`data: ${JSON.stringify({ ...head, choices: [{ index: 0, delta: { role: 'assistant', content: piece }, finish_reason: null }] })}`, '');
+  const finishReason = extra.finishReason === undefined ? 'stop' : extra.finishReason;
+  if (finishReason !== null) {
+    const usage = extra.usage === undefined ? { prompt_tokens: 100, completion_tokens: 20, cost: 0.00005 } : extra.usage;
+    lines.push(`data: ${JSON.stringify({ ...head, choices: [{ index: 0, delta: { content: '' }, finish_reason: finishReason }], ...(usage ? { usage } : {}) })}`, '');
+    lines.push('data: [DONE]', '');
+  }
+  return lines.join('\n');
+};
+
+export const sseResponse = (body: string, cuts: readonly number[] = [], status = 200): Response => {
+  const bytes = new TextEncoder().encode(body);
+  const edges = [0, ...cuts.filter((c) => c > 0 && c < bytes.length), bytes.length];
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (let i = 0; i + 1 < edges.length; i += 1) controller.enqueue(bytes.slice(edges[i], edges[i + 1]));
+      controller.close();
+    },
+  });
+  return new Response(stream, { status, headers: { 'content-type': 'text/event-stream' } });
+};
 
 /** A tiny valid MP3 frame sequence is not worth synthesising; use PCM for audio fixtures. */
 export const pcmFixture = (ms: number, rate = 16_000): Uint8Array => new Uint8Array(Math.round((ms / 1000) * rate * 2));

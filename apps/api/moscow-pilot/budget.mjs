@@ -35,20 +35,24 @@ export class Refused extends Error {
 // is only taken by a caller who is verified and charged. The first look
 // keeps a learner from being charged for an attempt the allowance refuses.
 // Returns false when the shared allowance is spent.
-export async function admit(env, actor, gate, kind, task, units) {
+export async function admit(env, actor, gate, kind, task, units, route) {
   if (!actor?.token && !actor?.preview) throw new Refused(401);
   const place = 'https://internal' + kind;
   if (!(await gate.fetch(place + '?peek')).ok) return false;
-  await reserve(env, actor, task, units);
+  await reserve(env, actor, task, units, route);
   return (await gate.fetch(place)).ok;
 }
 
-export async function reserve(env, actor, task, units) {
+// `route` names the provider of the attempt when a task can go to more than
+// one ('openrouter' for a reply asked of OpenRouter): the API prices and
+// records the attempt by it. Left out, and on an API that does not know the
+// field yet, the task is priced as it always was.
+export async function reserve(env, actor, task, units, route) {
   if (!actor?.token && !actor?.preview) throw new Refused(401);
   const serial = env.QUOTA.get(env.QUOTA.idFromName('monthly-reservations'));
   const result = await serial.fetch('https://internal/reserve', {
     method: 'POST',
-    body: JSON.stringify({ ...actor, task, units }),
+    body: JSON.stringify({ ...actor, task, units, route }),
   });
   if (result.status !== 204) {
     const denial = await result.json().catch(() => ({}));

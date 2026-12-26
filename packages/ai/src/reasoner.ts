@@ -174,6 +174,9 @@ export class OpenRouterTextReasoner implements TextReasoner {
     // One wall-clock budget across transport fallbacks and the optional repair.
     const deadline = verification ? AbortSignal.timeout(timeoutMs ?? 8_000) : undefined;
     let maxTokens = profile.params.maxOutputTokens ?? (verification ? 768 : undefined);
+    // The profile's own setting, else what the caller asks for (a live conversation asks for none). The client sends
+    // the value only to a model known to accept it.
+    const reasoningEffort = profile.params.reasoningEffort ?? options.reasoningEffort;
     for (let attempt = 0; attempt <= this.repairRetries; attempt += 1) {
       if (attempt > 0 && deadline?.aborted) break;
       const startedAt = Date.now();
@@ -186,6 +189,7 @@ export class OpenRouterTextReasoner implements TextReasoner {
             responseFormat,
             temperature: profile.params.temperature,
             shortCheck: verification,
+            ...(reasoningEffort ? { reasoningEffort } : {}),
             maxTokens,
             topP: profile.params.topP,
             ...(this.userHash ? { user: this.userHash } : {}),
@@ -195,6 +199,7 @@ export class OpenRouterTextReasoner implements TextReasoner {
             signal: deadline,
             maxRetries: profile.params.maxRetries ?? (verification ? 1 : undefined),
             tags: { task, traceId, templateId: prompt.templateId, templateVersion: prompt.templateVersion },
+            ...(options.onPartialText ? { onContent: options.onPartialText } : {}),
           },
         );
       } catch (error) {
@@ -232,7 +237,7 @@ export class OpenRouterTextReasoner implements TextReasoner {
         traceId,
         usage: result.usage,
         cost: result.estimatedCostUsd,
-        log: { attempt, templateId: prompt.templateId, templateVersion: prompt.templateVersion, requestId: result.requestId, generationId: result.generationId, provider: result.provider, finishReason: result.finishReason, maxTokens: maxTokens ?? null, messages: redactMessages(messages), strict: responseFormat.json_schema.strict ?? false, profileSource: profile.resolvedSource },
+        log: { attempt, templateId: prompt.templateId, templateVersion: prompt.templateVersion, requestId: result.requestId, generationId: result.generationId, provider: result.provider, finishReason: result.finishReason, maxTokens: maxTokens ?? null, messages: redactMessages(messages), strict: responseFormat.json_schema.strict ?? false, profileSource: profile.resolvedSource, reasoningEffort: result.reasoningEffort ?? null, ...(result.firstContentMs != null ? { firstContentMs: result.firstContentMs } : {}) },
       });
       if (parsed.success) return parsed.data;
 

@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
+import 'package:langquest_mobile/core/learning/learner_brief.dart';
 import 'package:flutter/painting.dart' show TextDirection;
 import 'package:langquest_mobile/features/call/call_portrait.dart';
 import 'package:langquest_mobile/features/call/call_screen.dart' show directionOf;
@@ -48,6 +50,48 @@ void main() {
     expect(opening.gloss, 'Hi! I’m Pablo. What’s your name?');
     expect(opening.audioUrl, startsWith('data:audio/mpeg;base64,'));
     expect(call.lines, [opening]);
+  });
+
+  test('the lines the learner already says go with the opening and with every turn, as ids only', () async {
+    const brief = LearnerBrief(level: 'elementary', known: ['11111111-1111-5111-8111-111111111111'], shaky: ['22222222-2222-5222-8222-222222222222']);
+    final phrases = {
+      'known': ['11111111-1111-5111-8111-111111111111'],
+      'shaky': ['22222222-2222-5222-8222-222222222222'],
+    };
+    final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+    final call = CallSession(
+      api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: server.client),
+      course: course,
+      missionId: missionId,
+      brief: brief,
+      voice: false,
+      newId: newId,
+    );
+    await call.start();
+    await call.sendText('Hola');
+    await call.sendCommand('hint');
+    final opening = server.bodies['POST /v1/ai/conversation/session']!.single;
+    expect(opening['learnerPhrases'], phrases);
+    expect([for (final turn in server.turnBodies()) turn['learnerPhrases']], [phrases, phrases]);
+    // The level is the account's (the course holds it): a call does not carry it.
+    expect(jsonEncode([opening, ...server.turnBodies()]), isNot(contains('elementary')));
+  });
+
+  test('a learner who has said no line yet, or chose no level, sends nothing more', () async {
+    for (final brief in [const LearnerBrief(level: 'beginner'), null]) {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+      final call = CallSession(
+        api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: server.client),
+        course: course,
+        brief: brief,
+        voice: false,
+        newId: newId,
+      );
+      await call.start();
+      await call.sendText('Hola');
+      expect(server.bodies['POST /v1/ai/conversation/session']!.single.containsKey('learnerPhrases'), isFalse);
+      expect(server.turnBodies().single.containsKey('learnerPhrases'), isFalse);
+    }
   });
 
   test('a written call asks for text only and plays nothing', () async {
@@ -260,5 +304,195 @@ void main() {
     final call = sessionWith(server);
     final opening = await call.start();
     expect(opening!.audioUrl, startsWith('data:audio/mpeg'), reason: 'mp3 stays as it is');
+  });
+
+  group('a reply that comes text first', () {
+    /// Lets the steps already sent by the server reach the session.
+    Future<void> arrive() async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('the line shows before the whole reply, the reply before its voice', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!', tentative: ['name'])], streams: true)
+        ..holdTurn = Completer<void>()
+        ..holdVoice = Completer<void>();
+      final call = sessionWith(server);
+      await call.start();
+      var changes = 0;
+      call.addListener(() => changes++);
+
+      final sending = call.sendText('Hola, me llamo Alex');
+      await arrive();
+      expect(server.turnBodies().single['stream'], isTrue);
+      // The line is on screen; the rest of the reply (its goals, its translation) is still being written.
+      final early = call.lines.last;
+      expect((early.fromLearner, early.text, early.voicePending, early.audioUrl), (false, '¡Encantado!', false, null));
+      expect(call.thinking, isTrue);
+      expect(call.objectives.last.tentative, isFalse);
+
+      server.holdTurn!.complete();
+      final reply = await sending;
+      expect(reply!.text, '¡Encantado!');
+      expect(reply.id, early.id, reason: 'the same bubble goes on');
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2), reason: 'the opening and this one line, not the early line twice');
+      expect(call.lines.last, same(reply));
+      expect(call.thinking, isFalse, reason: 'the learner can answer while the voice is made');
+      expect(call.objectives.last.tentative, isTrue);
+      expect((reply.voicePending, reply.audioUrl), (true, null));
+
+      final before = changes;
+      server.holdVoice!.complete();
+      expect(await reply.voice, startsWith('data:audio/mpeg;base64,'));
+      expect(reply.voicePending, isFalse);
+      expect(reply.audioUrl, startsWith('data:audio/mpeg;base64,'));
+      expect(changes, greaterThan(before), reason: 'the screen is told: the line can be played again');
+    });
+
+    test('a line the character writes again takes the place of the first: one bubble, the last text', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)
+        ..firstDraft = 'Encantado de'
+        ..holdTurn = Completer<void>();
+      final call = sessionWith(server);
+      await call.start();
+      final sending = call.sendText('Hola, me llamo Alex');
+      await arrive();
+      final early = call.lines.last;
+      expect((early.fromLearner, early.text), (false, '¡Encantado!'));
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2), reason: 'the opening and one early line, not two');
+      expect(call.lines.any((l) => l.text == 'Encantado de'), isFalse);
+
+      server.holdTurn!.complete();
+      final reply = await sending;
+      expect((reply!.id, reply.text), (early.id, '¡Encantado!'));
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2));
+    });
+
+    test('a spoken take: what was heard shows while the character is still writing', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(heard: 'Hola, me llamo Alex', reply: '¡Encantado, Alex!')], streams: true)..holdTurn = Completer<void>();
+      final call = sessionWith(server);
+      await call.start();
+      final sending = call.sendTake(FakeTake());
+      await arrive();
+      final mine = call.lines.firstWhere((l) => l.fromLearner);
+      expect((mine.text, mine.pending, call.thinking), ('Hola, me llamo Alex', false, true));
+      server.holdTurn!.complete();
+      expect((await sending)!.text, '¡Encantado, Alex!');
+      expect(call.learnerTurns, 1);
+    });
+
+    test('a voice that could not be made: the line stays, written', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)..voiceFails = true;
+      final call = sessionWith(server);
+      await call.start();
+      final reply = await call.sendText('Hola');
+      expect(await reply!.voice, isNull);
+      expect((reply.text, reply.voicePending, reply.audioUrl), ('¡Encantado!', false, null));
+      expect((call.phase, call.notice), (CallPhase.active, null));
+    });
+
+    test('a written call, and an answer in one piece from an older server: no voice is awaited', () async {
+      final written = sessionWith(FakeConversationServer(turns: const [ScriptedTurn(reply: 'Vale.')], streams: true, withAudio: false), voice: false);
+      await written.start();
+      final line = await written.sendText('Hola');
+      expect((line!.voicePending, await line.voice), (false, null));
+
+      final older = sessionWith(FakeConversationServer(turns: const [ScriptedTurn(reply: 'Vale.')]));
+      await older.start();
+      final whole = await older.sendText('Hola');
+      expect(whole!.voicePending, isFalse);
+      expect(whole.audioUrl, startsWith('data:audio/mpeg;base64,'), reason: 'it came with the reply, as before');
+      expect(await whole.voice, whole.audioUrl);
+    });
+
+    test('a learner who reads the line in Latin letters sees nothing before the whole reply', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)..holdTurn = Completer<void>();
+      final call = CallSession(
+        api: LangQuestApi(baseUrl: 'https://api.test', accessToken: () async => 't', client: server.client),
+        course: course,
+        missionId: missionId,
+        voice: true,
+        earlyLine: false,
+        newId: newId,
+      );
+      await call.start();
+      final sending = call.sendText('Hola');
+      await arrive();
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(1), reason: 'the opening only');
+      server.holdTurn!.complete();
+      expect((await sending)!.text, '¡Encantado!');
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2));
+    });
+
+    test('the connection is lost after the line: the same turn is asked again, and its reply shows once', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)..dropAfterLine = true;
+      final call = sessionWith(server);
+      await call.start();
+      final reply = await call.sendText('Hola');
+      final sent = server.turnBodies();
+      expect(sent, hasLength(2));
+      expect(sent.first['clientTurnId'], sent.last['clientTurnId']);
+      expect(reply!.text, '¡Encantado!');
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2));
+      expect(call.lines.where((l) => l.fromLearner), hasLength(1));
+      // The server replays the reply it recorded, without a voice.
+      expect((reply.voicePending, await reply.voice), (false, null));
+    });
+
+    test('a failure after the answer began ends the turn like a refused request: no early line is left', () async {
+      final ended = sessionWith(FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)..errorAfterLine = 412);
+      await ended.start();
+      expect(await ended.sendText('Hola'), isNull);
+      expect((ended.phase, ended.failure), (CallPhase.failed, CallFailure.ended));
+      expect(ended.lines, hasLength(1), reason: 'the opening; neither the learner line nor the early line');
+
+      final flaky = sessionWith(FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!'), ScriptedTurn(reply: 'Vale.')], streams: true)..errorAfterLine = 503);
+      await flaky.start();
+      expect(await flaky.sendText('Hola'), isNull);
+      expect((flaky.phase, flaky.notice, flaky.thinking), (CallPhase.active, CallNotice.turnFailed, false));
+      expect(flaky.lines, hasLength(1));
+      expect((await flaky.sendText('Hola'))!.text, 'Vale.', reason: 'the call goes on');
+    });
+
+    test('Translate is only read: asked in one piece, with no voice', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: 'Vale.')], streams: true);
+      final call = sessionWith(server);
+      await call.start();
+      await call.sendText('Hola');
+      final reply = call.lastCharacterLine!;
+      final lines = call.lines.length;
+      expect(await call.translateLast(), isTrue);
+      final asked = server.turnBodies().last;
+      expect(asked['input'], {'kind': 'command', 'command': 'translate'});
+      expect(asked['voice'], isFalse);
+      expect(asked.containsKey('stream'), isFalse);
+      expect((reply.gloss, reply.translationShown), ('Okay.', true));
+      expect(call.lines, hasLength(lines));
+    });
+  });
+
+  group('server-sent events', () {
+    Future<List<List<Object?>>> read(List<List<int>> chunks) async => [
+      await for (final e in LangQuestApi.serverSentEvents(Stream.fromIterable(chunks))) [e.name, e.data],
+    ];
+
+    test('events are read whatever the cuts between chunks, a Cyrillic letter included', () async {
+      final bytes = utf8.encode(': keep-alive\n\nevent: line\ndata: {"text":"Здравствуйте!"}\n\nevent: done\ndata: {}\n\n');
+      for (final size in [1, 2, 3, 7, bytes.length]) {
+        final chunks = [for (var i = 0; i < bytes.length; i += size) bytes.sublist(i, i + size > bytes.length ? bytes.length : i + size)];
+        expect(await read(chunks), [
+          ['line', {'text': 'Здравствуйте!'}],
+          ['done', <String, Object?>{}],
+        ], reason: 'chunks of $size');
+      }
+    });
+
+    test('data on several lines is one JSON; an event that is not a JSON object is skipped; CRLF is read', () async {
+      expect(await read([utf8.encode('event: turn\r\ndata: {"a":\r\ndata: 1}\r\n\r\nevent: odd\ndata: nope\n\ndata: {"b":2}\n\n')]), [
+        ['turn', {'a': 1}],
+        ['message', {'b': 2}],
+      ]);
+    });
   });
 }

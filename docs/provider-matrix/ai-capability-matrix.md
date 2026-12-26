@@ -102,6 +102,18 @@ inferred, not measured, and the adapter advertises `features.tone=true` only for
 Prices are seeded from `openrouter-models-snapshot-2026-10-14.json` and refreshed at runtime via `client.models.refreshPricing()`;
 the provider-reported `usage.cost` always wins for the `ai_requests` ledger.
 
+### Reply speed (since 2026-12-25, `reply-speed-2026-12-25.md`)
+
+- A call reply and the hint ask for no hidden thinking (`reasoning: { effort: 'none' }`): about 0.5 s to the line
+  instead of 2.2 s on `openai/gpt-6-luna`. The value goes only to models that accept it (GPT 6 Luna, Claude Haiku
+  5.5; list in `packages/ai/src/openrouter/reasoning.ts`). Where `claude-sonnet-5.5` answers first (the dialect
+  courses), nothing is sent and the model keeps its default. A profile can set `params.reasoningEffort` itself.
+- The pipeline starts the voice on the draft of the line and gives the line and the whole reply to its caller
+  before the voice exists (`LatencyHooks.onLine`, `onReply`); the API's turn route sends them as server-sent events
+  when asked with `stream: true`.
+- Balade à Moscou does not use this package: its Worker asks `openai/gpt-6-luna` on OpenRouter first and falls back
+  to Workers AI (`apps/mobile_flutter/tool/moscow/README.md`).
+
 ### Profile overlay semantics (`ModelProfileRegistry.refresh`)
 
 The registry keeps two layers per `task × variety × source` scope: the package default above and an optional DB overlay.

@@ -4,7 +4,7 @@ import { API_ERROR_HTTP_STATUS, ApiProblem, ConfirmQuerySchema, QueryBooleanSche
 import { EnrollmentCreateRequestSchema, EnrollmentDeleteQuerySchema, EnrollmentDeleteResponseSchema, EnrollmentPatchQuerySchema, EnrollmentPatchRequestSchema, EnrollmentsListQuerySchema, MeResponseSchema, MissionDetailResponseSchema, PatchSettingsRequestSchema, ProgressSyncRequestSchema, type CoursesResponse } from './learner';
 import { ManifestMissionSchema } from '../manifest';
 import { MediaStreamQuerySchema, type PlaybackUrlRequest } from './audio';
-import { ConversationSessionCreateRequestSchema, ConversationTurnRequestSchema, ModelCapabilitiesQuerySchema, PronunciationAssessRequestSchema, SynthesizeRequestSchema, type ConversationEndRequest, type TranscribeResponse } from './speech';
+import { ConversationSessionCreateRequestSchema, ConversationTurnRequestSchema, ConversationTurnStreamEventSchema, ModelCapabilitiesQuerySchema, PronunciationAssessRequestSchema, SynthesizeRequestSchema, type ConversationEndRequest, type TranscribeResponse } from './speech';
 import { AudioProgressPutRequestSchema, AudioProgressPutResponseSchema } from './audio';
 import { EvaluatorOutputSchema, emptyEvaluatorOutput } from '../ai/conversation';
 import {
@@ -261,6 +261,42 @@ describe('integration-gap closures (cross-package-gaps 2026-10-15)', () => {
     expect(ConversationTurnRequestSchema.safeParse({ ...turnBase, audio: inlineClip }).success).toBe(true);
     expect(ConversationTurnRequestSchema.safeParse({ ...turnBase, audio: { source: 'inline', base64: 'AAAA', encoding: 'opus', sampleRateHz: null } }).success).toBe(true);
     expect(ConversationTurnRequestSchema.safeParse({ ...turnBase, audio: { base64: '', mime: 'audio/webm', durationMs: 10 } }).success).toBe(false);
+  });
+
+  it('conversation turn: text first and no voice are opt-in flags, absent unless sent', () => {
+    const plain = ConversationTurnRequestSchema.parse(turnBase);
+    expect('stream' in plain).toBe(false);
+    expect('voice' in plain).toBe(false);
+    expect(ConversationTurnRequestSchema.parse({ ...turnBase, stream: true, voice: false })).toMatchObject({ stream: true, voice: false });
+    expect(ConversationTurnRequestSchema.safeParse({ ...turnBase, stream: 'yes' }).success).toBe(false);
+    expect(ConversationTurnRequestSchema.safeParse({ ...turnBase, voice: 0 }).success).toBe(false);
+  });
+
+  it('a streamed turn: each event is checked by its name; the turn event carries the JSON answer, the error event the envelope error with its status', () => {
+    const session = { sessionId: uuid, state: 'listening', mode: 'push_to_talk', targetVarietyId: 'ru', turnCount: 2, lastLearnerTurnId: uuid, lastCharacterTurnId: uuid, lastSeq: 4, objectivesCompleted: [], startedAt: '2026-12-25T10:00:00.000Z', updatedAt: '2026-12-25T10:00:05.000Z', endedAt: null };
+    const turn = { turnId: uuid, characterId: uuid, text: 'Здравствуйте!', transliteration: 'Zdravstvuyte!', sourceGloss: 'Bonjour !', expression: 'talking', respondsToCommand: null, tentativeObjectiveIds: [], audio: null, endsConversation: false, model: null, latencyMs: 640 };
+    const answer = { session, learnerTranscript: { text: 'Добрый день', confidence: 0.9 }, characterTurn: turn, replayed: false, evaluationPending: false, objectivesCompleted: [] };
+    const audio = { assetId: null, url: 'https://media.example/turn.wav', durationMs: 1800, synthetic: true };
+    const events = [
+      { event: 'heard', data: { learnerTranscript: { text: 'Добрый день', confidence: 0.9 } } },
+      { event: 'line', data: { text: 'Здравствуйте!' } },
+      { event: 'turn', data: answer },
+      { event: 'turn', data: { ...answer, characterTurn: null, speech: { speechDetected: false, reason: 'empty_transcript' } } },
+      { event: 'audio', data: { turnId: uuid, audio } },
+      { event: 'audio', data: { turnId: uuid, audio: null } },
+      { event: 'error', data: { code: 'precondition_failed', message: 'This conversation has ended.', status: 412, traceId: 'req-1' } },
+      { event: 'done', data: {} },
+    ];
+    for (const event of events) expect(ConversationTurnStreamEventSchema.safeParse(event).success, JSON.stringify(event)).toBe(true);
+    for (const event of [
+      { event: 'line', data: { text: '' } },
+      { event: 'audio', data: { audio } }, // which turn?
+      { event: 'error', data: { code: 'precondition_failed', message: 'x', status: 200 } },
+      { event: 'error', data: { code: 'made_up', message: 'x', status: 500 } },
+      { event: 'turn', data: { ...answer, characterTurn: { ...turn, text: undefined } } },
+      { event: 'voice', data: {} },
+    ])
+      expect(ConversationTurnStreamEventSchema.safeParse(event).success, JSON.stringify(event)).toBe(false);
   });
 
   it('settings patch accepts null to clear the default source language (mirrors nullable MeResponse)', () => {

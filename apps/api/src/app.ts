@@ -150,7 +150,7 @@ export function createApp(options: AppOptions): AppContext {
       c.set('services', createRequestServices(shared, {
         installation: identifyInstallation(principal, c.req.header('X-Installation-Id'), c.req.header('X-Client-Platform')),
         principal, log: c.get('log'), requestId: c.get('requestId'), executionCtx: c.get('executionCtx'),
-        clientKey: c.get('clientKey'), signal: c.get('abortSignal'),
+        clientKey: c.get('clientKey'), signal: c.get('abortSignal'), abort: c.get('abortRequest'),
       }));
       await next();
     });

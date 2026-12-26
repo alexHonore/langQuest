@@ -7,7 +7,7 @@ import { OpenRouterSpeechRecognizer } from '../speech/stt';
 import { OpenRouterSpeechSynthesizer } from '../speech/tts';
 import type { CharacterResponder } from '../conversation/character-agent';
 import { DuplexProviderStub } from './duplex-stub';
-import { CancelledError, PipelineRealtimeProvider, createCancellationToken } from './pipeline';
+import { CancelledError, MAX_EARLY_VOICES, PipelineRealtimeProvider, createCancellationToken, type PipelineSynthesizer } from './pipeline';
 import { signSessionTicket, verifySessionTicket } from './tickets';
 
 const SECRET = 'a-very-long-ticket-secret-for-tests';
@@ -175,6 +175,143 @@ describe('PipelineRealtimeProvider', () => {
     expect(res.turn?.text).toBe('y');
     expect(res.audio).toBeNull();
     expect(tts).toEqual([]);
+  });
+});
+
+describe('PipelineRealtimeProvider: text first, voice started early', () => {
+  interface Voiced { text: string; rate: number | undefined; cacheScope: string | undefined }
+  /** A voice that records what it was asked for, and can be made to fail on chosen calls. */
+  const voice = (voiced: Voiced[], timeline: string[] = [], failOn: number[] = []): PipelineSynthesizer => ({
+    ...synthesizer([]),
+    synthesize: async (text, _l, voiceId, options): Promise<AudioOutput> => {
+      voiced.push({ text, rate: options?.rate, cacheScope: options?.cacheScope });
+      timeline.push(`voice:${text}`);
+      if (failOn.includes(voiced.length)) throw new Error('voice provider down');
+      return { encoding: 'pcm16', sampleRateHz: 24_000, durationMs: 800, assetId: null, url: null, base64: `audio of ${text}`, provider: 'fake-tts', voiceId, synthetic: true, cached: false };
+    },
+  });
+  /** A character that announces drafts and lines the way the real one does, then gives its final turn. */
+  const speaker = (script: { drafts?: string[]; lines?: string[]; final: string; rate?: number; prepared?: boolean }, timeline: string[] = [], seen: { onDraft?: boolean; onLine?: boolean } = {}): CharacterResponder => ({
+    respond: async (input) => {
+      seen.onDraft = !!input.onDraft;
+      seen.onLine = !!input.onLine;
+      for (const draft of script.drafts ?? []) input.onDraft?.(draft);
+      for (const line of script.lines ?? []) input.onLine?.(line);
+      await Promise.resolve();
+      timeline.push('reply written');
+      return {
+        turn: { turnId: '66666666-6666-4666-8666-666666666666', characterId: CHARACTER_ID, text: script.final, transliteration: null, sourceGloss: null, expression: 'talking', respondsToCommand: null, tentativeObjectiveIds: [], audio: null, endsConversation: false, model: null, latencyMs: 5 },
+        guard: null, usedRecoveryLine: false, playbackRate: script.rate ?? 1, model: null, ...(script.prepared ? { preparedSpeech: true } : {}),
+      };
+    },
+  });
+  const run = (p: PipelineRealtimeProvider, extra: Partial<Parameters<PipelineRealtimeProvider['runTurn']>[0]> = {}) =>
+    p.runTurn({ config: config('ar-MA'), persona, learnerInput: { kind: 'text', text: 'سلام' }, lastCharacterText: null, token: createCancellationToken(), ...extra });
+  const provider = (characterAgent: CharacterResponder, synth: PipelineSynthesizer) => new PipelineRealtimeProvider({ recognizer: recognizer('x'), synthesizer: synth, characterAgent, ticketSecret: SECRET });
+
+  it('starts the voice as soon as the line is written and uses it when the reply ends with that line', async () => {
+    const voiced: Voiced[] = [];
+    const timeline: string[] = [];
+    const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }, timeline), voice(voiced, timeline)));
+    // Asked once, and before the reply was complete.
+    expect(voiced).toEqual([{ text: 'واخا!', rate: 1, cacheScope: 'none' }]);
+    expect(timeline).toEqual(['voice:واخا!', 'reply written']);
+    expect(res.audio?.base64).toBe('audio of واخا!');
+    expect(res.turn?.audio).toMatchObject({ synthetic: true, durationMs: 800 });
+    expect(res.latency.voiceStartedEarly).toBe(true);
+  });
+
+  it('voices the final line when it is not the draft: the early voice is never played', async () => {
+    const voiced: Voiced[] = [];
+    const res = await run(provider(speaker({ drafts: ['مسودة'], final: 'واخا، قهوة وحدة!' }), voice(voiced)));
+    expect(voiced.map((v) => v.text)).toEqual(['مسودة', 'واخا، قهوة وحدة!']);
+    expect(res.audio?.base64).toBe('audio of واخا، قهوة وحدة!');
+    expect(res.latency.voiceStartedEarly).toBe(false);
+  });
+
+  it('starts at most two voices on drafts, and none twice for the same line', async () => {
+    expect(MAX_EARLY_VOICES).toBe(2);
+    const voiced: Voiced[] = [];
+    const res = await run(provider(speaker({ drafts: ['a', 'a', 'b', 'c'], final: 'c' }), voice(voiced)));
+    expect(voiced.map((v) => v.text)).toEqual(['a', 'b', 'c']);
+    expect(res.audio?.base64).toBe('audio of c');
+    expect(res.latency.voiceStartedEarly).toBe(false);
+  });
+
+  it('an early voice that fails is not an error of the turn: the line is voiced again', async () => {
+    const voiced: Voiced[] = [];
+    const res = await run(provider(speaker({ drafts: ['واخا!'], final: 'واخا!' }), voice(voiced, [], [1])));
+    expect(voiced.map((v) => v.text)).toEqual(['واخا!', 'واخا!']);
+    expect(res.audio?.base64).toBe('audio of واخا!');
+    expect(res.latency.voiceStartedEarly).toBe(false);
+  });
+
+  it('still fails the turn when the voice of the final line fails (as before)', async () => {
+    await expect(run(provider(speaker({ final: 'واخا!' }), voice([], [], [1])))).rejects.toThrow('voice provider down');
+  });
+
+  it('never plays a normal-speed early voice for a slowed line or a prepared one', async () => {
+    const slow: Voiced[] = [];
+    await run(provider(speaker({ drafts: ['واخا!'], final: 'واخا!', rate: 0.75 }), voice(slow)));
+    expect(slow).toEqual([{ text: 'واخا!', rate: 1, cacheScope: 'none' }, { text: 'واخا!', rate: 0.75, cacheScope: 'none' }]);
+    const prepared: Voiced[] = [];
+    await run(provider(speaker({ drafts: ['واخا!'], final: 'واخا!', prepared: true }), voice(prepared)));
+    expect(prepared.at(-1)).toEqual({ text: 'واخا!', rate: 1, cacheScope: 'shared_approved' });
+  });
+
+  it('tells a caller the line, then the whole reply, then the voice, in that order', async () => {
+    const order: string[] = [];
+    const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), voice([])), {
+      hooks: {
+        onLine: (text) => void order.push(`line:${text}`),
+        onReply: ({ turn, playbackRate, speech }) => void order.push(`reply:${turn.text}:${playbackRate}:${turn.audio === null ? 'no voice yet' : 'voice'}:${speech === null ? 'typed' : 'spoken'}`),
+        onLlmComplete: () => void order.push('written'),
+        onFirstAudio: () => void order.push('voice'),
+        onTurnComplete: () => void order.push('done'),
+      },
+    });
+    expect(order).toEqual(['line:واخا!', 'written', 'reply:واخا!:1:no voice yet:typed', 'voice', 'done']);
+    expect(res.latency.lineMs).not.toBeNull();
+    expect(res.latency.lineMs).toBeLessThanOrEqual(res.latency.totalMs);
+  });
+
+  it('asks the character for its line only when someone uses it', async () => {
+    const withVoice: { onDraft?: boolean; onLine?: boolean } = {};
+    await run(provider(speaker({ final: 'y' }, [], withVoice), voice([])));
+    expect(withVoice).toEqual({ onDraft: true, onLine: false });
+    const textOnly: { onDraft?: boolean; onLine?: boolean } = {};
+    const voiced: Voiced[] = [];
+    const lines: string[] = [];
+    const res = await run(provider(speaker({ drafts: ['y'], lines: ['y'], final: 'y' }, [], textOnly), voice(voiced)), { textOnly: true });
+    expect(textOnly).toEqual({ onDraft: false, onLine: false });
+    expect(voiced).toEqual([]);
+    expect(res.audio).toBeNull();
+    expect(res.latency.lineMs ?? null).toBeNull();
+    // Text only, with a caller that shows the line: the line is announced, nothing is voiced.
+    const shown: { onDraft?: boolean; onLine?: boolean } = {};
+    await run(provider(speaker({ drafts: ['y'], lines: ['y'], final: 'y' }, [], shown), voice(voiced)), { textOnly: true, hooks: { onLine: (text) => void lines.push(text) } });
+    expect(shown).toEqual({ onDraft: false, onLine: true });
+    expect(lines).toEqual(['y']);
+    expect(voiced).toEqual([]);
+  });
+
+  it('a learner who interrupts while the reply is written gets no reply, and the early voice harms nothing', async () => {
+    const voiced: Voiced[] = [];
+    const token = createCancellationToken();
+    const interrupting: CharacterResponder = {
+      respond: async (input) => {
+        input.onDraft?.('واخا!');
+        token.cancel('barge_in');
+        return speaker({ final: 'واخا!' }).respond(input);
+      },
+    };
+    const replies: string[] = [];
+    const res = await run(provider(interrupting, voice(voiced, [], [1])), { token, hooks: { onReply: ({ turn }) => void replies.push(turn.text) } });
+    expect(res.turn).toBeNull();
+    expect(res.audio).toBeNull();
+    expect(res.latency).toMatchObject({ cancelled: true, cancelReason: 'barge_in' });
+    expect(replies).toEqual([]);
+    expect(voiced.map((v) => v.text)).toEqual(['واخا!']);
   });
 });
 

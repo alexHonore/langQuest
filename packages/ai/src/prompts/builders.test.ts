@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OBSERVATION_TYPE_VALUES } from '@langquest/contracts';
+import { LEARNER_LEVEL_VALUES, OBSERVATION_TYPE_VALUES } from '@langquest/contracts';
 import { conversationContext, persona } from '../test-support/fakes';
 import { EvaluatorLlmSchema, PROMPT_VERSIONS, buildCharacterPrompt, buildEvaluatorPrompt, buildExplanationPrompt, evaluatorSkillCatalogLines, regionalInstruction } from './builders';
 
@@ -84,5 +84,60 @@ describe('evaluator prompt — skill keys come from the registry only (HANDOFF �
     expect(prompt.user).not.toContain('Skill catalog');
     expect(evaluatorSkillCatalogLines(context, [])).toBeNull();
     expect(evaluatorSkillCatalogLines({ ...context, objectives: [] }, ['ask_name'])).toBe('Skill catalog (the only valid skillKey values, copy them exactly):\nSkills: ask_name');
+  });
+});
+
+describe('prompt builders — the learner’s own lines (§3.2 level-aware partner)', () => {
+  const base = conversationContext('russian', 'fr');
+  const briefed = { ...base, learnerPhrases: { known: ['Здравствуйте!', 'Чай, пожалуйста.'], shaky: ['Сколько стоит?'] } };
+  const lists = 'Lines the learner already says well:\n- Здравствуйте!\n- Чай, пожалуйста.\nLines the learner is still learning:\n- Сколько стоит?';
+  const character = (context: typeof base) => buildCharacterPrompt({ context, persona, learnerText: 'Здравствуйте!', command: null, lastCharacterText: null });
+  const explain = (context: typeof base, command: 'hint' | 'translate' | 'meaning' | 'example') => buildExplanationPrompt({ context, persona, command, lastCharacterText: 'Что вы хотите?', learnerText: null });
+
+  it('the character is told to build on them, with the lines themselves in the context', () => {
+    const prompt = character(briefed);
+    expect(prompt.system).toContain('LEARNER\'S OWN LINES: the context lists Russian lines this learner has already said.');
+    expect(prompt.system).toContain('at most one new word per turn');
+    expect(prompt.system).toContain('Stay in the scene and on its objectives.');
+    expect(prompt.user).toContain(lists);
+    // The learner's words stay the last thing the character reads.
+    expect(prompt.user.indexOf(lists)).toBeLessThan(prompt.user.indexOf('Learner just said:'));
+    expect(prompt.templateVersion).toBe('2026-12-25.1');
+  });
+
+  it('one list alone is enough, and no list leaves the prompt as it was', () => {
+    const knownOnly = character({ ...base, learnerPhrases: { known: ['Спасибо.'], shaky: [] } });
+    expect(knownOnly.user).toContain('Lines the learner already says well:\n- Спасибо.');
+    expect(knownOnly.user).not.toContain('still learning');
+    for (const context of [base, { ...base, learnerPhrases: { known: [], shaky: [] } }]) {
+      const prompt = character(context);
+      expect(`${prompt.system}\n${prompt.user}`).not.toMatch(/LEARNER'S OWN LINES|Lines the learner/);
+    }
+    // The sentence-length guidance still comes from the level: the lines do not replace it.
+    expect(character(briefed).system).toContain('Use very short sentences (max ~8 words)');
+  });
+
+  it('new words come one at a time for a beginner; a learner who chose a higher level is not held to their lesson words', () => {
+    const at = (learnerLevel: (typeof LEARNER_LEVEL_VALUES)[number]) => character({ ...briefed, language: { ...briefed.language, learnerLevel } }).system;
+    for (const level of ['beginner', 'elementary'] as const) expect(at(level)).toContain('at most one new word per turn');
+    for (const level of ['intermediate', 'upper_intermediate', 'advanced'] as const) {
+      expect(at(level)).not.toContain('at most one new word per turn');
+      // The lines are still something to build on, at the level's own way of speaking.
+      expect(at(level)).toContain('LEARNER\'S OWN LINES');
+      expect(at(level)).toContain('Give a natural opening for a line they are still learning. Stay in the scene');
+    }
+    expect(LEARNER_LEVEL_VALUES).toHaveLength(5);
+    expect(at('advanced')).toContain('Fully natural speech');
+  });
+
+  it('a hint prefers one of their lines; the other helps and the evaluator do not carry them', () => {
+    const hint = explain(briefed, 'hint');
+    expect(hint.user).toContain('suggest that line or a small variation of it rather than a new one');
+    expect(hint.user).toContain(lists);
+    expect(explain(base, 'hint').user).not.toMatch(/rather than a new one|Lines the learner/);
+    for (const command of ['translate', 'meaning', 'example'] as const) expect(explain(briefed, command).user).not.toContain('Lines the learner');
+    const evaluator = buildEvaluatorPrompt({ context: briefed, transcriptWindow: [{ role: 'learner', text: 'Здравствуйте!' }] });
+    expect(`${evaluator.system}\n${evaluator.user}`).not.toContain('Здравствуйте!\n- Чай');
+    expect(evaluator.user).not.toContain('Lines the learner');
   });
 });

@@ -58,10 +58,24 @@ export const isCreationVoiceModel = (id: string) => /^google\/gemini-[a-z0-9.-]*
 export const AiProviderSchema = z.enum(['openrouter', 'openai', 'azure_speech', 'deepgram', 'elevenlabs', 'google', 'local', 'other']);
 export type AiProvider = z.infer<typeof AiProviderSchema>;
 
+/**
+ * How much hidden thinking a model does before it starts its answer, where the model lets the caller choose. `none`
+ * switches it off, so the first word comes at once. A value is sent only to a model known to accept it
+ * (`@langquest/ai` keeps that list, each entry tried on the live API); any other model, and any value not on that
+ * list, leaves the model at its own default.
+ */
+export const ReasoningEffortSchema = z.enum(['none', 'minimal', 'low', 'medium', 'high']);
+export type ReasoningEffort = z.infer<typeof ReasoningEffortSchema>;
+
 export const ModelParamsSchema = z.object({
   temperature: z.number().min(0).max(2).optional(),
   topP: z.number().min(0).max(1).optional(),
   maxOutputTokens: NonNegativeIntSchema.optional(),
+  /**
+   * Wins over what the caller asks for (a live conversation asks for `none`); see `ReasoningEffortSchema`. Setting
+   * `medium` here gives a model its thinking back for this task without a deploy.
+   */
+  reasoningEffort: ReasoningEffortSchema.optional(),
   /** Context budget in tokens for backend technical calls (not a learner quota). */
   contextBudgetTokens: NonNegativeIntSchema.optional(),
   timeoutMs: NonNegativeIntSchema.optional(),
