@@ -544,7 +544,9 @@ test('the safety net: whatever OpenRouter does wrong, Cloudflare writes the repl
   };
   for (const [name, answer] of Object.entries(failures)) {
     const { env, post, calls, network, storage } = fixture();
-    env.OPENROUTER_API_KEY = 'key-of-the-worker';
+    // A key of its own for each: a refused credit puts its key aside for a
+    // while (the next test), which must not reach the other cases.
+    env.OPENROUTER_API_KEY = 'key-of-the-worker, ' + name.trim();
     const reserved = [];
     env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
     asked = answer;
@@ -571,6 +573,48 @@ test('the safety net: whatever OpenRouter does wrong, Cloudflare writes the repl
     assert.deepEqual(warned, [
       'chat: no reply from OpenRouter (' + name.trim() + '), Cloudflare writes it',
     ]);
+  }
+});
+
+test('a key or a credit OpenRouter refuses is left alone for ten minutes: Cloudflare writes, at its own price', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const words = { person: 'olga', words: 'Как зовут вашу собаку?' };
+  for (const status of [401, 402]) {
+    const { env, post, calls, network } = fixture();
+    env.OPENROUTER_API_KEY = 'key-of-the-worker, refused with ' + status;
+    const reserved = [];
+    env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+    asked = () => new Response('{"error":{"code":' + status + '}}', { status });
+    // The refusal itself: OpenRouter was asked, Cloudflare wrote the reply.
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal(network.length, 1);
+    // The next replies are asked of Cloudflare alone: no request leaves for
+    // OpenRouter, and one attempt is recorded, as Cloudflare's.
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal(network.length, 1);
+    assert.equal(calls.length, 3);
+    assert.deepEqual(
+      reserved.map((r) => r.route),
+      ['openrouter', undefined, undefined, undefined],
+    );
+    assert.equal(warned.length, 1);
+    // Ten minutes later OpenRouter is asked again, and answers.
+    t.mock.timers.tick(10 * 60_000);
+    asked = () => streamed(JSON.stringify(sample));
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal(network.length, 2);
+    assert.equal(calls.length, 3);
+    assert.equal(reserved.at(-1).route, 'openrouter');
+  }
+  // Anything that can pass by itself is asked again at the very next reply.
+  for (const status of [403, 429, 502]) {
+    const { env, post, network } = fixture();
+    env.OPENROUTER_API_KEY = 'key-of-the-worker, passing ' + status;
+    asked = () => new Response('{"error":{"code":' + status + '}}', { status });
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal((await post('/chat', words)).status, 200);
+    assert.equal(network.length, 2, 'status ' + status);
   }
 });
 

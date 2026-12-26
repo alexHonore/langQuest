@@ -205,6 +205,15 @@ function streamed(text) {
   return content;
 }
 
+// OpenRouter refusing the key (401) or the account's credit (402) is not
+// healed by asking again. After one such refusal the key is left alone for
+// ten minutes: Cloudflare is asked directly, with no round trip lost and no
+// attempt recorded for nothing. Kept per isolate: another one finds out with
+// a single request of its own. Never logged, never sent anywhere.
+const refused = new Map();
+const pause = 10 * 60_000;
+const usable = (key) => !!key && !(refused.get(key) > Date.now());
+
 // One attempt on OpenRouter: the reply object, or undefined for anything
 // else. Nothing here is the learner's to see: the safety net answers instead.
 async function written(env, messages) {
@@ -231,7 +240,11 @@ async function written(env, messages) {
     if (response.ok) {
       const reply = JSON.parse(streamed(await response.text()));
       if (reply && typeof reply === 'object' && !Array.isArray(reply)) return reply;
-    } else why = 'status ' + response.status;
+    } else {
+      why = 'status ' + response.status;
+      if (response.status === 401 || response.status === 402)
+        refused.set(env.OPENROUTER_API_KEY, Date.now() + pause);
+    }
   } catch (error) {
     why =
       error?.name === 'TimeoutError'
@@ -261,7 +274,7 @@ async function speak(env, actor, gate, body) {
   }
   messages.push({ role: 'user', content: tidy(body.words) });
   const length = messages.reduce((n, m) => n + m.content.length, 0);
-  const route = env.OPENROUTER_API_KEY ? 'openrouter' : undefined;
+  const route = usable(env.OPENROUTER_API_KEY) ? 'openrouter' : undefined;
   if (!(await admit(env, actor, gate, '/chat', 'chat', length, route))) throw Error('limit');
   let reply = route && (await written(env, messages));
   if (!reply) {

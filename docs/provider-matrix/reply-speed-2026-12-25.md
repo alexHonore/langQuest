@@ -63,7 +63,8 @@ For comparison, from the two prompt-test rounds of the same week: the game's mod
   the line, the recorded turn, then its voice. The Flutter app shows the line, then the whole reply, and says the
   voice when it arrives. `voice: false` (the Translate help) makes no voice at all.
 - Balade à Moscou asks OpenRouter first (`openai/gpt-6-luna`, thinking off, strict schema, 4.5 s of patience), with
-  the Workers AI model as the safety net (`apps/mobile_flutter/tool/moscow/README.md`).
+  the Workers AI model as the safety net (`apps/mobile_flutter/tool/moscow/README.md`). A key or a credit that
+  OpenRouter refuses is left alone for ten minutes, so an empty account costs the game neither time nor records.
 
 ## Verified request shapes
 
@@ -73,6 +74,8 @@ Sent to the live API and answered on 2026-12-25, each as a stream:
   `response_format` JSON schema.
 - `anthropic/claude-sonnet-5.5` and `google/gemini-3.8-flash` reject `effort: 'none'` (OpenRouter's catalog marks
   their thinking as mandatory).
+- A streamed answer carries its `usage` (tokens and `cost`) in its last event without being asked for it: all 21
+  answers of the test did, so a reply read as a stream is recorded with its real cost.
 
 ## Open
 
