@@ -716,6 +716,280 @@ test('monthly budget stops voice, chat, retries and private synthesis before pro
   assert.deepEqual((await r.json()).error.details, exhausted.details);
 });
 
+// The voice of a resident's own reply. `lighter` is asked first; `recorded`,
+// the model of every stored clip, is its safety net.
+const lighter = 'google/gemini-3.8-flash-lite-tts';
+const recorded = 'google/gemini-3.8-flash-tts';
+const pcm = (samples) =>
+  new Response(samples.buffer, { headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+// A second and a half as the provider sends it, loud enough to be a voice.
+const sound = () => pcm(new Int16Array(36000).fill(1000, 2000, 30000));
+const refusal = (status) => () => new Response('{"error":{"message":"refused"}}', { status });
+// An OK answer that sends half a second of sound, then fails: the lighter
+// model sends its sound while it is made.
+const cut = (error) => () =>
+  new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(24000));
+      },
+      pull(controller) {
+        controller.error(error);
+      },
+    }),
+    { headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } },
+  );
+async function voices() {
+  const f = fixture();
+  const { ticket } = await import('./speech.mjs');
+  f.env.SPEECH_SIGNING_KEY = 'secret';
+  f.env.OPENROUTER_API_KEY = 'key-of-the-worker';
+  const reserved = [];
+  f.env.BUDGET.reserve = async (request) => (reserved.push(request), { status: 204 });
+  const text = 'Его зовут Рыжик.';
+  const line = { text, ticket: await ticket('secret', 'olga', text) };
+  const charges = () => reserved.map((r) => [r.task, r.units, r.route]);
+  return { ...f, line, charges, speak: () => f.post('/turn-audio', line) };
+}
+
+test('a resident’s own reply is spoken by the lighter voice model, once, and charged as it', async () => {
+  const { speak, line, charges, storage } = await voices();
+  asked = sound;
+  const r = await speak();
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('X-Voice-Source'), 'private');
+  assert.equal(r.headers.get('Content-Type'), 'audio/pcm;rate=24000;channels=1');
+  assert.ok((await r.arrayBuffer()).byteLength > 4800);
+  assert.equal(network.length, 1);
+  assert.equal(network[0].url, 'https://openrouter.ai/api/v1/audio/speech');
+  assert.equal(network[0].headers.Authorization, 'Bearer key-of-the-worker');
+  // The same voice and delivery as before: only the model changes.
+  assert.deepEqual(network[0].body, {
+    model: lighter,
+    voice: 'Aoede',
+    response_format: 'pcm',
+    instructions: 'Native Russian from Moscow. Speak warmly, with a natural conversational rhythm.',
+    input: line.text,
+  });
+  assert.deepEqual(charges(), [['speech', line.text.length, 'live']]);
+  assert.equal(storage.get('/turn-audio').count, 1);
+  assert.deepEqual(warned, []);
+});
+
+for (const [what, failure, why] of [
+  ['refuses the request', refusal(404), 'provider 404'],
+  ['refuses the voice', refusal(400), 'provider 400'],
+  ['is busy', refusal(429), 'provider 429'],
+  ['fails', refusal(503), 'provider 503'],
+  [
+    'answers with something that is not sound',
+    () => new Response('<html>', { headers: { 'content-type': 'text/html' } }),
+    'provider 200',
+  ],
+  ['sends silence', () => pcm(new Int16Array(36000)), 'silent'],
+  ['sends too little to be a line', () => pcm(new Int16Array(100).fill(1000)), 'length'],
+  [
+    'sends a clip that is cut while it arrives',
+    cut(new TypeError('terminated')),
+    'transport midway',
+  ],
+]) {
+  test(`when the lighter voice model ${what}, the model of the stored clips speaks the reply`, async () => {
+    const { speak, line, charges, storage } = await voices();
+    asked = (url, init) => (JSON.parse(init.body).model === lighter ? failure() : sound());
+    const r = await speak();
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('X-Voice-Source'), 'private');
+    assert.ok((await r.arrayBuffer()).byteLength > 4800);
+    assert.deepEqual(
+      network.map((n) => n.body.model),
+      [lighter, recorded],
+    );
+    // The same line in the same voice.
+    assert.deepEqual({ ...network[1].body, model: lighter }, network[0].body);
+    // The safety net is a charge of its own, at its own price, and takes no
+    // second place of the day.
+    assert.deepEqual(charges(), [
+      ['speech', line.text.length, 'live'],
+      ['speech', line.text.length, undefined],
+    ]);
+    assert.equal(storage.get('/turn-audio').count, 1);
+    assert.deepEqual(warned, [
+      `turn-audio: no voice from the lighter model (${why}), the model of the stored clips speaks it`,
+    ]);
+  });
+}
+
+for (const [what, failure, reason] of [
+  ['the key is refused', refusal(401), 'provider'],
+  ['the balance is spent', refusal(402), 'provider'],
+  ['access is refused', refusal(403), 'provider'],
+  ['the provider ran out of time', refusal(408), 'provider'],
+  ['the line is too large', refusal(413), 'provider'],
+  [
+    'the connection breaks',
+    () => {
+      throw new TypeError('fetch failed');
+    },
+    'transport',
+  ],
+  [
+    'the request runs out of time',
+    () => {
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    },
+    'timeout',
+  ],
+  [
+    'the clip stops arriving until the time is up',
+    cut(new DOMException('The operation timed out.', 'TimeoutError')),
+    'timeout',
+  ],
+]) {
+  test(`no second voice model is asked, or charged, when ${what}`, async () => {
+    const { speak, charges } = await voices();
+    asked = failure;
+    const r = await speak();
+    assert.equal(r.status, 503);
+    assert.equal(r.headers.get('X-Voice-Error'), reason);
+    assert.deepEqual(
+      network.map((n) => n.body.model),
+      [lighter],
+    );
+    assert.equal(charges().length, 1);
+    assert.deepEqual(warned, []);
+  });
+}
+
+test('when both voice models fail the reply stays without a voice, and a spent budget stops the safety net before it is asked', async () => {
+  const both = await voices();
+  asked = refusal(503);
+  const failed = await both.speak();
+  assert.equal(failed.status, 503);
+  assert.equal(failed.headers.get('X-Voice-Error'), 'provider');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter, recorded],
+  );
+  assert.equal(both.charges().length, 2);
+  // The learner's budget allows the first attempt and refuses the second.
+  const { env, speak } = await voices();
+  let attempts = 0;
+  env.BUDGET.reserve = async () => (++attempts === 1 ? { status: 204 } : exhausted);
+  asked = (url, init) => (JSON.parse(init.body).model === lighter ? refusal(503)() : sound());
+  const rested = await speak();
+  assert.equal(rested.status, 429);
+  assert.deepEqual((await rested.json()).error.details, exhausted.details);
+  assert.equal(attempts, 2);
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter],
+  );
+});
+
+// How long each voice request was given, in the order they were asked.
+function limits(t) {
+  const given = [];
+  const timeout = AbortSignal.timeout;
+  AbortSignal.timeout = (ms) => (given.push(ms), timeout.call(AbortSignal, ms));
+  t.after(() => {
+    AbortSignal.timeout = timeout;
+  });
+  return given;
+}
+
+test('the two voice models share the time one voice has: the safety net gets what is left of it', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const given = limits(t);
+  const { speak, charges } = await voices();
+  // The lighter model fails after 12 seconds.
+  asked = (url, init) => {
+    if (JSON.parse(init.body).model !== lighter) return sound();
+    t.mock.timers.tick(12000);
+    return refusal(503)();
+  };
+  const r = await speak();
+  assert.equal(r.status, 200);
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter, recorded],
+  );
+  // 35 s for a voice, as before there were two models: 12 are gone.
+  assert.deepEqual(given, [35000, 23000]);
+  assert.equal(charges().length, 2);
+});
+
+test('a lighter voice model that fails late is not followed by a second one: its clip would come for nobody, and be charged', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const given = limits(t);
+  const { speak, charges } = await voices();
+  // The app stops waiting after 42 s. A failure after 26 s leaves 9 of the 35.
+  asked = () => {
+    t.mock.timers.tick(26000);
+    return refusal(503)();
+  };
+  const r = await speak();
+  assert.equal(r.status, 503);
+  assert.equal(r.headers.get('X-Voice-Error'), 'provider');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter],
+  );
+  assert.deepEqual(given, [35000]);
+  assert.equal(charges().length, 1);
+  assert.deepEqual(warned, []);
+  // With 10 s left, the safety net is still asked.
+  network.length = 0;
+  asked = (url, init) => {
+    if (JSON.parse(init.body).model !== lighter) return sound();
+    t.mock.timers.tick(25000);
+    return refusal(503)();
+  };
+  assert.equal((await speak()).status, 200);
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter, recorded],
+  );
+  assert.deepEqual(given.slice(1), [35000, 10000]);
+});
+
+test('a scripted line that is not stored yet is still recorded by the model of the stored clips', async () => {
+  const { env, charges } = await voices();
+  const { ClipWriter, approvedClip } = await import('./speech.mjs');
+  const city = (await import('./city.json', { with: { type: 'json' } })).default;
+  const saved = [];
+  const writer = new ClipWriter({
+    ...env,
+    COURSE_AUDIO: {
+      get: async () => undefined,
+      put: async (key, bytes, options) => (saved.push(options.customMetadata), true),
+    },
+  });
+  asked = sound;
+  const clip = await approvedClip({ kind: 'moscow', text: Object.keys(city.audio)[0] });
+  const r = await writer.render('a-key', clip, { preview: true });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('X-Voice-Source'), 'created');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [recorded],
+  );
+  assert.deepEqual(saved, [{ model: recorded, voice: clip.voice }]);
+  assert.deepEqual(charges(), [['speech', clip.text.length, undefined]]);
+  // A clip that is cut while it arrives is never stored, and is reported as
+  // what it is, not as a failure of the storage.
+  network.length = 0;
+  asked = cut(new TypeError('terminated'));
+  const failed = await writer.render('a-key', clip, { preview: true });
+  assert.equal(failed.status, 503);
+  assert.equal(failed.headers.get('X-Voice-Error'), 'transport');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [recorded],
+  );
+  assert.equal(saved.length, 1);
+});
+
 test('production requires identity, binding failures stop paid work, cache hits remain free', async () => {
   const { env, post, calls } = fixture();
   const chat = { person: 'olga', words: 'Привет' };

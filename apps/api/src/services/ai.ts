@@ -201,6 +201,8 @@ export async function buildAiServices(deps: AiWiringDeps): Promise<AiServices> {
     },
     {
       fetch: fetchImpl,
+      // The same signal that stops the provider calls: once it has fired, a voice is not asked of a second model.
+      signal: deps.signal,
       logger: { debug: (e, f) => deps.log.debug(e, f), info: (e, f) => deps.log.info(e, f), warn: (e, f) => deps.log.warn(e, f), error: (e, f) => deps.log.error(e, f) },
       requestSink: sink,
       incidentSink: createIncidentSink({ service: deps.service, log: deps.log, waitUntil: deps.waitUntil }, { userId: deps.userId, sessionId: deps.sessionId ?? null }),

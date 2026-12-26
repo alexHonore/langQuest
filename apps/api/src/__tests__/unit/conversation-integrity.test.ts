@@ -273,6 +273,18 @@ describe('(c) the server decides the session row', () => {
     expect(f.h.db.requests.filter((r) => r.target === 'conversation_sessions' && r.method !== 'GET' && r.client === 'user')).toEqual([]);
   });
 
+  it('the opening line of a spoken call that no script holds is spoken live: the lighter voice model, the character\'s voice', async () => {
+    f = await setup();
+    applySessionDefaults(f);
+    const res = await f.h.call('/v1/ai/conversation/session', { token: f.token, body: { enrollmentId: f.french.id, clientSessionId: crypto.randomUUID(), mode: 'push_to_talk', characterId: CHARACTER_ID } });
+    expect(res.status, JSON.stringify(res.json)).toBe(201);
+    const opening = res.json.data.openingTurn;
+    expect(opening.audio).toMatchObject({ synthetic: true });
+    const voices = f.h.openrouter.callsTo('/audio/speech');
+    expect(voices).toHaveLength(1);
+    expect(voices[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', response_format: 'pcm', input: opening.text });
+  });
+
   it('a session whose character speaks another variety never runs (a row written directly before migration 160)', async () => {
     f = await setup();
     const sessionId = seedSession(f, { character_id: ARY_CHARACTER_ID });

@@ -75,6 +75,11 @@ export interface AiServiceDeps {
    * Omit to keep rows pseudonymous (`userId: null`).
    */
   attribution?: AiAttributionSource | null;
+  /**
+   * Fires when the request these services work for is over (its time limit passed, its client left). The synthesizer
+   * then asks no second model for a voice: nobody is waiting for it.
+   */
+  signal?: AbortSignal;
 }
 
 export interface AiServices {
@@ -120,7 +125,7 @@ export async function createAiServices(envSource: AiEnv | Record<string, string 
       return chosen ? ModelProfileRegistry.modelChain(chosen) : undefined;
     },
   });
-  const synthesizer = new OpenRouterSpeechSynthesizer({ client, sink: deps.requestSink, cache: deps.ttsCache, attribution });
+  const synthesizer = new OpenRouterSpeechSynthesizer({ client, sink: deps.requestSink, cache: deps.ttsCache, attribution, signal: deps.signal });
   const azureAssessor = new AzurePronunciationAssessor({ key: env.AZURE_SPEECH_KEY, region: env.AZURE_SPEECH_REGION, fetch: deps.fetch, assetResolver: deps.assetResolver, sink: deps.requestSink, attribution });
   const referenceAssessor = new ReferenceComparisonAssessor({ recognizer, referenceAudio: deps.referenceAudio });
   const assessor = new CompositeAssessor([azureAssessor], referenceAssessor);

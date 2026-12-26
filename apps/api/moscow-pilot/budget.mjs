@@ -43,10 +43,11 @@ export async function admit(env, actor, gate, kind, task, units, route) {
   return (await gate.fetch(place)).ok;
 }
 
-// `route` names the provider of the attempt when a task can go to more than
-// one ('openrouter' for a reply asked of OpenRouter): the API prices and
-// records the attempt by it. Left out, and on an API that does not know the
-// field yet, the task is priced as it always was.
+// `route` names who is asked when a task can go to more than one provider or
+// model ('openrouter' for a reply asked of OpenRouter, 'live' for a voice
+// asked of the lighter voice model): the API prices and records the attempt
+// by it. Left out, and on an API that does not know the value yet, the task
+// is priced as it always was.
 export async function reserve(env, actor, task, units, route) {
   if (!actor?.token && !actor?.preview) throw new Refused(401);
   const serial = env.QUOTA.get(env.QUOTA.idFromName('monthly-reservations'));

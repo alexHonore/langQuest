@@ -10,7 +10,7 @@ import { resolveAudioBytes } from './audio-input';
 import { AzurePronunciationAssessor, CompositeAssessor, ReferenceComparisonAssessor, azureLocaleForVariety, mapAzureResponse, type AzureDetailedResponse } from './pronunciation';
 import { OpenRouterSpeechRecognizer, effectiveLanguageHint, toTranscriptResult } from './stt';
 import { OpenRouterSpeechSynthesizer, ttsCacheKey } from './tts';
-import { VOICE_REGISTRY, defaultVoiceFor, findVoice, voicesForVariety } from './voices';
+import { COURSE_VOICE_MODEL, LIVE_VOICE_MODEL, VOICE_REGISTRY, defaultVoiceFor, findVoice, liveModelFor, voicesForVariety } from './voices';
 
 const inline = (bytes: Uint8Array, encoding: AudioInput['encoding'] = 'wav', sampleRateHz: number | null = 16_000): AudioInput => ({ source: 'inline', base64: bytesToBase64(bytes), encoding, sampleRateHz });
 
@@ -243,6 +243,261 @@ describe('voice registry + synthesizer', () => {
     expect(err).toMatchObject({ code: 'provider_unavailable', providerErrorKind: 'insufficient_credits' });
     expect((err as Error).message).not.toMatch(/credit/i);
     expect(sink.records[0]).toMatchObject({ task: 'speech_synthesis', success: false, errorCode: 'insufficient_credits' });
+  });
+
+  it('names a live model only for the voices the lighter model lists; the regional names keep their own', () => {
+    expect(COURSE_VOICE_MODEL).toBe('google/gemini-3.8-flash-tts');
+    expect(LIVE_VOICE_MODEL).toBe('google/gemini-3.8-flash-lite-tts');
+    const kept = new Set<string>();
+    for (const v of VARIETY_IDS) {
+      for (const voice of voicesForVariety(v)) {
+        const live = liveModelFor(voice);
+        if (live === null) kept.add(voice.providerVoice);
+        else expect(live, voice.voiceId).toBe(LIVE_VOICE_MODEL);
+      }
+    }
+    // The catalog lists these three for neither model: nothing says the lighter one knows them.
+    expect([...kept].sort()).toEqual(['en-gb-tutor-1', 'en-gb-tutor-14', 'fr-ca-tutor-1']);
+    expect(liveModelFor(findVoice('ru-m-1')!)).toBe(LIVE_VOICE_MODEL);
+    // A voice of another model has no lighter twin.
+    expect(liveModelFor({ ...findVoice('ru-m-1')!, model: 'elevenlabs/eleven-v3' })).toBeNull();
+  });
+
+  const speechBytes = () => new Response(new Uint8Array(48_000), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+  const modelsAsked = (calls: ReadonlyArray<{ body: unknown }>) => calls.map((call) => (call.body as { model?: string }).model);
+
+  it('speaks a live line with the lighter model, same voice and delivery; stored and unmarked lines keep the course model', async () => {
+    const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: speechBytes }]);
+    const store = new Map<string, Awaited<ReturnType<OpenRouterSpeechSynthesizer['synthesize']>>>();
+    const sink = new MemoryAiRequestSink();
+    const tts = new OpenRouterSpeechSynthesizer({ client, sink, cache: { get: async (k) => store.get(k) ?? null, set: async (k, v) => void store.set(k, v) } });
+
+    const out = await tts.synthesize('Конечно! А сколько вы обычно пробегаете?', 'ru-RU', 'ru-m-1', { live: true });
+    expect(calls[0]?.body).toMatchObject({ model: LIVE_VOICE_MODEL, voice: 'Orus', response_format: 'pcm' });
+    expect(String((calls[0]?.body as Record<string, unknown>).instructions)).toMatch(/Russian from Moscow/);
+    expect(out).toMatchObject({ voiceId: 'ru-m-1', encoding: 'pcm16', sampleRateHz: 24_000, durationMs: 1000, cached: false });
+    expect(sink.records[0]).toMatchObject({ task: 'speech_synthesis', model: LIVE_VOICE_MODEL, fallbackIndex: 0, success: true });
+    expect(store.size).toBe(0); // a live line is never stored
+
+    // The slowed replay of a live line is live too, with the slow delivery asked of the lighter model.
+    await tts.synthesize('Конечно!', 'ru-RU', 'ru-m-1', { live: true, cacheScope: 'none', rate: 0.75 });
+    expect(calls[1]?.body).toMatchObject({ model: LIVE_VOICE_MODEL });
+    expect(String((calls[1]?.body as Record<string, unknown>).instructions)).toMatch(/slowly/);
+
+    // Shared approved content keeps the course model and its cache key, whatever `live` says.
+    await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, cacheScope: 'shared_approved' });
+    expect(calls[2]?.body).toMatchObject({ model: COURSE_VOICE_MODEL });
+    expect([...store.keys()]).toEqual([await ttsCacheKey({ text: 'Привет!', voiceId: 'ru-m-1', rate: 1, model: COURSE_VOICE_MODEL })]);
+    expect(sink.records[2]).toMatchObject({ model: COURSE_VOICE_MODEL, fallbackIndex: 0 });
+    // Without a cache on the deployment too: the line is still shared approved content.
+    await new OpenRouterSpeechSynthesizer({ client }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, cacheScope: 'shared_approved' });
+    expect(calls[3]?.body).toMatchObject({ model: COURSE_VOICE_MODEL });
+
+    // A line nobody marked live, and a voice the lighter model is not known to have: the voice's own model.
+    await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1');
+    await tts.synthesize('Good morning!', 'en-GB', 'en-gb-f-1', { live: true });
+    expect(modelsAsked(calls.slice(4))).toEqual([COURSE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(calls).toHaveLength(6);
+  });
+
+  it('describes a voice with both of its models: the one of the stored clips, and the one live lines are asked of first', async () => {
+    const tts = new OpenRouterSpeechSynthesizer({ client: makeClient([]).client });
+    expect((await tts.supports('ru-RU', 'ru-m-1')).notes).toEqual(expect.arrayContaining(['voice=ru-m-1', `model=${COURSE_VOICE_MODEL}`, `live_model=${LIVE_VOICE_MODEL}`]));
+    // A voice the lighter model is not known to have has its own model only.
+    const regional = (await tts.supports('en-GB', 'en-gb-f-1')).notes;
+    expect(regional).toContain(`model=${COURSE_VOICE_MODEL}`);
+    expect(regional.some((note) => note.startsWith('live_model='))).toBe(false);
+  });
+
+  it('asks the lighter model once, then the course model with its retries, and records each attempt under its model', async () => {
+    const asked: string[] = [];
+    let courseFailures = 1;
+    const { fetchImpl, calls } = mockFetch([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => {
+        const model = (call.body as { model: string }).model;
+        asked.push(model);
+        if (model === LIVE_VOICE_MODEL) return jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503);
+        return courseFailures-- > 0 ? jsonResponse({ error: { message: 'Provider returned error', code: 502 } }, 502) : speechBytes();
+      },
+    }]);
+    // The client's usual retries (2): the lighter model must not use them, the course model does.
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {} });
+    const sink = new MemoryAiRequestSink();
+    const tts = new OpenRouterSpeechSynthesizer({ client, sink });
+    const out = await tts.synthesize('Привет!', 'ru-RU', 'ru-f-1', { live: true, traceId: 'trace-live' });
+    expect(asked).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(calls.every((call) => (call.body as { voice: string }).voice === 'Aoede')).toBe(true);
+    expect(out).toMatchObject({ voiceId: 'ru-f-1', durationMs: 1000 });
+    expect(sink.records).toHaveLength(2);
+    expect(sink.records[0]).toMatchObject({ model: LIVE_VOICE_MODEL, fallbackIndex: 0, success: false, errorCode: 'server_error', estimatedCostUsd: null, traceId: 'trace-live' });
+    expect(sink.records[1]).toMatchObject({ model: COURSE_VOICE_MODEL, fallbackIndex: 1, success: true, errorCode: null, traceId: 'trace-live' });
+  });
+
+  it.each([
+    ['a refused model', 404, 'No endpoints found for google/gemini-3.8-flash-lite-tts', 'invalid_model'],
+    ['a refused setting', 400, 'Voice Orus is not supported', 'bad_request'],
+    ['a busy provider', 429, 'Rate limit exceeded', 'rate_limited'],
+  ])('falls back to the course model on %s', async (_what, status, message, kind) => {
+    const { client, calls } = makeClient([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => ((call.body as { model: string }).model === LIVE_VOICE_MODEL ? jsonResponse({ error: { message, code: status } }, status) : speechBytes()),
+    }]);
+    const sink = new MemoryAiRequestSink();
+    const out = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(out.durationMs).toBe(1000);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, kind], [COURSE_VOICE_MODEL, true, null]]);
+  });
+
+  it.each([
+    ['the key is refused', 401, 'auth'],
+    ['the balance is spent', 402, 'insufficient_credits'],
+    ['access is refused', 403, 'auth'],
+    ['the line is too long', 413, 'payload_too_large'],
+    ['the provider says the request ran out of time', 408, 'timeout'],
+  ])('asks no second model when %s: another model would not heal it', async (_what, status, kind) => {
+    const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: () => jsonResponse({ error: { message: 'refused', code: status } }, status) }]);
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records).toHaveLength(1);
+    expect(sink.records[0]).toMatchObject({ model: LIVE_VOICE_MODEL, success: false, errorCode: kind });
+  });
+
+  it('fails as before when both models fail: the lighter one asked once, the course model with its retries, one row each', async () => {
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/audio/speech'), respond: () => jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503) }]);
+    // The client's usual retries (2).
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {} });
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL, COURSE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'server_error'], [COURSE_VOICE_MODEL, 1, false, 'server_error']]);
+  });
+
+  it("asks no second model when the client's own time limit passes: nobody is still waiting for that voice", async () => {
+    const asked: string[] = [];
+    // A provider that never answers: the request ends when the client stops it.
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, defaultTimeoutMs: 20, fetch: (_url, init) => {
+      asked.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error)));
+    } });
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(asked).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, 'timeout']]);
+  });
+
+  /**
+   * The API stops its provider calls from outside the client (`abortableFetch`: the route's time limit, a learner who
+   * left), so the client sees a broken connection, which another model could heal. `over` is that signal: once it has
+   * fired, every request is refused before it leaves.
+   */
+  const stoppedFromOutside = (over: AbortController, asked: string[], answer: () => Response | Promise<Response>): typeof fetch =>
+    (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      if (over.signal.aborted) throw over.signal.reason;
+      asked.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return answer();
+    }) as typeof fetch;
+
+  it('asks no second model, and writes no row for one, once the request the voice is for is over', async () => {
+    const over = new AbortController();
+    const asked: string[] = [];
+    // The learner hangs up while the lighter model is asked: its request ends as a broken connection.
+    const fetchImpl = stoppedFromOutside(over, asked, () => {
+      over.abort(new DOMException('The learner left', 'AbortError'));
+      throw over.signal.reason;
+    });
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {} });
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink, signal: over.signal }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(asked).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'network']]);
+  });
+
+  it.each([
+    ['fails', () => jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503), 'server_error'],
+    ['answers without sound', () => new Response(new Uint8Array(0), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } }), 'no_sound'],
+  ])('asks no second model for a line nobody is waiting for any more, when the lighter one %s', async (_what, answer, errorCode) => {
+    // The line's own signal (a turn that was cancelled, a draft that was written again): the request is not stopped,
+    // it ends by itself, and the line ends there.
+    const line = new AbortController();
+    const { client, calls } = makeClient([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => {
+        line.abort();
+        return (call.body as { model: string }).model === LIVE_VOICE_MODEL ? answer() : speechBytes();
+      },
+    }]);
+    const sink = new MemoryAiRequestSink();
+    const tts = new OpenRouterSpeechSynthesizer({ client, sink });
+    const err = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, signal: line.signal }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, errorCode]]);
+    // The same failure while somebody waits is healed, as before.
+    const waited = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, signal: new AbortController().signal });
+    expect(modelsAsked(calls.slice(1))).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(waited.voiceId).toBe('ru-m-1');
+  });
+
+  // The lighter model sends its sound while it is made: an OK answer can end with little or nothing in it.
+  const pcmOf = (bytes: number) => () => new Response(new Uint8Array(bytes), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+
+  it.each([
+    ['nothing', pcmOf(0)],
+    ['a twentieth of a second', pcmOf(2_400)],
+    // Long enough to pass for a fifth of a second of sound: only its type says it is not.
+    ['an error page', () => new Response('<html>'.padEnd(9_600, ' '), { status: 200, headers: { 'content-type': 'text/html' } })],
+  ])('leaves the line to the course model when the lighter one answers OK with %s', async (_what, answer) => {
+    const { client, calls } = makeClient([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => ((call.body as { model: string }).model === LIVE_VOICE_MODEL ? answer() : speechBytes()),
+    }]);
+    const sink = new MemoryAiRequestSink();
+    const out = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(out.durationMs).toBe(1000);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'no_sound'], [COURSE_VOICE_MODEL, 1, true, null]]);
+  });
+
+  it('checks for sound only the model in front of the safety net: the last answer is the clip, as before', async () => {
+    const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: pcmOf(2_400) }]);
+    const tts = new OpenRouterSpeechSynthesizer({ client });
+    // A live line: the lighter model's short answer goes to the net, and the net's own short answer is the clip.
+    const live = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(live).toMatchObject({ voiceId: 'ru-m-1', encoding: 'pcm16' });
+    // A line that is not live: one request, whatever it sends is the clip.
+    await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1');
+    expect(modelsAsked(calls.slice(2))).toEqual([COURSE_VOICE_MODEL]);
+  });
+
+  it('leaves a clip that breaks midway to the course model: a broken stream is not a short clip', async () => {
+    const asked: string[] = [];
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      const model = (JSON.parse(String(init?.body)) as { model: string }).model;
+      asked.push(model);
+      if (model !== LIVE_VOICE_MODEL) return speechBytes();
+      return new Response(new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(24_000));
+        },
+        pull(controller) {
+          controller.error(new Error('connection reset'));
+        },
+      }), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+    } });
+    const sink = new MemoryAiRequestSink();
+    const out = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    // Half a second had arrived: it is a failed request, named as one in the ledger, never a clip of half the line.
+    expect(asked).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(out.durationMs).toBe(1000);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, 'network'], [COURSE_VOICE_MODEL, true, null]]);
   });
 
   it('cache keys depend on text, voice and rate', async () => {

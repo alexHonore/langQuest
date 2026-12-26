@@ -347,7 +347,11 @@ export function registerSpeechRoutes(define: DefineRoute): void {
     const locale = providerLocaleFor(body.targetVarietyId, body.regionalOption ?? enrollment.regional_preference);
     const resolved = resolveVoiceWithAdminChoice(ai, locale, body.voiceId, enrollment.source_language_code as SourceLanguageCode);
     if (!resolved.voice || !resolved.capability.supported) throw problem.unsupported(`No verified synthetic voice exists for ${body.targetVarietyId} yet`, { capability: resolved.capability });
-    const audio = await ai.synthesizer.synthesize(text, locale, resolved.voice.voiceId, { cacheScope: shared ? 'shared_approved' : 'none', rate: body.speed === 'slow' ? 0.75 : 1, traceId: s.requestId, enrollmentId: enrollment.id });
+    // What is not course content here is a character's own line from one of this learner's calls. It is spoken for
+    // this learner alone and never stored, so it is asked as a reply of a call is: of the lighter voice model first.
+    // Each time is a new clip, and not always by the model that spoke the line in the call: there the safety net may
+    // have spoken it, and a line of the mission's own script is spoken by the model of the course's recordings.
+    const audio = await ai.synthesizer.synthesize(text, locale, resolved.voice.voiceId, { cacheScope: shared ? 'shared_approved' : 'none', live: !shared, rate: body.speed === 'slow' ? 0.75 : 1, traceId: s.requestId, enrollmentId: enrollment.id });
     let out = audio;
     if (shared && audio.base64 && !audio.url && s.media.canPresign && !s.config.bindings.COURSE_AUDIO) {
       try {

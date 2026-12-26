@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { AudioOutput, SpeechRecognizer, SpeechSynthesizer, TranscriptResult, VoiceSessionConfig } from '@langquest/contracts';
 import { ShortLivedSessionSchema } from '@langquest/contracts';
 import { CHARACTER_ID, SESSION_ID, conversationContext, mockFetch, persona } from '../test-support/fakes';
 import { OpenRouterClient } from '../openrouter/client';
+import { MemoryAiRequestSink } from '../reasoner';
+import bank from '../semantic/course-answers.json';
 import { OpenRouterSpeechRecognizer } from '../speech/stt';
 import { OpenRouterSpeechSynthesizer } from '../speech/tts';
 import type { CharacterResponder } from '../conversation/character-agent';
@@ -257,6 +259,129 @@ describe('PipelineRealtimeProvider: text first, voice started early', () => {
     const prepared: Voiced[] = [];
     await run(provider(speaker({ drafts: ['واخا!'], final: 'واخا!', prepared: true }), voice(prepared)));
     expect(prepared.at(-1)).toEqual({ text: 'واخا!', rate: 1, cacheScope: 'shared_approved' });
+  });
+
+  it('asks for every voice of a turn as a live one; what the course holds is still asked as shared approved content', async () => {
+    const asked: Array<{ text: string; live: boolean | undefined; cacheScope: string | undefined }> = [];
+    const synth: PipelineSynthesizer = {
+      ...synthesizer([]),
+      synthesize: async (text, _l, voiceId, options): Promise<AudioOutput> => {
+        asked.push({ text, live: options?.live, cacheScope: options?.cacheScope });
+        return { encoding: 'pcm16', sampleRateHz: 24_000, durationMs: 800, assetId: null, url: null, base64: `audio of ${text}`, provider: 'fake-tts', voiceId, synthetic: true, cached: false };
+      },
+    };
+    // The voice started on a draft, the voice of the final line, a slowed replay, a prepared line.
+    await run(provider(speaker({ drafts: ['مسودة'], final: 'واخا!' }), synth));
+    await run(provider(speaker({ final: 'واخا!', rate: 0.75 }), synth));
+    await run(provider(speaker({ final: 'واخا!', prepared: true }), synth));
+    expect(asked).toEqual([
+      { text: 'مسودة', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'shared_approved' },
+    ]);
+  });
+
+  it('with the real synthesizer, a reply no script holds is asked of the lighter voice model, once, in the character\'s own voice', async () => {
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/audio/speech'), respond: () => new Response(new Uint8Array(48_000), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } }) }]);
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {}, maxRetries: 0 });
+    const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), new OpenRouterSpeechSynthesizer({ client })));
+    expect(calls.map((call) => call.body)).toMatchObject([{ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', response_format: 'pcm', input: 'واخا!' }]);
+    expect(res.audio).toMatchObject({ voiceId: 'ary-f-1', encoding: 'pcm16', durationMs: 1000 });
+    expect(res.latency.voiceStartedEarly).toBe(true);
+  });
+
+  const LIGHTER = 'google/gemini-3.8-flash-lite-tts';
+  const COURSE = 'google/gemini-3.8-flash-tts';
+  const sound = () => new Response(new Uint8Array(48_000), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+  const refused = (status: number, message: string) => new Response(JSON.stringify({ error: { message, code: status } }), { status, headers: { 'content-type': 'application/json' } });
+  const asks = (init?: RequestInit) => JSON.parse(String(init?.body)) as { model: string; input: string };
+
+  it('with the real synthesizer, a line of the mission\'s own script keeps the model of the course\'s recordings', async () => {
+    // A real line of a real mission, for the variety and the learner's language of this call.
+    const context = conversationContext('arabic-moroccan');
+    const [missionId, , , ...rest] = Object.keys(bank.help).find((key) => key.includes(`|${context.language.targetVariety}|${context.language.sourceLanguage}|`))!.split('|');
+    const line = rest.join('|');
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/audio/speech'), respond: sound }]);
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {}, maxRetries: 0 });
+    const turn = (missionId: string | null) => run(provider(speaker({ final: line }), new OpenRouterSpeechSynthesizer({ client })), { config: { ...config('ar-MA'), context: { ...context, missionId } } });
+    await turn(missionId!);
+    // The same words in a call that has no script are a reply like any other.
+    await turn(null);
+    expect(calls.map((call) => call.body)).toMatchObject([{ model: COURSE, input: line }, { model: LIGHTER, input: line }]);
+  });
+
+  it('a voice started on a draft that was written again is not asked of a second model: nobody will hear it', async () => {
+    const asked: Array<[string, string]> = [];
+    let voiceOfTheFinalLineAsked!: () => void;
+    const untilThen = new Promise<void>((resolve) => { voiceOfTheFinalLineAsked = resolve; });
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      const { model, input } = asks(init);
+      asked.push([input, model]);
+      if (input !== 'مسودة') {
+        voiceOfTheFinalLineAsked();
+        return sound();
+      }
+      // The lighter model refuses the draft, but only once the final line is known to be another text.
+      await untilThen;
+      return refused(400, 'Voice Kore is not supported');
+    } });
+    const sink = new MemoryAiRequestSink();
+    const res = await run(provider(speaker({ drafts: ['مسودة'], final: 'واخا!' }), new OpenRouterSpeechSynthesizer({ client, sink })));
+    expect(res.audio).toMatchObject({ durationMs: 1000 });
+    await vi.waitFor(() => expect(sink.records).toHaveLength(2));
+    expect(asked).toEqual([['مسودة', LIGHTER], ['واخا!', LIGHTER]]);
+    expect(sink.records.map((r) => r.model)).toEqual([LIGHTER, LIGHTER]);
+  });
+
+  it('a draft that is the final line keeps its safety net: the learner is waiting for that voice', async () => {
+    const asked: Array<[string, string]> = [];
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      const { model, input } = asks(init);
+      asked.push([input, model]);
+      return model === LIGHTER ? refused(400, 'Voice Kore is not supported') : sound();
+    } });
+    const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), new OpenRouterSpeechSynthesizer({ client })));
+    expect(asked).toEqual([['واخا!', LIGHTER], ['واخا!', COURSE]]);
+    expect(res.audio).toMatchObject({ durationMs: 1000 });
+    expect(res.latency.voiceStartedEarly).toBe(true);
+  });
+
+  it('a turn that is cancelled while its voice is on the way asks no second voice model', async () => {
+    const token = createCancellationToken();
+    const asked: string[] = [];
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      asked.push(asks(init).model);
+      // The learner speaks over the reply while the lighter model is asked; its request is not stopped, and fails.
+      token.cancel('barge_in');
+      return refused(503, 'Provider returned error');
+    } });
+    const res = await run(provider(speaker({ final: 'واخا!' }), new OpenRouterSpeechSynthesizer({ client })), { token });
+    expect(res).toMatchObject({ cancelled: true, audio: null, turn: null });
+    expect(asked).toEqual([LIGHTER]);
+  });
+
+  it('a turn that ends without its voice leaves no draft voice asking a second model', async () => {
+    const asked: Array<[string, string]> = [];
+    let replyFailed!: () => void;
+    const untilThen = new Promise<void>((resolve) => { replyFailed = resolve; });
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      const { model, input } = asks(init);
+      asked.push([input, model]);
+      await untilThen;
+      return refused(503, 'Provider returned error');
+    } });
+    const sink = new MemoryAiRequestSink();
+    const failing: CharacterResponder = {
+      respond: async (input) => {
+        input.onDraft?.('مسودة');
+        throw new Error('the character could not answer');
+      },
+    };
+    await expect(run(provider(failing, new OpenRouterSpeechSynthesizer({ client, sink })))).rejects.toThrow('the character could not answer');
+    replyFailed();
+    await vi.waitFor(() => expect(sink.records).toHaveLength(1));
+    expect(asked).toEqual([['مسودة', LIGHTER]]);
   });
 
   it('tells a caller the line, then the whole reply, then the voice, in that order', async () => {
