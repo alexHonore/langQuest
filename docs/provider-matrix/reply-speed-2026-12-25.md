@@ -69,44 +69,55 @@ For comparison, from the two prompt-test rounds of the same week: the game's mod
 
 ## Voice (2026-12-26)
 
-The four requests refused on the 25th, sent at the owner's request once the account had credit: 4 sent, 4 answered,
-$0.001262 in all (each cost as OpenRouter reported it). Sent from a cloud session at 05:49 UTC, **one request per
-set-up**: single readings, not medians, and the current voice was the first request of the four.
+The four requests refused on the 25th, then a second round, both at the owner's request once the account had
+credit: 16 requests sent, 16 answered, $0.005647 in all (each cost as OpenRouter reported it). Sent from a cloud
+session at 05:49 and 06:19 UTC. The first round began with the current voice, the second with the lighter one.
 
-| What | Set-up | First sound received | Whole clip received | Length of the clip | Cost |
+| Voice of one game line | Tries | First sound received | Whole clip received | Length of the clip | Cost per clip |
 | --- | --- | --- | --- | --- | --- |
-| Voice of one game line | `google/gemini-3.8-flash-tts` (calls and game today) | 2.54 s | 2.58 s | 2.91 s | $0.0006655 |
-| Voice of one game line | `google/gemini-3.8-flash-lite-tts` | 0.44 s | 0.99 s | 3.68 s | $0.0005605 |
+| `google/gemini-3.8-flash-tts` (calls and game today) | 4 | 2.54–2.75 s | 2.58–2.80 s, median 2.70 s | 2.91–3.56 s | $0.00067–$0.00081 |
+| `google/gemini-3.8-flash-lite-tts` | 4 | 0.40–0.50 s | 0.96–1.22 s, median 1.06 s | 3.60–4.32 s | $0.00055–$0.00066 |
 
-| What | Set-up | Text received | Cost |
-| --- | --- | --- | --- |
-| Transcription of a 3.4 s clip | `openai/whisper-large-v3`, default routing (calls today) | 1.11 s | $0.0000253 |
-| Transcription of a 3.4 s clip | `openai/whisper-large-v3-turbo`, `provider: { sort: 'latency' }` | 0.48 s | $0.0000112 |
+| Transcription of a 3 to 4 s clip | Request | Tries | Text received | Cost |
+| --- | --- | --- | --- | --- |
+| `openai/whisper-large-v3` (calls today) | as the call server sends it | 3 | 0.50–0.88 s, median 0.63 s | $0.000022–$0.000028 |
+| `openai/whisper-large-v3-turbo` | as the call server sends it | 3 | 0.43–0.84 s, median 0.73 s | $0.000010–$0.000111 |
+| `openai/whisper-large-v3` | plain JSON body | 1 | 1.11 s | $0.000025 |
+| `openai/whisper-large-v3-turbo`, `provider: { sort: 'latency' }` | plain JSON body | 1 | 0.48 s | $0.000011 |
 
 - The voice request is the game's own (`apps/api/moscow-pilot/speech.mjs`): the line «Это будет стоить триста
   рублей. Хотите что-нибудь съесть?», voice `Orus`, `response_format: 'pcm'`, the Moscow delivery instruction.
-- **The current voice arrived all at once, the lighter one as a stream.** `gemini-3.8-flash-tts` sent nothing for
-  2.54 s, then the whole clip within 0.04 s (OpenRouter's own record: 2.35 s to the first byte). The lighter voice
-  sent sound from 0.44 s on and the whole clip by 0.99 s, about seven times faster than it plays. Both servers hand
-  a clip over once it is whole, so today's wait is the "whole clip" column: 2.58 s against 0.99 s in this reading.
-  A voice played while it arrives could start near 0.45 s; nothing is built for that.
+- **The lighter voice was about 1.6 s faster in every try, in both orders.** Its slowest clip (1.22 s) was whole
+  long before the current voice's fastest (2.58 s). The current voice sent nothing for 2.5 to 2.8 s, then the whole
+  clip within 0.05 s, each time (OpenRouter's own record: 2.35 to 2.62 s to the first byte). The lighter voice sent
+  sound from 0.40 to 0.50 s on, about six times faster than it plays. Both servers hand a clip over once it is
+  whole, so today's wait is the "whole clip" column. A voice played while it arrives could start near 0.5 s; nothing
+  is built for that.
 - **Cost.** Audio out is listed at $9 per million tokens for the current voice and $6 for the lighter one (text in:
-  $0.50 for both). The lighter voice said the line more slowly (3.68 s, with a 0.56 s pause between the two
-  sentences, against 2.91 s), so its clip cost 16% less, not a third less.
-- **The clips were measured, not heard.** Both start without silence, peak at −1.7 dBFS and do not clip. Whether the
-  lighter voice sounds as natural and as clear to a learner is for a person to judge: the owner received both clips
-  on 2026-12-26.
-- **Transcription.** The clip is the course's own recording of «Конечно! А сколько вы обычно пробегаете?»
-  (`apps/mobile_flutter/assets/audio/lines/russian-orus-b9ebb350a30bd324.mp3`, as 16 kHz WAV, 3.37 s): a clean
-  generated voice, not a learner's. Both models returned every word; they differ in punctuation only (`Конечно.`
-  for `Конечно!`; the turbo model wrapped the line in « »). Both requests were billed at DeepInfra's listed price,
-  so the routing option probably changed nothing here and the difference is the model. The test sent the plain
-  request (JSON body, `language: 'ru'`); the call server asks for word timings (`verbose_json`, multipart), which
-  this reading does not cover. The game transcribes on Workers AI, not measured here.
-- **Where it leaves a spoken call turn**, adding readings taken separately (providers' time only: not the Worker's
-  own work, not the learner's network): transcription 1.1 s, line 0.5 s, voice 2.6 s, so about 4.2 s to the voice
-  today, the voice being the largest part. About 2.6 s with the lighter voice, about 2.0 s with the turbo
-  transcription as well. The line is on screen after about 1.6 s (1.0 s with the turbo transcription).
+  $0.50 for both). The lighter voice's clips of the same line were longer, so a clip cost 20% less on average
+  ($0.00060 against $0.00075), not a third less.
+- **The clips were measured, not heard.** By a simple loudness measure both voices speak the line at about the same
+  pace (2.6 to 3.0 s of speech for the current voice, 2.7 to 3.2 s for the lighter one); the lighter voice's clips
+  are longer through pauses and silence. Seven clips of the eight peak between −1.0 and −1.8 dBFS and start within
+  0.04 s. The eighth, the one clip of the lighter voice that the host "Google" served instead of "Google AI Studio",
+  touched full scale on 7 samples and began with 0.38 s of silence. Whether the lighter voice sounds as natural, as
+  clear and like the same person is for a person to judge: the owner received a clip of each voice on 2026-12-26.
+- **Both voices say the line.** The first-round clip of each was transcribed by both models: every word right, with
+  «триста» written `300`.
+- **Transcription: no faster model.** Sent as the call server sends it (`packages/ai/src/speech/stt.ts`: multipart,
+  `verbose_json`, segment and word timings, `language: 'ru'`), on the two voice clips and on the course's own
+  recording of «Конечно! А сколько вы обычно пробегаете?»
+  (`apps/mobile_flutter/assets/audio/lines/russian-orus-b9ebb350a30bd324.mp3`, as 16 kHz WAV, 3.37 s). Both models
+  took 0.4 to 0.9 s, returned every word and the word timings, and neither was reliably faster (the turbo model on
+  two clips of three, by 0.14 and 0.20 s; `whisper-large-v3` on the third, by 0.34 s). The first round's gap
+  (1.11 s against 0.48 s) was one plain request each and did not repeat. The turbo model was once billed ten
+  seconds for a 3.4 s clip by a dearer host: $0.000111, against about $0.00001 on its other tries and $0.000025
+  for `whisper-large-v3`. All three clips are clean generated voices sent as WAV, not a learner's recording. The
+  game transcribes on Workers AI, not measured here.
+- **Where it leaves a spoken call turn**, adding medians taken separately (providers' time only: not the Worker's
+  own work, not the learner's network): transcription 0.6 s, line 0.5 s, voice 2.7 s, so about 3.9 s to the voice
+  today, the voice being over two thirds of it. About 2.2 s with the lighter voice. The line is on screen a little
+  over a second after the learner's recording arrives, in both cases.
 
 ## Verified request shapes
 
@@ -121,10 +132,11 @@ Sent to the live API and answered on 2026-12-25, each as a stream:
 
 ## Open
 
-- The voices: one reading each is not enough to change the route. A few tries per voice in alternating order, and
-  the owner's ear on the two clips, before `COURSE_VOICE_MODEL` or the game's voice model moves to the lighter one.
-- Transcription as the call server asks for it (word timings) and on a learner's own recording: the turbo model was
-  faster on one clean clip only.
+- The voices: time and price favour the lighter one in every try. Left before `COURSE_VOICE_MODEL` or the game's
+  voice model moves: the owner's ear (natural, clear, the same person as the course's recorded lines), then the
+  other voices in use and a longer line, since only `Orus` and one short line were tried.
+- Transcription: nothing to change on these figures. A learner's own recording (compressed, with room noise) is
+  still unmeasured.
 - Hints on GPT 6 Luna (0.87 s in one try, against 2.2–2.75 s on Haiku): a few more tries before changing the route.
 - The language guard: 8 of 12 ordinary Russian lines were "inconclusive" for its heuristic, so most call replies also
   pay for the verifier model. It now runs beside the rest of the reply, not before it; its own latency is unmeasured.
