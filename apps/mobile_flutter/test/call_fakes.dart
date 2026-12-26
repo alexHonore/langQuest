@@ -49,6 +49,7 @@ class FakeConversationServer {
     this.withAudio = true,
     this.evaluated = true,
     this.describedGoals = true,
+    this.streams = false,
   });
 
   final List<ScriptedTurn> turns;
@@ -62,6 +63,27 @@ class FakeConversationServer {
 
   /// The mission's goals have a description in the learner's language (seeded missions often have none: '').
   final bool describedGoals;
+
+  /// Answers a turn asked for text first (`stream: true`) as the server does: what was heard, the line, the whole
+  /// turn without its voice, the voice, the end. Off: one JSON body whatever is asked, as an older server.
+  final bool streams;
+
+  /// With [streams]: the whole turn (after its line) and its voice wait for these, when set.
+  Completer<void>? holdTurn, holdVoice;
+
+  /// With [streams]: the voice could not be made (`audio: null`).
+  bool voiceFails = false;
+
+  /// With [streams]: the connection is lost after the next line, once.
+  bool dropAfterLine = false;
+
+  /// With [streams]: the next turn fails after its line, with this status (an `error` event), once.
+  int? errorAfterLine;
+
+  /// A line the character wrote first and then wrote again (its first attempt was cut): sent as a `line` of its own
+  /// before the line of the reply.
+  String? firstDraft;
+  final _answered = <String, Map<String, Object?>>{};
   final requests = <String>[];
   final bodies = <String, List<Map<String, Object?>>>{};
   var _seq = 1;
@@ -117,7 +139,58 @@ class FakeConversationServer {
     'latencyMs': 900,
   };
 
-  http.Client get client => MockClient((req) async {
+  /// As the API: a turn asked for text first is answered as events when [streams]; everything else, and whatever is
+  /// settled without the character, as one JSON body. A `clientTurnId` already answered is replayed, not run again.
+  http.Client get client => MockClient.streaming((request, body) async {
+    final req = http.Request(request.method, request.url)
+      ..headers.addAll(request.headers)
+      ..bodyBytes = await body.toBytes();
+    final asked = req.body.isEmpty ? null : jsonDecode(req.body);
+    final turnId = req.url.path.endsWith('/turn') && asked is Map ? asked['clientTurnId'] as String? : null;
+    http.StreamedResponse whole(http.Response res) => http.StreamedResponse(Stream.value(res.bodyBytes), res.statusCode, headers: res.headers);
+    if (_answered[turnId] case final data?) {
+      requests.add('${req.method} ${req.url.path}');
+      (bodies['${req.method} ${req.url.path}'] ??= []).add((asked as Map).cast<String, Object?>());
+      return whole(_json({'ok': true, 'data': {...data, 'replayed': true}}));
+    }
+    final res = await _answer(req);
+    if (turnId == null || res.statusCode != 200) return whole(res);
+    final data = ((jsonDecode(res.body) as Map)['data'] as Map).cast<String, Object?>();
+    final turn = data['characterTurn'];
+    final written = {
+      ...data,
+      if (turn is Map) 'characterTurn': {...turn, 'audio': null},
+    };
+    _answered[turnId] = written;
+    if (!streams || (asked as Map)['stream'] != true || turn is! Map) return whole(res);
+    final out = StreamController<List<int>>();
+    void send(String event, Object? payload) => out.add(utf8.encode('event: $event\ndata: ${jsonEncode(payload)}\n\n'));
+    unawaited(() async {
+      if ((asked['input'] as Map)['kind'] == 'audio' && data['learnerTranscript'] != null) send('heard', {'learnerTranscript': data['learnerTranscript']});
+      if (firstDraft case final draft?) send('line', {'text': draft});
+      send('line', {'text': turn['text']});
+      if (dropAfterLine) {
+        dropAfterLine = false;
+        out.addError(http.ClientException('connection lost'));
+        return out.close();
+      }
+      if (errorAfterLine case final status?) {
+        errorAfterLine = null;
+        _answered.remove(turnId);
+        send('error', {'code': status == 412 ? 'precondition_failed' : 'provider_unavailable', 'message': 'failed', 'status': status});
+        return out.close();
+      }
+      await holdTurn?.future;
+      send('turn', written);
+      await holdVoice?.future;
+      if (turn['audio'] != null) send('audio', {'turnId': turn['turnId'], 'audio': voiceFails ? null : turn['audio']});
+      send('done', <String, Object?>{});
+      return out.close();
+    }());
+    return http.StreamedResponse(out.stream, 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
+  });
+
+  Future<http.Response> _answer(http.Request req) async {
     final key = '${req.method} ${req.url.path}';
     requests.add(key);
     if (req.body.isNotEmpty) (bodies[key] ??= []).add((jsonDecode(req.body) as Map).cast<String, Object?>());
@@ -244,7 +317,7 @@ class FakeConversationServer {
       });
     }
     return _error(404, 'not_found');
-  });
+  }
 }
 
 /// Plays nothing: each clip "ends" when [finish] is called (or at once with [instant]).

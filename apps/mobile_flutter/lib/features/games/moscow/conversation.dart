@@ -14,6 +14,7 @@ import '../../../core/backend/moscow_usage.dart';
 import '../../../core/backend/server_voice.dart';
 import '../../../core/backend/speech_check.dart';
 import '../../../core/content/content_bundle.dart';
+import '../../../core/learning/learner_brief.dart';
 import '../../../core/services/app_state.dart';
 import '../../../core/services/learner_store.dart';
 import '../../../core/services/speech_service.dart';
@@ -214,6 +215,21 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     _stop();
     final id = playId;
     if (!automatic) prepareReplies(player);
+    final live = npc ? liveLine : null;
+    if (live != null && live.audioUrl == null && live.voicePending) {
+      // The reply's text came first and is on screen: its voice is still on its way.
+      setState(() {
+        waitingForVoice = true;
+        message = null;
+      });
+      await live.voice;
+      if (!mounted || id != playId) return;
+      if (liveLine != live) {
+        // Another line took its place meanwhile, without a voice of its own being asked for.
+        setState(_silence);
+        return;
+      }
+    }
     final voice = ref.read(lineVoiceNowProvider('ru-RU'));
     final clip = phrase.clip;
     final bundled = voice?.bundled;
@@ -409,9 +425,13 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
     }
   }
 
+  /// What the resident is told about this learner: the level they chose and the course lines they already say,
+  /// those of this resident's own lesson first.
+  LearnerBrief? get _brief => ref.read(appStateProvider).brief(focus: widget.person.lesson.isEmpty ? null : 'russian_${widget.person.lesson}');
+
   Future<void> _guestTurn(GuestPractice client, String words, bool spoken) async {
     if (history.isEmpty) history.add({'actor': 'npc', 'text': prompt.ru});
-    final next = await client.chat(widget.person, words, history);
+    final next = await client.chat(widget.person, words, history, brief: _brief);
     if (!mounted) return;
     widget.onTurn?.call(null, hint || translated);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -441,6 +461,9 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         course: course,
         voice: course.voiceConversation && player != null,
         scope: {'kind': 'moscow', 'person': widget.person.name, 'cue': dialogue.tea && dialogue.stage == 'serve' ? 'tea' : dialogue.stage, 'tea': dialogue.tea},
+        brief: _brief,
+        // The game shows a reply whole (its Latin letters and its translation come with it), then says it.
+        earlyLine: false,
       );
       await call.start();
       if (!mounted) {
@@ -475,7 +498,19 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
       liveLine = reply;
       if (take != null) heard = call.lines.where((l) => l.fromLearner).lastOrNull?.text;
     });
+    _followVoice(reply);
     _autoplay();
+  }
+
+  /// A live line whose text came before its voice: the screen is drawn again when the voice is there, so the button
+  /// that says the line again appears even when lines are not read out by themselves.
+  void _followVoice(CallLine line) {
+    if (!line.voicePending) return;
+    unawaited(
+      line.voice.then((_) {
+        if (mounted && liveLine == line) setState(() {});
+      }),
+    );
   }
 
   Future<void> _help(bool translation) async {
@@ -510,6 +545,7 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         if (suggestion != null) {
           liveLine = suggestion;
           translated = true;
+          _followVoice(suggestion);
           _autoplay();
         } else {
           _error('Indice indisponible.');
@@ -850,8 +886,8 @@ class StreetConversationState extends ConsumerState<StreetConversation> {
         : _VoiceUse.online;
     // Resolve the course voice even when the learner does not need a guide.
     ref.watch(lineVoiceNowProvider('ru-RU'));
-    // A live reply that came as text only has nothing to play again.
-    final silent = liveLine != null && liveLine!.audioUrl == null && prompt.audio == null;
+    // A live reply that came as text only has nothing to play again (one whose voice is on its way will have).
+    final silent = liveLine != null && liveLine!.audioUrl == null && !liveLine!.voicePending && prompt.audio == null;
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth, h = box.maxHeight;

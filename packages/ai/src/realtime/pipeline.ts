@@ -17,6 +17,12 @@
  * So the no-words rule never applies to it: "?", "...", "…" or an emoji is a learner's message and gets an in-character
  * reply, as before. Only a transcript that is empty after trimming ends the turn (nothing to answer). Its `speech`
  * verdict is null: the pipeline holds no speech evidence for a transcript it did not produce.
+ *
+ * Waiting order: the stages no longer wait for each other where they do not have to. The voice starts on the
+ * character's line as soon as the model has written it, while the model writes the rest of the reply and the language
+ * guard reads the line; it is used only when the final line is that very text (otherwise the final line is voiced, as
+ * before). A caller that can show text before the voice is ready gets the line (`onLine`, once the guard passed it) and
+ * then the whole reply (`onReply`) through the hooks; the returned result is unchanged.
  */
 import { scriptedLine } from '../semantic/course-bank';
 import type {
@@ -114,6 +120,10 @@ export interface TurnLatencySample {
   cancelled: boolean;
   cancelReason: string | null;
   fallbackUsed: boolean;
+  /** Time from turn start to the character's line being ready to show (set only when a caller asked for it: `onLine`). */
+  lineMs?: number | null;
+  /** The voice that was used had been started while the reply was still being written. */
+  voiceStartedEarly?: boolean;
 }
 
 export interface LatencyHooks {
@@ -123,7 +133,25 @@ export interface LatencyHooks {
   onTurnComplete?(sample: TurnLatencySample): void;
   /** The take had no speech: the turn ends here (no LLM / TTS call). The client renders "I didn't hear you". */
   onNoSpeech?(speech: SpeechDetection): void;
+  /**
+   * The character's line passed the language guard and can be shown, before the rest of the reply is written. Comes
+   * again, with another line, when the reply had to be written again: the turn `onReply` gives is the final one.
+   * Only for a generated reply (not a replayed line or a help answer).
+   */
+  onLine?(text: string): void;
+  /**
+   * Everything the result will hold except the voice, as soon as the reply is written: the turn (line,
+   * transliteration, translation, goals; `audio` still null), and what the pipeline made of the learner's take.
+   * Once per answered turn.
+   */
+  onReply?(reply: PipelineReply): void;
 }
+
+/** A turn's reply before its voice is ready (`LatencyHooks.onReply`). */
+export type PipelineReply = Pick<PipelineTurnResult, 'transcript' | 'playbackRate' | 'speech'> & { turn: CharacterTurn };
+
+/** Most voices started on a draft of the line in one turn (a line written again starts a second one). */
+export const MAX_EARLY_VOICES = 2;
 
 // ---------------------------------------------------------------------------
 // Provider
@@ -320,21 +348,38 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
         return noSpeechResult({ speechDetected: false, reason: 'empty_transcript' });
       }
 
-      // 2. LLM
+      // 2. LLM. The voice starts on the draft of the line (see the module comment); a start that fails is not an
+      // error of the turn: the final line is voiced below, as it always was.
+      const speaks = !(input.textOnly || input.config.mode === 'text_only');
+      const speak = (text: string, rate: number, prepared: boolean): Promise<AudioOutput> =>
+        this.synthesizer.synthesize(text, input.config.locale, input.config.voiceId, { rate, traceId: input.traceId, cacheScope: prepared || scriptedLine(input.config.context, text) ? 'shared_approved' : 'none' });
+      const early = new Map<string, Promise<AudioOutput | null>>();
+      const onLine = input.hooks?.onLine;
       const l = this.clock();
-      const response = await this.agent.respond({ context: input.config.context, persona: input.persona, learnerInput, lastCharacterText: input.lastCharacterText, traceId: input.traceId, signal: input.token.signal });
+      const response = await this.agent.respond({
+        context: input.config.context, persona: input.persona, learnerInput, lastCharacterText: input.lastCharacterText, traceId: input.traceId, signal: input.token.signal,
+        ...(speaks ? { onDraft: (text: string) => {
+          if (early.size < MAX_EARLY_VOICES && !early.has(text)) early.set(text, speak(text, 1, false).catch(() => null));
+        } } : {}),
+        ...(onLine ? { onLine: (text: string) => {
+          sample.lineMs ??= this.clock() - t0;
+          onLine(text);
+        } } : {}),
+      });
       sample.llmMs = this.clock() - l;
       sample.fallbackUsed = response.usedRecoveryLine;
       input.hooks?.onLlmComplete?.(sample.llmMs);
       input.token.throwIfCancelled();
+      input.hooks?.onReply?.({ transcript, turn: response.turn, playbackRate: response.playbackRate, speech });
 
       // 3. TTS
-      if (input.textOnly || input.config.mode === 'text_only') return finish({ transcript, turn: response.turn, audio: null, playbackRate: response.playbackRate, speech });
+      if (!speaks) return finish({ transcript, turn: response.turn, audio: null, playbackRate: response.playbackRate, speech });
       const v = this.clock();
-      const audio = await this.synthesizer.synthesize(response.turn.text, input.config.locale, input.config.voiceId, {
-        rate: response.playbackRate, traceId: input.traceId,
-        cacheScope: response.preparedSpeech || scriptedLine(input.config.context, response.turn.text) ? 'shared_approved' : 'none',
-      });
+      // Only the very text that was voiced, at the normal rate: a slowed replay or another line is voiced now.
+      const started = response.playbackRate === 1 && !response.preparedSpeech ? early.get(response.turn.text) : undefined;
+      let audio = started ? await started : null;
+      sample.voiceStartedEarly = audio !== null;
+      audio ??= await speak(response.turn.text, response.playbackRate, !!response.preparedSpeech);
       sample.ttsMs = this.clock() - v;
       sample.timeToFirstAudioMs = this.clock() - t0;
       input.hooks?.onFirstAudio?.(sample.timeToFirstAudioMs);

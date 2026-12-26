@@ -158,11 +158,14 @@ export function combineAbortSignals(...signals: (AbortSignal | undefined | null)
 /**
  * Per-request wall-clock budget; a timeout maps to `provider_unavailable` (retryable). The request-scoped
  * `abortSignal` (also wired to the client's own abort) is aborted on timeout so downstream provider calls stop.
+ * The budget ends when the handler returns its response: a handler that goes on working behind a streamed answer
+ * keeps its own limit (`streamBudget`) and stops the same provider calls with `abortRequest`.
  */
 export function requestTimeout(ms: number): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const controller = new AbortController();
     c.set('abortSignal', combineAbortSignals(controller.signal, c.req.raw.signal) ?? controller.signal);
+    c.set('abortRequest', (reason) => controller.abort(reason));
     let timer: ReturnType<typeof setTimeout> | undefined;
     let timedOut = false;
     const timeout = new Promise<never>((_, reject) => {
@@ -190,5 +193,34 @@ export function requestTimeout(ms: number): MiddlewareHandler<AppEnv> {
       if (timer) clearTimeout(timer);
     }
     if (timedOut) return timeoutResponse();
+  };
+}
+
+/**
+ * The time limit of work that goes on behind a streamed answer, where `requestTimeout` no longer watches. It keeps
+ * what is left of the same budget, counted from `startedAt`. `signal` ends the stream's wait. The provider calls of
+ * the request stop with it (`abortRequest`), as `requestTimeout` stops them for an answer in one piece, as long as
+ * nothing of the reply is kept. Once it is (`keep`), work started for it in the background runs on the same calls
+ * and is not cut: what the stream itself still has in flight then ends by its own limit. `drop`: the reply is not
+ * kept after all, so everything stops at once. `end`: the stream is over, the limit no longer applies.
+ */
+export function streamBudget(ms: number, startedAt: number, abortRequest: (reason?: unknown) => void): { readonly signal: AbortSignal; keep(): void; drop(): void; end(): void } {
+  const controller = new AbortController();
+  let kept = false;
+  const stop = (reason?: unknown): void => {
+    controller.abort(reason);
+    if (!kept) abortRequest(reason);
+  };
+  const timer = setTimeout(() => stop(new RequestTimeoutError(ms)), Math.max(1_000, ms - (Date.now() - startedAt)));
+  return {
+    signal: controller.signal,
+    keep: () => {
+      kept = true;
+    },
+    drop: () => {
+      kept = false;
+      stop();
+    },
+    end: () => clearTimeout(timer),
   };
 }

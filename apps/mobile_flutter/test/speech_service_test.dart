@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:langquest_mobile/core/audio/course_speech.dart';
 import 'package:langquest_mobile/core/audio/word_clips.dart';
 import 'package:langquest_mobile/core/backend/narrator.dart';
+import 'package:langquest_mobile/core/learning/learner_brief.dart';
 import 'package:langquest_mobile/core/services/speech_service.dart';
 import 'package:langquest_mobile/features/games/moscow/guest.dart';
 import 'package:langquest_mobile/features/games/moscow/neighborhood.dart';
@@ -130,5 +131,31 @@ void main() {
     await turn.suggestion.audio!();
     expect(requests, hasLength(3));
     expect(jsonDecode(requests.last.body)['ticket']['role'], 'hint');
+  });
+
+  test('a Moscow resident is told the learner\'s level and lines by id; without a level, the request is what it was', () async {
+    final bodies = <Object?>[];
+    final client = GuestPractice(
+      origin,
+      MockClient((request) async {
+        bodies.add(jsonDecode(utf8.decode(request.bodyBytes)));
+        return http.Response.bytes(utf8.encode(jsonEncode({'ru': 'Здравствуйте!', 'fr': 'Bonjour !', 'hint': 'Привет!'})), 200);
+      }),
+    );
+    await client.chat(Neighbor.olga, 'Привет!', []);
+    await client.chat(Neighbor.olga, 'Привет!', [], brief: const LearnerBrief(level: 'intermediate', known: ['id-1', 'id-2'], shaky: ['id-3']));
+    await client.chat(Neighbor.olga, 'Привет!', [], brief: const LearnerBrief(level: 'beginner'));
+    expect(bodies, [
+      {'person': 'olga', 'words': 'Привет!', 'history': <Object?>[]},
+      {
+        'person': 'olga',
+        'words': 'Привет!',
+        'history': <Object?>[],
+        'level': 'intermediate',
+        'known': ['id-1', 'id-2'],
+        'shaky': ['id-3'],
+      },
+      {'person': 'olga', 'words': 'Привет!', 'history': <Object?>[], 'level': 'beginner', 'known': <Object?>[], 'shaky': <Object?>[]},
+    ]);
   });
 }

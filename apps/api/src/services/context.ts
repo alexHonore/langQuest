@@ -48,6 +48,11 @@ export interface RequestServices {
   readonly events: EventDispatcher;
   /** Aborted on request timeout or client disconnect (undefined outside the middleware chain). */
   readonly signal: AbortSignal | undefined;
+  /**
+   * Aborts `signal`: every provider call of this request stops. For work that goes on after the handler returned its
+   * response (a streamed answer), where the route's time limit no longer runs. A no-op outside the middleware chain.
+   */
+  abort(reason?: unknown): void;
   /** Build (memoised) AI services bound to this request's principal (the economy route past the monthly soft limit). */
   ai(sessionId?: string | null): Promise<AiServices>;
   /** The learner's monthly AI budget (memoised): routes of optional AI features call `assertAiAvailable` with it. */
@@ -64,7 +69,7 @@ export function createSharedServices(input: { config: AppConfig; media: MediaSto
   return { config: input.config, media: input.media, cache: input.cache, service, serviceRepos: createRepositories(service), fetch: input.fetch ?? fetch, aiFactory: input.aiFactory };
 }
 
-export function createRequestServices(shared: SharedServices, request: { installation?: Installation; log: Logger; requestId: string; principal: Principal | null; executionCtx: ExecutionContextLike; clientKey: string; /** Request timeout / client-disconnect signal, threaded into provider calls. */ signal?: AbortSignal }): RequestServices {
+export function createRequestServices(shared: SharedServices, request: { installation?: Installation; log: Logger; requestId: string; principal: Principal | null; executionCtx: ExecutionContextLike; clientKey: string; /** Request timeout / client-disconnect signal, threaded into provider calls. */ signal?: AbortSignal; /** Aborts that signal. */ abort?: (reason?: unknown) => void }): RequestServices {
   const user = request.principal ? createUserClient({ SUPABASE_URL: shared.config.env.SUPABASE_URL, SUPABASE_ANON_KEY: shared.config.env.SUPABASE_ANON_KEY }, request.principal.accessToken) : null;
   const userRepos = user ? createRepositories(user) : null;
   const waitUntil = (p: Promise<unknown>) => request.executionCtx.waitUntil(p.catch((error) => request.log.error('background.failed', { error })));
@@ -91,6 +96,7 @@ export function createRequestServices(shared: SharedServices, request: { install
     cache: shared.cache,
     events,
     signal: request.signal,
+    abort: (reason) => request.abort?.(reason),
     ai(sessionId) {
       aiPromise ??= services.aiBudget().then((budget) =>
         (shared.aiFactory ?? buildAiServices)({

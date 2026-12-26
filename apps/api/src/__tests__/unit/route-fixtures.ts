@@ -64,6 +64,8 @@ const LEARNER_READABLE: Record<string, (row: DbRow) => boolean> = {
 const UNIQUE_KEYS: Record<string, string[][]> = {
   content_revisions: [['entity_table', 'entity_id', 'revision']],
   processing_jobs: [['idempotency_key']],
+  // `unique (session_id, turn_index)` of the table: two requests cannot both answer the same learner turn.
+  conversation_turns: [['session_id', 'turn_index']],
 };
 
 const decodeSub = (authorization: string | null): string | null => {
@@ -478,10 +480,18 @@ export class FakeOpenRouter {
       usage: { seconds: 1.2, cost: 0.0001 },
     },
   });
-  speech: (req: Record<string, unknown>) => ScriptedResponse = (req) =>
+  /** May answer later (a promise): a test can hold the voice while it looks at what was sent before it. */
+  speech: (req: Record<string, unknown>) => ScriptedResponse | Promise<ScriptedResponse> = (req) =>
     req.response_format === 'pcm' ? { bytes: new Uint8Array(48_000), contentType: 'audio/pcm;rate=24000;channels=1' } : { bytes: new Uint8Array(4_000), contentType: 'audio/mpeg' };
   /** Returns the assistant message content (a JSON string for structured calls). */
   chat: (req: Record<string, unknown>) => ScriptedResponse | string = () => JSON.stringify({ reply: 'Bonjour ! Comment allez-vous aujourd’hui ?', transliteration: null });
+  /**
+   * A request that asks for a stream (`stream: true`) is answered as OpenRouter does: server-sent events, the text
+   * in pieces of this many characters, the usage in the last event. Called before each piece after the first, so a
+   * test can hold the model in the middle of its answer.
+   */
+  streamPieceChars = 24;
+  betweenPieces: (sent: string) => Promise<void> = async () => {};
 
   callsTo(path: string): OpenRouterCall[] {
     return this.calls.filter((c) => c.path === path);
@@ -507,12 +517,35 @@ export class FakeOpenRouter {
     const scripted = (r: ScriptedResponse) => ('bytes' in r ? new Response(r.bytes as BodyInit, { status: 200, headers: { 'content-type': r.contentType } }) : json(r.status, r.body));
     if (request.method === 'GET' && path === '/models') return json(200, { data: this.catalog.map((id) => ({ id, name: id, architecture: { input_modalities: ['text'], output_modalities: ['text'] }, context_length: 8192, pricing: { prompt: '0', completion: '0' } })) });
     if (path === '/audio/transcriptions') return scripted(this.transcription(body ?? {}));
-    if (path === '/audio/speech') return scripted(this.speech(body ?? {}));
+    if (path === '/audio/speech') return scripted(await this.speech(body ?? {}));
     if (path === '/chat/completions') {
       const out = this.chat(body ?? {});
       if (typeof out !== 'string') return scripted(out);
       const model = (body?.model as string | undefined) ?? (body?.models as string[] | undefined)?.[0] ?? 'unknown';
-      return json(200, { id: `gen-${crypto.randomUUID()}`, model, choices: [{ message: { content: out }, finish_reason: 'stop' }], usage: { prompt_tokens: 12, completion_tokens: 9, cost: 0 } });
+      const id = `gen-${crypto.randomUUID()}`;
+      const usage = { prompt_tokens: 12, completion_tokens: 9, cost: 0 };
+      if (body?.stream !== true) return json(200, { id, model, choices: [{ message: { content: out }, finish_reason: 'stop' }], usage });
+      const encoder = new TextEncoder();
+      const event = (data: unknown) => encoder.encode(`data: ${JSON.stringify(data)}\n\n`);
+      const pieces = [...out].reduce<string[]>((acc, ch, i) => (i % this.streamPieceChars === 0 ? [...acc, ch] : [...acc.slice(0, -1), acc.at(-1)! + ch]), []);
+      const between = this.betweenPieces;
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          async start(controller) {
+            controller.enqueue(encoder.encode(': OPENROUTER PROCESSING\n\n'));
+            let sent = '';
+            for (const piece of pieces) {
+              if (sent) await between(sent);
+              sent += piece;
+              controller.enqueue(event({ id, model, provider: 'FakeProvider', choices: [{ index: 0, delta: { role: 'assistant', content: piece }, finish_reason: null }] }));
+            }
+            controller.enqueue(event({ id, model, provider: 'FakeProvider', choices: [{ index: 0, delta: { content: '' }, finish_reason: 'stop' }], usage }));
+            controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+            controller.close();
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'text/event-stream' } },
+      );
     }
     return json(404, { error: { message: `FakeOpenRouter: ${request.method} ${path} not scripted`, code: 404 } });
   }

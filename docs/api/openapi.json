@@ -5475,6 +5475,9 @@
             "$ref": "#/components/schemas/AudioEncoding",
             "default": "opus"
           },
+          "learnerPhrases": {
+            "$ref": "#/components/schemas/LearnerPhraseIds"
+          },
           "missionId": {
             "$ref": "#/components/schemas/Uuid"
           },
@@ -5848,8 +5851,17 @@
           "input": {
             "$ref": "#/components/schemas/LearnerTurnInput"
           },
+          "learnerPhrases": {
+            "$ref": "#/components/schemas/LearnerPhraseIds"
+          },
           "recording": {
             "$ref": "#/components/schemas/RecordingSignals"
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "voice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5932,6 +5944,250 @@
           "objectivesCompleted"
         ],
         "type": "object"
+      },
+      "ConversationTurnStreamEvent": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "learnerTranscript": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "confidence": {
+                            "anyOf": [
+                              {
+                                "maximum": 1,
+                                "minimum": 0,
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "confidence"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "learnerTranscript"
+                ],
+                "type": "object"
+              },
+              "event": {
+                "const": "heard",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "maxLength": 1200,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              },
+              "event": {
+                "const": "line",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ConversationTurnResponse"
+              },
+              "event": {
+                "const": "turn",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "audio": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "assetId": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Uuid"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "durationMs": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Bytes"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "synthetic": {
+                            "type": "boolean"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Url"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "assetId",
+                          "url",
+                          "durationMs",
+                          "synthetic"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "turnId": {
+                    "$ref": "#/components/schemas/Uuid"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "audio"
+                ],
+                "type": "object"
+              },
+              "event": {
+                "const": "audio",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "$ref": "#/components/schemas/ApiErrorCode"
+                  },
+                  "details": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "maximum": 599,
+                    "minimum": 400,
+                    "type": "integer"
+                  },
+                  "traceId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message",
+                  "status"
+                ],
+                "type": "object"
+              },
+              "event": {
+                "const": "error",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "data": {
+                "additionalProperties": false,
+                "properties": {},
+                "type": "object"
+              },
+              "event": {
+                "const": "done",
+                "type": "string"
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "CourseCapabilities": {
         "additionalProperties": false,
@@ -7769,6 +8025,27 @@
           "advanced"
         ],
         "type": "string"
+      },
+      "LearnerPhraseIds": {
+        "properties": {
+          "known": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "maxItems": 16,
+            "type": "array"
+          },
+          "shaky": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "maxItems": 6,
+            "type": "array"
+          }
+        },
+        "type": "object"
       },
       "LearnerTurnInput": {
         "oneOf": [
@@ -9716,6 +9993,9 @@
             "minimum": 0,
             "type": "integer"
           },
+          "reasoningEffort": {
+            "$ref": "#/components/schemas/ReasoningEffort"
+          },
           "sttLanguage": {
             "type": "string"
           },
@@ -9753,6 +10033,9 @@
             "maximum": 5,
             "minimum": 0,
             "type": "integer"
+          },
+          "reasoningEffort": {
+            "$ref": "#/components/schemas/ReasoningEffort"
           },
           "sttLanguage": {
             "type": "string"
@@ -12191,6 +12474,16 @@
       },
       "QueryBoolean": {
         "type": "boolean"
+      },
+      "ReasoningEffort": {
+        "enum": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
       },
       "RecordingSignals": {
         "properties": {
@@ -25180,7 +25473,7 @@
     },
     "/v1/ai/conversation/{id}/turn": {
       "post": {
-        "description": "Contract auth class: `learner`. Rate-limit class: `ai` (90/min, burst 30), after the per-client `ingress` bucket. Idempotent on `clientTurnId`; while the first request runs the API answers 409 `turn_in_progress` with `Retry-After`.",
+        "description": "Contract auth class: `learner`. Rate-limit class: `ai` (90/min, burst 30), after the per-client `ingress` bucket. Idempotent on `clientTurnId`; while the first request runs the API answers 409 `turn_in_progress` with `Retry-After`. With `stream: true` in the body, the reply to a fresh turn is `text/event-stream` instead of this JSON body: events `heard`, `line`, `turn` (this response, `characterTurn.audio` null), `audio`, `done`, or `error` (`ConversationTurnStreamEventSchema`). Whatever is settled without the character (a refused request, a replay, a turn in flight, a take without speech) is still this JSON body, so a client that sends the flag reads the answer by its content type.",
         "operationId": "conversationTurn",
         "parameters": [
           {
@@ -25223,9 +25516,14 @@
                   ],
                   "type": "object"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationTurnStreamEvent"
+                }
               }
             },
-            "description": "Success envelope `{ ok: true, data }`."
+            "description": "Success envelope `{ ok: true, data }`, or server-sent events when the request asks for them (see the operation description)."
           },
           "401": {
             "$ref": "#/components/responses/Error"

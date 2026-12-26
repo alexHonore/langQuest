@@ -13,7 +13,7 @@ import { createTokenVerifier, TokenError } from '../../middleware/auth';
 import { idempotency, MemoryIdempotencyStore } from '../../middleware/idempotency';
 import { createLogger } from '../../middleware/logging';
 import { MemoryRateLimitStore, takeToken } from '../../middleware/rate-limit';
-import { bodyLimit, requestTimeout } from '../../middleware/security';
+import { bodyLimit, requestTimeout, streamBudget } from '../../middleware/security';
 import { mediaStreamSecret, signStreamToken, streamSubject, verifyStreamToken } from '../../lib/media-token';
 import { uuidFrom } from '../../lib/learning';
 import { createEventDispatcher } from '../../services/events';
@@ -81,6 +81,77 @@ describe('timeouts and body limits', () => {
     const res = await app.request('/slow');
     expect(res.status).toBe(503);
     expect((await res.json()).error.code).toBe('provider_unavailable');
+  });
+
+  describe('the limit of work behind a streamed answer', () => {
+    const watch = (ms: number, startedAt = Date.now()) => {
+      const stopped: unknown[] = [];
+      return { stopped, budget: streamBudget(ms, startedAt, (reason) => void stopped.push(reason)) };
+    };
+
+    it('the limit passes before any reply is kept: the wait ends and the provider calls of the request are stopped', () => {
+      vi.useFakeTimers();
+      try {
+        const { budget, stopped } = watch(60_000);
+        vi.advanceTimersByTime(59_999);
+        expect([budget.signal.aborted, stopped.length]).toEqual([false, 0]);
+        vi.advanceTimersByTime(1);
+        expect(budget.signal.aborted).toBe(true);
+        expect(budget.signal.reason).toMatchObject({ name: 'RequestTimeoutError' });
+        expect(stopped).toEqual([budget.signal.reason]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('the limit passes once a reply is kept: the wait ends, the provider calls are left alone (its evaluation runs on them)', () => {
+      vi.useFakeTimers();
+      try {
+        const { budget, stopped } = watch(60_000);
+        budget.keep();
+        vi.advanceTimersByTime(60_000);
+        expect(budget.signal.aborted).toBe(true);
+        expect(stopped).toEqual([]);
+        // The reply turns out not to be kept (another request had answered): what is left is stopped then.
+        budget.drop();
+        expect(stopped).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('a reply that is not kept after all stops everything at once, long before the limit', () => {
+      const { budget, stopped } = watch(60_000);
+      budget.keep();
+      budget.drop();
+      expect([budget.signal.aborted, stopped.length]).toEqual([true, 1]);
+      budget.end();
+    });
+
+    it('counts from the start of the request, leaves at least a second, and stops watching at the end of the stream', () => {
+      vi.useFakeTimers();
+      try {
+        // 45 of the 60 seconds were spent before the stream began: 15 are left.
+        const late = watch(60_000, Date.now() - 45_000);
+        vi.advanceTimersByTime(14_999);
+        expect(late.budget.signal.aborted).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(late.budget.signal.aborted).toBe(true);
+        // Nothing left at all: one second still.
+        const spent = watch(60_000, Date.now() - 90_000);
+        vi.advanceTimersByTime(999);
+        expect(spent.budget.signal.aborted).toBe(false);
+        vi.advanceTimersByTime(1);
+        expect(spent.budget.signal.aborted).toBe(true);
+        // A stream that ended in time: nothing fires afterwards.
+        const done = watch(60_000);
+        done.budget.end();
+        vi.advanceTimersByTime(120_000);
+        expect([done.budget.signal.aborted, done.stopped.length]).toEqual([false, 0]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   it('rejects chunked bodies above the limit while reading', async () => {

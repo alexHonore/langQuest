@@ -2,12 +2,13 @@
 import { z } from 'zod';
 import { CourseTrackIdSchema, SourceLanguageCodeSchema, VarietyIdSchema } from '../catalog';
 import { CapabilitySchema } from '../ai/capability';
-import { CharacterTurnSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, LearnerTurnInputSchema, ShortLivedSessionSchema } from '../ai/conversation';
+import { CharacterTurnSchema, ConversationSessionStateSchema, EvaluatorOutputSchema, LEARNER_PHRASE_LIMITS, LearnerTurnInputSchema, ShortLivedSessionSchema } from '../ai/conversation';
 import { AudioEncodingSchema, AudioInputSchema, AudioOutputSchema, SpeechEvaluationResultSchema, TranscriptResultSchema } from '../ai/io';
 import { AiTaskNameSchema } from '../ai/model-profile';
 import { ConversationModeSchema, ConversationStateSchema, SpeechRetentionSchema } from '../enums';
 import { KeySchema, MillisSchema, NonNegativeIntSchema, TimestamptzSchema, UuidSchema } from '../primitives';
 import { PronunciationFeatureSchema } from '../ai/capability';
+import { ApiErrorSchema } from './common';
 
 // --- speech detection (non-speech / recognizer-hallucination gate) ----------
 
@@ -64,6 +65,18 @@ export const ConversationSessionScopeSchema = z.discriminatedUnion('kind', [
 ]);
 export type ConversationSessionScope = z.infer<typeof ConversationSessionScopeSchema>;
 
+/**
+ * Course phrases the learner has already said, named by expression id (§3.2 "level-aware AI partner"): `known` said
+ * alone and understood, `shaky` said with help. Ids only: the server reads each line from the published course of the
+ * enrollment's variety, so nothing the client writes reaches a prompt. Sent with each request rather than stored: it
+ * is what the learner knows now. The most useful ids come first; an id the course does not have is ignored.
+ */
+export const LearnerPhraseIdsSchema = z.object({
+  known: z.array(UuidSchema).max(LEARNER_PHRASE_LIMITS.known).default([]),
+  shaky: z.array(UuidSchema).max(LEARNER_PHRASE_LIMITS.shaky).default([]),
+});
+export type LearnerPhraseIds = z.infer<typeof LearnerPhraseIdsSchema>;
+
 export const ConversationSessionCreateRequestSchema = z
   .object({
     enrollmentId: UuidSchema,
@@ -77,6 +90,8 @@ export const ConversationSessionCreateRequestSchema = z
     speechRetention: SpeechRetentionSchema.optional(),
     /** Optional; when omitted the server derives `mission` from `missionId` or `free`. */
     scope: ConversationSessionScopeSchema.optional(),
+    /** The learner's own phrases, for the opening line (see `LearnerPhraseIdsSchema`). */
+    learnerPhrases: LearnerPhraseIdsSchema.optional(),
   })
   .refine((v) => !v.scope || v.scope.kind !== 'mission' || !v.missionId || v.scope.missionId === v.missionId, { message: 'scope.missionId must match missionId', path: ['scope', 'missionId'] });
 export type ConversationSessionCreateRequest = z.infer<typeof ConversationSessionCreateRequestSchema>;
@@ -117,6 +132,12 @@ export type ConversationTurnAudio = z.infer<typeof ConversationTurnAudioSchema>;
  * Replay semantics (`ROUTES.conversationTurn`): `clientTurnId` is the idempotency key. A completed turn replays
  * the original character turn (`replayed: true`); a turn still in flight answers `turn_in_progress` (409) with
  * `Retry-After` seconds and `details.retryAfterSeconds` — the client retries the SAME id, never a new one.
+ *
+ * Text first (`stream: true`): the reply to a fresh turn comes as server-sent events instead of one JSON body, so the
+ * client can show each part when it exists (`ConversationTurnStreamEventSchema`). Whatever is settled without the
+ * character is still one JSON body in the usual envelope (a refused request, a replay, a turn in flight, a take
+ * without speech), so a client that sends the flag reads the answer by its content type. A server that does not
+ * know the flag ignores it and answers the JSON body.
  */
 export const ConversationTurnRequestSchema = z.object({
   /** Client-generated; a replay returns the original character turn (never a duplicate LLM response). */
@@ -134,6 +155,18 @@ export const ConversationTurnRequestSchema = z.object({
   clientState: z.object({ state: ConversationStateSchema, lastSeq: NonNegativeIntSchema, lastCharacterTurnId: UuidSchema.nullable() }),
   /** True when the learner interrupted the character mid-utterance (barge-in). */
   bargeIn: z.boolean().default(false),
+  /** The learner's own phrases, for this reply or hint (see `LearnerPhraseIdsSchema`). */
+  learnerPhrases: LearnerPhraseIdsSchema.optional(),
+  /**
+   * Ask for the reply as server-sent events (`text/event-stream`): the character's line as soon as it is written and
+   * checked, then the whole turn, then its voice. Left out or false: one JSON body once everything is ready.
+   */
+  stream: z.boolean().optional(),
+  /**
+   * False when the client will not play this reply (it only reads the translation it asked for): no voice is made
+   * for it. Left out or true: the session's own mode decides, as before.
+   */
+  voice: z.boolean().optional(),
 });
 export type ConversationTurnRequest = z.infer<typeof ConversationTurnRequestSchema>;
 
@@ -152,6 +185,31 @@ export const ConversationTurnResponseSchema = z.object({
   speech: SpeechDetectionSchema.optional(),
 });
 export type ConversationTurnResponse = z.infer<typeof ConversationTurnResponseSchema>;
+
+/**
+ * One event of a turn answered as server-sent events (`stream: true`); on the wire, `event:` carries the name and
+ * `data:` the JSON. Order: `heard` first, when the take was transcribed here; `line` when the character's line is
+ * written and has passed the language guard (again, with another text, when the reply had to be written again);
+ * `turn` once, with the whole turn as it was recorded; `audio` with its voice; `done`. `error` can come in place of
+ * any of them and ends the stream. What `turn` carries is final: `line` only lets the text show earlier.
+ */
+export const ConversationTurnStreamEventSchema = z.discriminatedUnion('event', [
+  /** What the server understood of the learner's take, before the character answers. */
+  z.object({ event: z.literal('heard'), data: z.object({ learnerTranscript: ConversationTurnResponseSchema.shape.learnerTranscript }) }),
+  z.object({ event: z.literal('line'), data: z.object({ text: z.string().min(1).max(1200) }) }),
+  /**
+   * The same body as the JSON answer. `characterTurn.audio` is null here: the voice follows in `audio`, unless the
+   * stream goes straight to `done` (a session without voice, `voice: false`, a turn the character did not answer).
+   */
+  z.object({ event: z.literal('turn'), data: ConversationTurnResponseSchema }),
+  /** The voice of the turn just sent. `audio: null`: it could not be made; the text stands and the call goes on. */
+  z.object({ event: z.literal('audio'), data: z.object({ turnId: UuidSchema, audio: CharacterTurnSchema.shape.audio }) }),
+  /** The turn failed: the error of the usual envelope, with the HTTP status it would have had. */
+  z.object({ event: z.literal('error'), data: ApiErrorSchema.extend({ status: z.number().int().min(400).max(599) }) }),
+  z.object({ event: z.literal('done'), data: z.object({}) }),
+]);
+export type ConversationTurnStreamEvent = z.infer<typeof ConversationTurnStreamEventSchema>;
+export const CONVERSATION_TURN_STREAM_CONTENT_TYPE = 'text/event-stream';
 
 export const ConversationEndRequestSchema = z.object({
   reason: z.enum(['completed', 'learner_ended', 'timeout', 'error', 'abandoned']),

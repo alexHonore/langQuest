@@ -79,6 +79,7 @@ If the owner has not named a next step, ask which item from docs/HANDOFF.md §9 
 | Admin | All Studio writes go through Worker `/v1/admin/*` routes. The only Next handlers left are `app/api/auth/signout` and `app/api/locale`. 57 direct reads remain under the staff JWT and RLS | `packages/contracts/src/api/admin-studio.ts`, `apps/api/src/routes/admin/{editorial,jobs,users,model-test}.ts`, `docs/runbooks/admin-manual.md` §0 |
 | API docs | Generated OpenAPI 3.1: 92 paths, 108 operations. Regenerate with `pnpm --filter @langquest/scripts exec tsx src/generate-openapi.ts` (`--check` in CI style) | `docs/api/README.md`, `docs/api/openapi.json` |
 | Speech honesty | STT results carry a speech-detection verdict (no_speech_prob, logprob, curated Whisper silence hallucinations). No-speech attempts are never graded "understood" and earn no XP or skill credit. Caller-supplied audio URLs are refused (422) on transcribe, pronunciation and conversation turns | `packages/ai/src/speech/*`, `apps/api/src/__tests__/unit/speech-honesty*.test.ts` |
+| Conversation speed | Built 2026-12-25; live only once the API Worker and `langquest-moscow-pilot` are deployed (owner's go-ahead). Call replies and hints ask for no hidden thinking where the model accepts it. A turn asked with `stream: true` is answered text first (what was heard, the line, the recorded turn, then its voice) and the Flutter app shows it that way; an older server still answers the JSON body. Balade à Moscou asks OpenRouter first, with Workers AI as the safety net. Measured without voice: the line is ready in about 0.5 s instead of 2.2 s. Seen in Chromium against a stand-in server; not yet seen on the deployed Workers. Voice timings are not measured | `docs/provider-matrix/reply-speed-2026-12-25.md`, `apps/api/src/__tests__/unit/conversation-stream.test.ts`, `apps/mobile_flutter/test/call_session_test.dart`, `apps/api/moscow-pilot/worker.test.mjs` |
 | Design | M3 Melo (17 states), C2 cast (97 characters), U2 Night Market tokens, calm density, app icon. Home is minimal and lesson steps fit the screen (`bfc41fd`) | commits `46feda5`, `0b03e6e`, `bfc41fd` |
 | Locales | en and fr complete (1,571 keys). es and ru partial (12.22%) | `packages/locales/src/catalogs/coverage.json` |
 | Local DB | 30 course_tracks, 97 characters, 203 missions (21 published), 62 skills (en/fr names), 2 auth users (`LOCAL_*`), one `super_admin`, the learner's arabic-moroccan/fr enrollment. `seed-curriculum -- --apply` was re-run 2026-10-20 | read-only psql after the integration run |
@@ -309,6 +310,7 @@ Done on 2026-10-20 in four verified rounds: `b9de208` (admin writes through the 
 - Whether hiding a published lesson should invalidate its offline packs.
 - Test leftovers in the local DB (16 older test assets with their provenance, 7 `auth` `ai_requests` rows, 10 `test:*` jobs, 15 feedback rows, 3 mastery rows with invented skill keys plus their observations and 2 review cards): delete or keep. A migration letting `purge_test_user` remove a test-owned asset would also stop the one `removed` provenance event per run.
 - The Playwright browser download (`pnpm exec playwright install chromium`) for the admin e2e tests.
+- Conversation speed (2026-12-25, `docs/provider-matrix/reply-speed-2026-12-25.md`): deploying both Workers with the text-first path; the game's shared limits (96 chat attempts a day, 16 a minute, for all learners together), now that a reply is asked of OpenRouter first; moving hints to GPT 6 Luna after a few more tries; choosing between the two voices once they can be heard (the account had no credit for audio on the test day).
 
 Traceability recount (prints 440 / 248 / 57 / 18, total 763 at `c4c27f8`):
 ```bash
@@ -402,7 +404,7 @@ All recorded full runs used `pnpm -r test`. Whether `pnpm test` (turbo, running 
 | `docs/evidence/polish-2026-10-19.md` | Latest verified run (§7.1), capture procedure (§2, §7.4), open items (§7.6) |
 | `docs/evidence/test-run-2026-10-19.md`, `ux-observations-2026-10-19.md`, `capabilities-…`, `conversation-journey-…` | Earlier runs, UX log, capability snapshot, live conversation proof and spend |
 | `docs/evidence/screenshots/device-ios-*` | First iOS simulator captures (QA session, 2026-10-20) |
-| `docs/provider-matrix/*` | AI capability matrix, provider setup and cost, Azure locales, mobile audio QA (11 device rows, all pending) |
+| `docs/provider-matrix/*` | AI capability matrix, provider setup and cost, Azure locales, mobile audio QA (11 device rows, all pending), call dialogue models (2026-11-11), reply speed (2026-12-25) |
 | `docs/content-rights/*` | Dataset attribution inventory and native review process |
 | `docs/reference/cross-package-gaps.md` | Integration gaps (10-15, partly stale) |
 | `infra/cloudflare/README.md` | Worker, R2, KV and Queues setup (state dated 10-14) |

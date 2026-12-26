@@ -21,8 +21,8 @@ import {
 import { coachingLanguageInstruction, getPromptPack, resolveRegionalPreference, varietyGuardInstruction } from './packs';
 
 export const PROMPT_VERSIONS = {
-  character: '2026-10-14.1',
-  explanation: '2026-10-14.1',
+  character: '2026-12-25.1',
+  explanation: '2026-12-25.1',
   evaluator: '2026-10-20.1',
   summary: '2026-10-14.1',
 } as const;
@@ -86,6 +86,28 @@ function compactContext(context: ConversationContext): string {
     .join('\n');
 }
 
+/**
+ * The learner's own lines (§3.2 "level-aware AI partner"): course text the server resolved from expression ids, so
+ * the partner can build on what this learner already says. One line each, like the scene facts. Null when the
+ * request named none: the prompt is then the same as before.
+ */
+function learnerPhraseLines(context: ConversationContext): string | null {
+  const known = context.learnerPhrases?.known ?? [];
+  const shaky = context.learnerPhrases?.shaky ?? [];
+  if (!known.length && !shaky.length) return null;
+  return [known.length ? `Lines the learner already says well:\n${known.map((p) => `- ${p}`).join('\n')}` : null, shaky.length ? `Lines the learner is still learning:\n${shaky.map((p) => `- ${p}`).join('\n')}` : null].filter(Boolean).join('\n');
+}
+
+/** Levels at which the learner's own lines are most of what they can follow: new words come one at a time. */
+const NEW_WORDS_ONE_AT_A_TIME: ReadonlySet<ConversationContext['language']['learnerLevel']> = new Set(['beginner', 'elementary']);
+
+/**
+ * How the character uses those lines. It stays a conversation partner: the scene and its objectives come first, and
+ * the level still sets how it speaks (a learner who chose a higher level is not held to the words of their lessons).
+ */
+const learnerPhrasesRule = (targetName: string, level: ConversationContext['language']['learnerLevel']): string =>
+  `LEARNER'S OWN LINES: the context lists ${targetName} lines this learner has already said. Build the conversation on them: prefer questions and remarks the learner can answer with one of those lines or a small variation of it, and reuse their words in your own lines. Give a natural opening for a line they are still learning.${NEW_WORDS_ONE_AT_A_TIME.has(level) ? ' Bring in at most one new word per turn, and only when the scene makes its meaning clear.' : ''} Stay in the scene and on its objectives. Never recite the lists or mention them.`;
+
 export function buildCharacterPrompt(input: {
   context: ConversationContext;
   persona: CharacterPersona;
@@ -97,10 +119,12 @@ export function buildCharacterPrompt(input: {
   const { context, persona } = input;
   const lang = context.language;
   const pack = getPromptPack(lang.targetVariety);
+  const phrases = learnerPhraseLines(context);
   const system = [
     `You are ${persona.name}, ${persona.role}${persona.region ? ` from ${persona.region}` : ''}. Personality: ${persona.personality}.`,
     'You are a natural, engaging conversation partner in a language-learning app. You are NOT a grammar teacher: never correct the learner mid-conversation, never explain grammar unless asked, react naturally to unexpected answers, hesitations and mistakes, and keep the scene alive without scripted dead ends.',
     levelGuidance[lang.learnerLevel],
+    phrases ? learnerPhrasesRule(pack.name, lang.learnerLevel) : null,
     varietyGuardInstruction(pack, lang.sourceLanguage),
     regionalInstruction(lang),
     coachingLanguageInstruction(lang.sourceLanguage),
@@ -112,6 +136,7 @@ export function buildCharacterPrompt(input: {
     .join('\n\n');
 
   const userParts = [compactContext(context)];
+  if (phrases) userParts.push(phrases);
   if (input.lastCharacterText) userParts.push(`Your previous line: """${input.lastCharacterText}"""`);
   if (input.command === 'skip') userParts.push('The learner chose to skip the current objective. Acknowledge lightly in character and move the scene forward to the next open objective (or wrap up if none).');
   else if (input.learnerText !== null) userParts.push(`Learner just said: """${input.learnerText}"""`);
@@ -140,11 +165,13 @@ export function buildExplanationPrompt(input: {
 }): Prompt {
   const lang = input.context.language;
   const pack = getPromptPack(lang.targetVariety);
+  // A hint is a line for the learner to say: one they already know is the best one, when it fits.
+  const phrases = input.command === 'hint' ? learnerPhraseLines(input.context) : null;
   const task = {
     translate: `Translate the character's last line into the learner's source language (${lang.sourceLanguage}). Keep it natural; set "example" to null.`,
     meaning: `Explain in the learner's source language (${lang.sourceLanguage}) what the character's last line means and when it is used, in max 3 short sentences. Set "example" to null.`,
     example: `Give one additional natural example sentence in ${pack.name} that uses the key expression from the character's last line, with transliteration (or null) and a gloss in ${lang.sourceLanguage}. "explanation" = one short sentence in ${lang.sourceLanguage}.`,
-    hint: `Suggest one natural line the learner could say next in ${pack.name} to move the scene forward (put it in "example.target" with transliteration or null and a gloss in ${lang.sourceLanguage}). "explanation" = one short encouraging sentence in ${lang.sourceLanguage}.`,
+    hint: `Suggest one natural line the learner could say next in ${pack.name} to move the scene forward (put it in "example.target" with transliteration or null and a gloss in ${lang.sourceLanguage}). "explanation" = one short encouraging sentence in ${lang.sourceLanguage}.${phrases ? ' When one of the lines the learner already says or is still learning (listed below) fits this moment, suggest that line or a small variation of it rather than a new one.' : ''}`,
   }[input.command];
   const system = [
     `You are a patient language coach helping a learner of ${pack.name}.`,
@@ -159,6 +186,7 @@ export function buildExplanationPrompt(input: {
   const user = [
     task,
     compactContext(input.context),
+    phrases,
     input.lastCharacterText ? `Character's last line: """${input.lastCharacterText}"""` : 'The character has not spoken yet.',
     input.learnerText ? `Learner's last attempt: """${input.learnerText}"""` : null,
   ]

@@ -2,6 +2,8 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -14,6 +16,7 @@ import 'package:langquest_mobile/core/backend/account.dart';
 import 'package:langquest_mobile/core/backend/api_client.dart';
 import 'package:langquest_mobile/core/backend/auth_gateway.dart';
 import 'package:langquest_mobile/core/backend/server_course.dart';
+import 'package:langquest_mobile/core/learning/journey.dart';
 import 'package:langquest_mobile/core/services/app_state.dart';
 import 'package:langquest_mobile/core/services/speaking_stats.dart';
 import 'package:langquest_mobile/features/call/call_portrait.dart';
@@ -215,6 +218,83 @@ void main() {
     expect(find.text('Live calls'), findsOneWidget);
     expect(find.text('1 · 1 min'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('a call tells the character which lines this learner already says: the mission\'s first, then the latest', (t) async {
+    const hola = 'es_es_ch1_arrival_madrid:es_greet_and_introduce:hola';
+    const meLlamo = 'es_es_ch1_arrival_madrid:es_greet_and_introduce:me_llamo';
+    const cafe = 'es_es_ch1_arrival_madrid:es_cafe_order_drink:cafe_con_leche';
+    final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')]);
+    final container = await pump(t, server: server, canRecord: false, adventure: true);
+    // No level chosen yet: nothing about the learner goes with a call.
+    await tapLabel(t, 'Commencer la discussion', ms: 1500);
+    expect(server.bodies['POST /v1/ai/conversation/session']!.single.containsKey('learnerPhrases'), isFalse);
+    await tapLabel(t, 'Terminer la discussion', ms: 1500);
+
+    container.read(appStateProvider.notifier).setJourney(
+      const Journey(level: StartingLevel.basics, goal: Goal.everyday).observe(hola, withoutHelp: true).observe(cafe, withoutHelp: true).observe(meLlamo, withoutHelp: false),
+    );
+    container.read(appRouterProvider).go('/');
+    await settle(t);
+    container.read(appRouterProvider).go('/call/$missionKey');
+    await settle(t, 1200);
+    await tapLabel(t, 'Commencer la discussion', ms: 1500);
+    final phrases = {
+      'known': [expressionServerId(hola), expressionServerId(cafe)],
+      'shaky': [expressionServerId(meLlamo)],
+    };
+    expect(server.bodies['POST /v1/ai/conversation/session']!.last['learnerPhrases'], phrases);
+    await t.enterText(find.byType(TextField), 'Hola');
+    await t.tap(find.byTooltip('Envoyer'));
+    await settle(t, 1500);
+    expect(server.turnBodies().single['learnerPhrases'], phrases);
+  });
+
+  testWidgets('a reply is read before it is heard: its text shows at once, its voice is said when it arrives', (t) async {
+    final server = FakeConversationServer(turns: [const ScriptedTurn(heard: 'Hola, me llamo Alex', reply: '¡Encantado, Alex!')], streams: true)
+      ..holdTurn = Completer<void>()
+      ..holdVoice = Completer<void>();
+    final player = FakeClipPlayer(instant: true);
+    await pump(t, server: server, player: player);
+    await tapLabel(t, 'Call', ms: 1500);
+    expect(player.played, hasLength(1), reason: 'the opening line');
+    await tapLabel(t, 'Talk');
+    await tapLabel(t, 'Send', ms: 1500);
+    // What was heard and the character's line are on screen while the rest of the reply is still being written.
+    expect(find.text('Hola, me llamo Alex'), findsOneWidget);
+    expect(find.text('¡Encantado, Alex!'), findsOneWidget);
+    server.holdTurn!.complete();
+    await settle(t);
+    expect(find.text('¡Encantado, Alex!'), findsOneWidget, reason: 'the same line, once');
+    expect(find.text('Your turn: tap the microphone and answer'), findsOneWidget, reason: 'the learner can answer before the voice is there');
+    expect(player.played, hasLength(1), reason: 'nothing to say yet');
+    server.holdVoice!.complete();
+    await settle(t);
+    expect(player.played, hasLength(2));
+    expect(player.played.last, 'data:audio/mpeg;base64,AAAA3');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a voice that arrives after the learner has started to answer is not said over them', (t) async {
+    final server = FakeConversationServer(
+      turns: [const ScriptedTurn(heard: 'Hola', reply: '¡Encantado!'), const ScriptedTurn(heard: 'Me llamo Alex', reply: '¡Qué bien, Alex!')],
+      streams: true,
+    )..holdVoice = Completer<void>();
+    final player = FakeClipPlayer(instant: true);
+    await pump(t, server: server, player: player);
+    await tapLabel(t, 'Call', ms: 1500);
+    await tapLabel(t, 'Talk');
+    await tapLabel(t, 'Send', ms: 1500);
+    expect(find.text('¡Encantado!'), findsOneWidget);
+    // The learner answers at once; the first reply's voice arrives while they speak.
+    await tapLabel(t, 'Talk');
+    server.holdVoice!.complete();
+    await settle(t);
+    expect(player.played, hasLength(1), reason: 'only the opening line was said');
+    await tapLabel(t, 'Send', ms: 1500);
+    expect(find.text('¡Qué bien, Alex!'), findsOneWidget);
+    expect(player.played, ['data:audio/mpeg;base64,AAAA1', 'data:audio/mpeg;base64,AAAA5'], reason: 'the second reply is said; the late one never was');
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('without a recorder the call is written: type, send, read the reply', (t) async {

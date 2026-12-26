@@ -35,6 +35,8 @@ export interface AppVariables {
   idempotencyKey?: string;
   /** Aborted when the request times out or the client disconnects; threaded into every provider call. */
   abortSignal?: AbortSignal;
+  /** Aborts `abortSignal`. For a handler whose work outlives its response (a streamed answer): the route's time limit stops watching once the response is returned. */
+  abortRequest?: (reason?: unknown) => void;
 }
 
 export type AppEnv = { Bindings: Env; Variables: AppVariables };
