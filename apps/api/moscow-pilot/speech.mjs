@@ -183,18 +183,27 @@ export async function generate(env, clip, request = fetch, by = model) {
     // The status stays inside the Worker: it only tells `spoken` whether
     // another model could answer.
     throw Object.assign(Error('provider'), { status: response.status });
-  return finishPCM(await response.arrayBuffer());
+  // The lighter model sends its sound while it is made, so an OK answer can
+  // stop arriving midway. Named like the same failure before the answer, and
+  // marked: the host was reached, it is the clip that was cut.
+  const raw = await response.arrayBuffer().catch((error) => {
+    throw Object.assign(Error(error.name === 'TimeoutError' ? 'timeout' : 'transport'), {
+      midway: true,
+    });
+  });
+  return finishPCM(raw);
 }
 
 // What the model of the stored clips can heal when the lighter one fails: the
-// request or the voice was refused, the provider failed or was busy, or what
-// came back was not usable sound. Not the account's own state (key, balance),
-// which is the same for every model, nor a request that was too large or ran
-// out of time. A broken connection is not retried either, as before: a second
-// attempt is charged like the first.
+// request or the voice was refused, the provider failed or was busy, what came
+// back was not usable sound, or the clip was cut while it arrived. Not the
+// account's own state (key, balance), which is the same for every model, nor a
+// request that was too large or ran out of time. A host that is not reached is
+// not asked again either, as before: a second attempt is charged like the first.
 const heals = (error) =>
   error.message === 'silent' ||
   error.message === 'length' ||
+  (error.message === 'transport' && error.midway === true) ||
   (error.message === 'provider' && ![401, 402, 403, 408, 413].includes(error.status));
 
 // A resident's own reply or hint, asked of the lighter model first, once.
@@ -212,6 +221,7 @@ async function spoken(env, actor, clip) {
       'turn-audio: no voice from the lighter model (' +
         error.message +
         (error.status ? ' ' + error.status : '') +
+        (error.midway ? ' midway' : '') +
         '), the model of the stored clips speaks it',
     );
     return generate(env, clip);

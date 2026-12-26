@@ -365,6 +365,61 @@ describe('voice registry + synthesizer', () => {
     expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success])).toEqual([[LIVE_VOICE_MODEL, 0, false], [COURSE_VOICE_MODEL, 1, false]]);
   });
 
+  // The lighter model sends its sound while it is made: an OK answer can end with little or nothing in it.
+  const pcmOf = (bytes: number) => () => new Response(new Uint8Array(bytes), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+
+  it.each([
+    ['nothing', pcmOf(0)],
+    ['a twentieth of a second', pcmOf(2_400)],
+    // Long enough to pass for a fifth of a second of sound: only its type says it is not.
+    ['an error page', () => new Response('<html>'.padEnd(9_600, ' '), { status: 200, headers: { 'content-type': 'text/html' } })],
+  ])('leaves the line to the course model when the lighter one answers OK with %s', async (_what, answer) => {
+    const { client, calls } = makeClient([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => ((call.body as { model: string }).model === LIVE_VOICE_MODEL ? answer() : speechBytes()),
+    }]);
+    const sink = new MemoryAiRequestSink();
+    const out = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(out.durationMs).toBe(1000);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'no_sound'], [COURSE_VOICE_MODEL, 1, true, null]]);
+  });
+
+  it('checks for sound only the model in front of the safety net: the last answer is the clip, as before', async () => {
+    const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: pcmOf(2_400) }]);
+    const tts = new OpenRouterSpeechSynthesizer({ client });
+    // A live line: the lighter model's short answer goes to the net, and the net's own short answer is the clip.
+    const live = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(live).toMatchObject({ voiceId: 'ru-m-1', encoding: 'pcm16' });
+    // A line that is not live: one request, whatever it sends is the clip.
+    await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1');
+    expect(modelsAsked(calls.slice(2))).toEqual([COURSE_VOICE_MODEL]);
+  });
+
+  it('leaves a clip that breaks midway to the course model: a broken stream is not a short clip', async () => {
+    const asked: string[] = [];
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, fetch: async (_url, init) => {
+      const model = (JSON.parse(String(init?.body)) as { model: string }).model;
+      asked.push(model);
+      if (model !== LIVE_VOICE_MODEL) return speechBytes();
+      return new Response(new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(24_000));
+        },
+        pull(controller) {
+          controller.error(new Error('connection reset'));
+        },
+      }), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } });
+    } });
+    const sink = new MemoryAiRequestSink();
+    const out = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true });
+    // Half a second had arrived: it is a failed request, named as one in the ledger, never a clip of half the line.
+    expect(asked).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(out.durationMs).toBe(1000);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, 'network'], [COURSE_VOICE_MODEL, true, null]]);
+  });
+
   it('cache keys depend on text, voice and rate', async () => {
     const a = await ttsCacheKey({ text: 'Bonjour  le monde', voiceId: 'fr-fr-f-2', rate: 1 });
     expect(a).toBe(await ttsCacheKey({ text: 'Bonjour le monde ', voiceId: 'fr-fr-f-2' }));

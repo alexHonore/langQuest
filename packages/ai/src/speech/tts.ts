@@ -68,6 +68,9 @@ const SPEED_CAPABLE = new Set<string>(['openai/gpt-4o-mini-tts', 'openai/tts-1',
  */
 const ANOTHER_MODEL_MAY_ANSWER: ReadonlySet<string> = new Set(['invalid_model', 'bad_request', 'rate_limited', 'server_error', 'network', 'unknown']);
 
+/** Under a tenth of a second, what the live model sent is not a clip (the game Worker's `finishPCM` has the same floor). */
+const MIN_LIVE_CLIP_MS = 100;
+
 // Preserve the provider's final samples, including a soft release, and pad
 // only the missing quiet time. Duration and the cached payload must agree.
 function finishMonoSpeech(bytes: Uint8Array, rate: number): Uint8Array {
@@ -195,6 +198,13 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
         throw wrapOperatorError(error, 'Speech synthesis', this.provider);
       }
       const sampleRateHz = res.sampleRateHz ?? voice.sampleRateHz;
+      // The model in front of a safety net must answer with sound. The lighter model sends its sound while it is made,
+      // so a provider that gives up midway can close an OK answer with little or nothing in it, and an error page
+      // can come back OK: neither is a clip, and the net speaks the line. The last model is taken as it always was.
+      if (!last && voice.responseFormat === 'pcm' && (!res.mimeType.startsWith('audio/') || pcm16DurationMs(res.bytes.byteLength, sampleRateHz, res.channels ?? 1) < MIN_LIVE_CLIP_MS)) {
+        await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: res.latencyMs, success: false, errorCode: 'no_sound', cost: res.estimatedCostUsd, characters: text.length });
+        continue;
+      }
       const bytes = voice.encoding === 'pcm16' && (res.channels ?? 1) === 1 ? finishMonoSpeech(res.bytes, sampleRateHz) : res.bytes;
       const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
       await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: res.latencyMs, success: true, errorCode: null, cost: res.estimatedCostUsd, characters: text.length });

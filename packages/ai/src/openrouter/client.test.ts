@@ -478,6 +478,64 @@ describe('OpenRouterClient.audio', () => {
     const { client } = makeClient([{ match: () => true, respond: () => jsonResponse({ error: { message: 'Gemini TTS only supports response_format="pcm". Got "mp3".', code: 400 } }, 400) }]);
     await expect(client.audio.speech({ model: 'google/gemini-3.8-flash-lite-tts', input: 'x', voice: 'Kore', responseFormat: 'mp3' })).rejects.toMatchObject({ kind: 'bad_request', status: 400 });
   });
+
+  // The lighter voice sends its sound while it is made: the answer is OK long before the clip is whole.
+  const PCM = { 'content-type': 'audio/pcm;rate=24000;channels=1' };
+  const ASK = { model: 'google/gemini-3.8-flash-lite-tts', input: 'Bonjour', voice: 'Kore', responseFormat: 'pcm' } as const;
+  /** An OK answer that sends 0.05 s of sound, then does what `then` says when more is asked of it. */
+  const started = (then: (controller: ReadableStreamDefaultController<Uint8Array>) => void, signal?: AbortSignal | null) =>
+    new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(2400));
+        signal?.addEventListener('abort', () => controller.error(new Error('interrupted')));
+      },
+      pull: then,
+    }), { headers: PCM });
+
+  it('speech: keeps the time limit while the sound arrives: a clip that stalls midway is a timeout', async () => {
+    let requests = 0;
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: noSleep, maxRetries: 0, fetch: async (_url, init) => {
+      requests += 1;
+      return started(() => {}, init?.signal);
+    } });
+    await expect(client.audio.speech(ASK, { timeoutMs: 20 })).rejects.toMatchObject({ kind: 'timeout' });
+    expect(requests).toBe(1);
+  });
+
+  it('speech: a clip that breaks midway is a failed request, not a short clip: asked again from the start', async () => {
+    let requests = 0;
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: noSleep, random: () => 0, maxRetries: 1, fetch: async () => {
+      requests += 1;
+      return requests === 1 ? started((controller) => controller.error(new Error('connection reset'))) : new Response(new Uint8Array(4800), { headers: PCM });
+    } });
+    const res = await client.audio.speech(ASK);
+    expect(res.bytes.byteLength).toBe(4800);
+    expect(requests).toBe(2);
+  });
+
+  it('speech: a clip that breaks midway and may not be asked again is a network failure', async () => {
+    let requests = 0;
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: noSleep, fetch: async () => {
+      requests += 1;
+      return started((controller) => controller.error(new Error('connection reset')));
+    } });
+    await expect(client.audio.speech(ASK, { maxRetries: 0 })).rejects.toMatchObject({ kind: 'network' });
+    expect(requests).toBe(1);
+  });
+
+  it("speech: the caller's signal stops a clip that is still arriving", async () => {
+    const caller = new AbortController();
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: noSleep, maxRetries: 0, fetch: async (_url, init) => {
+      queueMicrotask(() => caller.abort(new Error('the caller left')));
+      return started(() => {}, init?.signal);
+    } });
+    await expect(client.audio.speech(ASK, { signal: caller.signal, timeoutMs: 5_000 })).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  it('speech: a refusal is still classified by its status and message, with the time limit over its body too', async () => {
+    const { client } = makeClient([{ match: () => true, respond: () => jsonResponse({ error: { message: 'No endpoints found for google/gemini-3.8-flash-lite-tts.', code: 404 } }, 404) }]);
+    await expect(client.audio.speech(ASK)).rejects.toMatchObject({ kind: 'invalid_model', status: 404 });
+  });
 });
 
 describe('models + pricing', () => {

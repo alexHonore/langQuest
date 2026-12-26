@@ -725,6 +725,20 @@ const pcm = (samples) =>
 // A second and a half as the provider sends it, loud enough to be a voice.
 const sound = () => pcm(new Int16Array(36000).fill(1000, 2000, 30000));
 const refusal = (status) => () => new Response('{"error":{"message":"refused"}}', { status });
+// An OK answer that sends half a second of sound, then fails: the lighter
+// model sends its sound while it is made.
+const cut = (error) => () =>
+  new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(24000));
+      },
+      pull(controller) {
+        controller.error(error);
+      },
+    }),
+    { headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } },
+  );
 async function voices() {
   const f = fixture();
   const { ticket } = await import('./speech.mjs');
@@ -774,6 +788,11 @@ for (const [what, failure, why] of [
   ],
   ['sends silence', () => pcm(new Int16Array(36000)), 'silent'],
   ['sends too little to be a line', () => pcm(new Int16Array(100).fill(1000)), 'length'],
+  [
+    'sends a clip that is cut while it arrives',
+    cut(new TypeError('terminated')),
+    'transport midway',
+  ],
 ]) {
   test(`when the lighter voice model ${what}, the model of the stored clips speaks the reply`, async () => {
     const { speak, line, charges, storage } = await voices();
@@ -818,6 +837,11 @@ for (const [what, failure, reason] of [
     () => {
       throw new DOMException('The operation timed out.', 'TimeoutError');
     },
+    'timeout',
+  ],
+  [
+    'the clip stops arriving until the time is up',
+    cut(new DOMException('The operation timed out.', 'TimeoutError')),
     'timeout',
   ],
 ]) {
@@ -885,6 +909,18 @@ test('a scripted line that is not stored yet is still recorded by the model of t
   );
   assert.deepEqual(saved, [{ model: recorded, voice: clip.voice }]);
   assert.deepEqual(charges(), [['speech', clip.text.length, undefined]]);
+  // A clip that is cut while it arrives is never stored, and is reported as
+  // what it is, not as a failure of the storage.
+  network.length = 0;
+  asked = cut(new TypeError('terminated'));
+  const failed = await writer.render('a-key', clip, { preview: true });
+  assert.equal(failed.status, 503);
+  assert.equal(failed.headers.get('X-Voice-Error'), 'transport');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [recorded],
+  );
+  assert.equal(saved.length, 1);
 });
 
 test('production requires identity, binding failures stop paid work, cache hits remain free', async () => {

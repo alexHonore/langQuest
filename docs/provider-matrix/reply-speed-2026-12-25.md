@@ -134,17 +134,32 @@ it, and neither Worker was deployed.
   the game's scripted lines, words and narration in R2. No stored clip and no cache key changes. So in one call,
   or with one resident, a scripted line and a free reply are spoken by two models. Whether that is heard is for
   the owner's ear.
-- **Safety net.** The lighter model is asked once. When it refuses the request or the voice, is busy or fails, or
-  (in the game) sends something that is not usable sound, the current model speaks the line, with its usual
-  retries in calls. Not when the key or the balance is refused, nor when the request is too large or ran out of
-  time. In the game the second attempt is authorized and charged on its own, within the same place of the day, and
-  the Worker's log says why (the kind of failure, never the line).
+- **Safety net.** The lighter model is asked once. When it refuses the request or the voice, is busy or fails,
+  sends something that is not usable sound (nothing, under a tenth of a second, a page that is not sound; in the
+  game also silence), or sends a clip that is cut while it arrives, the current model speaks the line, with its
+  usual retries in calls. Not when the key or the balance is refused, nor when the request is too large or ran out
+  of time. In the game the second attempt is authorized and charged on its own, within the same place of the day,
+  and the Worker's log says why (the kind of failure, never the line).
+- **A clip is read inside its request.** The current model sends a clip at once; the lighter one sends its sound
+  while it is made (first sound after 0.4 to 0.5 s, the rest over the next half second or more). The call client's
+  time limit used to stop at the first bytes of an answer, so a clip that stalled midway had no limit at all and
+  one that broke was an unnamed error. The limit, the caller's signal and the retries now cover the whole clip
+  (`audio.speech` in `packages/ai/src/openrouter/client.ts`), for every voice request, the Studio's included. The
+  game's own limit (35 s) already covered the clip; a cut clip is now named `transport` there instead of
+  `unavailable` (or `storage` for a stored clip).
+- **Not healed: a lighter model that hangs.** The request runs out of time as it does today (30 s in calls, 35 s
+  in the game) and the reply stays without a voice. A shorter patience for the lighter model, with the current one
+  behind it, needs the time a longer line takes first: one line of 57 characters was timed.
 - **Voices.** The six standard names the registry uses (`Aoede`, `Charon`, `Kore`, `Orus`, `Puck`, `Sulafat`) are
   in OpenRouter's catalog for both models, which list the same thirty. A test heard `Orus` on the lighter model
   (above) and `Kore` on 2026-10-14 and 2026-11-11 (`ai-capability-matrix.md`). `Charon` and `Aoede` were set on it
   in the registry until 2026-12-16 with no test on record; `Puck` and `Sulafat` were never asked of it. The three
   regional names (`en-gb-tutor-1`, `en-gb-tutor-14`, `fr-ca-tutor-1`) are in the catalog for neither model: they
   keep the current one until one of them has answered on the lighter one.
+- **In the Russian course** the two voices are `Orus` (male) and `Aoede` (female), and the game's suggested answer
+  is read by `Puck`. So the female voice of calls, 25 of the game's 45 residents (Olga and Valentina among them)
+  and every suggested answer would speak with a voice no test has heard on the lighter model. A refusal is healed
+  by the safety net; how they sound is not known.
 - **History.** Until 2026-12-16 the registry's Gemini voices (`Kore`, `Charon`, `Aoede`) used this lighter model,
   and Russian was on another provider's voices. That day's commit `9fbfdd10` moved every voice to
   `google/gemini-3.8-flash-tts`; its reason is not written down.

@@ -563,26 +563,32 @@ export class OpenRouterClient {
       ...(req.speed !== undefined ? { speed: req.speed } : {}),
       ...(req.provider ? { provider: req.provider } : {}),
     };
-    const { response } = await this.withRetries(requestId, options, async () => {
-      const res = await this.rawPost('/audio/speech', JSON.stringify(body), { 'Content-Type': 'application/json' }, requestId, options);
-      if (!res.ok) {
-        const text = await res.text();
-        let parsed: RawErrorBody | string = text;
+    // The sound is read inside the request, so the time limit, the caller's signal and the retries cover the whole
+    // clip and not only its headers. A model that sends its sound while it is made (the lighter Gemini voice: first
+    // sound after 0.4 to 0.5 s, the rest over the next half second or more) answers OK long before the clip is whole:
+    // a stream that then stalls is a timeout, one that breaks is a network failure, neither is a clip.
+    // `withResponse` reports whatever its reader throws as a network failure, so the reader returns what it found and
+    // a refusal is raised here, classified.
+    type Heard = { headers: Headers; bytes: Uint8Array } | { refused: { status: number; text: string } };
+    const { headers, bytes } = await this.withRetries(requestId, options, async () => {
+      const got = await this.withResponse<Heard>('POST', '/audio/speech', JSON.stringify(body), { 'Content-Type': 'application/json' }, requestId, options, async (res) =>
+        res.ok ? { headers: res.headers, bytes: new Uint8Array(await res.arrayBuffer()) } : { refused: { status: res.status, text: await res.text() } });
+      if ('refused' in got) {
+        let parsed: RawErrorBody | string = got.refused.text;
         try {
-          parsed = JSON.parse(text) as RawErrorBody;
+          parsed = JSON.parse(got.refused.text) as RawErrorBody;
         } catch {
           /* keep text */
         }
-        throw classifyError(res.status, parsed, requestId);
+        throw classifyError(got.refused.status, parsed, requestId);
       }
-      return { response: res };
+      return got;
     });
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const contentType = response.headers.get('content-type');
+    const contentType = headers.get('content-type');
     const pcm = parsePcmContentType(contentType);
     const result: SpeechResponse = {
       requestId,
-      generationId: response.headers.get('x-generation-id'),
+      generationId: headers.get('x-generation-id'),
       bytes,
       mimeType: (contentType ?? mimeForFormat(req.responseFormat ?? 'mp3')).split(';')[0]?.trim() ?? 'application/octet-stream',
       sampleRateHz: pcm.sampleRateHz,

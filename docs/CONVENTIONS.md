@@ -142,6 +142,9 @@ Rules:
   stored or shared (`cacheScope: 'shared_approved'`, the course's recordings) keeps the voice's own model, so a
   stored clip never changes its model. A provider voice joins `LIVE_PROVIDER_VOICES`
   (`packages/ai/src/speech/voices.ts`) only when the lighter model is known to have it.
+- A model can answer OK long before its answer is whole (a reply read as a stream, a voice that is sent while it
+  is made). Read such an answer inside the request (`withResponse` in `packages/ai/src/openrouter/client.ts`), as
+  chat completions and `audio.speech` do, so the time limit, the caller's signal and the retries cover all of it.
 
 ## 6. Mobile / admin UX conventions
 - Mobile tabs: Home, Missions, Play, Speak, Audio, Progress (Speak and Audio only where they can be used; Play always, leading to the first lesson until there is something to play with). Every screen shows active course + its source language with an edit affordance.
