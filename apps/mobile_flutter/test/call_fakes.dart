@@ -79,6 +79,10 @@ class FakeConversationServer {
 
   /// With [streams]: the next turn fails after its line, with this status (an `error` event), once.
   int? errorAfterLine;
+
+  /// A line the character wrote first and then wrote again (its first attempt was cut): sent as a `line` of its own
+  /// before the line of the reply.
+  String? firstDraft;
   final _answered = <String, Map<String, Object?>>{};
   final requests = <String>[];
   final bodies = <String, List<Map<String, Object?>>>{};
@@ -163,6 +167,7 @@ class FakeConversationServer {
     void send(String event, Object? payload) => out.add(utf8.encode('event: $event\ndata: ${jsonEncode(payload)}\n\n'));
     unawaited(() async {
       if ((asked['input'] as Map)['kind'] == 'audio' && data['learnerTranscript'] != null) send('heard', {'learnerTranscript': data['learnerTranscript']});
+      if (firstDraft case final draft?) send('line', {'text': draft});
       send('line', {'text': turn['text']});
       if (dropAfterLine) {
         dropAfterLine = false;

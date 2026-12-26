@@ -179,6 +179,31 @@ describe('CharacterAgent: the line before the whole reply', () => {
     expect(res.turn.text).toBe(unsure);
   });
 
+  it('a reply the model had to write twice (its first request was cut): each line is announced once, in order, and the turn is the second', async () => {
+    const other = 'Я из Москвы. А вы откуда? Очень приятно!';
+    const reasoner = new FakeReasoner().on('character_dialogue', gen(sure)).on('language_quality_check', passes);
+    reasoner.cutFirst = gen(other);
+    const agent = new CharacterAgent({ reasoner, guard: new LanguageGuard({ reasoner }) });
+    const { heard, onDraft, onLine } = listen();
+    const res = await agent.respond({ context: ctx, persona, learnerInput: said, lastCharacterText: null, onDraft, onLine });
+    // The first line passed the same checks as any other before it was announced; the second takes its place.
+    expect(heard).toEqual([`draft:${other}`, `line:${other}`, `draft:${sure}`, `line:${sure}`]);
+    expect(res.turn.text).toBe(sure);
+    expect(res.guard?.ok).toBe(true);
+    expect(reasoner.calls.filter((c) => c.task === 'character_dialogue')).toHaveLength(1);
+  });
+
+  it('a reply written twice with the same line: the line is announced once and checked once', async () => {
+    const reasoner = new FakeReasoner().on('character_dialogue', gen(unsure)).on('language_quality_check', passes);
+    reasoner.cutFirst = gen(unsure);
+    const agent = new CharacterAgent({ reasoner, guard: new LanguageGuard({ reasoner }) });
+    const { heard, onDraft, onLine } = listen();
+    const res = await agent.respond({ context: ctx, persona, learnerInput: said, lastCharacterText: null, onDraft, onLine });
+    expect(heard).toEqual([`draft:${unsure}`, `line:${unsure}`]);
+    expect(reasoner.calls.map((c) => c.task)).toEqual(['character_dialogue', 'language_quality_check']);
+    expect(res.turn.text).toBe(unsure);
+  });
+
   it('never announces a line the local rules reject: the reply is written again, and that one is announced', async () => {
     const reasoner = new FakeReasoner().on('character_dialogue', gen('Privet! Kak dela? Ya zhivu v Moskve.')).on('character_dialogue', gen(sure));
     const agent = new CharacterAgent({ reasoner });

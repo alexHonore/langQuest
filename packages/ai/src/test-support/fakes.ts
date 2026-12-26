@@ -51,11 +51,16 @@ export class FakeReasoner implements TextReasoner {
     // A caller that reads the answer while it is written gets it in pieces, as a model would send it, with a pause
     // after each piece (so work started on a piece can run before the next one arrives).
     if (options?.onPartialText) {
-      const written = JSON.stringify(reply);
-      const step = Math.max(1, Math.ceil(written.length / this.pieces));
-      for (let end = step; end < written.length + step; end += step) {
-        options.onPartialText(written.slice(0, end));
-        await this.pause();
+      // An answer whose first request was cut is written again from its start: the reader sees the cut one first.
+      const cut = this.cutFirst;
+      this.cutFirst = null;
+      const answers = cut === null ? [JSON.stringify(reply)] : [JSON.stringify(cut).slice(0, -2), JSON.stringify(reply)];
+      for (const written of answers) {
+        const step = Math.max(1, Math.ceil(written.length / this.pieces));
+        for (let end = step; end < written.length + step; end += step) {
+          options.onPartialText(written.slice(0, end));
+          await this.pause();
+        }
       }
     }
     return schema.parse(reply);
@@ -63,6 +68,11 @@ export class FakeReasoner implements TextReasoner {
 
   /** In how many pieces a reply is written for a caller that reads it as it is written. */
   pieces = 8;
+  /**
+   * The next answer read while it is written is written twice: this one first, cut just before its end (as when the
+   * connection to the model drops and the client asks again by itself), then the scripted one. Used once.
+   */
+  cutFirst: unknown = null;
   /** What happens between two pieces (tests replace it to let other work finish first). */
   pause: () => Promise<void> = () => Promise.resolve();
 }

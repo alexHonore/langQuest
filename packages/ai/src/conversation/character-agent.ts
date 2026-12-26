@@ -184,7 +184,10 @@ export class CharacterAgent implements CharacterResponder {
    * starts nothing (it will be written again); any other line is announced as a draft and sent to the language guard
    * at once, and announced as a line when the guard passes it. `verdictOf` gives that verdict for the final text, so
    * the guard is never asked twice about the same line; when the final text is another one, or the attempt failed
-   * (`cancel`), nothing more is announced. Null when the caller wants neither announcement.
+   * (`cancel`), nothing more is announced. A reply the client had to ask for again by itself (the connection to the
+   * model was cut) is written from its start a second time within the same attempt: the same line changes nothing,
+   * another line is announced after the first, and the caller keeps the last one (each passed the same checks).
+   * Null when the caller wants neither announcement.
    */
   private earlyLine(input: CharacterRespondInput): { read: (soFar: string) => void; verdictOf: (text: string) => Promise<GuardResult> | null; cancel: () => void } | null {
     if (!input.onDraft && !input.onLine) return null;

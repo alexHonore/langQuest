@@ -350,6 +350,25 @@ void main() {
       expect(changes, greaterThan(before), reason: 'the screen is told: the line can be played again');
     });
 
+    test('a line the character writes again takes the place of the first: one bubble, the last text', () async {
+      final server = FakeConversationServer(turns: const [ScriptedTurn(reply: '¡Encantado!')], streams: true)
+        ..firstDraft = 'Encantado de'
+        ..holdTurn = Completer<void>();
+      final call = sessionWith(server);
+      await call.start();
+      final sending = call.sendText('Hola, me llamo Alex');
+      await arrive();
+      final early = call.lines.last;
+      expect((early.fromLearner, early.text), (false, '¡Encantado!'));
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2), reason: 'the opening and one early line, not two');
+      expect(call.lines.any((l) => l.text == 'Encantado de'), isFalse);
+
+      server.holdTurn!.complete();
+      final reply = await sending;
+      expect((reply!.id, reply.text), (early.id, '¡Encantado!'));
+      expect(call.lines.where((l) => !l.fromLearner), hasLength(2));
+    });
+
     test('a spoken take: what was heard shows while the character is still writing', () async {
       final server = FakeConversationServer(turns: const [ScriptedTurn(heard: 'Hola, me llamo Alex', reply: '¡Encantado, Alex!')], streams: true)..holdTurn = Completer<void>();
       final call = sessionWith(server);
