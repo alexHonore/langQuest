@@ -259,6 +259,36 @@ describe('PipelineRealtimeProvider: text first, voice started early', () => {
     expect(prepared.at(-1)).toEqual({ text: 'واخا!', rate: 1, cacheScope: 'shared_approved' });
   });
 
+  it('asks for every voice of a turn as a live one; what the course holds is still asked as shared approved content', async () => {
+    const asked: Array<{ text: string; live: boolean | undefined; cacheScope: string | undefined }> = [];
+    const synth: PipelineSynthesizer = {
+      ...synthesizer([]),
+      synthesize: async (text, _l, voiceId, options): Promise<AudioOutput> => {
+        asked.push({ text, live: options?.live, cacheScope: options?.cacheScope });
+        return { encoding: 'pcm16', sampleRateHz: 24_000, durationMs: 800, assetId: null, url: null, base64: `audio of ${text}`, provider: 'fake-tts', voiceId, synthetic: true, cached: false };
+      },
+    };
+    // The voice started on a draft, the voice of the final line, a slowed replay, a prepared line.
+    await run(provider(speaker({ drafts: ['مسودة'], final: 'واخا!' }), synth));
+    await run(provider(speaker({ final: 'واخا!', rate: 0.75 }), synth));
+    await run(provider(speaker({ final: 'واخا!', prepared: true }), synth));
+    expect(asked).toEqual([
+      { text: 'مسودة', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'none' },
+      { text: 'واخا!', live: true, cacheScope: 'shared_approved' },
+    ]);
+  });
+
+  it('with the real synthesizer, a reply no script holds is asked of the lighter voice model, once, in the character\'s own voice', async () => {
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/audio/speech'), respond: () => new Response(new Uint8Array(48_000), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } }) }]);
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {}, maxRetries: 0 });
+    const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), new OpenRouterSpeechSynthesizer({ client })));
+    expect(calls.map((call) => call.body)).toMatchObject([{ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', response_format: 'pcm', input: 'واخا!' }]);
+    expect(res.audio).toMatchObject({ voiceId: 'ary-f-1', encoding: 'pcm16', durationMs: 1000 });
+    expect(res.latency.voiceStartedEarly).toBe(true);
+  });
+
   it('tells a caller the line, then the whole reply, then the voice, in that order', async () => {
     const order: string[] = [];
     const res = await run(provider(speaker({ drafts: ['واخا!'], lines: ['واخا!'], final: 'واخا!' }), voice([])), {

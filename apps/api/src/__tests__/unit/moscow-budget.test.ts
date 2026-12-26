@@ -79,12 +79,42 @@ describe('Moscow reservations', () => {
       });
       expect(row!.estimated_cost_usd).toBeCloseTo((750 * 0.293 + 210 * 2.253) / 1e6, 9);
     }
-    // The route is a chat matter only.
+    // A route means nothing for a learner's recorded take: one model hears it.
     expect(await reserve({ task: 'voice', route: 'openrouter' })).toEqual({ status: 204 });
     expect(h.db.rows('ai_requests').at(-1)).toMatchObject({
       task: 'speech_recognition',
       provider: 'cloudflare',
     });
+  });
+  it('prices and records a voice by the model asked for it: the lighter one for a live reply, else the model of the stored clips', async () => {
+    const reserve = await setup();
+    const line = { task: 'speech' as const, units: 57 };
+    expect(await reserve({ ...line, route: 'live' })).toEqual({ status: 204 });
+    expect(await reserve(line)).toEqual({ status: 204 });
+    // A route this API does not know, and a chat's route, are priced as a voice always was, never refused.
+    expect(await reserve({ ...line, route: 'elsewhere' })).toEqual({ status: 204 });
+    expect(await reserve({ ...line, route: 'openrouter' })).toEqual({ status: 204 });
+    const [live, stored, unknown, chatRoute] = h.db.rows('ai_requests');
+    // 57 characters and the 120 of the delivery note; 4.83 s of sound at 25 audio tokens a second, rounded up.
+    const sound = Math.ceil((57 / 13 + 0.45) * 25);
+    expect(sound).toBe(121);
+    expect(live).toMatchObject({
+      task: 'speech_synthesis',
+      provider: 'openrouter',
+      model: 'google/gemini-3.8-flash-lite-tts',
+    });
+    expect(live!.estimated_cost_usd).toBeCloseTo(177 * 0.0000005 + sound * 0.000006, 9);
+    for (const row of [stored, unknown, chatRoute]) {
+      expect(row).toMatchObject({
+        task: 'speech_synthesis',
+        provider: 'openrouter',
+        model: 'google/gemini-3.8-flash-tts',
+      });
+      expect(row!.estimated_cost_usd).toBeCloseTo(177 * 0.0000005 + sound * 0.000009, 9);
+    }
+    // The estimate of a live reply stays above the dearest clip the lighter model was billed for this length.
+    expect(live!.estimated_cost_usd).toBeGreaterThan(0.000663);
+    expect(live!.estimated_cost_usd).toBeLessThan(stored!.estimated_cost_usd as number);
   });
   it.each(['account', 'global', 'device', 'users', 'devices'])(
     'halts at the Studio %s request cap and returns the reset',

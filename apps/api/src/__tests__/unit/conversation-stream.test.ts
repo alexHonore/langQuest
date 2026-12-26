@@ -179,6 +179,8 @@ describe('a turn answered text first (stream)', () => {
     expect(await answer.next()).toBeNull();
     // One voice for the turn: the one started on the line is the one that was sent. The take was transcribed once.
     expect(f.h.openrouter.callsTo('/audio/speech')).toHaveLength(1);
+    // A reply no script holds is spoken live: asked of the lighter voice model, in the character's own voice.
+    expect(f.h.openrouter.callsTo('/audio/speech')[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', input: LINE });
     expect(f.h.openrouter.callsTo('/audio/transcriptions')).toHaveLength(1);
     await f.h.flush();
     expect(f.h.blocked).toEqual([]);

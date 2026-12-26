@@ -1,9 +1,17 @@
-import { admit, Refused } from './budget.mjs';
+import { admit, Refused, reserve } from './budget.mjs';
 import prompts from '../src/services/narration-phrases.json' with { type: 'json' };
 import words from './words.json' with { type: 'json' };
 import profiles from './profiles.json' with { type: 'json' };
 
+// The model of every clip that is stored and heard again: the scripted lines,
+// the words, the narration. Their recordings were made with it.
 const model = 'google/gemini-3.8-flash-tts';
+// The model of a resident's own reply or hint: the learner is waiting on it
+// and it is never stored. The same named voices on Google's lighter model. On
+// 2026-12-26 its clip of one line was whole after 0.96 to 1.22 s in four
+// tries, against 2.58 to 2.80 s for the model above, and cost a fifth less
+// (docs/provider-matrix/reply-speed-2026-12-25.md).
+const live = 'google/gemini-3.8-flash-lite-tts';
 import city from './city.json' with { type: 'json' };
 const roles = {
   ...Object.fromEntries(Object.entries(city.roles).map(([id, row]) => [id, row[2]])),
@@ -142,7 +150,9 @@ export function finishPCM(raw) {
   return pcm.buffer;
 }
 
-export async function generate(env, clip, request = fetch) {
+// `by` is the model asked. Left out, the model of the stored clips: only a
+// resident's own reply is asked of another one (see `spoken`).
+export async function generate(env, clip, request = fetch, by = model) {
   const response = await request('https://openrouter.ai/api/v1/audio/speech', {
     method: 'POST',
     redirect: 'manual',
@@ -152,7 +162,7 @@ export async function generate(env, clip, request = fetch) {
       Authorization: 'Bearer ' + env.OPENROUTER_API_KEY,
     },
     body: JSON.stringify({
-      model,
+      model: by,
       voice: clip.voice,
       response_format: 'pcm',
       instructions: clip.instructions,
@@ -170,8 +180,42 @@ export async function generate(env, clip, request = fetch) {
     !/^audio\/pcm\b/i.test(mime) ||
     /rate=(?!24000\b)|channels=(?!1\b)/i.test(mime)
   )
-    throw Error('provider');
+    // The status stays inside the Worker: it only tells `spoken` whether
+    // another model could answer.
+    throw Object.assign(Error('provider'), { status: response.status });
   return finishPCM(await response.arrayBuffer());
+}
+
+// What the model of the stored clips can heal when the lighter one fails: the
+// request or the voice was refused, the provider failed or was busy, or what
+// came back was not usable sound. Not the account's own state (key, balance),
+// which is the same for every model, nor a request that was too large or ran
+// out of time. A broken connection is not retried either, as before: a second
+// attempt is charged like the first.
+const heals = (error) =>
+  error.message === 'silent' ||
+  error.message === 'length' ||
+  (error.message === 'provider' && ![401, 402, 403, 408, 413].includes(error.status));
+
+// A resident's own reply or hint, asked of the lighter model first, once.
+async function spoken(env, actor, clip) {
+  try {
+    return await generate(env, clip, fetch, live);
+  } catch (error) {
+    if (!heals(error)) throw error;
+    // The safety net is a paid attempt of its own: authorized and recorded
+    // like any other, within the place this voice already holds.
+    await reserve(env, actor, 'speech', clip.text.length);
+    // For whoever watches the Worker: why the safety net spoke this line.
+    // The kind of failure only, never a word of the conversation.
+    console.warn(
+      'turn-audio: no voice from the lighter model (' +
+        error.message +
+        (error.status ? ' ' + error.status : '') +
+        '), the model of the stored clips speaks it',
+    );
+    return generate(env, clip);
+  }
 }
 
 const audio = (bytes, source) =>
@@ -277,9 +321,10 @@ export async function serveSpeech(env, path, body, headers, actor) {
       result = await sharedAudio(env, clip, actor);
     } else {
       const gate = env.QUOTA.get(env.QUOTA.idFromName('moscow'));
-      if (!(await admit(env, actor, gate, '/turn-audio', 'speech', clip.text.length)))
+      // 'live': the attempt is priced as the lighter model that is asked first.
+      if (!(await admit(env, actor, gate, '/turn-audio', 'speech', clip.text.length, 'live')))
         return new Response(null, { status: 429, headers });
-      result = audio(await generate(env, clip), 'private');
+      result = audio(await spoken(env, actor, clip), 'private');
     }
     const res = new Response(result.body, result);
     for (const [k, v] of Object.entries(headers)) res.headers.set(k, v);

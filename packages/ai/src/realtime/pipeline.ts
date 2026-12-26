@@ -165,9 +165,12 @@ export interface PipelineRecognizer extends SpeechRecognizer {
   transcribe(audio: AudioInput, locale: string, options?: SpeechScreeningOptions & { traceId?: string; enrollmentId?: string | null }): Promise<TranscriptResult>;
 }
 
-/** Synthesizer that may accept per-call options (rate, trace id); plain contract adapters also qualify. */
+/**
+ * Synthesizer that may accept per-call options (rate, trace id, whether the line is spoken live); plain contract
+ * adapters also qualify.
+ */
 export interface PipelineSynthesizer extends SpeechSynthesizer {
-  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string; cacheScope?: 'shared_approved' | 'none' }): Promise<AudioOutput>;
+  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string; cacheScope?: 'shared_approved' | 'none'; live?: boolean }): Promise<AudioOutput>;
 }
 
 export interface PipelineRealtimeProviderOptions {
@@ -351,8 +354,10 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       // 2. LLM. The voice starts on the draft of the line (see the module comment); a start that fails is not an
       // error of the turn: the final line is voiced below, as it always was.
       const speaks = !(input.textOnly || input.config.mode === 'text_only');
+      // Every voice of a turn is one the learner is waiting on (`live`). A line the course holds is shared approved
+      // content: its clip is stored, so it keeps the voice's own model whatever `live` says.
       const speak = (text: string, rate: number, prepared: boolean): Promise<AudioOutput> =>
-        this.synthesizer.synthesize(text, input.config.locale, input.config.voiceId, { rate, traceId: input.traceId, cacheScope: prepared || scriptedLine(input.config.context, text) ? 'shared_approved' : 'none' });
+        this.synthesizer.synthesize(text, input.config.locale, input.config.voiceId, { rate, traceId: input.traceId, cacheScope: prepared || scriptedLine(input.config.context, text) ? 'shared_approved' : 'none', live: true });
       const early = new Map<string, Promise<AudioOutput | null>>();
       const onLine = input.hooks?.onLine;
       const l = this.clock();

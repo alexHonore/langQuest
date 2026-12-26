@@ -95,7 +95,7 @@ inferred, not measured, and the adapter advertises `features.tone=true` only for
 | content_generation | anthropic/claude-sonnet-5.5 | gemini-3.8-flash | batch |
 | language_quality_check | google/gemini-3.5-flash-lite | haiku-5.5 | guard verifier |
 | speech_recognition / transcription_alignment | openai/whisper-large-v3 | elevenlabs/scribe-v2, google/gemini-3.5-transcribe | rw prefers scribe-v2 first |
-| speech_synthesis | google/gemini-3.8-flash-lite-tts | elevenlabs/eleven-flash-v2.5, microsoft/mai-voice-2.1-flash | per-variety voice registry decides |
+| speech_synthesis | google/gemini-3.8-flash-tts | — | per-variety voice registry decides (every voice on this model since 2026-12-16); a line a learner is waiting on asks `google/gemini-3.8-flash-lite-tts` first, see "Reply speed" |
 | realtime_conversation | pipeline:stt_llm_tts | — | duplex unavailable |
 | pronunciation_assessment | azure:pronunciation-assessment | reference-comparison | Azure only with credentials + listed locale |
 
@@ -113,6 +113,11 @@ the provider-reported `usage.cost` always wins for the `ai_requests` ledger.
   when asked with `stream: true`.
 - Balade à Moscou does not use this package: its Worker asks `openai/gpt-6-luna` on OpenRouter first and falls back
   to Workers AI (`apps/mobile_flutter/tool/moscow/README.md`).
+- Built 2026-12-26, not deployed: a voice a learner is waiting on (`live: true`: a call reply or opening line that
+  no script holds) asks `google/gemini-3.8-flash-lite-tts` first, once, then the voice's own model
+  (`LIVE_VOICE_MODEL`, `liveModelFor` in `packages/ai/src/speech/voices.ts`). Shared approved content keeps the
+  voice's own model, so no stored clip or cache key changes. The game Worker does the same for a resident's reply
+  (`apps/api/moscow-pilot/speech.mjs`).
 
 ### Profile overlay semantics (`ModelProfileRegistry.refresh`)
 

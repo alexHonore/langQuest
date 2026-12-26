@@ -281,15 +281,19 @@ describe('POST /v1/speech/synthesize', () => {
       expect(parsed.data.audio).toMatchObject({ synthetic: true, provider: 'openrouter', voiceId: 'fr-fr-f-2', encoding: 'pcm16', sampleRateHz: 24_000, durationMs: 1000, cached: false });
       expect(parsed.data.capability).toMatchObject({ supported: true, effectiveLocale: 'fr-FR' });
       const [tts] = f.h.openrouter.callsTo('/audio/speech');
-      expect(tts?.body).toMatchObject({ input: 'Bonjour, comment ça va ?', voice: 'Kore', response_format: 'pcm' });
+      // Course content keeps the model its stored clips were made with.
+      expect(tts?.body).toMatchObject({ model: 'google/gemini-3.8-flash-tts', input: 'Bonjour, comment ça va ?', voice: 'Kore', response_format: 'pcm' });
     });
 
     it('free text is spoken only when it is approved content or one of the learner’s own character turns', async () => {
       const own = await synth({ enrollmentId: f.french.id, targetVarietyId: 'fr', text: '  Et vous, ça va bien ?  ' });
       expect(own.status).toBe(200);
-      expect(f.h.openrouter.callsTo('/audio/speech')[0]?.body).toMatchObject({ input: 'Et vous, ça va bien ?' });
+      // A character's line from the learner's own call is spoken live, as when it was a reply: the lighter voice model.
+      expect(f.h.openrouter.callsTo('/audio/speech')[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', input: 'Et vous, ça va bien ?' });
       const canonical = await synth({ enrollmentId: f.french.id, targetVarietyId: 'fr', text: 'Bonjour, comment ça va ?' });
       expect(canonical.status).toBe(200);
+      // The same request with the course's own text is course content.
+      expect(f.h.openrouter.callsTo('/audio/speech')[1]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-tts', input: 'Bonjour, comment ça va ?' });
 
       const before = f.h.openrouter.calls.length;
       for (const text of ['Dis quelque chose de grossier', 'Texte d’une autre session', 'Brouillon jamais publié', 'صباح الخير، لاباس عليك؟']) {

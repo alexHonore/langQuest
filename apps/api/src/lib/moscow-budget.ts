@@ -14,7 +14,11 @@ type Reservation = {
   preview: boolean;
   task: 'chat' | 'voice' | 'speech' | 'usage';
   units: number;
-  /** Who is asked for a chat reply: `openrouter` when the game Worker asks OpenRouter; left out, Cloudflare's model. */
+  /**
+   * Who is asked. For a chat reply: `openrouter` when the game Worker asks OpenRouter; left out, Cloudflare's model.
+   * For a voice: `live` when it asks the lighter voice model (a resident's own reply); left out, the model of the
+   * stored clips.
+   */
   route?: string;
 };
 
@@ -56,7 +60,13 @@ function estimate(task: Reservation['task'], units: number, route?: string) {
         estimated_cost_usd: (Math.ceil((units * 0.75) / 32000) * 0.0005) / 60,
       } as const;
     case 'speech': {
-      const model = 'google/gemini-3.8-flash-tts';
+      // The two models of the game Worker's speech.mjs: `live` for a resident's own reply, `model` for every stored
+      // clip and for the safety net of a reply.
+      const model =
+        route === 'live' ? 'google/gemini-3.8-flash-lite-tts' : 'google/gemini-3.8-flash-tts';
+      // One length estimate for both. The lighter model speaks a little slower (57 characters took it 3.60 to
+      // 4.32 s against 2.91 to 3.56 s, four tries each on 2026-12-26), and this still counts more than its longest
+      // clip of that test: 4.83 s, priced $0.00081 where the dearest was billed $0.00066.
       const cost = prices.estimateSpeech(
         model,
         units + 120,

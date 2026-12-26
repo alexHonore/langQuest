@@ -39,6 +39,25 @@ export interface VoiceEntry {
 
 export const COURSE_VOICE_MODEL = 'google/gemini-3.8-flash-tts';
 
+/**
+ * The model that speaks a line a learner is waiting on: a call's reply that no script holds, made for that learner and
+ * never stored. The same named voices on Google's lighter model: on 2026-12-26 its clip of one line was whole after
+ * 0.96 to 1.22 s in four tries, against 2.58 to 2.80 s for `COURSE_VOICE_MODEL`, and cost about a fifth less
+ * (docs/provider-matrix/reply-speed-2026-12-25.md). Whatever is stored and heard again keeps `COURSE_VOICE_MODEL`:
+ * the course's recordings and every shared clip were made with it.
+ */
+export const LIVE_VOICE_MODEL = 'google/gemini-3.8-flash-lite-tts';
+
+/**
+ * The provider voices of this registry that OpenRouter's catalog lists for `LIVE_VOICE_MODEL` (read 2026-12-25; it
+ * lists the same thirty names for both models). On the live API with the lighter model, a test heard `Orus` on
+ * 2026-12-26 and `Kore` on 2026-10-14 and 2026-11-11, when part of this registry used that model (until 2026-12-16,
+ * with `Charon` and `Aoede` too, which no test recorded). `Puck` and `Sulafat` are listed, never asked. The regional
+ * names the catalog lists for neither model (`en-gb-tutor-1`, `en-gb-tutor-14`, `fr-ca-tutor-1`) are left out: add
+ * one only after it answered on the lighter model.
+ */
+const LIVE_PROVIDER_VOICES: ReadonlySet<string> = new Set(['Aoede', 'Charon', 'Kore', 'Orus', 'Puck', 'Sulafat']);
+
 // Regional prompts tested with these voices. Keep spoken questions verbatim.
 const delivery: Readonly<Partial<Record<string, string>>> = {
   'fr-ca-f-1': 'Lis le texte mot pour mot avec un accent montréalais naturel. Ne reformule rien et ne rajoute aucune syllabe.',
@@ -191,6 +210,10 @@ for (const entry of Object.values(VOICE_REGISTRY)) {
   for (const v of entry) byVoiceId.set(v.voiceId, v);
 }
 export const findVoice = (voiceId: string): VoiceEntry | null => byVoiceId.get(voiceId) ?? null;
+
+/** The model that speaks a live line in this voice (`LIVE_VOICE_MODEL`), or null when the voice only has its own model. */
+export const liveModelFor = (voice: VoiceEntry): string | null =>
+  voice.model === COURSE_VOICE_MODEL && LIVE_PROVIDER_VOICES.has(voice.providerVoice) ? LIVE_VOICE_MODEL : null;
 
 /** Default voice for a variety, honouring a regional option when a voice is tagged for it. */
 export function defaultVoiceFor(variety: VarietyId, regionalOptionId?: string | null): VoiceEntry | null {

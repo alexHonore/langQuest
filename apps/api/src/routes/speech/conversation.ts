@@ -333,7 +333,8 @@ export function registerConversationRoutes(define: DefineRoute): void {
           : (await ai.characterAgent.respond({ context, persona, learnerInput: null, lastCharacterText: null, traceId: s.requestId })).turn;
         if (!visit && pipeline === 'stt_llm_tts' && capabilities.synthesis.supported) {
           try {
-            const audio = await ai.synthesizer.synthesize(turn.text, config.locale, config.voiceId, { traceId: s.requestId, enrollmentId: enrollment.id, cacheScope: scriptedLine(context, turn.text) ? 'shared_approved' : 'none' });
+            // As for a turn's reply: an opening no script holds is spoken live, a scripted one keeps its stored voice.
+            const audio = await ai.synthesizer.synthesize(turn.text, config.locale, config.voiceId, { traceId: s.requestId, enrollmentId: enrollment.id, cacheScope: scriptedLine(context, turn.text) ? 'shared_approved' : 'none', live: true });
             turn = await attachAudio(s, turn, audio);
           } catch (error) {
             s.log.warn('conversation.opening_tts_failed', { error });

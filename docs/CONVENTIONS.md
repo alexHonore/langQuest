@@ -137,6 +137,11 @@ Rules:
 - The character agent reads its reply while it is written (`onDraft`, `onLine`): the voice of the line starts before
   the rest of the JSON exists, and the line is shown once the language guard passed it. Nothing a learner sees or
   hears skips the guard; what is recorded is the whole, validated reply.
+- Two voice models. A voice a learner is waiting on and that is never stored (`synthesize(..., { live: true })`: a
+  call's reply) asks `LIVE_VOICE_MODEL` first, once, with the voice's own model as the safety net. Whatever is
+  stored or shared (`cacheScope: 'shared_approved'`, the course's recordings) keeps the voice's own model, so a
+  stored clip never changes its model. A provider voice joins `LIVE_PROVIDER_VOICES`
+  (`packages/ai/src/speech/voices.ts`) only when the lighter model is known to have it.
 
 ## 6. Mobile / admin UX conventions
 - Mobile tabs: Home, Missions, Play, Speak, Audio, Progress (Speak and Audio only where they can be used; Play always, leading to the first lesson until there is something to play with). Every screen shows active course + its source language with an edit affordance.

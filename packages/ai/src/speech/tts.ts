@@ -11,7 +11,7 @@ import { AiCapabilityError, wrapOperatorError } from '../errors';
 import type { OpenRouterClient } from '../openrouter/client';
 import { resolveAttribution, type AiAttribution, type AiAttributionSource, type AiRequestSink } from '../reasoner';
 import { bytesToBase64, mp3DurationMs, newId, nowIso, pcm16DurationMs, sha256Hex } from '../util';
-import { defaultVoiceFor, findVoice, voicesForVariety, type VoiceEntry } from './voices';
+import { defaultVoiceFor, findVoice, liveModelFor, voicesForVariety, type VoiceEntry } from './voices';
 
 export interface TtsCache {
   get(key: string): Promise<AudioOutput | null>;
@@ -23,6 +23,12 @@ export interface TtsCache {
 export interface SynthesizeOptions {
   /** `shared_approved` = approved static course content (cacheable across learners). Default `none`. */
   cacheScope?: 'shared_approved' | 'none';
+  /**
+   * A line a learner is waiting on (a call's reply): asked of the voice's lighter model first (`LIVE_VOICE_MODEL`),
+   * with the voice's own model behind it as the safety net. Never applies to `shared_approved` content, which keeps
+   * the voice's own model: its clips are stored, and heard beside the course's recordings.
+   */
+  live?: boolean;
   /** Relative speaking rate; 1 = normal. Models without speed control receive a slow-delivery instruction instead. */
   rate?: number;
   instructions?: string;
@@ -54,6 +60,13 @@ export async function ttsCacheKey(input: { text: string; voiceId: string; rate?:
 
 /** Models with a documented `speed` parameter on OpenRouter (OpenAI only, per docs 2026-10-14). */
 const SPEED_CAPABLE = new Set<string>(['openai/gpt-4o-mini-tts', 'openai/tts-1', 'openai/tts-1-hd']);
+
+/**
+ * Failures of the live model that the voice's own model may heal: the model or one of its settings is refused, its
+ * provider fails or is busy, the connection broke. Not the account's own state (key, balance), which is the same for
+ * every model, and not a request that ran out of time: nobody is still waiting for that voice.
+ */
+const ANOTHER_MODEL_MAY_ANSWER: ReadonlySet<string> = new Set(['invalid_model', 'bad_request', 'rate_limited', 'server_error', 'network', 'unknown']);
 
 // Preserve the provider's final samples, including a soft release, and pad
 // only the missing quiet time. Duration and the cached payload must agree.
@@ -142,48 +155,66 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
     }
   }
 
+  /**
+   * The models asked for a line, in order. A live line that is not shared approved content is asked of the voice's
+   * lighter model first; the voice's own model stays behind it. Every other line has the voice's own model only.
+   */
+  private modelsFor(voice: VoiceEntry, options: SynthesizeOptions): readonly string[] {
+    const live = options.live && options.cacheScope !== 'shared_approved' ? liveModelFor(voice) : null;
+    return live ? [live, voice.model] : [voice.model];
+  }
+
   private async generate(text: string, voice: VoiceEntry, rate: number, options: SynthesizeOptions): Promise<AudioOutput> {
     const traceId = options.traceId ?? newId();
     const attribution = resolveAttribution(this.attribution, { ...(options.attribution ?? {}), ...(options.enrollmentId !== undefined ? { enrollmentId: options.enrollmentId } : {}) });
-    const instructions = [voice.instructions, options.instructions, rate < 0.95 && !SPEED_CAPABLE.has(voice.model) ? 'Speak slowly and clearly, with short pauses between phrases.' : null].filter(Boolean).join(' ') || undefined;
-    const startedAt = Date.now();
-    let res;
-    try {
-      res = await this.client.audio.speech(
-        {
-          model: voice.model,
-          input: text,
-          voice: voice.providerVoice,
-          responseFormat: voice.responseFormat,
-          ...(instructions && (voice.model.startsWith('google/') || voice.model.startsWith('openai/') || voice.model.startsWith('fish-audio/')) ? { instructions } : {}),
-          ...(SPEED_CAPABLE.has(voice.model) && rate !== 1 ? { speed: rate } : {}),
-        },
-        { tags: { task: 'speech_synthesis', traceId } },
-      );
-    } catch (error) {
-      await this.record({ model: voice.model, traceId, attribution, latencyMs: Date.now() - startedAt, success: false, errorCode: (error as { kind?: string }).kind ?? 'unknown', cost: null, characters: text.length });
-      throw wrapOperatorError(error, 'Speech synthesis', this.provider);
+    const models = this.modelsFor(voice, options);
+    for (let index = 0; ; index += 1) {
+      const model = models[index]!;
+      const last = index === models.length - 1;
+      const instructions = [voice.instructions, options.instructions, rate < 0.95 && !SPEED_CAPABLE.has(model) ? 'Speak slowly and clearly, with short pauses between phrases.' : null].filter(Boolean).join(' ') || undefined;
+      const startedAt = Date.now();
+      let res;
+      try {
+        res = await this.client.audio.speech(
+          {
+            model,
+            input: text,
+            voice: voice.providerVoice,
+            responseFormat: voice.responseFormat,
+            ...(instructions && (model.startsWith('google/') || model.startsWith('openai/') || model.startsWith('fish-audio/')) ? { instructions } : {}),
+            ...(SPEED_CAPABLE.has(model) && rate !== 1 ? { speed: rate } : {}),
+          },
+          // The model in front of a safety net is asked once: the learner is waiting, and the net has the retries.
+          { tags: { task: 'speech_synthesis', traceId }, ...(last ? {} : { maxRetries: 0 }) },
+        );
+      } catch (error) {
+        const kind = (error as { kind?: string }).kind ?? 'unknown';
+        // Every attempt is recorded under the model that was asked: a failed one may still have been billed.
+        await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: Date.now() - startedAt, success: false, errorCode: kind, cost: null, characters: text.length });
+        if (!last && ANOTHER_MODEL_MAY_ANSWER.has(kind)) continue;
+        throw wrapOperatorError(error, 'Speech synthesis', this.provider);
+      }
+      const sampleRateHz = res.sampleRateHz ?? voice.sampleRateHz;
+      const bytes = voice.encoding === 'pcm16' && (res.channels ?? 1) === 1 ? finishMonoSpeech(res.bytes, sampleRateHz) : res.bytes;
+      const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
+      await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: res.latencyMs, success: true, errorCode: null, cost: res.estimatedCostUsd, characters: text.length });
+      const output: AudioOutput = {
+        encoding: voice.encoding,
+        sampleRateHz,
+        durationMs,
+        assetId: null,
+        url: null,
+        base64: bytesToBase64(bytes),
+        provider: this.provider,
+        voiceId: voice.voiceId,
+        synthetic: true,
+        cached: false,
+      };
+      return output;
     }
-    const sampleRateHz = res.sampleRateHz ?? voice.sampleRateHz;
-    const bytes = voice.encoding === 'pcm16' && (res.channels ?? 1) === 1 ? finishMonoSpeech(res.bytes, sampleRateHz) : res.bytes;
-    const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
-    await this.record({ model: voice.model, traceId, attribution, latencyMs: res.latencyMs, success: true, errorCode: null, cost: res.estimatedCostUsd, characters: text.length });
-    const output: AudioOutput = {
-      encoding: voice.encoding,
-      sampleRateHz,
-      durationMs,
-      assetId: null,
-      url: null,
-      base64: bytesToBase64(bytes),
-      provider: this.provider,
-      voiceId: voice.voiceId,
-      synthetic: true,
-      cached: false,
-    };
-    return output;
   }
 
-  private async record(input: { model: string; traceId: string; attribution: Required<AiAttribution>; latencyMs: number; success: boolean; errorCode: string | null; cost: number | null; characters: number }): Promise<void> {
+  private async record(input: { model: string; fallbackIndex: number; traceId: string; attribution: Required<AiAttribution>; latencyMs: number; success: boolean; errorCode: string | null; cost: number | null; characters: number }): Promise<void> {
     if (!this.sink) return;
     await this.sink.record({
       occurredAt: nowIso(),
@@ -193,7 +224,7 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       provider: this.provider,
       model: input.model,
       profileId: input.attribution.profileId,
-      fallbackIndex: 0,
+      fallbackIndex: input.fallbackIndex,
       latencyMs: input.latencyMs,
       inputTokens: input.characters,
       outputTokens: null,

@@ -119,6 +119,39 @@ session at 05:49 and 06:19 UTC. The first round began with the current voice, th
   today, the voice being over two thirds of it. About 2.2 s with the lighter voice. The line is on screen a little
   over a second after the learner's recording arrives, in both cases.
 
+## The lighter voice for live replies (built 2026-12-26, not deployed)
+
+Built at the owner's request after the two voice rounds. Checked by unit tests only: no paid request was sent for
+it, and neither Worker was deployed.
+
+- **What moves.** A line a learner is waiting on and that is never stored. In a call: a reply or an opening line
+  that no script holds, and a character's own line asked again through `POST /v1/speech/synthesize`. In Balade à
+  Moscou: a resident's reply and the suggested answer (`/turn-audio`). These ask `google/gemini-3.8-flash-lite-tts`
+  (`LIVE_VOICE_MODEL` in `packages/ai/src/speech/voices.ts`, `live` in `apps/api/moscow-pilot/speech.mjs`) with the
+  same named voice and the same delivery instruction.
+- **What stays.** Everything stored and heard again keeps `google/gemini-3.8-flash-tts`: the course's recordings, a
+  call's scripted and prepared lines (shared approved clips, whose cache key holds the model), the narrator, and
+  the game's scripted lines, words and narration in R2. No stored clip and no cache key changes. So in one call,
+  or with one resident, a scripted line and a free reply are spoken by two models. Whether that is heard is for
+  the owner's ear.
+- **Safety net.** The lighter model is asked once. When it refuses the request or the voice, is busy or fails, or
+  (in the game) sends something that is not usable sound, the current model speaks the line, with its usual
+  retries in calls. Not when the key or the balance is refused, nor when the request is too large or ran out of
+  time. In the game the second attempt is authorized and charged on its own, within the same place of the day, and
+  the Worker's log says why (the kind of failure, never the line).
+- **Voices.** The six standard names the registry uses (`Aoede`, `Charon`, `Kore`, `Orus`, `Puck`, `Sulafat`) are
+  in OpenRouter's catalog for both models, which list the same thirty. A test heard `Orus` on the lighter model
+  (above) and `Kore` on 2026-10-14 and 2026-11-11 (`ai-capability-matrix.md`). `Charon` and `Aoede` were set on it
+  in the registry until 2026-12-16 with no test on record; `Puck` and `Sulafat` were never asked of it. The three
+  regional names (`en-gb-tutor-1`, `en-gb-tutor-14`, `fr-ca-tutor-1`) are in the catalog for neither model: they
+  keep the current one until one of them has answered on the lighter one.
+- **History.** Until 2026-12-16 the registry's Gemini voices (`Kore`, `Charon`, `Aoede`) used this lighter model,
+  and Russian was on another provider's voices. That day's commit `9fbfdd10` moved every voice to
+  `google/gemini-3.8-flash-tts`; its reason is not written down.
+- **Cost records.** The game's budget prices a live reply as the lighter model (`route: 'live'`) and the safety net
+  as the current one. An API deployed without this change prices both as the current model, so the two Workers can
+  be deployed in either order.
+
 ## Verified request shapes
 
 Sent to the live API and answered on 2026-12-25, each as a stream:
@@ -132,9 +165,9 @@ Sent to the live API and answered on 2026-12-25, each as a stream:
 
 ## Open
 
-- The voices: time and price favour the lighter one in every try. Left before `COURSE_VOICE_MODEL` or the game's
-  voice model moves: the owner's ear (natural, clear, the same person as the course's recorded lines), then the
-  other voices in use and a longer line, since only `Orus` and one short line were tried.
+- The voices: the switch for live replies is built and not deployed (section above). Left before it is: the
+  owner's ear on a scripted line and a free reply of the same character side by side, then one paid try of each
+  other voice and of a longer line on the lighter model, since only `Orus` and one short line were tried.
 - Transcription: nothing to change on these figures. A learner's own recording (compressed, with room noise) is
   still unmeasured.
 - Hints on GPT 6 Luna (0.87 s in one try, against 2.2–2.75 s on Haiku): a few more tries before changing the route.
