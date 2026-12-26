@@ -48,7 +48,7 @@ import { parsePrivacy } from '../../lib/dto';
 import { languageContextFor, loadOwnedEnrollment, loadUiLocale, varietyOf, type EnrollmentRow } from '../../lib/enrollment';
 import { awardXp, scheduleReviews, type ScheduledReview } from '../../lib/learning';
 import { sessionTicketSecret } from '../../lib/secrets';
-import { combineAbortSignals, SPEECH_BODY_LIMIT_BYTES } from '../../middleware/security';
+import { combineAbortSignals, SPEECH_BODY_LIMIT_BYTES, streamBudget } from '../../middleware/security';
 import { encodingForMime } from '../../services/ai';
 import type { RequestServices } from '../../services/context';
 import { assertLearnerAudioSource, retainRecording } from './speech';
@@ -507,6 +507,8 @@ export function registerConversationRoutes(define: DefineRoute): void {
     /**
      * Records the character's reply and moves the session on: the body of the answer. `replayed`: a concurrent request
      * for the same `clientTurnId` had already answered this learner turn; ITS reply is the answer and this one is dropped.
+     * The row's `latency_ms` is the time until this is called: the reply with its voice for the JSON answer, the reply
+     * as text for a streamed one (what the learner waited for before reading it; the voice's time is in the log line).
      */
     const record = async (reply: Pick<PipelineReply, 'turn' | 'transcript' | 'speech'>): Promise<{ data: ConversationTurnResponse; replayed: boolean }> => {
       const speech: SpeechDetection | null = speechVerdict ?? reply.speech ?? null;
@@ -594,14 +596,16 @@ export function registerConversationRoutes(define: DefineRoute): void {
       }
     };
     // The route's time limit stops when this handler returns its response, so the stream keeps the rest of the same
-    // budget itself. `halt` also ends the wait for a voice nobody will get (the reply could not be recorded).
-    const halt = new AbortController();
-    const budgetTimer = setTimeout(() => halt.abort(new RequestTimeoutError(AI_TIMEOUT_MS)), Math.max(1_000, AI_TIMEOUT_MS - (Date.now() - requestStartedAt)));
-    const halted = new Promise<null>((resolve) => halt.signal.addEventListener('abort', () => resolve(null), { once: true }));
+    // budget itself. The limit stops the provider calls still in flight, as the route's limit does for the JSON
+    // answer, until a reply is kept (`keep`): its evaluation may be running in the background on the same calls, so
+    // a voice that is too late then ends by its own limit. A reply that is not kept after all (it could not be
+    // recorded, or another request answered the turn) stops everything at once (`drop`): nobody will get its voice.
+    const budget = streamBudget(AI_TIMEOUT_MS, requestStartedAt, (reason) => s.abort(reason));
+    const halted = new Promise<null>((resolve) => budget.signal.addEventListener('abort', () => resolve(null), { once: true }));
     type Recorded = { data: ConversationTurnResponse; replayed: boolean };
     const produce = async (): Promise<void> => {
-      // As for the JSON answer, a client that leaves or the time limit stops the provider work (`s.signal`).
-      const token = createCancellationToken(combineAbortSignals(s.signal, halt.signal) ?? halt.signal);
+      // As for the JSON answer, a client that leaves (`s.signal`) or the time limit (`budget`) ends the turn.
+      const token = createCancellationToken(combineAbortSignals(s.signal, budget.signal) ?? budget.signal);
       let recorded: Promise<Recorded> | null = null;
       let textMs: number | null = null;
       try {
@@ -610,15 +614,16 @@ export function registerConversationRoutes(define: DefineRoute): void {
         const running = runPipeline(token, {
           onLine: (text) => send({ event: 'line', data: { text } }),
           onReply: (reply) => {
+            budget.keep();
             recorded = record(reply).then(
               (done) => {
                 textMs = Date.now() - started;
                 send({ event: 'turn', data: done.data });
-                if (done.replayed) halt.abort(); // another request answered this turn: its reply stands, no voice here
+                if (done.replayed) budget.drop(); // another request answered this turn: its reply stands, no voice here
                 return done;
               },
               (error: unknown) => {
-                halt.abort(); // the reply cannot be recorded (the conversation has ended): no use waiting for its voice
+                budget.drop(); // the reply cannot be recorded (the conversation has ended): no use waiting for its voice
                 throw error;
               },
             );
@@ -659,7 +664,7 @@ export function registerConversationRoutes(define: DefineRoute): void {
         else s.log.warn('http.problem', { code: p.code, message: p.message });
         send({ event: 'error', data: { ...p.toFailure(s.requestId).error, status: p.status } });
       } finally {
-        clearTimeout(budgetTimer);
+        budget.end();
         try {
           sink?.close();
         } catch {

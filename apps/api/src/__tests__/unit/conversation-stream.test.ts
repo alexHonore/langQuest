@@ -13,6 +13,8 @@
  * - nothing reopens a finished session, and a reply another request recorded first is the one sent.
  * - a client that leaves in the middle (its request is stopped, as at Cloudflare) leaves nothing half done: before
  *   the reply is written nothing is recorded and the same turn can be asked again; after, the reply stays recorded.
+ * - a reply that is not kept (another request answered the turn) stops the voice request still in flight; the rule
+ *   for the stream's time limit itself is tested with `streamBudget` in `middleware.test.ts`.
  * - without the flag the answer is the JSON body it always was, voice included.
  */
 import { bytesToBase64, pcm16ToWav } from '@langquest/ai/util';
@@ -299,6 +301,43 @@ describe('a turn answered text first (stream)', () => {
     expect(dataOf(events, 'turn')).toMatchObject({ replayed: true, characterTurn: { text: 'Bonjour ! Je vous écoute.', audio: null } });
     expect(turnsOf(f, 'character')).toHaveLength(1);
     await f.h.flush();
+  });
+
+  it('a voice nobody will get is not left running: once another request has answered the turn, the voice request in flight is stopped', async () => {
+    f = await setup();
+    const sessionId = seedSession(f, VOICE);
+    let answeredElsewhere = false;
+    f.h.openrouter.betweenPieces = async () => {
+      if (answeredElsewhere) return;
+      const learner = turnsOf(f, 'learner')[0];
+      if (!learner) return;
+      answeredElsewhere = true;
+      f.h.db.seed('conversation_turns', [{ id: crypto.randomUUID(), session_id: sessionId, turn_index: (learner.turn_index as number) + 1, speaker: 'character', client_turn_id: null, text: 'Bonjour ! Je vous écoute.', text_hash: null, audio_asset_id: null, goals: [], hints_used: 0, command: null, confidence: null, latency_ms: 800, occurred_at: NOW(), expires_at: null, created_at: NOW() }]);
+    };
+    // The voice of the line is started while the reply is written, and held here: it is in flight when the reply
+    // turns out to be the other request's.
+    const voice = gate();
+    const speak = f.h.openrouter.speech;
+    f.h.openrouter.speech = async (req): Promise<ScriptedResponse> => {
+      await voice.opened;
+      return speak(req);
+    };
+    const handle = f.h.openrouter.handle.bind(f.h.openrouter);
+    let voiceRequest: Request | null = null;
+    f.h.openrouter.handle = (request) => {
+      if (new URL(request.url).pathname.endsWith('/audio/speech')) voiceRequest = request;
+      return handle(request);
+    };
+    const events = await (await stream(f, sessionId, typed('Bonjour'))).rest();
+    expect(names(events).filter((n) => n !== 'line')).toEqual(['turn', 'done']);
+    expect(dataOf(events, 'turn')).toMatchObject({ replayed: true, characterTurn: { text: 'Bonjour ! Je vous écoute.', audio: null } });
+    // Stopped with the reply that is not kept: the same stop the route's time limit gives the JSON answer.
+    expect(voiceRequest).not.toBeNull();
+    expect((voiceRequest as Request | null)?.signal.aborted).toBe(true);
+    voice.open();
+    await f.h.flush();
+    expect(turnsOf(f, 'character')).toHaveLength(1);
+    expect(f.h.blocked).toEqual([]);
   });
 
   it('a client that leaves while the character is writing: the model is stopped, nothing is recorded, the same turn asked again is answered once', async () => {
