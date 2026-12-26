@@ -825,6 +825,7 @@ for (const [what, failure, reason] of [
   ['the balance is spent', refusal(402), 'provider'],
   ['access is refused', refusal(403), 'provider'],
   ['the provider ran out of time', refusal(408), 'provider'],
+  ['the line is too large', refusal(413), 'provider'],
   [
     'the connection breaks',
     () => {
@@ -884,6 +885,72 @@ test('when both voice models fail the reply stays without a voice, and a spent b
     network.map((n) => n.body.model),
     [lighter],
   );
+});
+
+// How long each voice request was given, in the order they were asked.
+function limits(t) {
+  const given = [];
+  const timeout = AbortSignal.timeout;
+  AbortSignal.timeout = (ms) => (given.push(ms), timeout.call(AbortSignal, ms));
+  t.after(() => {
+    AbortSignal.timeout = timeout;
+  });
+  return given;
+}
+
+test('the two voice models share the time one voice has: the safety net gets what is left of it', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const given = limits(t);
+  const { speak, charges } = await voices();
+  // The lighter model fails after 12 seconds.
+  asked = (url, init) => {
+    if (JSON.parse(init.body).model !== lighter) return sound();
+    t.mock.timers.tick(12000);
+    return refusal(503)();
+  };
+  const r = await speak();
+  assert.equal(r.status, 200);
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter, recorded],
+  );
+  // 35 s for a voice, as before there were two models: 12 are gone.
+  assert.deepEqual(given, [35000, 23000]);
+  assert.equal(charges().length, 2);
+});
+
+test('a lighter voice model that fails late is not followed by a second one: its clip would come for nobody, and be charged', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const given = limits(t);
+  const { speak, charges } = await voices();
+  // The app stops waiting after 42 s. A failure after 26 s leaves 9 of the 35.
+  asked = () => {
+    t.mock.timers.tick(26000);
+    return refusal(503)();
+  };
+  const r = await speak();
+  assert.equal(r.status, 503);
+  assert.equal(r.headers.get('X-Voice-Error'), 'provider');
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter],
+  );
+  assert.deepEqual(given, [35000]);
+  assert.equal(charges().length, 1);
+  assert.deepEqual(warned, []);
+  // With 10 s left, the safety net is still asked.
+  network.length = 0;
+  asked = (url, init) => {
+    if (JSON.parse(init.body).model !== lighter) return sound();
+    t.mock.timers.tick(25000);
+    return refusal(503)();
+  };
+  assert.equal((await speak()).status, 200);
+  assert.deepEqual(
+    network.map((n) => n.body.model),
+    [lighter, recorded],
+  );
+  assert.deepEqual(given.slice(1), [35000, 10000]);
 });
 
 test('a scripted line that is not stored yet is still recorded by the model of the stored clips', async () => {

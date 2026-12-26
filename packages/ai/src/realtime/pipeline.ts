@@ -166,11 +166,11 @@ export interface PipelineRecognizer extends SpeechRecognizer {
 }
 
 /**
- * Synthesizer that may accept per-call options (rate, trace id, whether the line is spoken live); plain contract
- * adapters also qualify.
+ * Synthesizer that may accept per-call options (rate, trace id, whether the line is spoken live, a signal that fires
+ * when nobody is waiting for the line any more); plain contract adapters also qualify.
  */
 export interface PipelineSynthesizer extends SpeechSynthesizer {
-  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string; cacheScope?: 'shared_approved' | 'none'; live?: boolean }): Promise<AudioOutput>;
+  synthesize(text: string, locale: string, voiceId: string, options?: { rate?: number; traceId?: string; cacheScope?: 'shared_approved' | 'none'; live?: boolean; signal?: AbortSignal }): Promise<AudioOutput>;
 }
 
 export interface PipelineRealtimeProviderOptions {
@@ -321,6 +321,9 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       input.hooks?.onNoSpeech?.(speech);
       return finish({ transcript: null, turn: null, audio: null, playbackRate: 1, speech });
     };
+    // A voice started on a draft is heard only if the final line is that very text. Each has a token of its own
+    // (cancelled with the turn's), so the synthesizer knows when nobody is waiting for it any more.
+    const early = new Map<string, { voice: Promise<AudioOutput | null>; token: CancellationToken }>();
 
     try {
       // 1. STT, through the non-speech gate
@@ -356,15 +359,16 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       const speaks = !(input.textOnly || input.config.mode === 'text_only');
       // Every voice of a turn is one the learner is waiting on (`live`). A line the course holds is shared approved
       // content: its clip is stored, so it keeps the voice's own model whatever `live` says.
-      const speak = (text: string, rate: number, prepared: boolean): Promise<AudioOutput> =>
-        this.synthesizer.synthesize(text, input.config.locale, input.config.voiceId, { rate, traceId: input.traceId, cacheScope: prepared || scriptedLine(input.config.context, text) ? 'shared_approved' : 'none', live: true });
-      const early = new Map<string, Promise<AudioOutput | null>>();
+      const speak = (text: string, rate: number, prepared: boolean, signal: AbortSignal): Promise<AudioOutput> =>
+        this.synthesizer.synthesize(text, input.config.locale, input.config.voiceId, { rate, traceId: input.traceId, cacheScope: prepared || scriptedLine(input.config.context, text) ? 'shared_approved' : 'none', live: true, signal });
       const onLine = input.hooks?.onLine;
       const l = this.clock();
       const response = await this.agent.respond({
         context: input.config.context, persona: input.persona, learnerInput, lastCharacterText: input.lastCharacterText, traceId: input.traceId, signal: input.token.signal,
         ...(speaks ? { onDraft: (text: string) => {
-          if (early.size < MAX_EARLY_VOICES && !early.has(text)) early.set(text, speak(text, 1, false).catch(() => null));
+          if (early.size >= MAX_EARLY_VOICES || early.has(text)) return;
+          const token = createCancellationToken(input.token.signal);
+          early.set(text, { voice: speak(text, 1, false, token.signal).catch(() => null), token });
         } } : {}),
         ...(onLine ? { onLine: (text: string) => {
           sample.lineMs ??= this.clock() - t0;
@@ -382,9 +386,14 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
       const v = this.clock();
       // Only the very text that was voiced, at the normal rate: a slowed replay or another line is voiced now.
       const started = response.playbackRate === 1 && !response.preparedSpeech ? early.get(response.turn.text) : undefined;
-      let audio = started ? await started : null;
+      // The line was written again: the voice of the other draft will not be heard.
+      for (const draft of early.values()) if (draft !== started) draft.token.cancel('line_changed');
+      let audio = started ? await started.voice : null;
       sample.voiceStartedEarly = audio !== null;
-      audio ??= await speak(response.turn.text, response.playbackRate, !!response.preparedSpeech);
+      // An early voice also ends without sound when the turn was stopped while it was on its way: then nobody is
+      // waiting for the line to be voiced again (and a request that cannot leave must not be written down as one).
+      input.token.throwIfCancelled();
+      audio ??= await speak(response.turn.text, response.playbackRate, !!response.preparedSpeech, input.token.signal);
       sample.ttsMs = this.clock() - v;
       sample.timeToFirstAudioMs = this.clock() - t0;
       input.hooks?.onFirstAudio?.(sample.timeToFirstAudioMs);
@@ -394,6 +403,9 @@ export class PipelineRealtimeProvider implements RealtimeConversationProvider {
     } catch (error) {
       if (input.token.cancelled || error instanceof CancelledError || (error as Error)?.name === 'AbortError') return cancelledResult(null, null);
       throw error;
+    } finally {
+      // However the turn ended (no voice wanted, a failed reply), a draft voice still on its way is heard by nobody.
+      for (const draft of early.values()) draft.token.cancel('turn_over');
     }
   }
 }

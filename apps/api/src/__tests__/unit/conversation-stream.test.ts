@@ -342,6 +342,45 @@ describe('a turn answered text first (stream)', () => {
     expect(f.h.blocked).toEqual([]);
   });
 
+  it('a voice that is stopped is not asked of a second model, and the ledger has one row for it, not two', async () => {
+    f = await setup();
+    const sessionId = seedSession(f, VOICE);
+    let answeredElsewhere = false;
+    f.h.openrouter.betweenPieces = async () => {
+      if (answeredElsewhere) return;
+      const learner = turnsOf(f, 'learner')[0];
+      if (!learner) return;
+      answeredElsewhere = true;
+      f.h.db.seed('conversation_turns', [{ id: crypto.randomUUID(), session_id: sessionId, turn_index: (learner.turn_index as number) + 1, speaker: 'character', client_turn_id: null, text: 'Bonjour ! Je vous écoute.', text_hash: null, audio_asset_id: null, goals: [], hints_used: 0, command: null, confidence: null, latency_ms: 800, occurred_at: NOW(), expires_at: null, created_at: NOW() }]);
+    };
+    // The voice provider as a real network behaves: a request that is stopped ends there, as a broken connection,
+    // and one that is asked after the stop never leaves.
+    const handle = f.h.openrouter.handle.bind(f.h.openrouter);
+    const reached: unknown[] = [];
+    let askedAfterTheStop = 0;
+    f.h.openrouter.handle = async (request) => {
+      if (!new URL(request.url).pathname.endsWith('/audio/speech')) return handle(request);
+      if (request.signal.aborted) {
+        askedAfterTheStop += 1;
+        throw request.signal.reason;
+      }
+      reached.push(((await request.json()) as { model: string }).model);
+      return new Promise<Response>((_resolve, reject) => request.signal.addEventListener('abort', () => reject(request.signal.reason as Error)));
+    };
+    const events = await (await stream(f, sessionId, typed('Bonjour'))).rest();
+    expect(dataOf(events, 'turn')).toMatchObject({ replayed: true, characterTurn: { audio: null } });
+    await f.h.flush();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await f.h.flush();
+    // The lighter model was in flight when the reply turned out to be the other request's. Nobody waits for that
+    // voice: no other model is asked for it, the line is not voiced again, and no row says either was.
+    expect(reached).toEqual(['google/gemini-3.8-flash-lite-tts']);
+    expect(askedAfterTheStop).toBe(0);
+    const voices = f.h.db.rows('ai_requests').filter((row) => row.task === 'speech_synthesis');
+    expect(voices.map((row) => [row.model, row.fallback_index, row.success])).toEqual([['google/gemini-3.8-flash-lite-tts', 0, false]]);
+    expect(f.h.blocked).toEqual([]);
+  });
+
   it('a client that leaves while the character is writing: the model is stopped, nothing is recorded, the same turn asked again is answered once', async () => {
     f = await setup();
     const sessionId = seedSession(f, VOICE);

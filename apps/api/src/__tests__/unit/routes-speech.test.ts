@@ -290,6 +290,8 @@ describe('POST /v1/speech/synthesize', () => {
       expect(own.status).toBe(200);
       // A character's line from the learner's own call is spoken live, as when it was a reply: the lighter voice model.
       expect(f.h.openrouter.callsTo('/audio/speech')[0]?.body).toMatchObject({ model: 'google/gemini-3.8-flash-lite-tts', voice: 'Kore', input: 'Et vous, ça va bien ?' });
+      // What the answer says about the voice names both models: the one of the stored clips and the one asked here.
+      expect((own.json as { data: { capability: { notes: string[] } } }).data.capability.notes).toEqual(expect.arrayContaining(['model=google/gemini-3.8-flash-tts', 'live_model=google/gemini-3.8-flash-lite-tts']));
       const canonical = await synth({ enrollmentId: f.french.id, targetVarietyId: 'fr', text: 'Bonjour, comment ça va ?' });
       expect(canonical.status).toBe(200);
       // The same request with the course's own text is course content.

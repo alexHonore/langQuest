@@ -117,7 +117,8 @@ the provider-reported `usage.cost` always wins for the `ai_requests` ledger.
   no script holds) asks `google/gemini-3.8-flash-lite-tts` first, once, then the voice's own model
   (`LIVE_VOICE_MODEL`, `liveModelFor` in `packages/ai/src/speech/voices.ts`). Shared approved content keeps the
   voice's own model, so no stored clip or cache key changes. The game Worker does the same for a resident's reply
-  (`apps/api/moscow-pilot/speech.mjs`).
+  (`apps/api/moscow-pilot/speech.mjs`). A voice's capability names both: `model=` (the evidence above is about it)
+  and `live_model=`.
 
 ### Profile overlay semantics (`ModelProfileRegistry.refresh`)
 

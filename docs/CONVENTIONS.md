@@ -142,6 +142,10 @@ Rules:
   stored or shared (`cacheScope: 'shared_approved'`, the course's recordings) keeps the voice's own model, so a
   stored clip never changes its model. A provider voice joins `LIVE_PROVIDER_VOICES`
   (`packages/ai/src/speech/voices.ts`) only when the lighter model is known to have it.
+- The safety net is asked only while somebody waits for the line. Give `synthesize` the line's `signal` (a turn's
+  cancellation token, as the pipeline does) and the synthesizer the request's (`createAiServices({ signal })`):
+  once one has fired, no second model is asked and no row is written for one. A voice that outlives its listener
+  is a paid request for nobody.
 - A model can answer OK long before its answer is whole (a reply read as a stream, a voice that is sent while it
   is made). Read such an answer inside the request (`withResponse` in `packages/ai/src/openrouter/client.ts`), as
   chat completions and `audio.speech` do, so the time limit, the caller's signal and the retries cover all of it.

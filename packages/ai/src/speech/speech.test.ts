@@ -300,6 +300,15 @@ describe('voice registry + synthesizer', () => {
     expect(calls).toHaveLength(6);
   });
 
+  it('describes a voice with both of its models: the one of the stored clips, and the one live lines are asked of first', async () => {
+    const tts = new OpenRouterSpeechSynthesizer({ client: makeClient([]).client });
+    expect((await tts.supports('ru-RU', 'ru-m-1')).notes).toEqual(expect.arrayContaining(['voice=ru-m-1', `model=${COURSE_VOICE_MODEL}`, `live_model=${LIVE_VOICE_MODEL}`]));
+    // A voice the lighter model is not known to have has its own model only.
+    const regional = (await tts.supports('en-GB', 'en-gb-f-1')).notes;
+    expect(regional).toContain(`model=${COURSE_VOICE_MODEL}`);
+    expect(regional.some((note) => note.startsWith('live_model='))).toBe(false);
+  });
+
   it('asks the lighter model once, then the course model with its retries, and records each attempt under its model', async () => {
     const asked: string[] = [];
     let courseFailures = 1;
@@ -344,8 +353,9 @@ describe('voice registry + synthesizer', () => {
   it.each([
     ['the key is refused', 401, 'auth'],
     ['the balance is spent', 402, 'insufficient_credits'],
+    ['access is refused', 403, 'auth'],
     ['the line is too long', 413, 'payload_too_large'],
-    ['the request ran out of time', 408, 'timeout'],
+    ['the provider says the request ran out of time', 408, 'timeout'],
   ])('asks no second model when %s: another model would not heal it', async (_what, status, kind) => {
     const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: () => jsonResponse({ error: { message: 'refused', code: status } }, status) }]);
     const sink = new MemoryAiRequestSink();
@@ -356,13 +366,83 @@ describe('voice registry + synthesizer', () => {
     expect(sink.records[0]).toMatchObject({ model: LIVE_VOICE_MODEL, success: false, errorCode: kind });
   });
 
-  it('fails as before when both models fail, with both attempts recorded', async () => {
-    const { client, calls } = makeClient([{ match: (u) => u.endsWith('/audio/speech'), respond: () => jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503) }]);
+  it('fails as before when both models fail: the lighter one asked once, the course model with its retries, one row each', async () => {
+    const { fetchImpl, calls } = mockFetch([{ match: (u) => u.endsWith('/audio/speech'), respond: () => jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503) }]);
+    // The client's usual retries (2).
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {} });
     const sink = new MemoryAiRequestSink();
     const err = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(AiProviderUnavailableError);
-    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
-    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success])).toEqual([[LIVE_VOICE_MODEL, 0, false], [COURSE_VOICE_MODEL, 1, false]]);
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL, COURSE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'server_error'], [COURSE_VOICE_MODEL, 1, false, 'server_error']]);
+  });
+
+  it("asks no second model when the client's own time limit passes: nobody is still waiting for that voice", async () => {
+    const asked: string[] = [];
+    // A provider that never answers: the request ends when the client stops it.
+    const client = new OpenRouterClient({ apiKey: 'k', sleep: async () => {}, defaultTimeoutMs: 20, fetch: (_url, init) => {
+      asked.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error)));
+    } });
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(asked).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, 'timeout']]);
+  });
+
+  /**
+   * The API stops its provider calls from outside the client (`abortableFetch`: the route's time limit, a learner who
+   * left), so the client sees a broken connection, which another model could heal. `over` is that signal: once it has
+   * fired, every request is refused before it leaves.
+   */
+  const stoppedFromOutside = (over: AbortController, asked: string[], answer: () => Response | Promise<Response>): typeof fetch =>
+    (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      if (over.signal.aborted) throw over.signal.reason;
+      asked.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return answer();
+    }) as typeof fetch;
+
+  it('asks no second model, and writes no row for one, once the request the voice is for is over', async () => {
+    const over = new AbortController();
+    const asked: string[] = [];
+    // The learner hangs up while the lighter model is asked: its request ends as a broken connection.
+    const fetchImpl = stoppedFromOutside(over, asked, () => {
+      over.abort(new DOMException('The learner left', 'AbortError'));
+      throw over.signal.reason;
+    });
+    const client = new OpenRouterClient({ apiKey: 'k', fetch: fetchImpl, sleep: async () => {} });
+    const sink = new MemoryAiRequestSink();
+    const err = await new OpenRouterSpeechSynthesizer({ client, sink, signal: over.signal }).synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(asked).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.fallbackIndex, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, 0, false, 'network']]);
+  });
+
+  it.each([
+    ['fails', () => jsonResponse({ error: { message: 'Provider returned error', code: 503 } }, 503), 'server_error'],
+    ['answers without sound', () => new Response(new Uint8Array(0), { status: 200, headers: { 'content-type': 'audio/pcm;rate=24000;channels=1' } }), 'no_sound'],
+  ])('asks no second model for a line nobody is waiting for any more, when the lighter one %s', async (_what, answer, errorCode) => {
+    // The line's own signal (a turn that was cancelled, a draft that was written again): the request is not stopped,
+    // it ends by itself, and the line ends there.
+    const line = new AbortController();
+    const { client, calls } = makeClient([{
+      match: (u) => u.endsWith('/audio/speech'),
+      respond: (call) => {
+        line.abort();
+        return (call.body as { model: string }).model === LIVE_VOICE_MODEL ? answer() : speechBytes();
+      },
+    }]);
+    const sink = new MemoryAiRequestSink();
+    const tts = new OpenRouterSpeechSynthesizer({ client, sink });
+    const err = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, signal: line.signal }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(AiProviderUnavailableError);
+    expect(modelsAsked(calls)).toEqual([LIVE_VOICE_MODEL]);
+    expect(sink.records.map((r) => [r.model, r.success, r.errorCode])).toEqual([[LIVE_VOICE_MODEL, false, errorCode]]);
+    // The same failure while somebody waits is healed, as before.
+    const waited = await tts.synthesize('Привет!', 'ru-RU', 'ru-m-1', { live: true, signal: new AbortController().signal });
+    expect(modelsAsked(calls.slice(1))).toEqual([LIVE_VOICE_MODEL, COURSE_VOICE_MODEL]);
+    expect(waited.voiceId).toBe('ru-m-1');
   });
 
   // The lighter model sends its sound while it is made: an OK answer can end with little or nothing in it.

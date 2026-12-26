@@ -147,9 +147,20 @@ it, and neither Worker was deployed.
   (`audio.speech` in `packages/ai/src/openrouter/client.ts`), for every voice request, the Studio's included. The
   game's own limit (35 s) already covered the clip; a cut clip is now named `transport` there instead of
   `unavailable` (or `storage` for a stored clip).
+- **Only while somebody waits.** A second model is a second paid request, so it is asked only for a voice that
+  will be heard. In a call: not once the call was hung up or the route ran out of time, not for a voice started
+  on a draft of the line that was then written again, not for a turn the learner spoke over (the synthesizer is
+  given the request's signal and each line's own; an independent review found these cases, which also wrote a
+  ledger row for a request that never left). In the game: the two attempts share the 35 s one voice had, under the
+  42 s the app waits. The safety net gets what is left, and is neither asked nor charged with less than 10 s left.
 - **Not healed: a lighter model that hangs.** The request runs out of time as it does today (30 s in calls, 35 s
   in the game) and the reply stays without a voice. A shorter patience for the lighter model, with the current one
   behind it, needs the time a longer line takes first: one line of 57 characters was timed.
+- **What the server says about a voice** (`capability.notes`, returned beside a clip) names both models: `model`,
+  which the evidence is about, and `live_model` where the voice has one. A character's line asked again through
+  `POST /v1/speech/synthesize` is a new clip each time, by the lighter model first: not always the model that
+  spoke it in the call (the safety net may have, and a line of a mission's own script is spoken there by the model
+  of the course's recordings).
 - **Voices.** The six standard names the registry uses (`Aoede`, `Charon`, `Kore`, `Orus`, `Puck`, `Sulafat`) are
   in OpenRouter's catalog for both models, which list the same thirty. A test heard `Orus` on the lighter model
   (above) and `Kore` on 2026-10-14 and 2026-11-11 (`ai-capability-matrix.md`). `Charon` and `Aoede` were set on it

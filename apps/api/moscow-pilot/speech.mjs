@@ -150,13 +150,18 @@ export function finishPCM(raw) {
   return pcm.buffer;
 }
 
+// The time one voice has, whoever speaks it. The app stops waiting after 42 s
+// (`course_speech.dart`), so a voice that takes longer is heard by nobody.
+const patience = 35000;
+
 // `by` is the model asked. Left out, the model of the stored clips: only a
-// resident's own reply is asked of another one (see `spoken`).
-export async function generate(env, clip, request = fetch, by = model) {
+// resident's own reply is asked of another one (see `spoken`). `within` is the
+// time the request has.
+export async function generate(env, clip, request = fetch, by = model, within = patience) {
   const response = await request('https://openrouter.ai/api/v1/audio/speech', {
     method: 'POST',
     redirect: 'manual',
-    signal: AbortSignal.timeout(35000),
+    signal: AbortSignal.timeout(within),
     headers: {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + env.OPENROUTER_API_KEY,
@@ -206,12 +211,20 @@ const heals = (error) =>
   (error.message === 'transport' && error.midway === true) ||
   (error.message === 'provider' && ![401, 402, 403, 408, 413].includes(error.status));
 
-// A resident's own reply or hint, asked of the lighter model first, once.
+// The least time the safety net is given. The model of the stored clips took
+// 2.6 to 2.8 s for a short line (2026-12-26); a long one takes longer. With
+// less than this left it is not asked: its clip would come for nobody.
+const least = 10000;
+
+// A resident's own reply or hint, asked of the lighter model first, once. The
+// two attempts share the time one voice has: the safety net gets what is left.
 async function spoken(env, actor, clip) {
+  const began = Date.now();
+  const left = () => patience - (Date.now() - began);
   try {
     return await generate(env, clip, fetch, live);
   } catch (error) {
-    if (!heals(error)) throw error;
+    if (!heals(error) || left() < least) throw error;
     // The safety net is a paid attempt of its own: authorized and recorded
     // like any other, within the place this voice already holds.
     await reserve(env, actor, 'speech', clip.text.length);
@@ -224,7 +237,7 @@ async function spoken(env, actor, clip) {
         (error.midway ? ' midway' : '') +
         '), the model of the stored clips speaks it',
     );
-    return generate(env, clip);
+    return generate(env, clip, fetch, model, Math.max(1, left()));
   }
 }
 

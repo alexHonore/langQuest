@@ -7,7 +7,7 @@ import type { AudioOutput, Capability, SpeechSynthesizer } from '@langquest/cont
 import { unsupportedCapability } from '@langquest/contracts';
 import { capabilityForVariety } from '../capability/matrix';
 import { capabilityFromStatus, resolveVariety, varietyBoundaryViolation } from '../capability/registry';
-import { AiCapabilityError, wrapOperatorError } from '../errors';
+import { AiCapabilityError, AiProviderUnavailableError, wrapOperatorError } from '../errors';
 import type { OpenRouterClient } from '../openrouter/client';
 import { resolveAttribution, type AiAttribution, type AiAttributionSource, type AiRequestSink } from '../reasoner';
 import { bytesToBase64, mp3DurationMs, newId, nowIso, pcm16DurationMs, sha256Hex } from '../util';
@@ -29,6 +29,11 @@ export interface SynthesizeOptions {
    * the voice's own model: its clips are stored, and heard beside the course's recordings.
    */
   live?: boolean;
+  /**
+   * Fires when nobody is waiting for this line any more (its turn was cancelled, the line was written again). The
+   * request already sent is left to end; no further model is asked for the line.
+   */
+  signal?: AbortSignal;
   /** Relative speaking rate; 1 = normal. Models without speed control receive a slow-delivery instruction instead. */
   rate?: number;
   instructions?: string;
@@ -44,6 +49,11 @@ export interface OpenRouterSpeechSynthesizerOptions {
   cache?: TtsCache;
   /** Attribution for `ai_requests` rows (learner id, DB profile id). Default: pseudonymous. */
   attribution?: AiAttributionSource | null;
+  /**
+   * Fires when the request these voices are made for is over (its time limit passed, its client left). Like
+   * `SynthesizeOptions.signal`, for every line: no further model is asked.
+   */
+  signal?: AbortSignal;
 }
 
 export const TTS_CACHE_KEY_VERSION = 'v2';
@@ -63,8 +73,10 @@ const SPEED_CAPABLE = new Set<string>(['openai/gpt-4o-mini-tts', 'openai/tts-1',
 
 /**
  * Failures of the live model that the voice's own model may heal: the model or one of its settings is refused, its
- * provider fails or is busy, the connection broke. Not the account's own state (key, balance), which is the same for
- * every model, and not a request that ran out of time: nobody is still waiting for that voice.
+ * provider fails or is busy, the connection broke. Not the account's own state (key, access, balance), which is the
+ * same for every model, not a text that is too large, and not a request that ran out of the client's time: nobody is
+ * still waiting for that voice. A request stopped from outside (the route's time limit, a learner who left) reaches
+ * this list as a broken connection: `generate` asks the signals it was given before it asks another model.
  */
 const ANOTHER_MODEL_MAY_ANSWER: ReadonlySet<string> = new Set(['invalid_model', 'bad_request', 'rate_limited', 'server_error', 'network', 'unknown']);
 
@@ -92,12 +104,14 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
   private readonly sink: AiRequestSink | null;
   private readonly cache: TtsCache | null;
   private readonly attribution: AiAttributionSource | null;
+  private readonly signal: AbortSignal | null;
 
   constructor(options: OpenRouterSpeechSynthesizerOptions) {
     this.client = options.client;
     this.sink = options.sink ?? null;
     this.cache = options.cache ?? null;
     this.attribution = options.attribution ?? null;
+    this.signal = options.signal ?? null;
   }
 
   /** Resolve the voice to use for a locale (+ optional voice id), enforcing the variety boundary. */
@@ -123,6 +137,9 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
     // direct `synthesize()` callers (realtime pipeline, API) can never be served a cross-variety voice silently.
     const boundary = varietyBoundaryViolation(this.provider, variety, voice.locale);
     if (boundary) return { voice: null, capability: { ...boundary, notes: [...boundary.notes, `voice=${voice.voiceId}`] } };
+    // `model` speaks what is stored and is the one the evidence is about. A line a learner is waiting on is asked of
+    // `live_model` first, where the voice has one: whoever reads this description must not take it for `model` alone.
+    const liveModel = liveModelFor(voice);
     const capability = capabilityFromStatus({
       provider: this.provider,
       status: voice.status,
@@ -130,7 +147,7 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       latencyClass: voice.model.startsWith('google/') ? 'interactive' : 'realtime',
       features: { streaming: voice.responseFormat === 'pcm' },
       evidence: voice.evidence,
-      notes: [`voice=${voice.voiceId}`, `model=${voice.model}`, 'synthetic=true'],
+      notes: [`voice=${voice.voiceId}`, `model=${voice.model}`, ...(liveModel ? [`live_model=${liveModel}`] : []), 'synthetic=true'],
     });
     return { voice, capability };
   }
@@ -171,6 +188,9 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
     const traceId = options.traceId ?? newId();
     const attribution = resolveAttribution(this.attribution, { ...(options.attribution ?? {}), ...(options.enrollmentId !== undefined ? { enrollmentId: options.enrollmentId } : {}) });
     const models = this.modelsFor(voice, options);
+    // A second model is asked only while somebody is waiting for the line. A call that was hung up, a route out of
+    // time or a draft that was written again must not cost a second request, nor a row for one that was never sent.
+    const unwanted = (): boolean => !!(this.signal?.aborted || options.signal?.aborted);
     for (let index = 0; ; index += 1) {
       const model = models[index]!;
       const last = index === models.length - 1;
@@ -194,7 +214,7 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
         const kind = (error as { kind?: string }).kind ?? 'unknown';
         // Every attempt is recorded under the model that was asked: a failed one may still have been billed.
         await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: Date.now() - startedAt, success: false, errorCode: kind, cost: null, characters: text.length });
-        if (!last && ANOTHER_MODEL_MAY_ANSWER.has(kind)) continue;
+        if (!last && ANOTHER_MODEL_MAY_ANSWER.has(kind) && !unwanted()) continue;
         throw wrapOperatorError(error, 'Speech synthesis', this.provider);
       }
       const sampleRateHz = res.sampleRateHz ?? voice.sampleRateHz;
@@ -203,7 +223,8 @@ export class OpenRouterSpeechSynthesizer implements SpeechSynthesizer {
       // can come back OK: neither is a clip, and the net speaks the line. The last model is taken as it always was.
       if (!last && voice.responseFormat === 'pcm' && (!res.mimeType.startsWith('audio/') || pcm16DurationMs(res.bytes.byteLength, sampleRateHz, res.channels ?? 1) < MIN_LIVE_CLIP_MS)) {
         await this.record({ model, fallbackIndex: index, traceId, attribution, latencyMs: res.latencyMs, success: false, errorCode: 'no_sound', cost: res.estimatedCostUsd, characters: text.length });
-        continue;
+        if (!unwanted()) continue;
+        throw new AiProviderUnavailableError('Speech synthesis is temporarily unavailable. Please try again in a moment.', this.provider);
       }
       const bytes = voice.encoding === 'pcm16' && (res.channels ?? 1) === 1 ? finishMonoSpeech(res.bytes, sampleRateHz) : res.bytes;
       const durationMs = voice.responseFormat === 'pcm' ? pcm16DurationMs(bytes.byteLength, sampleRateHz, res.channels ?? 1) : (mp3DurationMs(res.bytes) ?? estimateDurationMs(text));
